@@ -1,19 +1,14 @@
 # readouts: how it works
 
-Mapped at 2026-11-14 from commit 5916275 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit b16093d by Atlas 1.28.0.
 
 ## What this is
 
 20 parts, mostly Python (169 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 2 doors; verify and Deploy site to GitHub Pages each reach 2 parts, and verify is followed because a pull request goes through it. It deploys a site to GitHub Pages.
 
-## What changed since 2026-11-11 (8ba63d5)
+## What changed since 2026-11-14 (5916275)
 
-- site/public/results/etv-narrator-local-vs-cloud.svg is now written by site/scripts/etv_narrator_charts.py.
-- site/public/results/etv-narrator-speed-by-hardware.svg is now written by site/scripts/etv_narrator_charts.py.
-- site/src/content/docs/results/ is now read by site/astro.config.mjs.
-- And 1 more new writer or reader of a place.
-- the site was authored and is now mixed.
-- 5 files added and 4 changed content, across 2 parts.
+Nothing structural changed since 2026-11-14; 3 files changed content.
 
 ## What comes in
 
