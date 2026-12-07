@@ -243,7 +243,8 @@ def check_front_door_counts() -> None:
     if not os.path.isfile(idx):
         fail("front door matches DBs", "index.json missing")
         return
-    claimed = {k["kb"]: k for k in json.load(open(idx, encoding="utf-8"))["knowledge_bases"]}
+    with open(idx, encoding="utf-8") as fh:
+        claimed = {k["kb"]: k for k in json.load(fh)["knowledge_bases"]}
     bad = []
     for kb in kb_dirs():
         name = os.path.basename(kb)
@@ -265,7 +266,7 @@ def check_front_door_counts() -> None:
 
 def check_readme_table() -> None:
     r = subprocess.run([sys.executable, os.path.join(ROOT, "shared", "sync_readme_table.py"), "--check"],
-                       capture_output=True, text=True,
+                       capture_output=True, text=True, encoding="utf-8",
                        env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
     fail("README table current", "stale — run shared/sync_readme_table.py") if r.returncode else \
         ok("README table current", "matches index.json")
@@ -294,7 +295,8 @@ def check_dead_links() -> None:
                 continue
             p = os.path.join(dp, name)
             try:
-                body = open(p, encoding="utf-8").read()
+                with open(p, encoding="utf-8") as fh:
+                    body = fh.read()
             except (OSError, UnicodeDecodeError):
                 continue
             for target in md_link.findall(body):
@@ -371,7 +373,8 @@ def check_verified_is_external() -> None:
         granted_names = set()
         for w in waves:
             try:
-                data = json.load(open(w, encoding="utf-8"))
+                with open(w, encoding="utf-8") as fh:
+                    data = json.load(fh)
             except Exception:
                 continue
             for lane in data.get("lanes", []):
