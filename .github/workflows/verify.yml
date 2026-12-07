@@ -56,12 +56,23 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Verify the corpus
+      - name: Compile-check all Python files (strict warnings)
         env:
           PYTHONUTF8: '1'
-        run: python verify.py
+          PYTHONWARNINGS: 'error'
+          PYTHONWARNDEFAULTENCODING: '1'
+        run: python -W error -X warn_default_encoding -m compileall -q -f -x '(^|/)(\.git|node_modules)(/|$)' .
 
-      - name: Run fuzz harness regression tests
+      - name: Verify the corpus (strict warnings)
         env:
           PYTHONUTF8: '1'
-        run: python -m unittest discover -s tests -p "test_*.py" -v
+          PYTHONWARNINGS: 'error'
+          PYTHONWARNDEFAULTENCODING: '1'
+        run: python -W error -X warn_default_encoding verify.py
+
+      - name: Run fuzz harness regression tests (strict warnings)
+        env:
+          PYTHONUTF8: '1'
+          PYTHONWARNINGS: 'error'
+          PYTHONWARNDEFAULTENCODING: '1'
+        run: python -W error -X warn_default_encoding -m unittest discover -s tests -p "test_*.py" -v
