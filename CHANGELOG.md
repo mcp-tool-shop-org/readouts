@@ -2,6 +2,16 @@
 
 Notable changes to the published corpus. The format follows [Keep a Changelog](https://keepachangelog.com/). readouts has no version numbers: it is a rolling corpus, so each entry is a dated publication, and the commit on `main` is its identifier.
 
+## 2026-12-07
+
+### Security
+
+- Resolved all 12 RustSec/OSV advisories in `rust-knowledge/oracle/Cargo.lock`: patched `rstar` 0.13.0 to the official `georust/rstar` commit migrating `heapless` from `0.8.0` to `0.9.4` (`RUSTSEC-2026-0574` through `RUSTSEC-2026-0582`), upgraded `rustix` `1.1.5 -> 1.1.6` (`RUSTSEC-2026-0486`), and upgraded `serde_json` `1.0.151 -> 1.0.157` (`RUSTSEC-2026-0649`, `RUSTSEC-2026-0650`). Also updated yanked `pin-project-lite` `0.2.17 -> 0.2.19` in `rust-knowledge/oracle-jam/Cargo.lock`.
+- Pinned every GitHub Action in `.github/workflows/pages.yml` and `.github/workflows/verify.yml` to verified 40-character commit SHAs, added `persist-credentials: false`, and tightened top-level workflow `permissions: {}` with minimal job-level grants.
+- Added zero-spam `.github/dependabot.yml` (`open-pull-requests-limit: 0`) covering `github-actions`, `npm` (`/site`), and `cargo` (`/rust-knowledge/oracle*`).
+- Added dual-mode Python Atheris fuzz harnesses (`fuzz/fuzz_common.py`, `fuzz/fuzz_verdicts.py`, `fuzz/fuzz_render_and_gates.py`) with seed corpora and standard-library regression tests (`tests/test_fuzz_harnesses.py`) executed in CI (`verify.yml`).
+- Added the live OpenSSF Scorecard badge to `README.md`.
+
 ## 2026-10-15
 
 ### Added
