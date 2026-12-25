@@ -1,6 +1,6 @@
 # readouts — model-knowledge · verification receipt
 
-> **127/130 models verified · 566 sources (323 resolve) · 23 waves · generated 2026-10-20.**  
+> **127/130 models verified · 566 sources (323 resolve) · 23 waves · generated 2026-12-18.**  
 > Verdicts: 93 confirmed clean · 34 confirmed-with-fixes · 3 unverified.
 
 ## Verification method, by wave

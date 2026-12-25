@@ -1,5 +1,5 @@
 # Text-to-motion & motion synthesis
-_Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output)._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 10 recipes · 0 recommended · 0 measured-on-rig.
 

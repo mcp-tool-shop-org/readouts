@@ -1,7 +1,7 @@
 # Building it in TypeScript, license-safe
-_auto-created from wave lane_ · wave 15 · 2026-10-20 · [‹ catalog index](README.md)
+_auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
-11 findings · 11 verified (abstract-supported accept).
+12 findings · 12 verified (abstract-supported accept).
 
 | Finding | Authors · year | Claim | ✓ |
 |---------|----------------|-------|---|
@@ -9,6 +9,7 @@ _auto-created from wave lane_ · wave 15 · 2026-10-20 · [‹ catalog index](RE
 | MelSpectrogram inconsistency with librosa melspectrogram (pytorch/audio #1058) | SolomidHero · 2020 | The librosa/torchaudio mel mismatch is a filed real-world bug class. | ✓ |
 | Meyda audio features / npm 5.6.3 | Meyda project · 2024 | Meyda 5.6.3 is MIT with offline extraction, MFCC, chroma AND a first-class melBands feature (26 bands by default, present in the public MeydaAudioFeature type); last release 2024-04-21. | ✓ |
 | OffscreenCanvas.convertToBlob(); pngjs 7.0.0; sharp 0.35.4 | MDN / npm · 2026 | convertToBlob produces PNG in every browser and in Workers; pngjs is pure-JS MIT; sharp is a native binary. | ✓ |
+| SFZ Key-Release Sample Gate (>= 1.35 s, PAT-045) Eliminates 212 Stacked Comping Clicks & Ships in dogfood-vocals v0.3.0 | Director, Neon XHigh (dogfood-lab/dogfood-vocals PR #57 / v0.3.0) · 2026 | Per-stem >900 Hz 10ms transient spike forensics on Original Song #2 (task-47185.log, triggered by Director ear 'there's a clicking sound throughout') measured 0 spike frames on upright bass (max/d2/=0.0032) vs 212 >900 Hz spike frames on Salamander Grand piano caused by salamander_piano.py firing 4 simultaneous SFZ trigger=release mechanical key-return samples (rel*.wav at r_gain=0.015 per voice) on every short >=0.28s Charleston chord release across 56 bars. Raising the release-noise gate to note.duration_sec >= 1.35 at r_gain=0.006 (dogfood-vocals#57, v0.3.0, 205 pytest, 16/16 Node CLI, 27/27 shipcheck 100%, 46 bundled patterns & 8 studies verified inside the unpacked 91.0 kB npm tarball) eliminates 100% of short-chord release clicks while keeping subtle damper release air on long ballad holds. | ✓ |
 | TensorFlow.js API signal namespace; fft.js npm | Google / fft.js · 2024 | tfjs ships stft/frame/hannWindow but no mel filterbank op; fft.js is a MIT radix-4 FFT. | ✓ |
 | Web Audio API 1.1 s1.8.5-1.8.6 AnalyserNode | W3C · 2024 | AnalyserNode mandates a Blackman window, 0.8 default smoothing, and reads only the most recent fftSize frames (max 32768). | ✓ |
 | audio-analysis-mcp | zachswift615 · 2025 | An existing audio-analysis MCP server (librosa + matplotlib) saves visual outputs to disk and returns paths. | ✓ |
@@ -46,6 +47,13 @@ _auto-created from wave lane_ · wave 15 · 2026-10-20 · [‹ catalog index](RE
 - **Identifier:** `MDN OffscreenCanvas.convertToBlob`
 - **Verify:** MDN: default type image/png, "Browsers are required to support image/png", available in Web Workers, Baseline since March 2023. npm pngjs@7.0.0 MIT "pure JS"; sharp@0.35.4 Apache-2.0 with prebuilt libvips platform binaries.
 - **Sources:** [OffscreenCanvas.convertToBlob(); pngjs 7.0.0; sharp 0.35.4](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas/convertToBlob)
+
+### SFZ Key-Release Sample Gate (>= 1.35 s, PAT-045) Eliminates 212 Stacked Comping Clicks & Ships in dogfood-vocals v0.3.0 · `load-bearing`
+**Per-stem >900 Hz 10ms transient spike forensics on Original Song #2 (task-47185.log, triggered by Director ear 'there's a clicking sound throughout') measured 0 spike frames on upright bass (max|d2|=0.0032) vs 212 >900 Hz spike frames on Salamander Grand piano caused by salamander_piano.py firing 4 simultaneous SFZ trigger=release mechanical key-return samples (rel*.wav at r_gain=0.015 per voice) on every short >=0.28s Charleston chord release across 56 bars. Raising the release-noise gate to note.duration_sec >= 1.35 at r_gain=0.006 (dogfood-vocals#57, v0.3.0, 205 pytest, 16/16 Node CLI, 27/27 shipcheck 100%, 46 bundled patterns & 8 studies verified inside the unpacked 91.0 kB npm tarball) eliminates 100% of short-chord release clicks while keeping subtle damper release air on long ballad holds.**
+- **Implication:** Never fire SFZ trigger=release mechanical damper/key-return samples on notes shorter than 1.35s (PAT-045), and always verify unpacked npm tarball files[] completeness (catalog/patterns.json + catalog/reference_studies.json) outside the source checkout before tagging releases.
+- **Identifier:** `rnd:2026-12-19-wave27-pat045-sfz-key-release-click-gate-v030`
+- **Verify:** Verified 2026-12-19 via task-47185.log (212 >900 Hz spike frames on piano_L vs 0 on bass_L from 4x stacked rel*.wav triggers on >=0.28s Charleston chords), task-47250.log (unpacked 0.3.0 npm tarball shipping 46 patterns & 8 studies, 27/27 shipcheck 100%), and merged dogfood-vocals#57 (7746eb1, v0.3.0, 205 pytest, 16/16 Node CLI).
+- **Sources:** [SFZ Key-Release Sample Gate (>= 1.35 s, PAT-045) Eliminates 212 Stacked Comping Clicks & Ships in dogfood-vocals v0.3.0](https://github.com/dogfood-lab/dogfood-vocals/pull/57)
 
 ### TensorFlow.js API signal namespace; fft.js npm · `load-bearing`
 **tfjs ships stft/frame/hannWindow but no mel filterbank op; fft.js is a MIT radix-4 FFT.**

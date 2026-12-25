@@ -1,5 +1,5 @@
 # Open mocap datasets & license traps
-_Open/research motion-capture datasets and their licenses: CMU, AMASS, LAFAN1, Motion-X, 100STYLE, HumanML3D — which are commercial-safe vs RESEARCH-ONLY (the NC trap that poisons every downstream model trained on them)._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Open/research motion-capture datasets and their licenses: CMU, AMASS, LAFAN1, Motion-X, 100STYLE, HumanML3D — which are commercial-safe vs RESEARCH-ONLY (the NC trap that poisons every downstream model trained on them)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 9 recipes · 2 recommended · 0 measured-on-rig.
 

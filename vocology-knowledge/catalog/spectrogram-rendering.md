@@ -1,5 +1,5 @@
 # How to draw it so a vision model can read it
-_auto-created from wave lane_ · wave 15 · 2026-10-20 · [‹ catalog index](README.md)
+_auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
 9 findings · 9 verified (abstract-supported accept).
 

@@ -1,6 +1,6 @@
 # readouts — tensor-engine-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 21 waves · generated 2026-10-20.
+> The research log: how this KB was built, wave by wave. 21 waves · generated 2026-12-18.
 
 ## Wave 1 — Foundation — best tensor / inference / training engines per lane (2026-06-02)
 

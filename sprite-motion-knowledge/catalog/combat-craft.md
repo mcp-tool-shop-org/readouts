@@ -1,5 +1,5 @@
 # Combat animation craft
-_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 19 recipes · 10 recommended · 0 measured-on-rig.
 
@@ -284,7 +284,7 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Geometric Skinning with Approximate Dual Quaternion Blending](https://users.cs.utah.edu/~ladislav/kavan08geometric/kavan08geometric.html) — Dual-quaternion vs LBS artifacts.
 
 ### LLVM phi/SSA identity merge analog (hold-with-limit) · `situational` · analog
@@ -294,7 +294,7 @@ STUDY-058 Analogist Verifier ✅ hold-with-limit.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [LLVM LangRef phi](https://llvm.org/docs/LangRef.html#phi-instruction) — SSA phi merges predecessor values.
 
 ### Twelve principles pose-to-pose analog (hold-with-limit) · `situational` · analog
@@ -304,7 +304,7 @@ STUDY-058 Analogist Verifier ✅ hold-with-limit.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Twelve basic principles of animation](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation) — Pose-to-pose before filling intervals.
 
 ### Twelve principles — pose-to-pose + anticipation peer · `situational` · docs
@@ -314,7 +314,7 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Twelve basic principles of animation](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation) — Pose-to-pose + anticipation.
 
 ### Unity IK foot/grip lock analog (hold-with-limit) · `situational` · analog
@@ -324,7 +324,7 @@ STUDY-058 Analogist Verifier ✅ hold-with-limit.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Unity Inverse Kinematics](https://docs.unity3d.com/Manual/InverseKinematics.html) — IK goals (hands/feet) pose chains from end effectors.
 
 ### Unity IK — Humanoid IK Pass / hand-foot goals · `situational` · docs
@@ -334,7 +334,7 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Unity Inverse Kinematics](https://docs.unity3d.com/Manual/InverseKinematics.html) — Humanoid IK Pass / hand-foot goals.
 
 ### Unity Root Motion anti-slide analog (hold-with-limit) · `situational` · analog
@@ -344,7 +344,7 @@ STUDY-058 Analogist Verifier ✅ hold-with-limit.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Unity Root Motion](https://docs.unity3d.com/Manual/RootMotion.html) — Root/Body transform + Bake Into Pose anti-slide.
 
 ### Unity Root Motion — Bake Into Pose / Feet Root Y · `situational` · docs
@@ -354,7 +354,7 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Unity Root Motion](https://docs.unity3d.com/Manual/RootMotion.html) — Bake Into Pose; Feet for Root Y.
 
 ### Unity Transform — child inherits parent weapon-chain peer · `situational` · docs
@@ -364,6 +364,6 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Unity Transform](https://docs.unity3d.com/Manual/class-Transform.html) — Child inherits parent.
 

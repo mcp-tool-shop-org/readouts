@@ -1,5 +1,5 @@
 # Retargeting onto stylized rigs
-_Getting external mocap onto the studio stylized / non-humanoid 2.5D rigs: Blender Rokoko / Auto-Rig-Pro remap, UE5 IK Retargeter, proportion mismatch (the JRPG / exotic-species silhouette problem), foot-IK cleanup._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Getting external mocap onto the studio stylized / non-humanoid 2.5D rigs: Blender Rokoko / Auto-Rig-Pro remap, UE5 IK Retargeter, proportion mismatch (the JRPG / exotic-species silhouette problem), foot-IK cleanup._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 8 recipes · 5 recommended · 0 measured-on-rig.
 

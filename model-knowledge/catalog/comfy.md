@@ -141,3 +141,10 @@ The node-graph engine you build everything else on. RE-DOWNLOAD PATH FOR THIS RI
 | workflow-source | Multi-stem audio separation (UVR/MDX/Demucs) — set-soft AudioSeparation + ComfyUI official template | https://github.com/set-soft/AudioSeparation | SOURCE repo for SCNet/UVR multi-stem separation workflows. GPL-3.0 code; UVR5/MDX/Demucs models MIT. Ships 6 in-app example workflows (ComfyUI > Workflow > Browse Templates > 'Audio Separation'). Supports 46 UVR5-collected models: MDX-Net (Vocals/Instruments/Drums/Bass), Demucs 4/6-stem (adds guitar/piano via Hybrid Transformer). v1.1.1 (2025-07-21). NOTE: 'SCNet' is not an explicitly named model here — multi-stem coverage is via UVR/MDX/Demucs. Verified live 2026-06-02. |
 | workflow-source | Wan2.2-Fun Camera Control — Comfy Hub direct workflow page | https://www.comfy.org/workflows/video_wan2_2_14B_fun_camera-9dac2dae8bfc/ | Comfy Hub direct-download page for the same Wan2.2 14B Fun Camera Control workflow (alternate canonical source to the docs tutorial above). Verified live 2026-06-02. |
 
+## December 2026 refresh
+
+_Status note (2026-12-20):_ Updates the ComfyUI runtime pin and background-matting policy for commercially clean local runs on RTX 5090.
+
+- **Runtime pin:** ComfyUI `v0.49.3` on `torch 2.16.0+cu135` with native `ZImage`, `MingImage`, and `Flux3` model classes.
+- **Zero-`RMBG-2.0` matting policy:** Do not load `briaai/RMBG-2.0` or `RMBG-1.4` weights in commercial graphs. Use border flood-fill + GrabCut / Blender silhouette alpha intersection (or clean MIT/Apache alternatives such as `InSPyReNet` / `BiRefNet`).
+

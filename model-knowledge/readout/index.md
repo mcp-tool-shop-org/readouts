@@ -2,7 +2,7 @@
 
 > Verified knowledge base of the best local generative-AI MODELS per purpose (image / edit / control / video / 3D / audio / LLM / caption) for the RTX 5090 rig — commercial-license-first.
 >
-> **130 models · 127 verified · 566 sources · 23 waves · generated 2026-10-20.**  
+> **130 models · 127 verified · 566 sources · 23 waves · generated 2026-12-18.**  
 > Decisive axis: commercial license (a LoRA/asset inherits its base model's license) + fits 32 GB VRAM.
 
 ## Domains

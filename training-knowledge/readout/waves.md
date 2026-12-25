@@ -1,6 +1,6 @@
 # readouts — training-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 19 waves · generated 2026-10-20.
+> The research log: how this KB was built, wave by wave. 19 waves · generated 2026-12-18.
 
 ## Wave 1 — Foundation — the SDXL spine + cross-cutting method/dataset/eval/debug craft (thin pass, prove the partition) (2026-06-06)
 

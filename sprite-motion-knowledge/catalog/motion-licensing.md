@@ -1,5 +1,5 @@
 # Motion data licensing doctrine
-_How motion-capture DATA licensing actually works for shipping a commercial game: royalty-free vs no-raw-redistribution vs research-only; whether you may train a model on it; Mixamo must-incorporate; the AMASS-NC downstream-poison trap._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_How motion-capture DATA licensing actually works for shipping a commercial game: royalty-free vs no-raw-redistribution vs research-only; whether you may train a model on it; Mixamo must-incorporate; the AMASS-NC downstream-poison trap._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 8 recipes · 8 recommended · 0 measured-on-rig.
 

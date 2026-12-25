@@ -1,5 +1,5 @@
 # Commercial mocap & animation libraries
-_Ready-made mocap/animation packs licensed for commercial games: Mixamo, Reallusion ActorCore, Rokoko, marketplace/asset-store packs — coverage, license terms for shipping, FBX/BVH formats, humanoid-skeleton fit._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Ready-made mocap/animation packs licensed for commercial games: Mixamo, Reallusion ActorCore, Rokoko, marketplace/asset-store packs — coverage, license terms for shipping, FBX/BVH formats, humanoid-skeleton fit._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 9 recipes · 4 recommended · 0 measured-on-rig.
 

@@ -1,6 +1,6 @@
 # readouts — model-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 23 waves · generated 2026-10-20.
+> The research log: how this KB was built, wave by wave. 23 waves · generated 2026-12-18.
 
 ## Wave 0 — Local downloaded workflows (2026-06-02)
 

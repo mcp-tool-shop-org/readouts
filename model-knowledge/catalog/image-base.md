@@ -282,3 +282,19 @@ Listed deliberately as the commercial-DANGER contrast to Illustrious. NoobAI XL 
 | workflow | image_z_image_turbo.json | https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/image_z_image_turbo.json | Z-Image-Turbo text-to-image — fast daily driver (Apache, commercial-safe) |
 | workflow | sdxl_simple_example.json | https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/sdxl_simple_example.json | SDXL base text-to-image — the LoRA-trainable workhorse |
 
+## December 2026 refresh
+
+_Status note (2026-12-20):_ Adds late-2026 Comfy-Org and Black Forest Labs image-base entries for the RTX 5090 (32 GB) stack.
+
+| Model | License | Commercial | Notes / RTX 5090 |
+|---|---|---|---|
+| `Comfy-Org/Z-Image-Turbo` | Apache-2.0 | Yes | 6B S3-DiT, 8-step distillation, ~3.4s/plate on RTX 5090. |
+| `Comfy-Org/Ming-Image` (`Ming-Image-0.2-Design` + `-Layer`) | MIT | Yes | INT8 + w4a8 ~19 GB VRAM footprint; design and layered composition variants. |
+| `HiDream-ai/HiDream-O1-Image` | MIT | Yes | 8B pixel-space unified T2I + instruction editing + multi-ref identity up to `2048x2048` (`8-12 GB` VRAM quantized on RTX 5090, 1115 Arena score; arXiv `2605.11061v1`). |
+| `black-forest-labs/flux-3-image-klein-comfy` | FLUX Kommunity v1.0 | Conditional (`<$5M` cap) | `gated: auto`; review revenue cap before shipping beyond threshold. |
+
+### Blocked entries (retained)
+
+- Keep `Qwen-Image-2.1` blocked for commercial shipping pending license review.
+- Keep `FLUX.2 [dev]` and `FLUX.2 [klein] 9B` blocked (non-commercial licenses).
+

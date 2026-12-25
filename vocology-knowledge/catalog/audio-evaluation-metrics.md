@@ -1,10 +1,11 @@
 # What a spectrogram can honestly measure
-_auto-created from wave lane_ · wave 15 · 2026-10-20 · [‹ catalog index](README.md)
+_auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
-9 findings · 9 verified (abstract-supported accept).
+10 findings · 10 verified (abstract-supported accept).
 
 | Finding | Authors · year | Claim | ✓ |
 |---------|----------------|-------|---|
+| 110-3000 Hz Zero-Phase Vocal-Core Bandlimiting Recovers 6/6 (100%) 1914-1924 78rpm Transfers Into SWING_SCAT_GROOVE | Director, Neon XHigh, Gemini Agent (dogfood-lab/dogfood-vocals PR #53) · 2026 | Broadband shellac hiss (> 3.0 kHz) and sub-110 Hz turntable rumble on 1914-1924 78rpm transfers diluted raw wideband CPU YIN (--no-fcpe) voiced_pitch_lock_ratio below the 0.450 groove threshold on 3/6 recordings (1916 Fisk Jubilee: 0.347; 1924 Cliff Edwards Fascinating Rhythm: 0.428; 1924 Cliff Edwards It Had to Be You: 0.443). Adding 3rd-order zero-phase Butterworth vocal-core bandlimiting (110-3000 Hz, sosfiltfilt, archival_bandlimit=True in profile_acapella_scat_shape) lifted all 6 historical tracks into 6/6 (100%) SWING_SCAT_GROOVE (0.347->0.639, 0.428->0.598, 0.443->0.742, 0.798->0.818, 0.550->0.631, 0.634->0.738) while keeping bandlimited Gaussian white-noise patter bursts at 0.000 voiced fraction, and while keeping SVS timbre synthesis strictly isolated on modern 44.1 kHz studio CC BY stems. | ✓ |
 | A Survey on Evaluation Metrics for Music Generation | Kader & Karmaker · 2025 | FAD is distributional and needs large reference sets; CLAP measures prompt relevance; both align poorly with human preference. | ✓ |
 | Chirp Group Delay based Onset Detection in Instruments with Fast Attack | Joysingh, Vijayalakshmi & Nagarajan · 2024 | Onset F1 near 0.88 is an average over guitar and solo-piano datasets (IDMT-SMT-Guitar, GuitarSet, MusicNet); no sung material was evaluated, so the figure does not transfer to a singing route without caveat. SuperFlux and the proposed method are close, but the CNN detector outperforms both on 2 of the 3 sets (GuitarSet 0.930, MusicNet 0.909). | ✓ |
 | Correlation of Frechet Audio Distance With Human Perception of Environmental Audio Is Embedding Dependant | Tailleur et al. · 2024 | FAD's human agreement exceeds Spearman 0.5 with PANNs-WGM-LogMel and falls below 0.1 with VGGish. | ✓ |
@@ -16,6 +17,13 @@ _auto-created from wave lane_ · wave 15 · 2026-10-20 · [‹ catalog index](RE
 | mir_eval: A Transparent Implementation of Common MIR Metrics | Raffel et al. · 2014 | mir_eval defaults encode 50 ms onset and 50 cent pitch tolerance. | ✓ |
 
 ## Detail
+
+### 110-3000 Hz Zero-Phase Vocal-Core Bandlimiting Recovers 6/6 (100%) 1914-1924 78rpm Transfers Into SWING_SCAT_GROOVE · `load-bearing`
+**Broadband shellac hiss (> 3.0 kHz) and sub-110 Hz turntable rumble on 1914-1924 78rpm transfers diluted raw wideband CPU YIN (--no-fcpe) voiced_pitch_lock_ratio below the 0.450 groove threshold on 3/6 recordings (1916 Fisk Jubilee: 0.347; 1924 Cliff Edwards Fascinating Rhythm: 0.428; 1924 Cliff Edwards It Had to Be You: 0.443). Adding 3rd-order zero-phase Butterworth vocal-core bandlimiting (110-3000 Hz, sosfiltfilt, archival_bandlimit=True in profile_acapella_scat_shape) lifted all 6 historical tracks into 6/6 (100%) SWING_SCAT_GROOVE (0.347->0.639, 0.428->0.598, 0.443->0.742, 0.798->0.818, 0.550->0.631, 0.634->0.738) while keeping bandlimited Gaussian white-noise patter bursts at 0.000 voiced fraction, and while keeping SVS timbre synthesis strictly isolated on modern 44.1 kHz studio CC BY stems.**
+- **Implication:** Default historical/archival groove and F0 profilers to 110-3000 Hz zero-phase vocal-core bandlimiting (archival_bandlimit=True) and never feed surface-degraded archival audio directly into SVS timbre conditioning.
+- **Identifier:** `rnd:2026-12-19-wave25-archival-bandlimit-78rpm-static-immunity`
+- **Verify:** Verified 2026-12-19 across all 6 Public-Domain 1914-1924 78rpm WAVs (task-46719.log, task-46749.log: 1916 Fisk 0.347->0.639, 1924 Cliff Edwards 0.428->0.598 & 0.443->0.742, white noise 0.000) and merged dogfood-vocals#53 (2f542e0, 195 pytest, 15/15 Node CLI, 47th straight first-shot PR).
+- **Sources:** [110-3000 Hz Zero-Phase Vocal-Core Bandlimiting Recovers 6/6 (100%) 1914-1924 78rpm Transfers Into SWING_SCAT_GROOVE](https://github.com/dogfood-lab/dogfood-vocals/pull/53)
 
 ### A Survey on Evaluation Metrics for Music Generation · `load-bearing`
 **FAD is distributional and needs large reference sets; CLAP measures prompt relevance; both align poorly with human preference.**

@@ -1,6 +1,6 @@
 # readouts — training-knowledge · verification receipt
 
-> **119/222 techniques verified · 472 sources (300 resolve) · 19 waves · generated 2026-10-20.**  
+> **119/222 techniques verified · 472 sources (300 resolve) · 19 waves · generated 2026-12-18.**  
 > Verdicts: 104 confirmed clean · 13 confirmed-with-fixes · 103 unverified.
 
 ## Verification method, by wave

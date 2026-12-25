@@ -1,13 +1,16 @@
 # Rigging & skeletons
-_Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo)._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
-43 recipes · 25 recommended · 5 measured-on-rig.
+47 recipes · 28 recommended · 8 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
+| 1 | 24-Bone Radial Verlet Coat Drape + Buckle/Crease Weight Purification (VRMC_springBone) | python | animation | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning | python | animation | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts) | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | Pose rigid plate armor on a learned auto-rig: ROM cap + DQS bake + skin rigidify | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | Rigid weapon on a hand→weapon_grip→weapon_tip bone chain | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | ✓ |
+| 1 | Signed Back-to-Back Normal Solid-Wall DC Pairing + Multi-Morphology .pmbank Creature Pipeline | python | animation | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | TRELLIS.2-4B mesh → Blender rig → 8-dir sprite render pipeline | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | UniRig auto-rig (skeleton + learned skin) on RTX 5090 sm_120 via WSL2 — MEASURED | huggingface | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
 | 2 | Auto-rigger license landscape: UniRig MIT vs Rigify GPL vs AccuRIG EULA vs Auto-Rig Pro paid vs Mixamo NC-redistribute | n/a | rigging | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
@@ -40,6 +43,7 @@ _Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bo
 | 9 | DQS/LBS + Unity Avatar auto-rig limits hold | docs | all-motion | docs | check | 4 | 4 | · |
 | 9 | HumanRig learned automatic humanoid rigging (Chu et al. 2024) | comfy | all-motion | paper | check | 4 | 4 | · |
 | 9 | Neural Blend Shapes skeletal articulations (Li et al. 2021) | comfy | all-motion | paper | check | 4 | 4 | · |
+| 9 | SkinTokens (TokenRig) Primary-Source License Audit — Embedded GPL-3.0 Michelangelo Code (os_subprocess_only) | python | animation | ▸ reproduced | ⚠ cond | 3 | 2 | · |
 | 9 | Spiritus — mesh-skeleton binding + MDM | comfy | all-motion | paper | check | 4 | 4 | · |
 | 9 | UniRig + Blender cleanup/armature parent peers | blender | all-motion | docs | check | 4 | 4 | · |
 | 10 | UniRig license watch: MIT is not guaranteed for future weight releases | n/a | rigging | · community | ✅ yes | 4 | 5 | ✓ |
@@ -50,6 +54,78 @@ _Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bo
 | 15 | UniRig successor landscape — Auto-Connect, SkinTokens, and when to upgrade | blender | rigging | · community | ⚠ cond | 5 | 3 | · |
 
 ## Detail
+
+### 24-Bone Radial Verlet Coat Drape + Buckle/Crease Weight Purification (VRMC_springBone) · `recommended` · ▣ measured
+**Purifying buckle/pouch and coat-crease leg skin weights and upgrading legacy 12-bone skirts to a 24-bone radial Verlet coat grid eliminates 68-185 leg-through-coat clipping triangle pairs without disturbing approved upper-body animation.**
+tools/armature_core/garment_sim.py (1,458 lines; compile_radial_coat_grid, purify_coat_and_buckle_weights, simulate_verlet_coat_grid, apply_targeted_coat_flap_inward_yield, attach_vrmc_springbone_extension, enforce_zero_clip_coat_over_legs) resolves coat-over-leg penetration on armored humanoid characters. Purifying 3,776 buckle/pouch and 36,172 coat-crease vertices prevents stray thigh weights from pulling coat panels inward, while the 24-bone radial Verlet drape flares outer panels around wide fencing stances and sprinting strides (53.1-81.4 mm combat flare; 177.8/203.9 mm sprint back-hem drape on S88_R02_v6) and emits VRMC_springBone-1.0 extension metadata.
+- **For the pipeline:** Always purify coat/buckle weights before cloth simulation and use the 24-bone radial grid instead of 12-bone skirts on long-coated characters so lower-body repairs never alter upper-body combat passes.
+- **Engine:** python · **Applies to:** animation · **Base:** n/a · **Kind:** technique
+- **Seed:** deterministic · **Runs:** 8 · **Tuning budget:** $0.00 cloud spend; CPU bake · **VRAM:** 0
+- **Variance:** Deterministic Verlet solver with post-coat leg clearance and optional wrist clearance.
+- **Validated under:** armature feat/collision-aware-glb (c1abd15), Warden GLBs across S91_C01-C04_v12 and S88_W05/W06/R02/R03_v6.
+- **Output license:** commercial **yes** (license: MIT) — First-party MIT Python module emitting open VRM VRMC_springBone-1.0 glTF metadata.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| radial_coat_bones | 24 bones | ● | Replaces legacy 12-bone skirt topology to match wide lunge and sprint silhouettes. |
+| purified_vertices | 3776 buckle/pouch + 36172 coat-crease vertices | ● | Strips stray leg weights from belt pouches, buckles, and coat fold creases. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Thighs poke through rear and side coat panels during wide fencing stances (C01-C04) or sprint drives (R02/R03). | Legacy 12-bone skirts lack radial resolution and stray thigh weights inside buckle/crease regions drag outer cloth into the legs. | Run purify_coat_and_buckle_weights -> compile_radial_coat_grid (24 bones) -> simulate_verlet_coat_grid -> enforce_zero_clip_coat_over_legs. | radial_coat_bones |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | coat-leg-clip-tri-pairs | S91_C01_v12: 171->3 seam (0 poke); C02_v12: 185->0; C03_v12: 182->0; C04_v12: 95->0; S88_W05_v6: 68->0; W06_v6: 152->0; R03_v6: 124->0; R02_v6: 85->0 | 0 external poke-through | ✓ | glb_clip_scanner.py reloaded-GLB check |
+
+- **Best for:** Zero-clip long coat and armored skirt animation (production, fit 5)
+- **Verify:** Verified on 8 repaired Warden clips (8/8 5/5 PASS Director verdicts; 0 external poke-through on reloaded GLBs). [no external verdict — not checked]
+- **Sources:** [VRM VRMC_springBone-1.0 glTF Extension Specification](https://github.com/vrm-c/vrm-specification/tree/master/specification/VRMC_springBone-1.0) — Standard glTF 2.0 extension for secondary garment/spring-bone metadata attached by attach_vrmc_springbone_extension. ; [mcp-tool-shop-org/armature](https://github.com/mcp-tool-shop-org/armature) — Implements tools/armature_core/garment_sim.py (commit c1abd15, 30/30 pytest).
+
+### Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning · `recommended` · ▣ measured
+**Combining parallel forearm twist bones, C2 upper-envelope box-QP swivel clearance, bracer cuff-mouth wrist pivots, clavicle-bound pauldrons, and coupled 2-handed sword IK locks 7/7 Sprint 91 humanoid combat/emote/jog clips at 5/5 PASS.**
+tools/armature_core/self_collision_ik.py (3,739 lines; compile_parallel_arm_twist_bones, drive_parallel_arm_twist_leaves, solve_single_arm_swivel_dp, build_outer_shell_clearance_cache, solve_c2_upper_envelope_box_qp, relocate_wrist_pivots_to_bracer_cuff_mouth, purify_bracer_and_pauldron_weights_v11, solve_coupled_bimanual_sword_v11, apply_scapulohumeral_clavicle_follow_v11, audit_v11_serialized_glb_roundtrip) prevents forearm candy-wrapper collapse, rigid bracer/pauldron shearing, elbow-through-torso clipping, and stiff shoulder locks across 2-handed HEMA swordplay and steady jogging.
+- **For the pipeline:** Bind rigid bracers and pauldrons cleanly (wrist pivot at cuff mouth; shoulder pauldrons onto clavicle_{l,r}), solve arm swivel via C2 box-QP outside outer shell clearance caches, and verify every exported GLB via serialized round-trip audit.
+- **Engine:** python · **Applies to:** animation · **Base:** n/a · **Kind:** technique
+- **Seed:** deterministic · **Runs:** 7 · **Tuning budget:** $0.00 cloud spend; CPU solve · **VRAM:** 0
+- **Variance:** Deterministic IK/QP solver; verified across C01-C04_v12, E01_v5, E02_v4, and R01_v11 (S91_E03_warden_scan retired).
+- **Validated under:** armature feat/collision-aware-glb (c1abd15), 30/30 pytest passing, Sprint 91 humanoid canon (7/7 5/5 PASS).
+- **Output license:** commercial **yes** (license: MIT) — First-party MIT solver in mcp-tool-shop-org/armature.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| swivel_envelope | C2 upper-envelope box-QP solver | ● | Prevents elbow/wrist jitter while enforcing outer armor shell clearance. |
+| pauldron_binding | clavicle_{l,r} rigid + scapulohumeral follow skinning | ● | Prevents upper-arm collar clipping and frozen-shoulder jog look. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Forearm bracers shear or elbows collapse unnaturally during steep two-handed sword guards and cuts. | Standard single-bone forearm twist and mid-forearm wrist pivots twist rigid armor sleeves. | Compile parallel forearm twist leaves, relocate wrist pivots to the bracer cuff mouth, purify bracer/pauldron weights, and solve coupled bimanual sword IK. | swivel_envelope |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| human-ab | director-review-desk-verdict | 7/7 Sprint 91 canon clips awarded 5/5 PASS (C01-C04_v12, E01_v5, E02_v4, R01_v11); S91_E03_warden_scan retired | 5/5 PASS + 0 external poke-through | ✓ | Director MP4 Review Desk + audit_v11_serialized_glb_roundtrip |
+
+- **Best for:** Two-handed armored swordplay and self-collision-free arm IK (production, fit 5)
+- **Verify:** Rig-measured and verified by 7/7 5/5 PASS Director sign-off on Sprint 91 canon. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/armature](https://github.com/mcp-tool-shop-org/armature) — Implements tools/armature_core/self_collision_ik.py (commit c1abd15, 30/30 pytest). ; [Khronos glTF 2.0 Specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) — Defines joint hierarchy and skinning matrices verified by audit_v11_serialized_glb_roundtrip.
 
 ### High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts) · `recommended` · ▣ measured
 **Collapse-decimating a dense TRELLIS mesh leaves THIN SLIVER triangles on thin plate armor (greaves, sabatons, pauldrons) that render as 'ribbon strips' and 'triangular shards' and fail the vision jury; a post-collapse cleanup pass (merge-by-distance + DISSOLVE DEGENERATE + delete-loose) removes them. The fix is the cleanup, not a higher triangle count.**
@@ -111,6 +187,42 @@ In the Blender armature, add weapon_grip (child of hand.R) and weapon_tip bones.
 
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed minimax-m3=confirmed] -> confirmed (measured-on-rig — rig is authoritative) [confirmed by 3 of 3 juror(s) [confirmed]]
 - **Sources:** [Armatures — Blender Manual](https://docs.blender.org/manual/en/latest/animation/armatures/index.html) (Blender Foundation, 2025) — An armature is a skeleton of bones; objects parented/constrained to bones move rigidly with them — enabling a weapon mesh to track a grip bone with no deformation. ; [Child Of Constraint — Blender Manual](https://docs.blender.org/manual/en/latest/animation/constraints/relationship/child_of.html) (Blender Foundation, 2025) — The Child Of constraint lets an object follow a bone's transform; Set Inverse removes the cumulative parent-space offset so the object sits at its authored position.
+
+### Signed Back-to-Back Normal Solid-Wall DC Pairing + Multi-Morphology .pmbank Creature Pipeline · `recommended` · ▣ measured
+**Pairing dual-contouring inner cavity vertices through solid interior flesh via signed back-to-back normals cuts deformed tail edge stretch from 2.921x to 1.021x and pairs with deterministic multi-morphology .pmbank rigs to pass 13/13 non-humanoid creature clips at 5/5 PASS ($0.00).**
+Sprints 89-90 proved a commercial-clean $0.00 creature chain (Qwen-Image-2512 FP8 -> MIT ZhengPeng7/BiRefNet + _PreMattedAlphaGuard blocking TRELLIS.2's hidden CC-BY-NC-4.0 briaai/RMBG-2.0 load -> TRELLIS.2-4B -> facet cleanup -> deterministic geodesic multi-morphology rigging -> Split-Expert local Wan 2.2 I2V-A14B -> CRC32 .pmbank -> 60 Hz LINEAR GLB) across Arachnid (4/4 5/5 PASS, 0 tris), Quadruped (3/3 5/5 PASS), 32-joint Serpent (3/3 5/5 PASS using Hu et al. 2009 / Marvi et al. 2014 biomechanics), and 5-tail-bone Winged Biped (3/3 5/5 PASS after Sprint 91 widened S90_WB03_gargoyle_hover_v4 wing downstroke dihedral to drop 309 -> 0 wing-to-ankle tris across 593 frames). On hollow TRELLIS.2 DC tails, pairing vertex pairs within r <= 9 mm where dot(V_v - V_u, N_u) < -0.0004, dot(V_u - V_v, N_v) < -0.0004, and dot(N_u, N_v) < -0.25 short-circuits inner cavity walls to outer skin without ever bridging across air gaps.
+- **For the pipeline:** Always enforce _PreMattedAlphaGuard with MIT BiRefNet before TRELLIS.2, use signed back-to-back normal solid-wall pairing on geodesic skinning of dual-contouring meshes, and run glb_clip_scanner.py on aerial wingbeats to keep wingtips outside hanging feet.
+- **Engine:** python · **Applies to:** animation · **Base:** TRELLIS · **Kind:** pipeline
+- **Seed:** deterministic-rig · **Runs:** 13 · **Tuning budget:** $0.00 cloud spend; local RTX 5090 · **VRAM:** 16-24
+- **Variance:** 13/13 creature clips passed 5/5 PASS across 4 distinct non-humanoid body plans at $0.00 cloud spend.
+- **Validated under:** Windows 11 RTX 5090 (Watchdog armed, 1 GPU job at a time), facet FACET-DOGFOOD-01..07 + armature multimorph_mocap + S90_WB03_gargoyle_hover_v4 cleanup (2026-12-23..25).
+- **Output license:** commercial **yes** (license: MIT / Apache-2.0) — Commercial-clean chain: Apache-2.0 Qwen-Image-2512 + SigLIP2 + Wan 2.2, MIT ZhengPeng7/BiRefNet + TRELLIS.2-4B (with _PreMattedAlphaGuard blocking NC RMBG-2.0), MIT facet/armature.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| dc_wall_pair_radius | 9 mm | ● | Requires dot(V_v-V_u, N_u) < -0.0004, dot(V_u-V_v, N_v) < -0.0004, dot(N_u, N_v) < -0.25. |
+| rembg_policy | pre_matted_only / birefnet_mit policy | ● | Prevents TRELLIS.2 from instantiating CC-BY-NC-4.0 briaai/RMBG-2.0. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| TRELLIS.2 dual-contouring inner tail cavities spike deformed edge stretch to 2.921x, or hover wingtips clip hanging ankles (309 tri-pairs). | Pinhole-connected inner shells route geodesic distance down hollow tubes; narrow aerial wing dihedral intersects dangling feet. | Enable signed back-to-back normal solid-wall DC pairing + 5-station parent-chained tail splines, and widen aerial wing downstroke dihedral under glb_clip_scanner.py verification. | dc_wall_pair_radius |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | tail-edge-stretch-and-wing-clip | Tail stretch 2.921x -> 1.021-1.035x; S90_WB03_gargoyle_hover_v4 wing-to-ankle tris 309 -> 0 across 593 frames; 13/13 creature clips 5/5 PASS | stretch < 1.1x on tail; 0 wing-ankle clip | ✓ | build_and_verify_gargoyle_v3.py + glb_clip_scanner.py |
+
+- **Best for:** Commercial-clean non-humanoid monster rigging and mocap (production, fit 5)
+- **Verify:** Rig-measured across 13/13 creature clips (4/4 Spider v3 0 tris, 3/3 Jackal v2, 3/3 Wyrm v2 0-3 tris, 3/3 Gargoyle v3/v4 0 wing-ankle tris). [no external verdict — not checked]
+- **Sources:** [ZhengPeng7/BiRefNet (MIT)](https://github.com/ZhengPeng7/BiRefNet) — MIT-licensed RGBA matting replacing CC-BY-NC-4.0 briaai/RMBG-2.0 before TRELLIS.2-4B. ; [The mechanics of slithering locomotion (Hu et al., 2009)](https://www.pnas.org/doi/10.1073/pnas.0812533106) (David L. Hu, Jasmine Nirody, Terri Scott, Michael J. Shelley, 2009) — Anisotropic snakeskin friction coefficients driving SERPENT_PMBANK_v1 lateral slither. ; [Sidewinding with minimal slip: Snake and robot ascent of sandy slopes (Marvi et al., 2014)](https://www.science.org/doi/10.1126/science.1254298) (Hamidreza Marvi et al., 2014) — Horizontal-vertical traveling-wave phase offset driving SERPENT_PMBANK_v1 sidewinding.
 
 ### TRELLIS.2-4B mesh → Blender rig → 8-dir sprite render pipeline · `recommended` · ▣ measured
 **Generating a character mesh with TRELLIS.2-4B (MIT) then rigging it in Blender with weapon_grip chain is the studio-proven path that keeps the weapon rigid and the face intact across all N render angles.**
@@ -641,6 +753,37 @@ STUDY-037 Scholar deepen.
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
 - **Sources:** [Neural Blend Shapes](https://arxiv.org/abs/2105.02451) — Skeletal articulations with neural blend shapes.
+
+### SkinTokens (TokenRig) Primary-Source License Audit — Embedded GPL-3.0 Michelangelo Code (os_subprocess_only) · `situational` · ▸ reproduced
+**Despite top-level MIT markings, VAST-AI-Research/SkinTokens embeds 44.1% verbatim GPL-3.0 NeuralCarver/Michelangelo source lines in sal_perceiver.py and Michelangelo encoder tensors inside grpo_1400.ckpt, requiring strict os_subprocess_only isolation and prohibiting .ckpt redistribution inside MIT packages.**
+Primary-source audit (rep-76c3be, 2026-12-23) corrects Wave 4's MIT assumption on unirig-skintokens-successor: while VAST-AI-Research/SkinTokens lists MIT at the repository root (with Apache-2.0 Qwen3-0.6B backbone), michelangelo/models/tsal/sal_perceiver.py matches 44.1% verbatim lines of GPL-3.0 NeuralCarver/Michelangelo, the 1.13 GB grpo_1400.ckpt physically embeds Michelangelo shape-encoder attention projection tensors, and the Hugging Face card discloses ArticulationXL 2.0 (70%, CC-BY-4.0) + VRoid Hub (20%) + ModelsResource (10%) training data. Enforce os_subprocess_only isolation via pipeline_stack_audit.py alongside UniRig and Blender; never import SkinTokens in-process or bundle .ckpt weights into MIT facet or armature distributions.
+- **For the pipeline:** Treat SkinTokens strictly as an optional out-of-process OS subprocess tool (never in-process Python import, never vendored weights) and verify compliance mechanically with pipeline_stack_audit.py.
+- **Engine:** python · **Applies to:** animation · **Base:** Qwen3-0.6B · **Kind:** eval
+- **Seed:** n/a · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 8-16
+- **Variance:** Static primary-source repository & checkpoint card provenance audit (2026-12-23).
+- **Validated under:** Direct source inspection of VAST-AI-Research/SkinTokens and VAST-AI/SkinTokens checkpoint card (studio-ops receipt rep-76c3be, 2026-12-23).
+- **Base model (model-knowledge):** `VAST-AI/SkinTokens`
+- **Builds on (stage ?):** SkinTokens: unified autoregressive successor to UniRig (arXiv:2602.04805, 2026, MIT)
+- **Output license:** commercial **conditional** (license: MIT top-level wrapper / GPL-3.0 embedded NeuralCarver/Michelangelo (sal_perceiver.py 44.1%) + ArtXL2/VRoid/ModelsResource weights) — OS_SUBPROCESS_ONLY: never import in-process into MIT facet/armature and never redistribute grpo_1400.ckpt; verify dataset provenance before commercial reliance.
+- **License correction (verifier):** Corrects Wave 4 unirig-skintokens-successor MIT claim: sal_perceiver.py contains 44.1% verbatim GPL-3.0 Michelangelo code and grpo_1400.ckpt embeds Michelangelo encoder weights + VRoid Hub/ModelsResource splits.
+- **Fit:** rig 3/5 · studio 2/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| isolation_policy | os_subprocess_only boundary | ● | Zero in-process imports and zero .ckpt bundling inside MIT packages. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| GPL-3.0 copyleft contamination risk if SkinTokens is imported in-process inside MIT facet or armature. | Top-level MIT LICENSE file masks 44.1% verbatim GPL-3.0 NeuralCarver/Michelangelo code in michelangelo/models/tsal/sal_perceiver.py. | Keep SkinTokens strictly os_subprocess_only and enforce via pipeline_stack_audit.py; prefer deterministic geodesic riggers or clean MIT subprocess boundaries. | isolation_policy |
+
+- **Best for:** Auto-rigger GPL/dataset license containment (compliance-gate, fit 5)
+- **Verify:** Primary-source confirmed via VAST-AI-Research/SkinTokens GitHub tree and VAST-AI/SkinTokens Hugging Face card (2026-12-23, rep-76c3be). [no external verdict — not checked]
+- **Sources:** [VAST-AI-Research/SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) — Repository containing michelangelo/models/tsal/sal_perceiver.py with 44.1% verbatim GPL-3.0 NeuralCarver/Michelangelo lines. ; [VAST-AI/SkinTokens Hugging Face Model Card](https://huggingface.co/VAST-AI/SkinTokens) — Discloses grpo_1400.ckpt (1.13 GB) and ArticulationXL 2.0 (70%) / VRoid Hub (20%) / ModelsResource (10%) training split.
 
 ### Spiritus — mesh-skeleton binding + MDM · `situational` · paper
 **End-to-end 2D character tool: text to layered character, mesh-skeleton binding, BVH mapping, MDM for reusable 2D animation.**

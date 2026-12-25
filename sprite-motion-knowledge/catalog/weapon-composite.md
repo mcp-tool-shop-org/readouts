@@ -1,5 +1,5 @@
 # Rigid-weapon compositing
-_The §D Lane B: segment the mesh rigid weapon per view, align it to the painterly view, composite + harmonize (ControlNet-depth / inpaint / tile) — keep the weapon RIGID through the repaint._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_The §D Lane B: segment the mesh rigid weapon per view, align it to the painterly view, composite + harmonize (ControlNet-depth / inpaint / tile) — keep the weapon RIGID through the repaint._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 8 recipes · 8 recommended · 0 measured-on-rig.
 

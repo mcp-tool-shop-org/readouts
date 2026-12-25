@@ -1,6 +1,6 @@
 # readouts — xrpl-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 12 waves · generated 2026-10-22.
+> The research log: how this KB was built, wave by wave. 12 waves · generated 2026-12-18.
 
 ## Wave 1 — Foundation — the XRPL ecosystem, with current mainnet/amendment status (2026-06-14)
 

@@ -1,10 +1,11 @@
 # Motion verification & QA
-_The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
-23 recipes · 8 recommended · 1 measured-on-rig.
+24 recipes · 9 recommended · 2 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
+| 1 | All-Parts Deformed-Triangle Moller-Trumbore GLB Clip Scanner + Mandatory 4-Angle Proof Gate | python | animation | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | Anchor the cross-family vision jury with a bug-free reference image (kill false positives on dark/ornate characters) | n/a | all-motion | ▣ measured | ✅ yes | 5 | 5 | · |
 | 2 | Frame-to-frame face identity / no-mutation detector | python | verify | ▸ reproduced | ⚠ cond | 4 | 4 | ✓ |
 | 2 | Frame-to-frame temporal LPIPS / SSIM consistency | python | verify | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
@@ -30,6 +31,42 @@ _The local verifier gate for motion: root/anchor stability, foot-contact (no sli
 | 15 | Cross-family vision-LLM QA jury (reasoning-stripped, refute-by-default) | custom | verify | · community | ✅ yes | 5 | 5 | · |
 
 ## Detail
+
+### All-Parts Deformed-Triangle Moller-Trumbore GLB Clip Scanner + Mandatory 4-Angle Proof Gate · `recommended` · ▣ measured
+**Scanning reloaded GLB linear-blend-skinned triangles with exact Moller-Trumbore intersection across all non-adjacent body and garment pairs plus 4-angle FRONT/BACK/LEFT/RIGHT proof sheets catches 68-309 intersecting triangle pairs missed by bone-capsule proxies and single-camera reviews.**
+tools/armature_core/glb_clip_scanner.py (631 lines; ClipIntersectionReport, classify_joint_to_part, are_parts_anatomically_adjacent, _moller_trumbore_segments_vs_tris, exact_triangle_pairs_intersect) evaluates the actual deformed mesh after GLB reload across legs<->coat, arms/hands<->coat/torso, limbs<->limbs, wings<->legs/tail, serpent coils, and non-foot floor clearance. Auditing 36 clips across 17 GLBs caught 7 previously passed clips plus 2 polish controls (68-309 tri-pairs) while confirming 0-9 internal seam tris on Sprint 89 Spider v3 (4/4), Sprint 90 Wyrm v2 (3/3), and S91_R01_warden_jog_v11. Highlighting offending triangles in neon magenta/cyan across full-body FRONT, BACK, LEFT, and RIGHT views permanently replaces upper-body crops and single-angle previews.
+- **For the pipeline:** Enforce reloaded-GLB All-Parts Moller-Trumbore scanning (0 external poke-through) and full-body 4-angle proof sheets as a mandatory pre-review gate on every animated GLB before Director Review Desk handoff.
+- **Engine:** python · **Applies to:** animation · **Base:** n/a · **Kind:** eval
+- **Seed:** deterministic · **Runs:** 36 · **Tuning budget:** $0.00 cloud spend; CPU scan on workstation · **VRAM:** 0
+- **Variance:** Deterministic exact triangle test on reloaded GLB frames; 0 variance across identical inputs.
+- **Validated under:** Windows 11 RTX 5090 workstation, armature feat/collision-aware-glb (c1abd15), 30/30 pytest passing, 36 clips across 17 GLBs, Director Review Desk ledger 96 reviews (2026-12-25T00:23:16Z).
+- **Output license:** commercial **yes** (license: MIT) — First-party MIT Python module in mcp-tool-shop-org/armature using exact Moller-Trumbore ray/segment-triangle geometry.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| camera_angles | FRONT,BACK,LEFT,RIGHT 4 full-body views | ● | Never crop to upper body; back/side views expose thigh-through-coat and wing-through-ankle clipping. |
+| external_poke_through_max | 0 tri-pairs | ● | Zero external poke-through allowed; tiny internal socket/seam contacts (0-5 tris) inspected visually across all 4 angles. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Previously PASS-rated clips show thighs poking through rear coat panels or wings slicing ankles on rotation. | Bone-capsule proxy checks and front/upper-body cropped previews miss deformed cloth/wing triangle interpenetration. | Run glb_clip_scanner.py on the reloaded GLB and inspect neon-highlighted 4-angle full-body sheets before review. | camera_angles |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | reloaded-glb-non-adjacent-tri-pairs | 9/9 flagged clips repaired from 68-309 tri-pairs to 0 external poke-through (S91_C01_v12: 3 seam tris; C02-C04_v12, WB03_v4, S88_W05/W06/R02/R03_v6: 0) and awarded 9/9 5/5 PASS | 0 external poke-through + 4-angle visual clean | ✓ | tools/armature_core/glb_clip_scanner.py + Director MP4 Review Desk |
+
+- **Best for:** GLB self-intersection and garment clipping verification (release-gate, fit 5)
+- **Verify:** Rig-measured across 36 clips / 17 GLBs and verified by 9/9 5/5 PASS Director sign-off after repairing every flagged clip. [no external verdict — not checked]
+- **Sources:** [Fast, Minimum Storage Ray-Triangle Intersection (Moller & Trumbore, 1997)](https://doi.org/10.1080/10867651.1997.10487468) (Tomas Moller, Ben Trumbore, 1997) — Exact minimum-storage ray/segment-triangle intersection algorithm powering glb_clip_scanner.py. ; [Khronos glTF 2.0 Specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) — Linear-blend skinning and animation serialization round-trip semantics audited on reloaded GLBs. ; [mcp-tool-shop-org/armature](https://github.com/mcp-tool-shop-org/armature) — Houses tools/armature_core/glb_clip_scanner.py (commit c1abd15, 30/30 pytest).
 
 ### Anchor the cross-family vision jury with a bug-free reference image (kill false positives on dark/ornate characters) · `recommended` · ▣ measured
 **A refute-by-default cross-family vision jury with a defect taxonomy but NO bug-free reference image hallucinates defects ('melted', 'collapsed', 'detached', 'shards') on dark plate-armor + tattered-cloth + spiky-silhouette characters — failing even a CLEAN bind pose. The fix (grounded, not optional) is to give each check an explicit bug-free REFERENCE render so the jury compares against known-clean instead of free-associating.**
@@ -251,7 +288,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [GlitchBench](https://arxiv.org/abs/2312.05291) — LMM game-glitch detection; jury/defect taxonomy.
 
 ### LLVM phi / SSA — cross-frame identity analog · `situational` · docs
