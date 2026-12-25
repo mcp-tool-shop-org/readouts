@@ -1,6 +1,6 @@
 # readouts — tensor-engine-knowledge · verification receipt
 
-> **134/193 engines verified · 502 sources (388 resolve) · 21 waves · generated 2026-10-20.**  
+> **134/193 engines verified · 502 sources (388 resolve) · 21 waves · generated 2026-12-18.**  
 > Verdicts: 26 confirmed clean · 107 confirmed-with-fixes · 59 unverified.
 
 ## Verification method, by wave

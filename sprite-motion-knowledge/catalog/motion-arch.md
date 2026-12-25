@@ -1,5 +1,5 @@
 # Motion architecture & contracts
-_The rig-truth-first doctrine: motion truth -> AI polish -> sprite-sheet export; per-character animation contracts/manifests (views, frame counts, loop flags, anchors, layers); the 3-lane production model; one shared motion cage rendered per-direction, NOT 80 independent images._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_The rig-truth-first doctrine: motion truth -> AI polish -> sprite-sheet export; per-character animation contracts/manifests (views, frame counts, loop flags, anchors, layers); the 3-lane production model; one shared motion cage rendered per-direction, NOT 80 independent images._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 9 recipes · 9 recommended · 0 measured-on-rig.
 

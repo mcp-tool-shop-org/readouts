@@ -1,5 +1,5 @@
 # Structure-preserving repaint (ControlNet)
-_Repaint a 3D mesh/proxy render to the painterly house style while HOLDING structure: ControlNet depth/lineart/canny/tile/softedge stacks on Qwen-Image-Edit-2511; denoise + control-strength schedules. The mesh-render -> painterly-skin core that closes the §D style gap._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Repaint a 3D mesh/proxy render to the painterly house style while HOLDING structure: ControlNet depth/lineart/canny/tile/softedge stacks on Qwen-Image-Edit-2511; denoise + control-strength schedules. The mesh-render -> painterly-skin core that closes the §D style gap._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 14 recipes · 5 recommended · 0 measured-on-rig.
 

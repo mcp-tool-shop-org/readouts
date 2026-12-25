@@ -2,7 +2,7 @@
 
 > Verified knowledge base of the ENGINES that run & train AI models locally on the RTX 5090 (Blackwell / sm_120 / Windows) rig.
 >
-> **193 engines · 134 verified · 502 sources · 21 waves · generated 2026-10-20.**  
+> **193 engines · 134 verified · 502 sources · 21 waves · generated 2026-12-18.**  
 > Decisive axis: native-Windows Blackwell survivability + commercial license (a LoRA/app inherits its engine's license).
 
 ## Domains

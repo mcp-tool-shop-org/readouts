@@ -1,5 +1,5 @@
 # What a vision model can read off a spectrogram
-_auto-created from wave lane_ · wave 15 · 2026-10-20 · [‹ catalog index](README.md)
+_auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
 10 findings · 10 verified (abstract-supported accept).
 

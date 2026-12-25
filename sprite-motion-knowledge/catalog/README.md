@@ -1,6 +1,6 @@
 # Catalog — sprite-motion recipes (architecture · rigging · AI-motion · inbetween · cloud · combat · verify)
 
-Generated from `recipes.db` · wave 8 · 2026-09-07. NEVER hand-edited — regenerated from the DB.
+Generated from `recipes.db` · wave 9 · 2026-12-25. NEVER hand-edited — regenerated from the DB.
 
 The portable **animate-the-sprite** craft for this rig (RTX 5090 · Blackwell · 32 GB · Win 11 / WSL2) — the motion layer atop [sprites-knowledge](../../sprites-knowledge/catalog/README.md) (static 2.5D sprite generation). The spine is **motion truth (rig/mesh/proxy) -> AI polish -> sprite-sheet export -> verify**. Sibling KBs own the layers this one points at: [model-knowledge](../../model-knowledge/catalog/README.md) (the *weights*) · [tensor-engine-knowledge](../../tensor-engine-knowledge/catalog/README.md) (the *software* + rig-measured receipts) · [blender-knowledge](../../blender-knowledge/catalog/README.md) (Blender 4.x recipes) — linked via `engine_recipe_ref` / `base_model_slug`, never restated.
 
@@ -10,11 +10,15 @@ Recipes whose `evidence_strength` is ▣ **measured-on-rig** — validated on th
 
 | Lane | Recipe | Engine | Applies | Comm | Validated under | ✓ |
 |---|---|---|---|---|---|---|
+| Rigging & skeletons | 24-Bone Radial Verlet Coat Drape + Buckle/Crease Weight Purification (VRMC_springBone) | python | animation | ✅ yes | armature feat/collision-aware-glb (c1abd15), Warden GLBs across S91_C01-C04_v12 and S88_W05/W06/R02/R03_v6. | · |
+| Rigging & skeletons | Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning | python | animation | ✅ yes | armature feat/collision-aware-glb (c1abd15), 30/30 pytest passing, Sprint 91 humanoid canon (7/7 5/5 PASS). | · |
 | Rigging & skeletons | High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts) | blender | rigging | ✅ yes | RTX 5090 / Blender 5.0.1; blackguard.glb 817k verts/992k tris -> 150k-tri collapse -> cleanup -> 148k verts/149k tris (97,341 removed); UniRig WSL2 re-rig (28-bone skeleton + learned skin). | · |
 | Rigging & skeletons | Pose rigid plate armor on a learned auto-rig: ROM cap + DQS bake + skin rigidify | blender | rigging | ✅ yes | RTX 5090 / Blender 5.0.1; blackguard hifi rig (28 bones); elbow cap 70deg, DQS preserve_volume, rigidify 0.75 on limb-armor verts; cross-family jury front 0/3 -> 2/3. | · |
 | Rigging & skeletons | Rigid weapon on a hand→weapon_grip→weapon_tip bone chain | blender | rigging | ✅ yes |  | ✓ |
+| Rigging & skeletons | Signed Back-to-Back Normal Solid-Wall DC Pairing + Multi-Morphology .pmbank Creature Pipeline | python | animation | ✅ yes | Windows 11 RTX 5090 (Watchdog armed, 1 GPU job at a time), facet FACET-DOGFOOD-01..07 + armature multimorph_mocap + S90_WB03_gargoyle_hover_v4 cleanup (2026-12-23..25). | · |
 | Rigging & skeletons | TRELLIS.2-4B mesh → Blender rig → 8-dir sprite render pipeline | blender | rigging | ✅ yes |  | · |
 | Rigging & skeletons | UniRig auto-rig (skeleton + learned skin) on RTX 5090 sm_120 via WSL2 — MEASURED | huggingface | rigging | ✅ yes |  | · |
+| Motion verification & QA | All-Parts Deformed-Triangle Moller-Trumbore GLB Clip Scanner + Mandatory 4-Angle Proof Gate | python | animation | ✅ yes | Windows 11 RTX 5090 workstation, armature feat/collision-aware-glb (c1abd15), 30/30 pytest passing, 36 clips across 17 GLBs, Director Review Desk ledger 96 reviews (2026-12-25T00:23:16Z). | · |
 | Motion verification & QA | Anchor the cross-family vision jury with a bug-free reference image (kill false positives on dark/ornate characters) | n/a | all-motion | ✅ yes | ollama-cloud jury (minimax-m3 / kimi-k2.6 / gemini-3-flash canary), refute-by-default 2-of-3; blackguard clean hifi rig fails rest+guard on hallucinated defects contradicted by full-res inspection. | · |
 
 ## Recommended shortlist
@@ -32,9 +36,12 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Motion architecture & contracts | 6 | [8-direction consistency strategy (5 unique + 3 mirrored)](motion-arch.md) | n/a | all-motion | · community | ✅ yes | ✓ |
 | Motion architecture & contracts | 6 | [JRPG frame budget table (idle/walk/attack/hurt/death)](motion-arch.md) | n/a | all-motion | · community | ✅ yes | ✓ |
 | Motion architecture & contracts | 6 | [Layer separation strategy (body / weapon / shadow / fx)](motion-arch.md) | n/a | all-motion | · community | ✅ yes | ✓ |
+| Rigging & skeletons | 1 | [24-Bone Radial Verlet Coat Drape + Buckle/Crease Weight Purification (VRMC_springBone)](rigging.md) | python | animation | ▣ measured | ✅ yes |  |
+| Rigging & skeletons | 1 | [Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning](rigging.md) | python | animation | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 1 | [High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts)](rigging.md) | blender | rigging | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 1 | [Pose rigid plate armor on a learned auto-rig: ROM cap + DQS bake + skin rigidify](rigging.md) | blender | rigging | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 1 | [Rigid weapon on a hand→weapon_grip→weapon_tip bone chain](rigging.md) | blender | rigging | ▣ measured | ✅ yes | ✓ |
+| Rigging & skeletons | 1 | [Signed Back-to-Back Normal Solid-Wall DC Pairing + Multi-Morphology .pmbank Creature Pipeline](rigging.md) | python | animation | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 1 | [TRELLIS.2-4B mesh → Blender rig → 8-dir sprite render pipeline](rigging.md) | blender | rigging | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 1 | [UniRig auto-rig (skeleton + learned skin) on RTX 5090 sm_120 via WSL2 — MEASURED](rigging.md) | huggingface | rigging | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 2 | [Auto-rigger license landscape: UniRig MIT vs Rigify GPL vs AccuRIG EULA vs Auto-Rig Pro paid vs Mixamo NC-redistribute](rigging.md) | n/a | rigging | ▸ reproduced | ✅ yes | ✓ |
@@ -81,6 +88,7 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Combat animation craft | 2 | [Readable silhouette: every key pose reads at thumbnail size in all 8 directions](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
 | Combat animation craft | 2 | [Slow-in / slow-out (ease in/out): spacing that makes attacks feel weighted, not mechanical](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
 | Combat animation craft | 2 | [Smear / multi-position blur frame: one frame captures the full arc of a fast swing](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
+| Motion verification & QA | 1 | [All-Parts Deformed-Triangle Moller-Trumbore GLB Clip Scanner + Mandatory 4-Angle Proof Gate](motion-verify.md) | python | animation | ▣ measured | ✅ yes |  |
 | Motion verification & QA | 1 | [Anchor the cross-family vision jury with a bug-free reference image (kill false positives on dark/ornate characters)](motion-verify.md) | n/a | all-motion | ▣ measured | ✅ yes |  |
 | Motion verification & QA | 2 | [Frame-to-frame face identity / no-mutation detector](motion-verify.md) | python | verify | ▸ reproduced | ⚠ cond | ✓ |
 | Motion verification & QA | 2 | [Frame-to-frame temporal LPIPS / SSIM consistency](motion-verify.md) | python | verify | ▸ reproduced | ✅ yes | ✓ |
@@ -154,12 +162,12 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 ## Lanes
 
 - [Motion architecture & contracts](motion-arch.md) — The rig-truth-first doctrine: motion truth -> AI polish -> sprite-sheet export; per-character animation contracts/manifests (views, frame counts, loop flags, anchors, layers); the 3-lane production model; one shared motion cage rendered per-direction, NOT 80 independent images. (9 recipes)
-- [Rigging & skeletons](rigging.md) — Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo). (43 recipes)
+- [Rigging & skeletons](rigging.md) — Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo). (47 recipes)
 - [AI motion models](ai-motion.md) — Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited). (20 recipes)
 - [Inbetweening & interpolation](inbetween.md) — Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs. (14 recipes)
 - [Cloud GPU workers](cloud-workers.md) — Run bigger-than-VRAM animation/edit models as a pipeline worker, not a website: RunPod / Modal / fal.ai / Replicate / HF Inference Endpoints; ComfyUI-as-serverless, cold starts, model caching, cost. Source-of-truth stays in the repo. (7 recipes)
 - [Combat animation craft](combat-craft.md) — The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable. (19 recipes)
-- [Motion verification & QA](motion-verify.md) — The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics. (23 recipes)
+- [Motion verification & QA](motion-verify.md) — The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics. (24 recipes)
 - [Commercial mocap & animation libraries](mocap-libraries.md) — Ready-made mocap/animation packs licensed for commercial games: Mixamo, Reallusion ActorCore, Rokoko, marketplace/asset-store packs — coverage, license terms for shipping, FBX/BVH formats, humanoid-skeleton fit. (9 recipes)
 - [Open mocap datasets & license traps](mocap-datasets.md) — Open/research motion-capture datasets and their licenses: CMU, AMASS, LAFAN1, Motion-X, 100STYLE, HumanML3D — which are commercial-safe vs RESEARCH-ONLY (the NC trap that poisons every downstream model trained on them). (9 recipes)
 - [Text-to-motion & motion synthesis](motion-gen.md) — Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output). (10 recipes)

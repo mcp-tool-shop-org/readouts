@@ -126,3 +126,18 @@ The efficient, well-rounded European-licensed generalist with vision. A 24B dens
 |---|---|---|---|
 | workflow | Prompt-enhancement strategy (no dedicated model needed) |  | There is no separate 'best prompt-enhancer model' to download in mid-2026 - the winning pattern is to use one of your general LLMs (Qwen3.6-27B or Gemma 4 for quality; Qwen3.6-35B-A3B for speed/batch) behind a ComfyUI prompt-enhancer node, with a system prompt tuned to your target sampler (Flux/SDXL/Qwen-Image). This avoids a redundant model on disk and gives better results than purpose-built tiny enhancers. |
 
+## December 2026 refresh
+
+_Status note (2026-12-20):_ Tracks commercially safe open-source local multimodal and world-model releases for RTX 5090 (32 GB) evaluation.
+
+### Meta Muse Glimmer 1.5 (30B) · `tracking`
+- **Dev:** Meta · **License:** Apache-2.0 — commercial: **yes** · **Context:** 1M tokens · **Input:** text, image, video
+- **RTX 5090 / checkpoints:** 19 GB on Ollama (`ollama run muse-glimmer-1.5`); INT4 and NVFP4 checkpoints with DFlash-2 speculative-decoding drafters.
+- **Sources:** [Ollama library](https://ollama.com/library/muse-glimmer-1.5) ; [Hugging Face NVFP4](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4)
+
+### SkyworkAI/Matrix-Game 4.0 · `tracking` (interactive world model)
+- **Dev:** Skywork AI · **License:** Apache-2.0 (note third-party assets carry separate notices) · **Released:** 2026-10-15
+- **Architecture:** Keeps physics, input, and gameplay inside an executable game engine while a causal few-step video model streams `864x480` visuals from low-poly RGB and text prompts.
+- **RTX 5090 / checkpoints:** FP8 linear layers, fused kernels, CUDA graphs, optional SageAttention; three scene checkpoints (`fps-castle`, `fps-egypt`, `driving_game`).
+- **Sources:** [SkyworkAI/Matrix-Game](https://github.com/SkyworkAI/Matrix-Game) ; [arXiv:2610.27999](https://arxiv.org/abs/2610.27999)
+

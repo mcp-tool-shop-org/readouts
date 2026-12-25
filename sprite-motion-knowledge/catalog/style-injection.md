@@ -1,5 +1,5 @@
 # House-style injection
-_Applying the painterly house style during repaint: the studio sfhd_style LoRA, IP-Adapter style-reference, img2img denoise ranges, content/style separation, palette/color-grade matching to the approved look._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Applying the painterly house style during repaint: the studio sfhd_style LoRA, IP-Adapter style-reference, img2img denoise ranges, content/style separation, palette/color-grade matching to the approved look._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 8 recipes · 6 recommended · 0 measured-on-rig.
 

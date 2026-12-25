@@ -1,0 +1,220 @@
+{
+  "wave": 16,
+  "date": "2026-12-15",
+  "title": "Wave 16 — Natural 44.1 kHz English SVS, singable vocal melody grammar, and full-band ear-protection gates",
+  "domain_scope": "Commercial-safe 44.1 kHz English SVS engines and full-chain license traps; zero-shot singing prompt corpora; source-filter vowel-pitch ergonomics, English textsetting, and melodic contour grammar; 16 kHz neural SQA blind spots and deterministic 44.1 kHz ear-protection gates.",
+  "agent_count": 4,
+  "verifier_note": "All 18 findings verified 2026-12-15 via live retrieval oracle (GitHub API/raw source, Hugging Face API/model cards, arXiv API/HTML full text, Zenodo REST API, Crossref REST API, and local SoulX-Singer source code) plus cross-model architectural review with Gemini 4 Carbon in Google AI Studio.",
+  "lanes": [
+    {
+      "laneSlug": "svs-vs-song-generator",
+      "title": "SVS vs lyrics-to-song routes",
+      "findings": [
+        {
+          "n": 1,
+          "authors": "Xie, Lin, Qian, Guo, Jiang, Wang, Cao, Hu, Ma, Li, Chen, Wang, Tao, Fu, Xie, Wang",
+          "year": 2026,
+          "title": "SemBridge: Semantic Token Anchoring for Continuous-Latent Autoregressive Speech Generation (44.1 kHz Apache-2.0 Unified SVS)",
+          "id": "arXiv:2608.07462v3",
+          "url": "https://arxiv.org/abs/2608.07462",
+          "finding": "SemBridge (ASLP-lab, released Oct 2026 under Apache-2.0 code and ungated Apache-2.0 Hugging Face weights ASLP-lab/SemBridge) anchors continuous 64-D 25 Hz acoustic latents (80 ms patches) with discrete GLM-4-Voice semantic tokens only during training; inference drops the external semantic tokenizer and decodes SVS and unified audio natively at 44.1 kHz via pure-PyTorch BigVGAN-Large. In arXiv:2608.07462v3 Table 4 (GMO-SVS English) and Table S8 (SoulX-Singer-Eval English), SemBridge beats SoulX-Singer on SingMOS (4.444 vs 4.303 GMO-SVS; 4.456 vs 4.255 SoulX-Singer-Eval), Sheet (3.994 vs 3.705; 4.088 vs 3.690), and WER (14.77% vs 14.90%; 9.50% vs 12.90%), with looser GMO-SVS English FFE (25.89% vs 16.40%). Accepts the same JSON note schema (text, MIDI pitch, duration in seconds, note_type 2/3 slurs, <SP> rests), supports prompt_task='speech' even when generating SVS, and supports task='unified' for ordered speech and singing in one continuous voice.",
+          "implication": "Primary commercial-safe 44.1 kHz English SVS candidate over 24 kHz SoulX-Singer. Manage looser English FFE (25.89%) without killing naturalness by chunking at <SP> phrase breaks (4-bar chunks with score-bounded max_new_patches/min_new_patches), keeping melodies at or below MIDI 70, running best-of-K seeds ranked by trimmed note-center pitch error, and using task='unified' to eliminate spoken-to-sung timbre seams. Do not reuse bundled examples/audio/ prompts commercially (original corpus terms remain in effect per LICENSE)."
+        },
+        {
+          "n": 2,
+          "authors": "Qian et al. (Soul-AILab); local code audit",
+          "year": 2026,
+          "title": "SoulX-Singer Discrete 20-Cent f0_to_coarse Quantization and 24 kHz Nyquist Ceiling",
+          "id": "arXiv:2602.07803v2",
+          "url": "https://arxiv.org/abs/2602.07803",
+          "finding": "Live inspection of SoulX-Singer (Apache-2.0, trained on >42,000 h, Mandarin/English/Cantonese) in soulxsinger/models/soulxsinger.py:64-108 and soulxsinger_svc.py:37-79 confirms that f0_to_coarse hard-rounds continuous F0 into 361 discrete 20-cent bins via torch.round(f0_coarse).long() before embedding lookup, and its synthesis pipeline outputs 24 kHz audio (12 kHz Nyquist).",
+          "implication": "Even under --control melody with parametric F0 curves, SoulX-Singer snaps slow jazz glides and sustained vowels to a 20-cent grid and truncates 12-18 kHz vocal breath air. Linear float-bin interpolation across adjacent F0 embedding rows removes hard staircase jumps as an A/B control, but interpolated embeddings lie off-manifold and the 24 kHz ceiling remains."
+        },
+        {
+          "n": 3,
+          "authors": "OpenVPI; NVIDIA",
+          "year": 2025,
+          "title": "OpenVPI DiffSinger Vocoder Full-Chain License Boundary: openvpi/vocoders AGPL-3.0 vs MIT BigVGAN-v2 44.1 kHz",
+          "id": "github:openvpi/vocoders",
+          "url": "https://github.com/openvpi/vocoders",
+          "finding": "Live GitHub and Hugging Face inspection confirms openvpi/DiffSinger is Apache-2.0, whereas the companion openvpi/vocoders repository (housing community pc-nsf-hifigan-44.1k-hop512-128bin-2025.02 and nsf-hifigan-44.1k-hop512-128bin-2024.02, 44.1 kHz / 128 mel bins / hop 512 / win 2048) is licensed under AGPL-3.0. NVIDIA nvidia/bigvgan_v2_44khz_128band_512x on Hugging Face is ungated and MIT-licensed with matching 44.1 kHz, 128-band, 512x hop mel dimensions.",
+          "implication": "Quarantine openvpi/vocoders code and community NSF-HiFiGAN weights from commercial or permissive MIT/Apache pipelines. Any 44.1 kHz DiffSinger route must substitute MIT nvidia/bigvgan_v2_44khz_128band_512x (or MIT Vocos) as the neural vocoder."
+        },
+        {
+          "n": 4,
+          "authors": "ASLP-lab",
+          "year": 2026,
+          "title": "YingMusic-Singer-Plus Bundles Stability AI Community License VAE Despite CC-BY-4.0 Top-Level Card",
+          "id": "arXiv:2603.24589v3",
+          "url": "https://arxiv.org/abs/2603.24589",
+          "finding": "Live audit of ASLP-lab/YingMusic-Singer-Plus (arXiv:2603.24589v3) on GitHub and Hugging Face confirms that while the top-level repository LICENSE and HF card declare CC-BY-4.0 (and GiantAILab/YingMusic-Singer declares CC-BY-NC-4.0), the bundled ckpts/stable_audio_2_0_vae_20hz_official.ckpt comes from Stability AI Stable Audio Open 1.0 and is explicitly bound by the Stability AI Community License (LICENSE-STABILITY).",
+          "implication": "Full-chain license checks must inspect bundled codec/VAE checkpoints, not just top-level model cards. Quarantine YingMusic-Singer-Plus from commercial-permissive audio stacks."
+        },
+        {
+          "n": 5,
+          "authors": "Suzukaze Chiaki / chiakic",
+          "year": 2026,
+          "title": "CHiAKi v1.8.1 Multilingual DiffSinger Voicebank Commercial Terms",
+          "id": "hf:chiakic/chiaki-diffsinger",
+          "url": "https://huggingface.co/chiakic/chiaki-diffsinger",
+          "finding": "Live audit of chiakic/chiaki-diffsinger (v1.8.1, released 2026-12-10) and chiaki.ch/en/character/chiaki#chiaki-terms confirms free commercial use of generated songs and guide-vocal conversions with attribution ('Vocal: CHiAKi (DiffSinger)' or 'Guide Vocal: CHiAKi (DiffSinger)'), embedding allowed without modifying .onnx/embeds files, and derivative model training from generated audio permitted only if released for free.",
+          "implication": "Viable commercial-safe fallback for deterministic DiffSinger rendering or guide vocals (when paired with MIT BigVGAN-v2 instead of AGPL openvpi/vocoders), though voiced primarily for J-pop/score-locked styles rather than idiomatic English jazz/soul."
+        }
+      ]
+    },
+    {
+      "laneSlug": "singing-datasets",
+      "title": "Singing-voice datasets, provenance & licences",
+      "findings": [
+        {
+          "n": 6,
+          "authors": "Bittner, Pasalo, Bosch, Meseguer-Brocal, Rubinstein",
+          "year": 2021,
+          "title": "vocadito Solo Monophonic Singing Dataset (CC BY 4.0 Commercial-Safe Prompt Corpus)",
+          "id": "DOI:10.5281/zenodo.5578807",
+          "url": "https://doi.org/10.5281/zenodo.5578807",
+          "finding": "Zenodo REST API confirms record 5578807 (vocadito: A dataset of solo vocals with f0, note, and lyric Annotations) is open access under CC BY 4.0, containing 40 short monophonic solo singing excerpts across 7 languages with musician-labeled F0, notes, and lyrics across varied training levels.",
+          "implication": "Commercial-safe human singing prompt source alongside VocalSet v1.2 (CC BY 4.0, DOI:10.5281/zenodo.1442513). Prefer vocadito non-operatic solo takes and VocalSet straight/breathy takes (banning VocalSet operatic vibrato/arpeggio takes) for warm jazz/soul zero-shot conditioning."
+        },
+        {
+          "n": 7,
+          "authors": "Cuesta et al.; Choi et al.",
+          "year": 2021,
+          "title": "Cantoria Dataset (CC BY-NC 4.0) and Childrens Song Dataset CSD (CC BY-NC-SA 4.0) Non-Commercial Quarantine",
+          "id": "DOI:10.5281/zenodo.5878677",
+          "url": "https://doi.org/10.5281/zenodo.5878677",
+          "finding": "Live Zenodo REST API queries confirm Cantoria Dataset (record 5878677, DOI:10.5281/zenodo.5878677, 11 Iberian polyphony quartet songs) carries license cc-by-nc-4.0, and Childrens Song Dataset (CSD, record 4916302, DOI:10.5281/zenodo.4916302, 50 Korean + 50 English songs) carries license cc-by-nc-sa-4.0.",
+          "implication": "Corrects secondary summaries that misclassified Cantoria as CC BY 4.0. Quarantine both Cantoria and CSD from commercial zero-shot prompt libraries and training pipelines."
+        },
+        {
+          "n": 8,
+          "authors": "Dai et al.",
+          "year": 2023,
+          "title": "SingStyle111 Metadata vs Performer-Consent Quarantine Boundary",
+          "id": "DOI:10.5281/zenodo.10265401",
+          "url": "https://doi.org/10.5281/zenodo.10265401",
+          "finding": "Live Zenodo REST API confirms record 10265401 (SingStyle111 multilingual studio singing dataset) carries metadata license cc-by-4.0, while secondary audits flag potential research-only performer-consent restrictions in the accompanying paper text.",
+          "implication": "Hold SingStyle111 in quarantine until the paper consent section is verified verbatim; keep active commercial zero-shot prompt packs strictly on verified CC BY 4.0 corpora (VocalSet v1.2, vocadito) and studio-clean dry spoken prompts."
+        }
+      ]
+    },
+    {
+      "laneSlug": "vocology-source-filter",
+      "title": "Vocology / source-filter floor",
+      "findings": [
+        {
+          "n": 9,
+          "authors": "Titze, Worley; Titze, Worley, Story",
+          "year": 2011,
+          "title": "Nonlinear Source-Filter Coupling in Belting (F1 > 2F0 Megaphone) vs Operatic Singing (Inverted Megaphone)",
+          "id": "DOI:10.1121/1.3160296",
+          "url": "https://doi.org/10.1121/1.3160296",
+          "finding": "Titze & Worley (JASA 2009, DOI:10.1121/1.3160296) and Titze, Worley & Story (Journal of Singing 67(5):561-572, 2011) demonstrate via MRI-based vocal tract modeling and nonlinear source-filter coupling that theater/soul belting maintains a flared megaphone vocal tract keeping F1 above 2F0 to reinforce both F0 and 2F0 via inertive reactance, whereas classical operatic singing adopts an inverted-megaphone tract lowering F1 below 2F0.",
+          "implication": "Soul chorus climaxes require open-vowel F1 >= 2F0 alignment rather than operatic vibrato prompts or additive 2-3 kHz EQ boosts; penalizing 2F0 > F1 on sustained climax notes steers melodies naturally toward warm chest-mix resonance."
+        },
+        {
+          "n": 10,
+          "authors": "Hillenbrand, Getty, Clark, Wheeler",
+          "year": 1995,
+          "title": "American English Vowel Formant Ceilings Governing High-Note Belt Ergonomics",
+          "id": "DOI:10.1121/1.411872",
+          "url": "https://doi.org/10.1121/1.411872",
+          "finding": "Hillenbrand et al. (JASA 1995, DOI:10.1121/1.411872) establish acoustic formant norms for American English vowels: close vowels (/i/ IY, /u/ UW) exhibit low first formants (~342-378 Hz male, ~437-459 Hz female), whereas open vowels (/ae/ AE, /a/ AA, /o/ AO) carry high F1 (~588-768 Hz male, ~669-936 Hz female).",
+          "implication": "Sustaining close or rhotic vowels (IY, UW, ER) near the top of a singers range (MIDI >= 58 baritone, MIDI >= 65 mezzo) forces 2F0 far above F1 and produces pinched shrillness in neural SVS. Melodic composers must ban sustained IY/UW/ER on upper-range climax notes and anchor climaxes on open/mid-open vowels (AE, AA, AO, AH, AY, AW)."
+        },
+        {
+          "n": 11,
+          "authors": "Watson, Hixon; Thomasson, Sundberg",
+          "year": 1999,
+          "title": "Vital-Capacity Breath Economics (70% to 30% VC) Bounding Sung Phrase Length and Breath Rests",
+          "id": "DOI:10.1016/s0892-1997(99)80008-3",
+          "url": "https://doi.org/10.1016/s0892-1997(99)80008-3",
+          "finding": "Watson & Hixon (JSHR 1985, DOI:10.1044/jshr.2801.104) and Thomasson & Sundberg (Logopedics Phoniatrics Vocology 1997, DOI:10.3109/14015439709075316; Journal of Voice 1999, DOI:10.1016/s0892-1997(99)80008-3) show professional singers maintain consistent phonatory lung-volume envelopes, initiating phrases around ~70% vital capacity and terminating near ~30% VC.",
+          "implication": "Bounds human-natural sung phrases to ~3.0-5.6 s (6-11 syllables) followed by explicit 300-650 ms <SP> breath rests, while song-level vocal duty cycle must stay in 58-74% (never 70-136 s non-vocal deserts as occurred in scrapped Sessions 009/010)."
+        },
+        {
+          "n": 12,
+          "authors": "Fant; Iseli, Shue, Alwan",
+          "year": 2007,
+          "title": "LF Glottal Waveshape Parameter Rd and Formant-Corrected H1*-H2* Spectral Tilt",
+          "id": "DOI:10.1121/1.2697522",
+          "url": "https://doi.org/10.1121/1.2697522",
+          "finding": "Fant (1997, DOI:10.1515/9783110809411.77) parameterizes glottal source spectral tilt via the unified LF waveshape parameter Rd (high Rd = breathy/soft, low Rd = pressed/bright), and Iseli, Shue & Alwan (JASA 2007, DOI:10.1121/1.2697522) prove raw H1-H2 is heavily confounded by vowel formant proximity and must be formant-corrected (H1*-H2*) to measure voice-source breathiness/pressedness across vowels.",
+          "implication": "Acoustic voice-quality diagnostics must measure formant-corrected H1*-H2* (or LTAS band ratios across fixed phonemic pools) rather than uncorrected H1-H2 when grading breathy vs pressed timbre."
+        }
+      ]
+    },
+    {
+      "laneSlug": "musical-vs-speech-prosody",
+      "title": "Musical vs speech prosody",
+      "findings": [
+        {
+          "n": 13,
+          "authors": "Palmer, Kelly; Temperley; Ryan",
+          "year": 2022,
+          "title": "English Stress-to-Meter Alignment, Syllable Weight Duration Floors, and Syncopation Anticipation",
+          "id": "DOI:10.1017/s1360674322000156",
+          "url": "https://doi.org/10.1017/s1360674322000156",
+          "finding": "Palmer & Kelly (J. Memory & Language 1992, DOI:10.1016/0749-596x(92)90027-u), Temperley (Popular Music 1999, DOI:10.1017/S0261143000008710; Annual Review of Linguistics 2022, DOI:10.1146/annurev-linguistics-031220-121126), and Ryan (English Language and Linguistics 2022, DOI:10.1017/s1360674322000156) establish that English vocal music aligns lexically stressed and heavy syllables with strong metrical positions, treats eighth-note anticipations tied across strong beats as salient syncopated alignments, and preserves natural syllable-weight duration ratios.",
+          "implication": "Explains why Celeste sounded markedly better at 0.75x speed: invariant consonant onset clusters starve vowels when note durations drop below ~190 ms. Enforce CMUdict stress-to-beat salience, intra-word stressed/unstressed duration ratio >= 1.35, a >= 105-110 ms vowel-nucleus floor above consonant duration, and a <= 3.3 syl/s local rate cap."
+        },
+        {
+          "n": 14,
+          "authors": "Huron; von Hippel, Huron",
+          "year": 2000,
+          "title": "Melodic Arch Contour, Stepwise Motion Economy, and Tessitura-Driven Post-Skip Reversal",
+          "id": "DOI:10.2307/40285901",
+          "url": "https://doi.org/10.2307/40285901",
+          "finding": "Huron (Computing in Musicology 10:3-23, 1996) documents the dominance of convex/descending melodic arches in Western vocal phrases, and von Hippel & Huron (Music Perception 2000, DOI:10.2307/40285901) show that melodic skips predominantly reverse direction afterward due to tessitura regression toward a comfortable vocal median.",
+          "implication": "Provides exact quantitative targets for a deterministic Viterbi vocal-melody composer: A-A'-B-A'' motif economy, 65-78% stepwise intervals (<= 2 st), mandatory stepwise reversal after leaps >= 4 st, and convex phrase arches peaking near 60% phrase duration."
+        },
+        {
+          "n": 15,
+          "authors": "Saitou, Unoki, Akagi; Hanson",
+          "year": 2009,
+          "title": "Singing F0 Micro-Dynamics (Overshoot, Preparation, Fine Fluctuation) and Obstruent Onset F0 Perturbation",
+          "id": "DOI:10.1016/j.specom.2005.01.010",
+          "url": "https://doi.org/10.1016/j.specom.2005.01.010",
+          "finding": "Saitou, Unoki & Akagi (Speech Communication 2005, DOI:10.1016/j.specom.2005.01.010) model natural sung F0 via note-transition overshoot, preparation, vibrato, and fine fluctuation; Hanson (JASA 2009, DOI:10.1121/1.3021306) quantifies systematic F0 elevation at vowel onset after voiceless obstruents relative to voiced obstruents in English.",
+          "implication": "Human singing is never a flat piecewise-constant MIDI staircase. Pitch-accuracy gates must trim ~70 ms note onsets and ~50 ms releases when measuring RPA, and flag suspiciously rigid (>98.5% RPA or <8 cent sustained std) renders as robotic."
+        }
+      ]
+    },
+    {
+      "laneSlug": "singing-assessment",
+      "title": "Automatic singing assessment & practice feedback",
+      "findings": [
+        {
+          "n": 16,
+          "authors": "Tang et al.; Huang, Cooper, Toda; Tjandra et al.; Yamamoto, Miyazaki, Seki",
+          "year": 2025,
+          "title": "Universal 16 kHz Blind Spot Across Neural SQA Predictors (SingMOS-Pro, SHEET, Audiobox Aesthetics, AESCA)",
+          "id": "arXiv:2510.01812v4",
+          "url": "https://arxiv.org/abs/2510.01812",
+          "finding": "Live audit of four open neural quality assessment toolkits confirms SingMOS-Pro (arXiv:2510.01812v4, South-Twilight/SingMOS MIT, 7,981 clips across 41 models and 12 datasets, wav2vec2_large_ll60k), SHEET (arXiv:2411.03715 / Interspeech 2025, DOI:10.21437/interspeech.2025-1977, unilight/sheet MIT), Meta Audiobox Aesthetics (arXiv:2502.05139v1, CC-BY-4.0), and AESCA (arXiv:2512.05592, Apache-2.0, wrapping Audiobox Aesthetics) all resample inputs to 16 kHz (explicitly stated in SingMOS README and hardcoded sample_rate: int = 16000 in audiobox_aesthetics/infer.py).",
+          "implication": "Every major neural SQA predictor is acoustically deaf above 8 kHz (blind to 8-22.05 kHz sibilance spikes, vocoder hiss, and 24 kHz air truncation). Production ear-protection gates must run a Tier-1 native 44.1 kHz CPU DSP spectral gate (LowMidMudRatio 110-280 Hz, PresenceGlareRatio 1.8-3.5 kHz, VMR_mid 1.5-3.5 kHz, HFAirRatio 10-16 kHz, SibilanceCrest 5.5-10 kHz, VDC and MaxNonVocalGap) before Tier-2 neural SQA (SingMOS-Pro + SHEET + Audiobox Aesthetics + Whisper PER)."
+        },
+        {
+          "n": 17,
+          "authors": "PS-SQA Authors (VoiceMOS 2024 Singing Track 2)",
+          "year": 2025,
+          "title": "Pitch-and-Spectrum-Aware Singing Quality Assessment (PS-SQA) and Anti-RPA-Inversion Gate Design",
+          "id": "arXiv:2411.11123v3",
+          "url": "https://arxiv.org/abs/2411.11123",
+          "finding": "PS-SQA (arXiv:2411.11123v3) secured first place among non-baseline teams on VoiceMOS Challenge 2024 Track 2 (singing MOS) by fusing SSL features with pitch-histogram distributions and non-quantized neural-codec spectral representations plus low-resource bias correction.",
+          "implication": "Confirms that raw pitch lock (RPA@50c = 98.8-100%, which passed our scrapped Sessions 009/010) is an anti-signal when decoupled from spectral naturalness and pitch micro-dynamics. Replace bare RPA with bounded TrimmedRPA@50c (80-97.5%), CenterGPE@100c <= 3.0%, 20-cent comb periodicity check (Comb20cRatio < 1.8), and sustained-note pitch std (12-65 cents)."
+        },
+        {
+          "n": 18,
+          "authors": "Murton, Hillman, Mehta",
+          "year": 2020,
+          "title": "Praat Cepstral Peak Prominence Smoothed (CPPS) Standardized Voice-Quality Floor",
+          "id": "DOI:10.1044/2020_ajslp-20-00001",
+          "url": "https://doi.org/10.1044/2020_ajslp-20-00001",
+          "finding": "Murton, Hillman & Mehta (American Journal of Speech-Language Pathology 2020, DOI:10.1044/2020_ajslp-20-00001) establish standardized Praat and ADSV Cepstral Peak Prominence (CPP/CPPS) thresholds separating normophonic periodic voice from dysphonic/noisy phonation across sustained vowels and connected speech.",
+          "implication": "Adds a deterministic, CPU-fast harmonic-to-noise voice-integrity check in Tier-1 pre-audition gates so collapsed or buzz-corrupted synthetic vocal takes are rejected automatically before human listening."
+        }
+      ]
+    }
+  ]
+}

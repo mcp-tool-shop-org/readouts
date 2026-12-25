@@ -1,5 +1,5 @@
 # Repaint QA gate
-_QA specific to repaint: identity preserved (face-distance), weapon continuity, style-match to the house reference (SigLIP/CLIP), no over-smoothing / detail-loss, palette adherence. Extends motion-verify to the repaint stage._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_QA specific to repaint: identity preserved (face-distance), weapon continuity, style-match to the house reference (SigLIP/CLIP), no over-smoothing / detail-loss, palette adherence. Extends motion-verify to the repaint stage._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 8 recipes · 8 recommended · 0 measured-on-rig.
 

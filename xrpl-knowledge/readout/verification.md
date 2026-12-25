@@ -1,6 +1,6 @@
 # readouts — xrpl-knowledge · verification receipt
 
-> **362/460 capabilities verified · 897 sources (736 resolve) · 12 waves · generated 2026-10-22.**  
+> **362/460 capabilities verified · 897 sources (736 resolve) · 12 waves · generated 2026-12-18.**  
 > Verdicts: 0 confirmed clean · 0 confirmed-with-fixes · 98 unverified.
 
 ## Verification method, by wave

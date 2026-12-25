@@ -1,0 +1,126 @@
+{
+  "wave": 18,
+  "date": "2026-12-17",
+  "title": "Wave 18 — White-Box Flow-Matching SVS/SVC Forensics, Empirical Vocal Shape Atlas, 4-Gate glitch-scan, and ScoreScope (Monograph II)",
+  "domain_scope": "White-box PyTorch manifold & ODE solver hygiene in ASLP-lab/SemBridge and Soul-AILab/SoulX-Singer-SVC; 12-recording clean-room Empirical Vocal Shape Atlas (LOC AFC + VocalSet 1.1); zero-phase dual-path envelope-tilt coupling; 4-gate vocal-critic glitch-scan with plosive-VOT discrimination; 5-lens ScoreScope scientific instrument; Wave-6 stanza-level subglottal pressure model.",
+  "agent_count": 3,
+  "verifier_note": "All 8 findings verified 2026-12-17 against live PyTorch source code (SemBridge savae.py/cfm.py/generator.py, SoulX-Singer soulxsinger_svc.py/flow_matching.py/whisper_encoder.py), SHA-256 upstream license snapshots (E:/AI/licence-snapshots/2026-12-17/), whitebox_v4_1_comparison.json, two 100% blind single-track AI Studio audits, and Director ear verification.",
+  "lanes": [
+    {
+      "laneSlug": "svs-vs-song-generator",
+      "title": "SVS vs lyrics-to-song routes",
+      "findings": [
+        {
+          "n": 1,
+          "authors": "Neon XHigh, Carbon, Gemini 4 Carbon (Dogfood-Lab Vocal Monograph II); ASLP-lab/SemBridge source audit",
+          "year": 2026,
+          "title": "Spherical Mode Projection and 3-Patch Silent KV-Cache Guard Eliminate Pre-Onset Orphan Chirps in SemBridge",
+          "id": "rnd:2026-12-17-whitebox-svs-spherical-mode-kv-guard",
+          "url": "https://github.com/ASLP-lab/SemBridge",
+          "finding": "White-box forensics of SemBridge SemanticAcousticVAE (D=64 Power Spherical shell R=sqrt(64)=8, 80 ms patches, context_patches=2) revealed two causes of pre-onset 'uh-'/'ee-' chirps across 11/16 phrases: (a) stochastic rsample() injects tangential chordal variance 2D(D-1)/(D-1+kappa_p) on prompt latents while a mid-hum prompt tail leaks voiced KV states into Patch 0, and (b) unscreened VocalSet breath slices contained 100% voiced F0 at 332-396 Hz clamped to -29.5 dB across 15 lines. Projecting onto the deterministic spherical mode sqrt(64)*m/||m||_2, appending M_tail=3 > C_ctx=2 patches (240 ms) of -85 dBFS TPDF-dithered silence, and placing 0.0%-FCPE-voiced aspirate breaths at -43.5 dB strictly before the 4 Phrase-3 climaxes eliminated 100% of orphan chirps (11 -> 0).",
+          "implication": "Enforce Law I in all continuous-latent SVS pipelines: deterministic manifold mode projection on reference prompts, >= (C_ctx + 1) patches of <= -80 dBFS dithered tail silence, and mandatory 0.0% FCPE voicing verification on any breath template."
+        },
+        {
+          "n": 2,
+          "authors": "Neon XHigh, Carbon, Gemini 4 Carbon (Dogfood-Lab Vocal Monograph II)",
+          "year": 2026,
+          "title": "Tikhonov-Damped CFG-Zero* under FP32 Explicit Midpoint (RK2) and Pre-Append EOS Gating Eliminate Mid-Note SVS Hiccups",
+          "id": "rnd:2026-12-17-whitebox-svs-rk2-tikhonov-cfg-zero",
+          "url": "https://aistudio.google.com/prompts/1DzQP84xoPgmvSzvitsTibV4ou81PMKIR",
+          "finding": "In SemBridge UnifiedCFM, 10-step bfloat16 Euler (h=0.1) suffers mantissa-truncation parity (eps_BF16 = 2^-7 ~= 7.81e-3 ~= h^2 = 1e-2) while unregularized CFG-Zero* projection <v_c, v_0>/||v_0||^2 exhibits unbounded local Lipschitz gain when ||v_0|| -> 0, and post-append stop_head>0.5 under 1.62x max_new_patches generates post-cadence phantom choral re-swells (1:47 'come', 2:30 'sun'). Upgrading to 14-step FP32 Explicit Midpoint (RK2) with Tikhonov-regularized CFG-Zero* (lambda = 0.1*D = 6.4, clamped [0.65, 1.20]), pre-append stop_head exit, 1.20x patch cap, decay-valley truncation, and 2.4:1 optical leveling reduced glitch FAILs from 14 to 0 (PASS 95.5/100, 98.2% pitch match, 10.3c MAE, Blind 8.5/10 Naturalness & 9.5/10 Intonation, #1 Director verdict).",
+          "implication": "Enforce Laws II & V: ban bfloat16 1st-order Euler in vocal flow matching in favor of FP32 RK2 + ridge-damped CFG-Zero* (lambda=0.1*D), gate stop_head > 0.5 prior to patch append, and cap max_new_patches <= 1.20x nominal score duration."
+        }
+      ]
+    },
+    {
+      "laneSlug": "lyric-to-note-alignment",
+      "title": "Lyric-to-note & phoneme-to-frame alignment",
+      "findings": [
+        {
+          "n": 3,
+          "authors": "Neon XHigh, Carbon (Dogfood-Lab Vocal Monograph II)",
+          "year": 2026,
+          "title": "Whole-Word GTSinger note_type=3 Slur Binding Eliminates Hyphenated BPE Sub-Word G2P Corruption",
+          "id": "rnd:2026-12-17-whole-word-slur-g2p-alignment",
+          "url": "https://github.com/dogfood-lab/dogfood-vocals",
+          "finding": "Splitting multi-syllable or melismatic English lyrics into hyphenated sub-word tokens (e.g. 'How pre-cious') caused SemBridge's BPE text tokenizer to mis-phonemize 'pre' + 'cious' as 'preach-ees' at 1:06 (caught blind by AI Studio). Binding intact orthographic words across multi-note slurs via GTSinger continuation tokens ('precious' note_type=2 + 'precious' note_type=3) with pre-beat consonant P-center synchronization achieved 0.0% Whisper large-v3 WER across 20/20 random seeds on Verse 2 Phrase 3 and 0.0% WER across all 16 phrases of the 4-verse master.",
+          "implication": "Enforce Law VI in all score-to-SVS compilers: never split orthographic English words into hyphenated pseudo-syllables when GTSinger note_type=3 whole-word slur continuation tokens are supported."
+        }
+      ]
+    },
+    {
+      "laneSlug": "singing-voice-conversion",
+      "title": "Singing voice conversion (SVC)",
+      "findings": [
+        {
+          "n": 4,
+          "authors": "Neon XHigh, Carbon, Gemini 4 Carbon; Soul-AILab/SoulX-Singer source audit",
+          "year": 2026,
+          "title": "Cosine-Schedule RK2 Alignment and Continuous Norm-Preserving 361-Bin Pitch Interpolation in SoulX-Singer-SVC",
+          "id": "rnd:2026-12-17-soulx-svc-cosine-rk2-continuous-f0",
+          "url": "https://github.com/Soul-AILab/SoulX-Singer",
+          "finding": "Source inspection of SoulX-Singer-SVC uncovered three glitch generators: (1) flow_matching.py trained with time_scheduler='cos' (t = 1 - cos(pi*u/2)) but ran uniform linear Euler at inference, starving t->0 by 19.5x; (2) soulxsinger_svc.py quantized F0 into integer 20-cent bins 0..360, snapping micro-dips to bin 0 (e_SIL); and (3) >30s hard-concatenated chunks introduced 18,356 sample jumps + 100 Hz vs 50 Hz F0 grid mismatch (10.7% pitch match). Aligning 50 Hz F0 interpolation, <=80 ms PCHIP gap bridging, norm-preserving 512-D chord interpolation e_NP(beta), 24-step FP32 cosine RK2, and <12 s per-phrase conversion raised pitch match from 10.7% to 93.8% (8.9c MAE) and eliminated 100% of splice clicks (0 lpc_click).",
+          "implication": "Enforce Law III on discrete-codebook SVC models: match the exact training ODE time warp in FP32 RK2, bridge <=80 ms voiced F0 dips with PCHIP, interpolate pitch embeddings with norm preservation, and convert per musical phrase (<12 s)."
+        },
+        {
+          "n": 5,
+          "authors": "Neon XHigh, Carbon, Gemini 4 Carbon (Dogfood-Lab Vocal Monograph II)",
+          "year": 2026,
+          "title": "Speech-ASR WhisperEncoder Sustain Collapse on Multi-Second Sung Vowels and Single-Stage 44.1 kHz Superiority",
+          "id": "rnd:2026-12-17-whisper-encoder-sustain-collapse",
+          "url": "https://aistudio.google.com/prompts/1G6T0UxnpXAbvsm21tUZkcLAh1YwlrGBy",
+          "finding": "Even after ODE and pitch-manifold repair, SoulX-Singer-SVC carved 20-40 ms, 8-10 dB V-notches inside 3-4 s held hymn vowels ('me', '-lieved', 'sound') where the SemBridge guide was flat. Root cause: frozen speech-ASR WhisperEncoder (50 Hz), trained on 80-250 ms conversational speech vowels, exhibits ~0.8 s quasi-periodic feature flicker on multi-second sustains. Steady-vowel-gated 7-tap raised-cosine Whisper smoothing + guide-anchored floor restoration + VocalSet female2 row_straight reference cut FAILs 66% (29 -> 10, MixPQ 8.064, Blind 8.5/10), yet the Director confirmed single-stage 44.1 kHz SemBridge (#1, 0 FAILs) remains audibly cleaner than 2-stage 24 kHz Whisper-SVC (#2, 10 FAILs).",
+          "implication": "Enforce Law IV: apply steady-vowel-gated low-pass smoothing whenever a speech-pretrained ASR encoder conditions singing, and prefer native single-stage 44.1 kHz SVS (SemBridge White-Box v4.1) over 24 kHz speech-ASR SVC for exposed solo vocals."
+        }
+      ]
+    },
+    {
+      "laneSlug": "vocology-source-filter",
+      "title": "Vocology & source-filter acoustics",
+      "findings": [
+        {
+          "n": 6,
+          "authors": "Neon XHigh, Carbon, Gemini 4 Carbon; Library of Congress AFC & VocalSet 1.1 Empirical Atlas",
+          "year": 2026,
+          "title": "12-Recording Empirical Human Vocal Shape Atlas and Zero-Phase Dual-Path Envelope-Tilt Coupling",
+          "id": "rnd:2026-12-17-empirical-vocal-shape-atlas-zero-phase-tilt",
+          "url": "https://zenodo.org/records/1442513",
+          "finding": "Across 12 clean-room recordings (44.1 kHz CC BY 4.0 VocalSet 1.1 dry condensers + Public Domain Library of Congress AFC unaccompanied soloists incl. Seymour Mayo 1946 ihas.200049060), subglottal pressure couples vocal intensity (RMS dB) to spectral tilt alpha within r in [+0.45, +0.72], whereas raw SVS decoders emit static high-mid glare (r ~= 0). Furthermore, implementing dynamic dual-path tilt via causal IIR sosfilt introduced phase rotation phi(omega_c)=pi at w=0.5, carving destructive phase-comb notches during consonant-vowel crossfades; switching both paths to zero-phase sosfiltfilt guaranteed strictly positive real response G_zp(omega; gamma) > 0 while locking r = +0.585 and glare = -42.03 dB (Gate A PASS 85.1/100).",
+          "implication": "Enforce Law VII: couple vocal brightness dynamically to log-RMS inside r in [+0.45, +0.72] with unvoiced consonant bypass, and require zero-phase filtering (sosfiltfilt or linear-phase FIR) on all parallel spectral blend paths."
+        }
+      ]
+    },
+    {
+      "laneSlug": "singing-assessment",
+      "title": "Singing quality assessment & ear-protection gates",
+      "findings": [
+        {
+          "n": 7,
+          "authors": "Neon XHigh, Carbon, Gemini 4 Carbon (Dogfood-Lab Vocal Monograph II)",
+          "year": 2026,
+          "title": "4-Gate vocal-critic glitch-scan Separates Sub-50ms SVC Micro-Imperfections Missed by Audiobox MixPQ and Blind LLMs",
+          "id": "rnd:2026-12-17-glitch-scan-plosive-vot-punctured-lpc",
+          "url": "https://aistudio.google.com/prompts/1DOYimKBfIspfZO90b8bqUTjsOblnHplk",
+          "finding": "Comparing #1 SemBridge v4.1 and #2 SoulX-SVC v4.1 revealed a major evaluation blind spot: macro aesthetic predictors ranked #2 higher (MixPQ 8.064 vs 7.594) and independent blind Gemini 4 Carbon audits tied both at 8.5/10 Naturalness & 9.5/10 Intonation, whereas the Director immediately heard minor imperfections in #2 ('1 is a lot better than 2'). Our 4-gate vocal-critic glitch-scan predicted the Director's ear verdict exactly (#1: PASS 95.5/100, 0 FAILs vs #2: FAIL, 10 FAILs) using outer-wing sustain (> -38 dBFS) plosive-VOT rejection (eliminating false alarms on 12 ms '/b/' and '/g/' bursts + 20 ms VOT) and homoscedastic +/-10 ms punctured Q_0.995 LPC-12 / |Delta^2 y| click ratios.",
+          "implication": "Enforce Law VIII: gate all production vocal renders with 4-gate vocal-critic glitch-scan (0 FAIL events required alongside sheet-diff PASS and Gate A PASS); never rely solely on macro MOS/Audiobox PQ or scalar LLM scores to certify glitch-free solo vocals."
+        }
+      ]
+    },
+    {
+      "laneSlug": "eval-and-teaching-hci",
+      "title": "Visual diagnostic HCI & teaching interfaces",
+      "findings": [
+        {
+          "n": 8,
+          "authors": "Neon XHigh, Carbon, Gemini 4 Carbon (Dogfood-Lab Vocal Monograph II)",
+          "year": 2026,
+          "title": "ScoreScope 5-Lens Rubato-Bijective Scientific Instrument and Wave-6 Stanza-Level Subglottal Pressure Formulation",
+          "id": "rnd:2026-12-17-scorescope-and-wave6-stanza-subglottal-arc",
+          "url": "https://github.com/dogfood-lab/dogfood-vocals",
+          "finding": "ScoreScope implements a client-side 44.1 kHz WebAudio/TypeScript scientific score visualizer (5 ms MPM pitch + 2048-pt Hann FFT) mapping non-uniform human rubato onto engraved Grand Staff coordinates with < 1e-6 px round-trip bijection error across 5 lenses (Cent-Deviation Ribbon & JI ticks, Sub-Syllabic Vowel/Coda/Glitch Anatomy, Harmonic Consonance Radar, Multi-Stem Overlay, and Vibrato Bloom / RMS-Tilt Phase Portraits; 7/7 unit tests passing). Independently, both blind audits proved constant per-phrase LUFS normalization acts as a projective quotient map P(kappa_v x) = P(x) that erases inter-stanza macro-crescendos, motivating Wave 6's stanza-indexed subglottal effort E_{v,p} driving LUFS targets, 2.4 kHz presence ring, spherical soft-to-chest prompt SLERP, and 4x-oversampled C^2 -1.0 dBTP soft-knee limiting.",
+          "implication": "Pair automated CLI gates (vocal-critic sheet-diff + glitch-scan) with ScoreScope's 5 visual lenses for human-AI co-auditing, and replace static per-phrase LUFS targets in multi-verse songs with score-conditioned stanza effort E_{v,p}."
+        }
+      ]
+    }
+  ]
+}

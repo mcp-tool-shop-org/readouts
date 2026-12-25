@@ -1,5 +1,5 @@
 # Identity & face preservation
-_Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC)._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 13 recipes · 3 recommended · 0 measured-on-rig.
 
@@ -113,7 +113,7 @@ STUDY-058 Analogist Verifier ✅ hold-with-limit.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [IP-FaceDiff](https://arxiv.org/abs/2501.07530) — Identity-preserving facial video editing.
 
 ### IP-FaceDiff identity-preserving facial video edit (Anand et al. 2025) · `situational` · paper
@@ -153,7 +153,7 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [LTX Face Attention Anchor](https://www.runcomfy.com/comfyui-nodes/10S-Comfy-nodes/ltx-face-attention-anchor) — Face identity via bbox; tracked modes.
 
 ### ArcFace / InsightFace face embedding — identity measurement + lock (NON-COMMERCIAL — flagged) · `avoid` · primary-source-confirmed

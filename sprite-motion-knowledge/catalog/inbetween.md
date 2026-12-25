@@ -1,5 +1,5 @@
 # Inbetweening & interpolation
-_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 14 recipes · 5 recommended · 0 measured-on-rig.
 
@@ -194,7 +194,7 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Awesome-2D-Animation](https://github.com/MarkMoHR/Awesome-2D-Animation) — Inbetweening/2D animation tools/datasets/papers collection.
 
 ### FILM large-motion frame interpolation (Reda et al. 2022) · `situational` · paper
@@ -214,7 +214,7 @@ STUDY-058 Analogist Verifier ✅ hold-with-limit.
 - **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [FILM](https://arxiv.org/abs/2202.04901) — Frame interpolation for large motion.
 
 ### Pose-to-pose / keys-vs-extremes hold-with-limit · `situational` · docs

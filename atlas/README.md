@@ -1,25 +1,14 @@
 # readouts: how it works
 
-Mapped at 2026-12-07 from commit aed6dda by Atlas 1.28.0.
+Mapped at 2026-12-25 from commit 4530d64 by Atlas 1.28.0.
 
 ## What this is
 
 22 parts, mostly Python (173 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since 2026-12-05 (b16093d)
+## What changed since the last map
 
-- fuzz now imports the repository root.
-- tests now imports the repository root.
-- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`7 3 * * 5`), Friday at 03:07 UTC; or by hand. It runs no file this map can see.
-- verify's pull request trigger now also names `fuzz/**` and `tests/**`.
-- verify's push trigger now also names `fuzz/**` and `tests/**`.
-- And 1 more change to a door.
-- fuzz/corpus/render_and_gates/ is now read by tests/test_fuzz_harnesses.py.
-- fuzz/corpus/verdicts/ is now read by tests/test_fuzz_harnesses.py.
-- verify.py is now read by tests/test_fuzz_harnesses.py.
-- fuzz is a new part, drawn from `fuzz/**`.
-- tests is a new part, drawn from `tests/**`.
-- 12 files added and 7 changed content, across 6 parts.
+This is the first map.
 
 ## What comes in
 
@@ -198,6 +187,6 @@ Read those in order to follow one pull request end to end.
 - 5 reads go to the home directory (.cargo/), not to this repository.
 - 3 reads go to the directory the command is run in, not to this repository.
 - 17 files belong to no part: agent-tooling-knowledge/.claude/loadout/index.json, agent-tooling-knowledge/README.md, agent-tooling-knowledge/catalog/README.md and 14 more.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

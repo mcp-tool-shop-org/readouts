@@ -1,5 +1,5 @@
 # Cloud GPU workers
-_Run bigger-than-VRAM animation/edit models as a pipeline worker, not a website: RunPod / Modal / fal.ai / Replicate / HF Inference Endpoints; ComfyUI-as-serverless, cold starts, model caching, cost. Source-of-truth stays in the repo._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Run bigger-than-VRAM animation/edit models as a pipeline worker, not a website: RunPod / Modal / fal.ai / Replicate / HF Inference Endpoints; ComfyUI-as-serverless, cold starts, model caching, cost. Source-of-truth stays in the repo._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 7 recipes · 5 recommended · 0 measured-on-rig.
 

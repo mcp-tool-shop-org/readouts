@@ -1,5 +1,5 @@
 # AI motion models
-_Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited)._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 20 recipes · 2 recommended · 0 measured-on-rig.
 
@@ -205,7 +205,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Animate Anyone 2](https://arxiv.org/abs/2502.06145) — Env affordance + object guider for held props.
 
 ### Animate Anyone 2 — environment/object affordance · `situational` · paper
@@ -235,7 +235,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Animate-X++](https://arxiv.org/abs/2508.09454) — Pose Indicator for game/anthropomorphic characters.
 
 ### CharacterShot — pose to multi-view to 4DGS (Gao et al. 2025) · `situational` · paper
@@ -245,7 +245,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [CharacterShot](https://arxiv.org/abs/2508.07409) — Pose → multi-view → 4DGS turnaround craft.
 
 ### MVAnimate — multi-view pose optimization (Sun et al. 2026) · `situational` · paper
@@ -255,7 +255,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [MVAnimate](https://arxiv.org/abs/2602.08753) — Multi-view pose opt; cut texture contamination.
 
 ### MultiAnimate — multi-character identity-aware pose (Zhang et al. 2026) · `situational` · paper
@@ -265,7 +265,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [MultiAnimate](https://arxiv.org/abs/2607.13415) — Multi-character identity-aware pose binding.
 
 ### RealisDance-DiT HF — controllable char anim peer · `situational` · docs
@@ -275,7 +275,7 @@ STUDY-058 Practitioner Verifier ✅.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [RealisDance-DiT HF](https://huggingface.co/theFoxofSky/RealisDance-DiT) — Controllable char anim; ref+SMPL/HaMeR; academic disclaimer.
 
 ### RealisDance-DiT — Wan-2.1 DiT character animation · `situational` · paper
@@ -295,7 +295,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [RealisDance-DiT](https://arxiv.org/abs/2504.14977) — Wan-2.1 DiT; stylized / rare pose / object interaction.
 
 ### Spiritus — 2D layered char + mesh-skeleton + BVH/MDM (Sun et al. 2025) · `situational` · paper
@@ -305,7 +305,7 @@ STUDY-058 Scholar deepen.
 - **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
 - **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen; [no external verdict — not checked]
+- **Verify:** STUDY-058 deepen [no external verdict — not checked]
 - **Sources:** [Spiritus](https://arxiv.org/abs/2503.09127) — 2D layered char + mesh-skeleton + BVH/MDM.
 
 ### UniAnimate — research/non-commercial only (AVOID for commercial game) · `avoid` · ▸ reproduced

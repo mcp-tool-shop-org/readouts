@@ -1,5 +1,5 @@
 # Driving & reference video sources
-_Sourcing commercial-safe driving/reference video for pose-transfer animation, the license implications, and the shoot-your-own-reference recipe (always license-clean)._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_Sourcing commercial-safe driving/reference video for pose-transfer animation, the license implications, and the shoot-your-own-reference recipe (always license-clean)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 8 recipes · 3 recommended · 0 measured-on-rig.
 

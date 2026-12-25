@@ -1,5 +1,5 @@
 # Cross-frame & cross-direction coherence
-_The motion-specific hard part: style + identity stable across 8 directions AND animation frames — batch-consistent seeds, reference-frame propagation, AnimateDiff / video temporal modules for repaint, flicker/shimmer reduction, optical-flow-guided consistency._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
+_The motion-specific hard part: style + identity stable across 8 directions AND animation frames — batch-consistent seeds, reference-frame propagation, AnimateDiff / video temporal modules for repaint, flicker/shimmer reduction, optical-flow-guided consistency._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
 8 recipes · 5 recommended · 0 measured-on-rig.
 
