@@ -31,6 +31,10 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+_SHARED_DIR = os.path.join(ROOT, "shared")
+if _SHARED_DIR not in sys.path:
+    sys.path.insert(0, _SHARED_DIR)
+from sqlite_utils import quote_ident  # noqa: E402
 
 # Entities that carry sources, per KB DB filename: (entity table, source table, fk column)
 ENTITY = {
@@ -136,23 +140,26 @@ def check_fts_alignment() -> None:
         if not db:
             continue
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-        con.text_factory = lambda b: b.decode("utf-8", "replace")
-        tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        fts = next((t for t in sorted(tabs) if t.endswith("_fts")), None)
-        if not fts or fts[:-4] not in tabs:
-            con.close()
-            continue
-        base = fts[:-4]
-        n = con.execute(f"SELECT COUNT(*) FROM {base}").fetchone()[0]
-        joined = con.execute(
-            f"SELECT COUNT(*) FROM {fts} x JOIN {base} e ON e.id = x.rowid").fetchone()[0]
         try:
-            wrong = con.execute(
-                f"SELECT COUNT(*) FROM {fts} x JOIN {base} e ON e.id = x.rowid "
-                f"WHERE x.slug IS NOT e.slug").fetchone()[0]
-        except sqlite3.OperationalError:
-            wrong = 0
-        con.close()
+            con.text_factory = lambda b: b.decode("utf-8", "replace")
+            tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            fts = next((t for t in sorted(tabs) if t.endswith("_fts")), None)
+            if not fts or fts[:-4] not in tabs:
+                continue
+            base = fts[:-4]
+            qbase = quote_ident(base)
+            qfts = quote_ident(fts)
+            n = con.execute(f"SELECT COUNT(*) FROM {qbase}").fetchone()[0]
+            joined = con.execute(
+                f"SELECT COUNT(*) FROM {qfts} x JOIN {qbase} e ON e.id = x.rowid").fetchone()[0]
+            try:
+                wrong = con.execute(
+                    f"SELECT COUNT(*) FROM {qfts} x JOIN {qbase} e ON e.id = x.rowid "
+                    f"WHERE x.slug IS NOT e.slug").fetchone()[0]
+            except sqlite3.OperationalError:
+                wrong = 0
+        finally:
+            con.close()
         checked += 1
         if joined != n:
             bad.append(f"{os.path.basename(kb)}: {joined}/{n} rowids join")
@@ -176,14 +183,16 @@ def check_verified_has_source() -> None:
         if not ent or not src:
             con.close()
             continue
-        cols = {r[1] for r in con.execute(f"PRAGMA table_info({src})")}
+        qent, qsrc = quote_ident(ent), quote_ident(src)
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({qsrc})")}
         fk = entity_fk(ent, cols)
-        if not fk or "verified" not in {r[1] for r in con.execute(f"PRAGMA table_info({ent})")}:
+        if not fk or "verified" not in {r[1] for r in con.execute(f"PRAGMA table_info({qent})")}:
             con.close()
             continue
+        qfk = quote_ident(fk)
         n = con.execute(
-            f"SELECT COUNT(*) FROM {ent} e WHERE e.verified=1 AND NOT EXISTS "
-            f"(SELECT 1 FROM {src} s WHERE s.{fk}=e.id)").fetchone()[0]
+            f"SELECT COUNT(*) FROM {qent} e WHERE e.verified=1 AND NOT EXISTS "
+            f"(SELECT 1 FROM {qsrc} s WHERE s.{qfk}=e.id)").fetchone()[0]
         con.close()
         if n:
             bad.append(f"{os.path.basename(kb)}: {n}")
@@ -204,14 +213,16 @@ def check_entries_have_sources() -> None:
         if not ent or not src:
             con.close()
             continue
-        cols = {r[1] for r in con.execute(f"PRAGMA table_info({src})")}
+        qent, qsrc = quote_ident(ent), quote_ident(src)
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({qsrc})")}
         fk = entity_fk(ent, cols)
         if not fk:
             con.close()
             continue
+        qfk = quote_ident(fk)
         n = con.execute(
-            f"SELECT COUNT(*) FROM {ent} e WHERE NOT EXISTS "
-            f"(SELECT 1 FROM {src} s WHERE s.{fk}=e.id)").fetchone()[0]
+            f"SELECT COUNT(*) FROM {qent} e WHERE NOT EXISTS "
+            f"(SELECT 1 FROM {qsrc} s WHERE s.{qfk}=e.id)").fetchone()[0]
         con.close()
         if n:
             bad.append(f"{os.path.basename(kb)}: {n}")
@@ -254,8 +265,9 @@ def check_front_door_counts() -> None:
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         ent = entity_of(con)
         if ent:
-            n = con.execute(f"SELECT COUNT(*) FROM {ent}").fetchone()[0]
-            v = con.execute(f"SELECT COUNT(*) FROM {ent} WHERE verified=1").fetchone()[0]
+            qent = quote_ident(ent)
+            n = con.execute(f"SELECT COUNT(*) FROM {qent}").fetchone()[0]
+            v = con.execute(f"SELECT COUNT(*) FROM {qent} WHERE verified=1").fetchone()[0]
             if n != claimed[name]["entries"] or v != claimed[name]["verified"]:
                 bad.append(f"{name}: DB {v}/{n} vs index {claimed[name]['verified']}"
                            f"/{claimed[name]['entries']}")
@@ -324,7 +336,7 @@ def check_duplicate_slugs() -> None:
         con.text_factory = lambda b: b.decode("utf-8", "replace")
         ent = entity_of(con)
         if ent:
-            slugs = {r[0] for r in con.execute(f"SELECT slug FROM {ent}")}
+            slugs = {r[0] for r in con.execute(f"SELECT slug FROM {quote_ident(ent)}")}
             forked = [s for s in slugs if re.search(r"-[2-9]$", s) and re.sub(r"-[2-9]$", "", s) in slugs]
             if forked:
                 bad.append(f"{os.path.basename(kb)}: {len(forked)}")
@@ -357,12 +369,14 @@ def check_verified_is_external() -> None:
             continue
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         ent = entity_of(con)
-        cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")} if ent else set()
+        qent = quote_ident(ent) if ent else None
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({qent})")} if qent else set()
         if not ent or "verified" not in cols:
             con.close()
             continue
         namecol = "name" if "name" in cols else ("title" if "title" in cols else None)
-        sel = f"SELECT slug, {namecol} FROM {ent} WHERE verified=1" if namecol else               f"SELECT slug, '' FROM {ent} WHERE verified=1"
+        sel = (f"SELECT slug, {quote_ident(namecol)} FROM {qent} WHERE verified=1"
+               if namecol else f"SELECT slug, '' FROM {qent} WHERE verified=1")
         db_rows = list(con.execute(sel))
         con.close()
 
@@ -423,15 +437,17 @@ def check_source_flag_independent() -> None:
         if not ent or not src:
             con.close()
             continue
-        scols = {r[1] for r in con.execute(f"PRAGMA table_info({src})")}
+        qent, qsrc = quote_ident(ent), quote_ident(src)
+        scols = {r[1] for r in con.execute(f"PRAGMA table_info({qsrc})")}
         flag = "verified" if "verified" in scols else ("exists_verified" if "exists_verified" in scols else None)
         fk = entity_fk(ent, scols)
         if not flag or not fk:
             con.close()
             continue
+        qflag, qfk = quote_ident(flag), quote_ident(fk)
         rows = con.execute(
-            f"SELECT COUNT(*), SUM(CASE WHEN s.{flag}=e.verified THEN 1 ELSE 0 END) "
-            f"FROM {src} s JOIN {ent} e ON e.id=s.{fk} WHERE s.{flag} IS NOT NULL").fetchone()
+            f"SELECT COUNT(*), SUM(CASE WHEN s.{qflag}=e.verified THEN 1 ELSE 0 END) "
+            f"FROM {qsrc} s JOIN {qent} e ON e.id=s.{qfk} WHERE s.{qflag} IS NOT NULL").fetchone()
         con.close()
         n, same = rows[0] or 0, rows[1] or 0
         if n >= 50 and same == n:
