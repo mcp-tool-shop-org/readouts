@@ -10,6 +10,7 @@ Usage (from a KB dir):  python ../shared/gen_readout.py            -> all domain
 import sqlite3, json, base64, io, os, sys, datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
+from html_safe import esc, render_template
 from readout_profiles import detect
 
 TEMPLATE = os.path.join(SCRIPT_DIR, "readout", "readout_template.html")
@@ -57,14 +58,21 @@ def build_one(domain, db_path, prof):
                 totals=dict(items=tot, verified=totv), columns=prof["columns"], detail_spec=prof["detail_spec"],
                 items=items)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = open(TEMPLATE, encoding="utf-8").read()
-    for k, v in {"__DOMAIN_NAME__": cat["name"], "__DOMAIN_DESC__": cat["description"] or "",
-                 "__KB_NAME__": prof["kb"], "__KB_WAVES__": str(waves), "__GENERATED__": gen,
-                 "__LOGO_URI__": logo_data_uri(), "__READOUT_DATA__": payload}.items():
-        html = html.replace(k, v)
+    with open(TEMPLATE, encoding="utf-8") as fh:
+        template_html = fh.read()
+    html = render_template(template_html, {
+        "__DOMAIN_NAME__": esc(cat["name"]),
+        "__DOMAIN_DESC__": esc(cat["description"] or ""),
+        "__KB_NAME__": esc(prof["kb"]),
+        "__KB_WAVES__": esc(waves),
+        "__GENERATED__": esc(gen),
+        "__LOGO_URI__": esc(logo_data_uri()),
+        "__READOUT_DATA__": payload,
+    })
     os.makedirs("readout", exist_ok=True)
     out = f"readout/readout-{domain}.html"
-    open(out, "w", encoding="utf-8").write(html)
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(html)
     print(f"  {out}  ({round(len(html.encode())/1024,1)} KB, {len(items)} {prof['noun']}, "
           f"{sum(1 for x in items if x['verified'])} verified, {sum(len(x['sources']) for x in items)} sources)")
     db.close()

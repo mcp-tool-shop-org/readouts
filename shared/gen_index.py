@@ -8,6 +8,7 @@ Emits readout/index.{md,json,html} from engines.db OR models.db (profile-driven)
 import sqlite3, json, base64, io, os, sys, datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
+from html_safe import esc, render_template, safe_comm_class
 from readout_profiles import detect
 LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
 
@@ -19,7 +20,6 @@ def logo_data_uri(h=80):
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
     except Exception: return ""
 
-def esc(s): return ("" if s is None else str(s)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 def comm_label(v): return {"yes": "commercial", "conditional": "conditional", "no": "non-commercial"}.get(v, "—")
 
 def main():
@@ -55,7 +55,8 @@ def main():
         reports=dict(dispatches="waves.html", receipt="verification.html"),
         domains=domains, install_first=shortlist)
     os.makedirs("readout", exist_ok=True)
-    open("readout/index.json", "w", encoding="utf-8").write(json.dumps(index, ensure_ascii=False, indent=2))
+    with open("readout/index.json", "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(index, ensure_ascii=False, indent=2))
 
     # ---- index.md ----
     md = [f"# readouts — {kb}\n",
@@ -77,23 +78,40 @@ def main():
               f"- **Programmatic map:** `index.json`\n")
     md.append(f"## Provenance\n\nEvery fact carries a **wave id** and a **verified** flag; sources are retrieval-checked "
               f"by a different-family verifier. {waves} waves; {tot_ver}/{tot} {noun} verified.\n")
-    open("readout/index.md", "w", encoding="utf-8").write("\n".join(md))
+    with open("readout/index.md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(md))
 
     # ---- index.html ----
     rows = "".join(
-        f'<tr><td><a href="{d["readout"]}">{esc(d["name"])}</a><div class="d">{esc(d["description"])[:90]}</div></td>'
+        f'<tr><td><a href="{esc(d["readout"])}">{esc(d["name"])}</a><div class="d">{esc((d["description"] or "")[:90])}</div></td>'
         f'<td class="n">{d["count"]}</td><td class="n"><span class="v">{d["verified"]}</span>/{d["count"]}</td>'
-        f'<td>{esc(d["top_pick"]["name"]) if d["top_pick"] else "—"} <span class="chip c-{d["top_pick"]["commercial_use"] if d["top_pick"] else ""}">{comm_label(d["top_pick"]["commercial_use"]) if d["top_pick"] else ""}</span></td>'
-        f'<td><a class="go" href="{d["readout"]}">open ↗</a></td></tr>' for d in domains)
-    sl = "".join(f'<li><b>{esc(s["name"])}</b> <span class="dm">{esc(s["domain"])}</span> <span class="chip c-{s["commercial_use"]}">{comm_label(s["commercial_use"])}</span></li>' for s in shortlist)
+        f'<td>{esc(d["top_pick"]["name"]) if d["top_pick"] else "—"} <span class="chip c-{safe_comm_class(d["top_pick"]["commercial_use"]) if d["top_pick"] else ""}">{esc(comm_label(d["top_pick"]["commercial_use"])) if d["top_pick"] else ""}</span></td>'
+        f'<td><a class="go" href="{esc(d["readout"])}">open ↗</a></td></tr>' for d in domains)
+    sl = "".join(
+        f'<li><b>{esc(s["name"])}</b> <span class="dm">{esc(s["domain"])}</span> '
+        f'<span class="chip c-{safe_comm_class(s["commercial_use"])}">{esc(comm_label(s["commercial_use"]))}</span></li>'
+        for s in shortlist)
     payload = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
-    html = INDEX_HTML
-    for k, v in {"__LOGO__": logo_data_uri(), "__KB__": kb, "__NOUN__": noun, "__WAVES__": str(waves), "__GEN__": generated,
-                 "__TOT__": str(tot), "__VER__": str(tot_ver), "__SRC__": str(tot_src), "__NDOM__": str(len(domains)),
-                 "__WHAT__": esc(index["what"]), "__AXIS__": esc(index["decisive_axis"]),
-                 "__DBREF__": esc(f"{T}_fts"), "__ROWS__": rows, "__SHORTLIST__": sl, "__DATA__": payload}.items():
-        html = html.replace(k, v)
-    open("readout/index.html", "w", encoding="utf-8").write(html)
+    html = render_template(INDEX_HTML, {
+        "__LOGO__": esc(logo_data_uri()),
+        "__KB__": esc(kb),
+        "__NOUN__": esc(noun),
+        "__WAVES__": esc(waves),
+        "__GEN__": esc(generated),
+        "__TOT__": esc(tot),
+        "__VER__": esc(tot_ver),
+        "__SRC__": esc(tot_src),
+        "__NDOM__": esc(len(domains)),
+        "__WHAT__": esc(index["what"]),
+        "__AXIS__": esc(index["decisive_axis"]),
+        "__DBREF__": esc(f"{T}_fts"),
+        "__ROWS__": rows,
+        "__SHORTLIST__": sl,
+        "__DATA__": payload,
+    })
+    with open("readout/index.html", "w", encoding="utf-8") as fh:
+        fh.write(html)
+    db.close()
     print(f"  index.{{md,json,html}}  [{kb}]  {len(domains)} domains, {tot} {noun}, install-first {len(shortlist)}")
 
 INDEX_HTML = """<!doctype html><html lang="en" data-theme="dark"><head>

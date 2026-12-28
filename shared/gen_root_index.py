@@ -28,6 +28,7 @@ Standards compliance (.claude/rules/workflow-standards.md), 0-3:
 import glob, json, base64, io, os, sys, sqlite3, datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
+from html_safe import esc, render_template
 from readout_profiles import PROFILES
 ROOT = os.path.dirname(SCRIPT_DIR)  # shared/ -> readouts/
 LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
@@ -50,9 +51,6 @@ def logo_data_uri(h=80):
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
     except Exception:
         return ""
-
-
-def esc(s): return ("" if s is None else str(s)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def clip(s, n=118):  # truncate at a word boundary so a table cell never cuts mid-word ("…/ Wind")
@@ -113,7 +111,8 @@ def kb_stats(name, kb_dir):
     sidecar = os.path.join(kb_dir, "readout", "index.json")  # the KB's own front-door json (DB-derived by gen_index.py)
     if os.path.exists(sidecar):
         try:
-            side = json.load(open(sidecar, encoding="utf-8"))
+            with open(sidecar, encoding="utf-8") as fh:
+                side = json.load(fh)
         except Exception:
             side = {}
     noun = prof.get("noun") or side.get("noun") or "entries"
@@ -184,7 +183,8 @@ def main():
                             per_kb="<kb>/readout/index.{html,md,json}"))
 
     # ---- index.json (programmatic monorepo map) ----
-    open(os.path.join(ROOT, "index.json"), "w", encoding="utf-8").write(json.dumps(index, ensure_ascii=False, indent=2))
+    with open(os.path.join(ROOT, "index.json"), "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(index, ensure_ascii=False, indent=2))
 
     # ---- index.md (agent-first text map) ----
     md = ["# readouts\n",
@@ -218,27 +218,35 @@ def main():
               f"planned upgrade, not the current state. {totals['waves']} research waves "
               f"across {totals['knowledge_bases']} knowledge bases; {totals['verified']}/{totals['entries']} entries "
               f"verified.\n")
-    open(os.path.join(ROOT, "index.md"), "w", encoding="utf-8").write("\n".join(md))
+    with open(os.path.join(ROOT, "index.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(md))
 
     # ---- index.html (branded landing — same navy+blue brand as the per-KB index, single logo) ----
     rows = "".join(
-        f'<tr><td><a href="{k["index_html"]}" title="{esc(k["axis"])}">{esc(k["kb"])}</a>'
+        f'<tr><td><a href="{esc(k["index_html"])}" title="{esc(k["axis"])}">{esc(k["kb"])}</a>'
         f'<div class="d">{esc(clip(k["what"]))}</div></td>'
         f'<td class="n">{k["domains"]}</td>'
         f'<td class="n">{k["entries"]}<div class="d" style="text-align:right">{esc(k["noun"])}</div></td>'
         f'<td class="n"><span class="v">{k["verified"]}</span>/{k["entries"]}</td>'
         f'<td class="n">{k["waves"]}</td>'
-        f'<td><a class="go" href="{k["index_html"]}">open ↗</a></td></tr>' for k in kbs)
+        f'<td><a class="go" href="{esc(k["index_html"])}">open ↗</a></td></tr>' for k in kbs)
     axes = "".join(f'<li><b>{esc(k["kb"])}</b> — {esc(k["axis"])}</li>' for k in kbs)
     payload = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
-    html = ROOT_HTML
-    for key, val in {"__LOGO__": logo_data_uri(), "__WHAT__": esc(MONOREPO_WHAT), "__GEN__": generated,
-                     "__KBN__": str(totals["knowledge_bases"]), "__ENT__": str(totals["entries"]),
-                     "__VER__": str(totals["verified"]), "__NDOM__": str(totals["domains"]),
-                     "__WAVES__": str(totals["waves"]), "__ROWS__": rows, "__AXES__": axes,
-                     "__DATA__": payload}.items():
-        html = html.replace(key, val)
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(html)
+    html = render_template(ROOT_HTML, {
+        "__LOGO__": esc(logo_data_uri()),
+        "__WHAT__": esc(MONOREPO_WHAT),
+        "__GEN__": esc(generated),
+        "__KBN__": esc(totals["knowledge_bases"]),
+        "__ENT__": esc(totals["entries"]),
+        "__VER__": esc(totals["verified"]),
+        "__NDOM__": esc(totals["domains"]),
+        "__WAVES__": esc(totals["waves"]),
+        "__ROWS__": rows,
+        "__AXES__": axes,
+        "__DATA__": payload,
+    })
+    with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(html)
 
     print(f"root index: {len(kbs)} KB(s), {totals['entries']} entries ({totals['verified']} verified), "
           f"{totals['domains']} domains, {totals['waves']} waves -> index.{{html,md,json}}")

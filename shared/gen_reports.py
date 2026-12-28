@@ -8,6 +8,7 @@ Both carry .md companions (agent-first) and the single-logo branded header.
 import sqlite3, json, base64, io, os, sys, re, datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
+from html_safe import esc, safe_http_url
 from readout_profiles import detect
 LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
 
@@ -19,12 +20,25 @@ def logo_data_uri(h=80):
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
     except Exception: return ""
 
-def esc(s): return ("" if s is None else str(s)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 def parse_vn(vn):
     if not vn: return None, None
     m = re.search(r"verdict=([^|]+)", vn); v = m.group(1).strip() if m else None
     f = re.search(r"fixe?s?:(.*)$", vn, re.I | re.S); fx = f.group(1).strip() if f else None
     return v, fx
+
+
+def _src_ref(s):
+    """Render a non-resolving source reference safely.
+
+    Link only validated http/https URLs with a non-empty host and no quotes,
+    whitespace, or control characters; render everything else as escaped code.
+    """
+    u = s["url"] or ""
+    label = esc(s["title"] or s["subject"] or u)
+    safe = safe_http_url(u)
+    if safe:
+        return f'{label} — <a href="{esc(safe)}" target="_blank" rel="noopener">link</a>'
+    return f'{label}{" — <code>" + esc(u) + "</code>" if u else ""}'
 
 BRAND_CSS = """*{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0a0f1f;--panel:#111a30;--panel2:#0d1526;--border:#22304f;--fg:#e8edf6;--muted:#93a1bd;--faint:#62719455;
@@ -61,10 +75,10 @@ def doc(title, eyebrow, body, logo, kb, waves, generated):
     return (f'<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>readouts — {esc(kb)} · {esc(title)}</title>'
         f'<style>{BRAND_CSS}</style></head><body>'
-        f'<header><div class="wrap"><div class="head"><a class="brand" href="index.html" title="all readouts"><img src="{logo}" alt="readouts"><span class="sweep"></span></a><span class="spacer"></span>'
+        f'<header><div class="wrap"><div class="head"><a class="brand" href="index.html" title="all readouts"><img src="{esc(logo)}" alt="readouts"><span class="sweep"></span></a><span class="spacer"></span>'
         f'<button class="pill" onclick="var h=document.documentElement;h.dataset.theme=h.dataset.theme===\'dark\'?\'light\':\'dark\'">◐ theme</button></div>'
         f'<div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(title)}</h1>'
-        f'<div class="stamps"><span class="stamp">KB <b>{esc(kb)}</b></span><span class="stamp">waves <b>{waves}</b></span><span class="stamp">generated <b>{generated}</b></span></div></div></header>'
+        f'<div class="stamps"><span class="stamp">KB <b>{esc(kb)}</b></span><span class="stamp">waves <b>{esc(waves)}</b></span><span class="stamp">generated <b>{esc(generated)}</b></span></div></div></header>'
         f'<div class="wrap">{body}</div>'
         f'<footer><div class="wrap"><div class="prov"><span class="sweep"></span><span>Every fact carries a <b>wave id</b> and a <b>verified</b> flag; sources retrieval-checked by a different-family verifier.</span></div></div></footer>'
         f'</body></html>')
@@ -89,18 +103,21 @@ def main():
         wid, num = w["id"], w["wave_number"]
         adds = [f'+{items_per.get(wid,0)} {noun}', f'+{src_per.get(wid,0)} sources'] + ([f'+{rec_per.get(wid,0)} recipes'] if has_recipes else [])
         agents = f'{w["agent_count"]} agents' if w["agent_count"] else 'hands-on'
-        meta = " · ".join(filter(None, [esc(w["domain_scope"]), agents, esc(w["status"])]))
-        cards.append(f'<article class="wave"><div class="whead"><span class="wnum">Wave {num}</span><h3>{esc(w["title"])}</h3><span class="wdate">{esc(w["dispatched_date"])}</span></div>'
-            f'<div class="wmeta">{meta} <span class="tag add">{" · ".join(adds)}</span></div>'
+        meta = " · ".join(filter(None, [esc(w["domain_scope"]), esc(agents), esc(w["status"])]))
+        meta_md = " · ".join(filter(None, [w["domain_scope"], agents, w["status"]]))
+        cards.append(f'<article class="wave"><div class="whead"><span class="wnum">Wave {esc(num)}</span><h3>{esc(w["title"])}</h3><span class="wdate">{esc(w["dispatched_date"])}</span></div>'
+            f'<div class="wmeta">{meta} <span class="tag add">{esc(" · ".join(adds))}</span></div>'
             + (f'<div class="wbody method"><b>Verifier:</b> {esc(w["verifier_note"])}</div>' if w["verifier_note"] else '')
             + (f'<div class="wbody">{esc(w["notes"])}</div>' if w["notes"] else '') + '</article>')
         mdw.append(f"## Wave {num} — {w['title']} ({w['dispatched_date']})\n")
-        mdw.append(f"_{meta} · {' · '.join(adds)}_\n")
+        mdw.append(f"_{meta_md} · {' · '.join(adds)}_\n")
         if w["verifier_note"]: mdw.append(f"**Verifier:** {w['verifier_note']}\n")
         if w["notes"]: mdw.append(f"{w['notes']}\n")
     body = f'<p class="lead">The research log — each wave\'s scope, what it added, how it was verified, and the synthesis.</p>' + "".join(cards)
-    open("readout/waves.html", "w", encoding="utf-8").write(doc("Wave dispatches", "research log", body, logo, kb, nwaves, gen))
-    open("readout/waves.md", "w", encoding="utf-8").write("\n".join(mdw))
+    with open("readout/waves.html", "w", encoding="utf-8") as fh:
+        fh.write(doc("Wave dispatches", "research log", body, logo, kb, nwaves, gen))
+    with open("readout/waves.md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(mdw))
 
     # ---------- RECEIPT (verification) ----------
     tot = c.execute(f"SELECT count(*) FROM {T}").fetchone()[0]
@@ -120,27 +137,18 @@ def main():
         elif v and "confirm" in v.lower(): clean += 1
     nonresolve = c.execute("SELECT subject, title, url FROM sources WHERE verified=0 ORDER BY (title IS NULL), title").fetchall()
 
-    metrics = (f'<div class="metric"><div class="big ok">{ver}/{tot}</div><div class="lbl">{noun} verified</div></div>'
+    metrics = (f'<div class="metric"><div class="big ok">{ver}/{tot}</div><div class="lbl">{esc(noun)} verified</div></div>'
         f'<div class="metric"><div class="big">{nsrc}</div><div class="lbl">sources ({src_ok} resolve · {src_unchecked} unchecked)</div></div>'
         f'<div class="metric"><div class="big ok">{clean}</div><div class="lbl">confirmed clean</div></div>'
         f'<div class="metric"><div class="big fix">{len(fixed)}</div><div class="lbl">confirmed w/ fixes</div></div>'
         f'<div class="metric"><div class="big bad">{len(unver)}</div><div class="lbl">unverified</div></div>')
-    method = "".join(f'<div class="note"><b>Wave {w["wave_number"]}</b> · {esc(w["title"])}<div class="fixtext">{esc(w["verifier_note"])}</div></div>' for w in waves if w["verifier_note"])
+    method = "".join(f'<div class="note"><b>Wave {esc(w["wave_number"])}</b> · {esc(w["title"])}<div class="fixtext">{esc(w["verifier_note"])}</div></div>' for w in waves if w["verifier_note"])
     corr = "".join(f'<div class="note"><span class="vd vd-fix">confirmed w/ fixes</span><b>{esc(n)}</b><div class="fixtext">{esc(fx)}</div></div>' for n, fx in fixed) or '<div class="note">None.</div>'
     unv = ("".join(f'<li><span class="vd vd-no">unverified</span>{esc(n)}</li>' for n in unver) or '<li>None — every item verified.</li>')
-    # Link only what a reader can actually follow. Some source rows record internal
-    # provenance (a path to a working record) in the url column rather than a URL;
-    # rendering those as <a href> published a page of 404s on the public mirror.
-    # They stay visible as text — the provenance is real, it is just not a link.
-    def _src_ref(s):
-        u = s["url"] or ""
-        label = esc(s["title"] or s["subject"] or u)
-        if u.startswith(("http://", "https://")):
-            return f'{label} — <a href="{esc(u)}" target=_blank rel=noopener>link</a>'
-        return f'{label}{" — <code>" + esc(u) + "</code>" if u else ""}'
 
     nonres_n = c.execute("SELECT count(*) FROM sources WHERE verified=0").fetchone()[0]
     if src_ok + nonres_n + src_unchecked != nsrc:
+        db.close()
         raise SystemExit(f"::error:: source buckets do not sum: {src_ok}+{nonres_n}+"
                          f"{src_unchecked} != {nsrc} — a verdict value is unaccounted for")
     nrz = ("".join(f"<li>{_src_ref(s)}</li>" for s in nonresolve) or "<li>None.</li>")
@@ -151,7 +159,8 @@ def main():
         f'<h2>Corrections — confirmed with fixes ({len(fixed)})</h2>{corr}'
         f'<h2>Unverified ({len(unver)})</h2><ul class="plain">{unv}</ul>'
         f'<h2>Sources that don\'t resolve ({len(nonresolve)})</h2><ul class="plain">{nrz}</ul>')
-    open("readout/verification.html", "w", encoding="utf-8").write(doc("Verification receipt", "trust trail", body, logo, kb, nwaves, gen))
+    with open("readout/verification.html", "w", encoding="utf-8") as fh:
+        fh.write(doc("Verification receipt", "trust trail", body, logo, kb, nwaves, gen))
     mdv = [f"# readouts — {kb} · verification receipt\n",
         f"> **{ver}/{tot} {noun} verified · {nsrc} sources ({src_ok} resolve) · {nwaves} waves · generated {gen}.**  ",
         f"> Verdicts: {clean} confirmed clean · {len(fixed)} confirmed-with-fixes · {len(unver)} unverified.\n",
@@ -160,7 +169,9 @@ def main():
     mdv.append(f"\n## Corrections — confirmed with fixes ({len(fixed)})\n")
     mdv += [f"- **{n}** — {fx}" for n, fx in fixed] or ["- None."]
     mdv.append(f"\n## Unverified ({len(unver)})\n"); mdv += [f"- {n}" for n in unver] or ["- None."]
-    open("readout/verification.md", "w", encoding="utf-8").write("\n".join(mdv))
+    with open("readout/verification.md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(mdv))
+    db.close()
 
     print(f"  reports [{kb}]: waves.{{html,md}} ({nwaves} waves), verification.{{html,md}} ({ver}/{tot} verified, {len(fixed)} fixes, {len(unver)} unverified)")
 

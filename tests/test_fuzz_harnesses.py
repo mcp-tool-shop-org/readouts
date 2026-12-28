@@ -75,7 +75,8 @@ class TestSecurityInvariants(unittest.TestCase):
         escaped = gen_root_index.esc('<script>alert("xss")</script>')
         self.assertNotIn("<", escaped)
         self.assertNotIn(">", escaped)
-        self.assertEqual(escaped, '&lt;script&gt;alert("xss")&lt;/script&gt;')
+        self.assertNotIn('"', escaped)
+        self.assertEqual(escaped, "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;")
 
     def test_porcelain_deletions_preserves_leading_path_char(self) -> None:
         got = publish_public.porcelain_deletions(" D atlas/README.md\nD  verify.py\n M README.md\n")
