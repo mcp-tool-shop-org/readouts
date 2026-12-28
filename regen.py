@@ -43,21 +43,46 @@ def run(label, cmd):
         sys.exit(f"✗ FAILED at: {label}  ({' '.join(cmd)})")
 
 
-def main():
-    # a KB = any subfolder with its own scripts/regen.py (each self-chdirs to its KB root, so absolute path is safe)
-    kbs = sorted(d for d in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, d, "scripts", "regen.py")))
+def discover_kbs(root=ROOT):
+    """Return every routed *-knowledge KB directory; fail if any lacks scripts/regen.py."""
+    kbs = []
+    missing = []
+    for d in sorted(os.listdir(root)):
+        kb_dir = os.path.join(root, d)
+        if not (d.endswith("-knowledge") and os.path.isdir(kb_dir)):
+            continue
+        # Non-KB auxiliary stores (no loadout index, catalog, or scripts) are skipped,
+        # matching shared/gen_root_index.py and shared/gen_root_loadout.py.
+        is_kb = (
+            os.path.isfile(os.path.join(kb_dir, ".claude", "loadout", "index.json"))
+            or os.path.isdir(os.path.join(kb_dir, "scripts"))
+            or os.path.isdir(os.path.join(kb_dir, "catalog"))
+        )
+        if not is_kb:
+            continue
+        if not os.path.isfile(os.path.join(kb_dir, "scripts", "regen.py")):
+            missing.append(d)
+        else:
+            kbs.append(d)
+    if missing:
+        sys.exit(f"✗ missing scripts/regen.py in knowledge base(s): {', '.join(missing)}")
     if not kbs:
         sys.exit("no knowledge bases found (no <kb>/scripts/regen.py)")
+    return kbs
+
+
+def main():
+    kbs = discover_kbs(ROOT)
     for kb in kbs:
         run(f"KB: {kb}", [PY, os.path.join(ROOT, kb, "scripts", "regen.py")])
     # each KB's regen already refreshes these; re-run once at the end so the result is order-independent + reconciled
     run("root front door  (-> index.{html,md,json})", [PY, "shared/gen_root_index.py"])
     run("root loadout     (-> .claude/loadout/index.json)", [PY, "shared/gen_root_loadout.py"])
     al = shutil.which("ai-loadout")
-    print("\n› validate root loadout (ai-loadout)")
     if al:
-        subprocess.run([al, "validate", ".claude/loadout/index.json"], env=ENV)
+        run("validate root loadout (ai-loadout)", [al, "validate", ".claude/loadout/index.json"])
     else:
+        print("\n› validate root loadout (ai-loadout)")
         print("  (ai-loadout not on PATH — skipping validate; run it manually)")
     print(f"\n✓ monorepo regen complete — {len(kbs)} KB(s) + root front door + root loadout, all rebuilt from the DBs")
 

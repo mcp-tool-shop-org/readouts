@@ -25,7 +25,13 @@ def logo_data_uri(h=84):
     except Exception as e:
         print("  (logo embed skipped:", e, ")"); return ""
 
+def require_template():
+    if not os.path.isfile(TEMPLATE):
+        sys.exit(f"missing readout template: {TEMPLATE}")
+
+
 def build_one(domain, db_path, prof):
+    require_template()
     T, FK = prof["table"], prof["fk"]
     PT = FK.replace("_id", "_purposes")
     db = sqlite3.connect(db_path); db.row_factory = sqlite3.Row; c = db.cursor()
@@ -57,14 +63,16 @@ def build_one(domain, db_path, prof):
                 totals=dict(items=tot, verified=totv), columns=prof["columns"], detail_spec=prof["detail_spec"],
                 items=items)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = open(TEMPLATE, encoding="utf-8").read()
+    with open(TEMPLATE, encoding="utf-8") as fh:
+        html = fh.read()
     for k, v in {"__DOMAIN_NAME__": cat["name"], "__DOMAIN_DESC__": cat["description"] or "",
                  "__KB_NAME__": prof["kb"], "__KB_WAVES__": str(waves), "__GENERATED__": gen,
                  "__LOGO_URI__": logo_data_uri(), "__READOUT_DATA__": payload}.items():
         html = html.replace(k, v)
     os.makedirs("readout", exist_ok=True)
     out = f"readout/readout-{domain}.html"
-    open(out, "w", encoding="utf-8").write(html)
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(html)
     print(f"  {out}  ({round(len(html.encode())/1024,1)} KB, {len(items)} {prof['noun']}, "
           f"{sum(1 for x in items if x['verified'])} verified, {sum(len(x['sources']) for x in items)} sources)")
     db.close()
@@ -76,6 +84,7 @@ def all_domains(db_path, prof):
     db.close(); return doms
 
 if __name__ == "__main__":
+    require_template()
     db_path, prof = detect()
     arg = sys.argv[1] if len(sys.argv) > 1 else "all"
     doms = [arg] if arg != "all" else all_domains(db_path, prof)
