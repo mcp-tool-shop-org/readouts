@@ -6,7 +6,7 @@ account and this rig during the 3-round **captioner dialog** with the Comfy Clou
 billing feed re-pulled live, the graph matched widget-for-widget against the ordered spec, the
 editor form passed a mechanical link↔node cross-reference, the HF license tag re-fetched, the
 local engine pin grepped from source. Full receipts:
-`dialogs/comfy-agent/` (private) (captioner rounds 01–03) and
+archived internal Comfy-Agent dialog records (excluded from public export) (captioner rounds 01–03) and
 [`workflows/caption/`](../../workflows/caption/README.md).
 
 **Why this wave exists:** the captioner thread caught our own KB asserting something false —
@@ -118,7 +118,7 @@ The loader hard-fails (nothing committed) if an update slug matches no row.
 ## Provenance
 
 - Method: 3-round Comfy-Agent captioner dialog (rounds 01–03 archived verbatim with replies and
-  pull receipts in `dialogs/comfy-agent/`), advisor-side verification over the official API/MCP,
+  pull receipts in archived internal Comfy-Agent dialog records), advisor-side verification over the official API/MCP,
   plus the same-day local `plain-sight` build receipts (E:/AI/plain-sight, v0.1.0 `fdd49b3`).
 - Verification receipt for this wave: [verification.md](verification.md) — measured vs
   agent-reported split, the live re-pulls performed at ingest, and the two corrections to our

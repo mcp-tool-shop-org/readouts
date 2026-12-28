@@ -29,6 +29,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -439,18 +440,222 @@ def check_source_flag_independent() -> None:
     warn("source flag is independent", "; ".join(bad)) if bad else         ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
 
 
+def _is_valid_http_url(url: str | None) -> bool:
+    if not url or not isinstance(url, str):
+        return False
+    u = url.strip()
+    if not u or any(ch.isspace() for ch in u):
+        return False
+    parsed = urllib.parse.urlparse(u)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+# Excluded internal path fragments that must never appear in public source URLs.
+_EXCLUDED_URL_PATTERNS = (
+    re.compile(r"(?:^|/)dialogs/comfy-agent(?:/|$)", re.I),
+    re.compile(r"(?:^|/)(?:KICKOFF|REVIEW)-[^/]+\.md$", re.I),
+    re.compile(r"(?:^|/)landing-handoff-[^/]+\.md$", re.I),
+    re.compile(r"(?:^|/)wave-08-rustline-applied(?:/|$)", re.I),
+)
+
+
+def _has_excluded_path(url: str) -> bool:
+    return any(p.search(url) for p in _EXCLUDED_URL_PATTERNS)
+
+
+def check_source_urls_valid() -> None:
+    """Every public source row must carry a valid http(s) URL and never an excluded internal path."""
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            src = "sources" if "sources" in tabs else ("finding_sources" if "finding_sources" in tabs else None)
+            if not src:
+                continue
+            cols = {r[1] for r in con.execute(f"PRAGMA table_info({src})")}
+            if "url" not in cols:
+                continue
+            invalid = 0
+            for (u,) in con.execute(f"SELECT url FROM {src}"):
+                if not _is_valid_http_url(u) or _has_excluded_path(u):
+                    invalid += 1
+            if invalid:
+                bad.append(f"{os.path.basename(kb)}: {invalid}")
+        finally:
+            con.close()
+    fail("valid source URLs", "; ".join(bad)) if bad else \
+        ok("valid source URLs", "every source row has a valid public http(s) URL")
+
+
+def check_verified_claims_non_empty() -> None:
+    """Every source backing a verified entry must carry non-empty claim text."""
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            ent = entity_of(con)
+            tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            src = "sources" if "sources" in tabs else ("finding_sources" if "finding_sources" in tabs else None)
+            if not ent or not src:
+                continue
+            scols = {r[1] for r in con.execute(f"PRAGMA table_info({src})")}
+            ecols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")}
+            fk = entity_fk(ent, scols)
+            if not fk or "claim" not in scols or "verified" not in ecols:
+                continue
+            n = con.execute(
+                f"SELECT COUNT(*) FROM {src} s JOIN {ent} e ON e.id = s.{fk} "
+                f"WHERE e.verified = 1 AND (s.claim IS NULL OR TRIM(s.claim) = '')"
+            ).fetchone()[0]
+            if n:
+                bad.append(f"{os.path.basename(kb)}: {n}")
+        finally:
+            con.close()
+    fail("verified sources have claims", "; ".join(bad)) if bad else \
+        ok("verified sources have claims", "every verified entry's sources have non-empty claims")
+
+
+def check_root_citations_parity() -> None:
+    """oss-ecosystem-citations.json must match oss-ecosystem-dispatch.md with URLs and status."""
+    dispatch_p = os.path.join(ROOT, "oss-ecosystem-dispatch.md")
+    citations_p = os.path.join(ROOT, "oss-ecosystem-citations.json")
+    if not os.path.isfile(dispatch_p) and not os.path.isfile(citations_p):
+        ok("root citations parity", "no root citation files present")
+        return
+    if not os.path.isfile(dispatch_p) or not os.path.isfile(citations_p):
+        fail("root citations parity", "oss-ecosystem-dispatch.md and oss-ecosystem-citations.json must both exist")
+        return
+    with open(dispatch_p, encoding="utf-8") as fh:
+        dispatch = fh.read()
+    try:
+        with open(citations_p, encoding="utf-8") as fh:
+            citations = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        fail("root citations parity", f"oss-ecosystem-citations.json unreadable: {exc}")
+        return
+    if not isinstance(citations, list):
+        fail("root citations parity", "oss-ecosystem-citations.json must be a JSON list")
+        return
+
+    numbered = [int(m.group(1)) for m in re.finditer(r"(?m)^(\d+)\.\s+", dispatch)]
+    expected_ids = [f"c{n}" for n in numbered]
+    seen_ids = [item.get("id") for item in citations if isinstance(item, dict)]
+
+    problems = []
+    missing = [cid for cid in expected_ids if cid not in seen_ids]
+    extra = [cid for cid in seen_ids if cid not in expected_ids]
+    if missing:
+        problems.append(f"missing {len(missing)} citation(s) in JSON: {', '.join(missing[:5])}")
+    if extra:
+        problems.append(f"extra {len(extra)} citation(s) in JSON: {', '.join(str(x) for x in extra[:5])}")
+    if len(seen_ids) != len(set(seen_ids)):
+        problems.append("duplicate citation IDs in oss-ecosystem-citations.json")
+
+    bad_urls = 0
+    bad_status = 0
+    for item in citations:
+        if not isinstance(item, dict):
+            bad_urls += 1
+            continue
+        if not _is_valid_http_url(item.get("url")):
+            bad_urls += 1
+        status = item.get("verification_status")
+        if not isinstance(status, str) or not status.strip():
+            bad_status += 1
+    if bad_urls:
+        problems.append(f"{bad_urls} citation(s) missing valid http(s) url")
+    if bad_status:
+        problems.append(f"{bad_status} citation(s) missing verification_status")
+
+    if re.search(r"(?:pending verification|Held until the Step-4 gate completes)", dispatch, re.I):
+        problems.append("oss-ecosystem-dispatch.md still has an unresolved Step-4 pending verification banner")
+
+    if problems:
+        fail("root citations parity", "; ".join(problems))
+    else:
+        ok("root citations parity", f"{len(expected_ids)} citations reconciled with URLs and verification status")
+
+
+def check_no_unlinked_sources() -> None:
+    """Source rows with a NULL entity FK are not attached to any KB entry."""
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            ent = entity_of(con)
+            tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            src = "sources" if "sources" in tabs else ("finding_sources" if "finding_sources" in tabs else None)
+            if not ent or not src:
+                continue
+            scols = {r[1] for r in con.execute(f"PRAGMA table_info({src})")}
+            fk = entity_fk(ent, scols)
+            if not fk:
+                continue
+            n = con.execute(f"SELECT COUNT(*) FROM {src} WHERE {fk} IS NULL").fetchone()[0]
+            if n:
+                bad.append(f"{os.path.basename(kb)}: {n}")
+        finally:
+            con.close()
+    warn("no unlinked sources", "; ".join(bad)) if bad else \
+        ok("no unlinked sources", "every source row is linked to an entity")
+
+
+def check_no_duplicate_source_urls() -> None:
+    """Duplicate (entity, url) pairs bloat provenance tables without adding independent evidence."""
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            ent = entity_of(con)
+            tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            src = "sources" if "sources" in tabs else ("finding_sources" if "finding_sources" in tabs else None)
+            if not ent or not src:
+                continue
+            scols = {r[1] for r in con.execute(f"PRAGMA table_info({src})")}
+            fk = entity_fk(ent, scols)
+            if not fk or "url" not in scols:
+                continue
+            n = con.execute(
+                f"SELECT COUNT(*) FROM (SELECT {fk}, url FROM {src} GROUP BY {fk}, url HAVING COUNT(*) > 1)"
+            ).fetchone()[0]
+            if n:
+                bad.append(f"{os.path.basename(kb)}: {n}")
+        finally:
+            con.close()
+    warn("no duplicate source URLs", "; ".join(bad)) if bad else \
+        ok("no duplicate source URLs", "no duplicate (entity, url) source pairs")
+
+
 CHECKS = [
     ("no shadow DB", check_no_shadow_db),
     ("sqlite integrity", check_sqlite_integrity),
     ("FTS rowid alignment", check_fts_alignment),
     ("verified implies a source", check_verified_has_source),
+    ("valid source URLs", check_source_urls_valid),
+    ("verified sources have claims", check_verified_claims_non_empty),
     ("verified is external", check_verified_is_external),
     ("source flag is independent", check_source_flag_independent),
     ("meta.latest_wave current", check_meta_wave),
     ("front door matches DBs", check_front_door_counts),
     ("README table current", check_readme_table),
     ("no dead relative links", check_dead_links),
+    ("root citations parity", check_root_citations_parity),
     ("every entry has a source", check_entries_have_sources),
+    ("no unlinked sources", check_no_unlinked_sources),
+    ("no duplicate source URLs", check_no_duplicate_source_urls),
     ("no collision-forked slugs", check_duplicate_slugs),
 ]
 
@@ -465,6 +670,10 @@ CODES = {
                             "Run `python shared/rebuild_fts.py`, then re-run this."),
     "verified implies a source": ("STATE_VERIFIED_UNSOURCED",
                                   "Add the entry's sources, or clear verified, then rebuild the KB."),
+    "valid source URLs": ("STATE_INVALID_SOURCE_URL",
+                          "Replace non-HTTP(S) or excluded internal source URLs with valid public http(s) URLs, then VACUUM INTO."),
+    "verified sources have claims": ("STATE_EMPTY_VERIFIED_CLAIM",
+                                     "Backfill non-empty claim text on every source backing a verified entry."),
     "verified is external": ("STATE_VERIFIED_NOT_EXTERNAL",
                              "verified=1 needs an external verdict in the KB's verification/verdicts.json."),
     "source flag is independent": ("STATE_SOURCE_FLAG_COPIED",
@@ -477,8 +686,14 @@ CODES = {
                              "Run `python shared/sync_readme_table.py`."),
     "no dead relative links": ("IO_DEAD_LINK",
                                "Fix the link, or restore the file it points at."),
+    "root citations parity": ("STATE_CITATIONS_PARITY",
+                              "Reconcile oss-ecosystem-citations.json (with url and verification_status) against oss-ecosystem-dispatch.md."),
     "every entry has a source": ("STATE_ENTRY_UNSOURCED",
                                  "Known and recorded: the next wave for that KB adds sources."),
+    "no unlinked sources": ("STATE_UNLINKED_SOURCE",
+                            "Link standalone sources to their parent entity or remove redundant unlinked rows."),
+    "no duplicate source URLs": ("STATE_DUPLICATE_SOURCE_URL",
+                                 "Deduplicate repeated (entity, url) source rows, keeping the richest claim."),
     "no collision-forked slugs": ("STATE_SLUG_FORKED",
                                   "Known and recorded: a colliding slug gets a -2 suffix on load, "
                                   "so review the pairs before re-ingesting a wave."),

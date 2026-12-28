@@ -1,10 +1,10 @@
 # readouts — training-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 19 waves · generated 2026-12-18.
+> The research log: how this KB was built, wave by wave. 19 waves · generated 2026-12-28.
 
 ## Wave 1 — Foundation — the SDXL spine + cross-cutting method/dataset/eval/debug craft (thin pass, prove the partition) (2026-06-06)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 8 agents · synthesized · +31 techniques · +134 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 8 agents · synthesized · +31 techniques · +94 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
@@ -16,7 +16,7 @@ _all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, l
 
 ## Wave 3 — Wave 3 (2026-06-06)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 4 agents · synthesized · +27 techniques · +109 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 4 agents · synthesized · +27 techniques · +76 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
@@ -34,25 +34,25 @@ _all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, l
 
 ## Wave 6 — Chroma measurement — rank/flow-shift/fp8-base receipts on Chroma1-HD (measured-on-rig, n=20 eval) (2026-06-07)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +4 techniques · +9 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +4 techniques · +8 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 7 — SDXL research measurement — noise levers (noise_offset breaks #165) / checkpoint cadence / multi-concept repeat-balancing (measured-on-rig) (2026-06-07)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +4 techniques · +12 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +4 techniques · +11 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 8 — Wave 8 (2026-06-09)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +2 techniques · +5 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +2 techniques · +4 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 9 — Qwen-Image bestiary expansion — shape-anchored i2i for silhouette-hard classes, 3-run no-late-collapse, TRELLIS winged+headed mesh fragility (measured-on-rig) (2026-06-17)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +3 techniques · +5 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +3 techniques · +3 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 

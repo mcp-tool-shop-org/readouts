@@ -1,22 +1,22 @@
 # readouts — tensor-engine-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 21 waves · generated 2026-12-18.
+> The research log: how this KB was built, wave by wave. 21 waves · generated 2026-12-28.
 
 ## Wave 1 — Foundation — best tensor / inference / training engines per lane (2026-06-02)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +77 engines · +235 sources · +40 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +77 engines · +222 sources · +40 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 2 — Deep — close the verifier queue + version-pinned config recipes (2026-06-02)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +18 engines · +69 sources · +44 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +18 engines · +66 sources · +44 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 3 — Expansion — 3 new lanes (structured-output, speech, profiling) + deepen kernels & training (2026-06-02)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 10 agents · synthesized · +39 engines · +127 sources · +33 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 10 agents · synthesized · +39 engines · +124 sources · +33 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
@@ -132,7 +132,7 @@ _all (llm-inference, llm-serving, quantization, attention-kernels, training, dif
 
 ## Wave 19 — Promoted from rnd — CUDA 13.4 developer-experience changes, re-sourced from NVIDIA (2026-10-20)
 
-_runtime-foundations (rnd promotion) · hands-on · synthesized · +0 engines · +4 sources · +0 recipes_
+_runtime-foundations (rnd promotion) · hands-on · synthesized · +0 engines · +2 sources · +0 recipes_
 
 **Verifier:** Promotion, not a research swarm. Re-sourced by the R&D seat on 2026-10-20 from NVIDIA's CUDA Toolkit 13.4 release notes (GA, 13.4.1, archived) and the nvcc 13.4 documentation; the rnd entry's livestream-slide claims that neither source states are not loaded. Retrieval against NVIDIA's pages only; no second model family. See verification.md.
 
@@ -144,6 +144,6 @@ _runtime-foundations (rnd promotion) · hands-on · synthesized · +0 engines ·
 
 ## Wave 21 — Wave 21 (2026-10-20)
 
-_llm-serving, runtime-foundations (rnd promotion) · hands-on · synthesized · +0 engines · +4 sources · +0 recipes_
+_llm-serving, runtime-foundations (rnd promotion) · hands-on · synthesized · +0 engines · +3 sources · +0 recipes_
 
 **Verifier:** Promotion, not a research swarm. Promoted from rnd entries 2026-10-13-nvidia-pair-a-lan-inference-router-and-how-it-compares-with- and 2026-10-07-cuda-tile-programming. A Sonnet subagent read each claim against NVIDIA's repository, release and docs on 2026-10-20; the R&D seat re-read the architecture lines, the release notes and the telemetry section. The bench's 'no telemetry beyond paired nodes' is replaced by NVIDIA's own statement; CUDA Tile's PDL claim stays unverified on the bench. No second model family. See verification.md.

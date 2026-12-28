@@ -2,16 +2,16 @@
 
 > A monorepo of verified, ai-loadout-routed SQLite knowledge bases for the studio. Each KB grows in waves of parallel research cross-checked by an adversarial retrieval verifier — full per-wave provenance, every fact flagged verified, two-level progressive-disclosure routing so an agent reads only the slice it needs, never the whole corpus.
 >
-> **12 knowledge bases · 2713 entries · 1940 verified · 143 domains · 147 waves · generated 2026-12-24.**
+> **12 knowledge bases · 2702 entries · 1940 verified · 143 domains · 147 waves · generated 2026-12-28.**
 
 ## Knowledge bases
 
 | Knowledge base | What | Domains | Entries | Verified | Waves | Front door |
 |---|---|--:|--:|--:|--:|---|
 | [agent-tooling-knowledge](agent-tooling-knowledge/) | Measured and documented behaviour of the harnesses that run AI agents: Claude Code headless and MCP, permissions and containment, agent sandboxes, agent tracing. | 4 | 18 findings | 18/18 | 1 | [index.md](agent-tooling-knowledge/catalog/README.md) · [json](agent-tooling-knowledge/.claude/loadout/index.json) |
-| [blender-knowledge](blender-knowledge/) | current, web-grounded Blender 4.x practice for the studio's headless sprite-turnaround render pipeline (import a TRELLIS-generated GLB → render 8-direction sprites via blender --background --python → composite into a 2.5D game) plus general game-asset prep. | 10 | 219 recipes | 83/219 | 8 | [index.md](blender-knowledge/catalog/README.md) · [json](blender-knowledge/.claude/loadout/index.json) |
-| [docker-knowledge](docker-knowledge/) | The knowledge base behind the gpu-container product — how to package, measure, and place models honestly on one GPU. | 6 | 160 findings | 73/160 | 9 | [index.md](docker-knowledge/catalog/README.md) · [json](docker-knowledge/.claude/loadout/index.json) |
-| [godot-knowledge](godot-knowledge/) | current, adversarially-verified Godot 4 dev knowledge for building a 2.5D turn-based tactical RPG. | 6 | 177 recipes | 108/177 | 7 | [index.md](godot-knowledge/catalog/README.md) · [json](godot-knowledge/.claude/loadout/index.json) |
+| [blender-knowledge](blender-knowledge/) | current, web-grounded Blender 4.x practice for the studio's headless sprite-turnaround render pipeline (import a TRELLIS-generated GLB → render 8-direction sprites via blender --background --python → composite into a 2.5D game) plus general game-asset prep. | 10 | 217 recipes | 83/217 | 8 | [index.md](blender-knowledge/catalog/README.md) · [json](blender-knowledge/.claude/loadout/index.json) |
+| [docker-knowledge](docker-knowledge/) | The knowledge base behind the gpu-container product — how to package, measure, and place models honestly on one GPU. | 6 | 155 findings | 73/155 | 9 | [index.md](docker-knowledge/catalog/README.md) · [json](docker-knowledge/.claude/loadout/index.json) |
+| [godot-knowledge](godot-knowledge/) | current, adversarially-verified Godot 4 dev knowledge for building a 2.5D turn-based tactical RPG. | 6 | 173 recipes | 108/173 | 7 | [index.md](godot-knowledge/catalog/README.md) · [json](godot-knowledge/.claude/loadout/index.json) |
 | [model-knowledge](model-knowledge/readout/index.html) | Verified knowledge base of the best local generative-AI MODELS per purpose (image / edit / control / video / 3D / audio / LLM / caption) for the RTX 5090 rig — commercial-license-first. | 9 | 130 models | 127/130 | 23 | [index.md](model-knowledge/readout/index.md) · [json](model-knowledge/readout/index.json) |
 | [rust-knowledge](rust-knowledge/) | Verified Rust for building si-rpg-engine (essentials, advanced, and how the engine uses it: raw wasm ABI, float determinism, Rapier 0.35 state and restore, reproducible bytes) and a first tier for si-jam-sessions' music law, with every code check run by the pinned rustc 1.98.1. | 27 | 280 recipes | 279/280 | 5 | [index.md](rust-knowledge/catalog/README.md) · [json](rust-knowledge/.claude/loadout/index.json) |
 | [sprite-motion-knowledge](sprite-motion-knowledge/) | The portable animate-the-sprite craft for this rig | 19 | 251 recipes | 170/251 | 9 | [index.md](sprite-motion-knowledge/catalog/README.md) · [json](sprite-motion-knowledge/.claude/loadout/index.json) |
@@ -57,4 +57,4 @@
 
 ## Provenance
 
-Every fact in every KB carries a **wave id** and a **verified** flag. Sources are retrieval-checked against the live page; some waves add a cross-family seat, and each wave's own receipt says which — see `waves.verifier_note`. Family-different verification across every wave is the planned upgrade, not the current state. 147 research waves across 12 knowledge bases; 1940/2713 entries verified.
+Every fact in every KB carries a **wave id** and a **verified** flag. Sources are retrieval-checked against the live page; some waves add a cross-family seat, and each wave's own receipt says which — see `waves.verifier_note`. Family-different verification across every wave is the planned upgrade, not the current state. 147 research waves across 12 knowledge bases; 1940/2702 entries verified.
