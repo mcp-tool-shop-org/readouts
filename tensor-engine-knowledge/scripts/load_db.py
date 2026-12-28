@@ -17,6 +17,7 @@ import re
 import sqlite3
 import sys
 
+from load_recipes import load_into_cursor as load_declarative_recipes
 from refresh_meta import set_meta_currency  # currency pointer is derived from the DB, never the ingest wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -84,25 +85,27 @@ def main(path):
     con.execute("PRAGMA foreign_keys=ON")
     with open(SCHEMA, "r", encoding="utf-8") as f:
         con.executescript(f.read())
-    # recipe layer (engine-room knowledge side) — folded so a fresh load recreates its tables.
-    # DDL lives in recipes/recipes.schema.sql (single source); data is populated by recipes/_*.py.
-    _rec = os.path.join(ROOT, "recipes", "recipes.schema.sql")
-    if os.path.exists(_rec):
-        with open(_rec, "r", encoding="utf-8") as f:
-            con.executescript(f.read())
     cur = con.cursor()
+
+    default_dispatch = f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"
+    dispatch_path = data.get("dispatch_path") or default_dispatch
+    title = data.get("title") or WAVE_TITLES.get(wave_no, f"Wave {wave_no}")
+    notes = data.get("notes")
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
         wave_id = row[0]
         for t in ("engines", "sources", "config_recipes"):
             cur.execute(f"DELETE FROM {t} WHERE wave_id=?", (wave_id,))
-        cur.execute("UPDATE waves SET dispatched_date=?, status='synthesized' WHERE id=?", (date, wave_id))
+        cur.execute(
+            "UPDATE waves SET title=?, dispatched_date=?, dispatch_path=?, notes=?, status='synthesized' WHERE id=?",
+            (title, date, dispatch_path, notes, wave_id),
+        )
     else:
         cur.execute(
-            """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
-               VALUES(?,?,?,?,?,?,?,?)""",
-            (wave_no, WAVE_TITLES.get(wave_no, f"Wave {wave_no}"), date,
+            """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path,notes)
+               VALUES(?,?,?,?,?,?,?,?,?)""",
+            (wave_no, title, date,
              data.get("domain_scope") or
              "all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations)",
              data.get("agent_count", len(lanes) * 2),
@@ -110,7 +113,7 @@ def main(path):
              data.get("verifier_note") or
              "Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle "
              "(existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.",
-             "synthesized", f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"))
+             "synthesized", dispatch_path, notes))
         wave_id = cur.lastrowid
 
     cat = {s: i for s, i in cur.execute("SELECT slug,id FROM categories")}
@@ -156,6 +159,10 @@ def main(path):
             vnote = " | ".join(parts) or None
 
             status, tier = m.get("status"), m.get("maturity_tier")
+            dl_prio = m.get("download_priority")
+            if dl_prio is None:
+                dl_prio = priority(status, tier)
+            created_date = m.get("created_date") or date
             cur.execute(
                 """INSERT INTO engines(slug,name,category_id,engine_type,developer,language,latest_version,release_date,
                    license,commercial_use,commercial_notes,maturity_tier,platforms,accelerators,model_formats,
@@ -166,8 +173,8 @@ def main(path):
                  m.get("latest_version"), m.get("release_date"), m.get("license"), m.get("commercial_use"),
                  m.get("commercial_notes"), tier, m.get("platforms"), m.get("accelerators"), m.get("model_formats"),
                  tri(m.get("blackwell_ready")), m.get("optimization_for"), m.get("multi_gpu"), m.get("speed_note"),
-                 m.get("repo_url"), status, m.get("rig_fit"), m.get("studio_fit"), priority(status, tier),
-                 m.get("summary"), verified, vnote, wave_id, date))
+                 m.get("repo_url"), status, m.get("rig_fit"), m.get("studio_fit"), dl_prio,
+                 m.get("summary"), verified, vnote, wave_id, created_date))
             engine_id = cur.lastrowid
             n_eng += 1
 
@@ -182,28 +189,40 @@ def main(path):
             for s in (m.get("sources") or []):
                 if not s.get("url"):
                     continue
+                # NULL unless the source carries its own independent verifier_note (never copy parent verdict).
+                src_vnote = s.get("verifier_note")
+                src_verified = s.get("verified") if src_vnote is not None else None
                 cur.execute(
-                    "INSERT INTO sources(engine_id,kind,title,url,claim,retrieved_date,verified,wave_id) VALUES(?,?,?,?,?,?,?,?)",
-                    # NULL, not a copy of the parent's verdict. These wave files carry no
-                    # per-source check at all, and stamping the entity's verdict onto every
-                    # source produced 100.0% correlation across 934 rows — a copy presented
-                    # as an independent seat. NULL means unchecked, which is the truth.
-                    (engine_id, s.get("kind"), s.get("title"), s.get("url"), s.get("claim"), date, None, wave_id))
+                    "INSERT INTO sources(engine_id,kind,title,url,claim,retrieved_date,verified,verifier_note,wave_id) VALUES(?,?,?,?,?,?,?,?,?)",
+                    (engine_id, s.get("kind"), s.get("title"), s.get("url"), s.get("claim"),
+                     s.get("retrieved_date") or date, src_verified, src_vnote, wave_id))
                 n_src += 1
 
         for e in (research.get("extras") or []):
             kind = (e.get("kind") or "").lower()
             name, url, note = e.get("name"), e.get("url"), e.get("note")
-            if "recipe" in kind or "baseline" in kind:
-                rslug = uniq_slug(cur, "config_recipes", slugify(f"{lslug}-{name}"))
+            if "recipe" in kind or "baseline" in kind or e.get("slug"):
+                rslug = uniq_slug(cur, "config_recipes", e.get("slug") or slugify(f"{lslug}-{name}"))
+                eng_id = None
+                if e.get("engine_slug"):
+                    erow = cur.execute("SELECT id FROM engines WHERE slug=?", (e["engine_slug"],)).fetchone()
+                    if erow:
+                        eng_id = erow[0]
+                if e.get("slug") and kind in ("recipe", "baseline", "tool", "resource"):
+                    ckind = kind
+                else:
+                    ckind = "baseline" if "baseline" in kind else "recipe"
                 cur.execute(
-                    "INSERT INTO config_recipes(slug,name,category_id,kind,url,body,wave_id) VALUES(?,?,?,?,?,?,?)",
-                    (rslug, name, category_id, "baseline" if "baseline" in kind else "recipe", url, note, wave_id))
+                    "INSERT INTO config_recipes(slug,name,category_id,engine_id,kind,url,body,wave_id) VALUES(?,?,?,?,?,?,?,?)",
+                    (rslug, name, category_id, eng_id, ckind, url, note, wave_id))
                 n_rec += 1
             elif url:  # tool | resource -> evidence trail
                 cur.execute("INSERT INTO sources(subject,kind,title,url,claim,retrieved_date,wave_id) VALUES(?,?,?,?,?,?,?)",
                             (name, kind or "resource", name, url, note, date, wave_id))
                 n_src += 1
+
+    # Idempotently load declarative recipe* rows whose wave_number exists in `waves`.
+    load_declarative_recipes(cur, os.path.join(ROOT, "recipes", "data"))
 
     cur.execute("DELETE FROM engines_fts")
     cur.execute(

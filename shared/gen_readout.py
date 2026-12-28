@@ -76,6 +76,9 @@ def all_domains(db_path, prof):
     db.close(); return doms
 
 if __name__ == "__main__":
+    if not os.path.isfile(TEMPLATE):
+        print(f"  (template {os.path.relpath(TEMPLATE)} not present — skipping HTML readout generation)")
+        sys.exit(0)
     db_path, prof = detect()
     arg = sys.argv[1] if len(sys.argv) > 1 else "all"
     doms = [arg] if arg != "all" else all_domains(db_path, prof)

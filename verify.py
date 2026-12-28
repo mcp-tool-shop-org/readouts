@@ -26,9 +26,11 @@ import glob
 import json
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -439,9 +441,199 @@ def check_source_flag_independent() -> None:
     warn("source flag is independent", "; ".join(bad)) if bad else         ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
 
 
+def _schema_fingerprint(con: sqlite3.Connection) -> tuple[dict[str, set[tuple[str, str]]], dict[str, list[str]]]:
+    """Return ({type: {(name, tbl_name)}}, {table: [col_names_in_order]}) excluding FTS5 shadow tables."""
+    fts_bases = {
+        r[0] for r in con.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND sql LIKE '%USING fts5%'"
+        )
+    }
+    objs: dict[str, set[tuple[str, str]]] = {}
+    for typ in ("table", "index", "view"):
+        rows = con.execute(
+            "SELECT name, tbl_name FROM sqlite_master WHERE type=? AND name NOT LIKE 'sqlite_%'",
+            (typ,),
+        ).fetchall()
+        objs[typ] = {
+            (name, tbl) for name, tbl in rows
+            if not any(name.startswith(b + "_") for b in fts_bases)
+        }
+    cols: dict[str, list[str]] = {}
+    for name, _ in sorted(objs["table"]):
+        cols[name] = [r[1] for r in con.execute(f'PRAGMA table_info("{name}")')]
+    return objs, cols
+
+
+def check_schema_parity() -> None:
+    """Every KB's committed .db must match its single idempotent schema.sql."""
+    bad = []
+    checked = 0
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        schema = os.path.join(kb, "schema.sql")
+        if not db or not os.path.isfile(schema):
+            continue
+        checked += 1
+        c_real = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        c_mem = sqlite3.connect(":memory:")
+        try:
+            with open(schema, encoding="utf-8") as fh:
+                c_mem.executescript(fh.read())
+            o_real, col_real = _schema_fingerprint(c_real)
+            o_mem, col_mem = _schema_fingerprint(c_mem)
+        finally:
+            c_real.close()
+            c_mem.close()
+
+        diffs = []
+        for typ in ("table", "index", "view"):
+            extra = sorted(n for n, _ in (o_real[typ] - o_mem[typ]))
+            missing = sorted(n for n, _ in (o_mem[typ] - o_real[typ]))
+            if extra:
+                diffs.append(f"extra {typ}: {', '.join(extra[:4])}" + (f" (+{len(extra) - 4})" if len(extra) > 4 else ""))
+            if missing:
+                diffs.append(f"missing {typ}: {', '.join(missing[:4])}" + (f" (+{len(missing) - 4})" if len(missing) > 4 else ""))
+        for tbl in sorted(set(col_real) & set(col_mem)):
+            extra_c = sorted(set(col_real[tbl]) - set(col_mem[tbl]))
+            missing_c = sorted(set(col_mem[tbl]) - set(col_real[tbl]))
+            if extra_c or missing_c:
+                diffs.append(f"{tbl} cols differ (extra={extra_c}, missing={missing_c})")
+        if diffs:
+            bad.append(f"{os.path.basename(kb)}: {'; '.join(diffs)}")
+    fail("schema matches schema.sql", " | ".join(bad)) if bad else \
+        ok("schema matches schema.sql", f"{checked} KBs match their schema.sql")
+
+
+def check_schema_column_order() -> None:
+    """In-place ALTER TABLE ADD COLUMN appends columns at the end instead of schema.sql order."""
+    bad = []
+    checked = 0
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        schema = os.path.join(kb, "schema.sql")
+        if not db or not os.path.isfile(schema):
+            continue
+        checked += 1
+        c_real = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        c_mem = sqlite3.connect(":memory:")
+        try:
+            with open(schema, encoding="utf-8") as fh:
+                c_mem.executescript(fh.read())
+            _, col_real = _schema_fingerprint(c_real)
+            _, col_mem = _schema_fingerprint(c_mem)
+        finally:
+            c_real.close()
+            c_mem.close()
+        reordered = [
+            tbl for tbl in sorted(set(col_real) & set(col_mem))
+            if set(col_real[tbl]) == set(col_mem[tbl]) and col_real[tbl] != col_mem[tbl]
+        ]
+        if reordered:
+            bad.append(f"{os.path.basename(kb)}: {', '.join(reordered)}")
+    warn("schema column order", "; ".join(bad)) if bad else \
+        ok("schema column order", f"{checked} KBs match schema.sql column order exactly")
+
+
+def check_clean_rebuild() -> None:
+    """Rebuilding each KB from schema.sql + wave research-raw.json must not lose waves, verified entries, or recipes."""
+    bad = []
+    checked = 0
+    env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    for kb in kb_dirs():
+        name = os.path.basename(kb)
+        db = pick_db(kb)
+        schema = os.path.join(kb, "schema.sql")
+        loader = os.path.join(kb, "scripts", "load_db.py")
+        waves = sorted(glob.glob(os.path.join(kb, "waves", "*", "research-raw.json")))
+        if not db or not os.path.isfile(schema) or not os.path.isfile(loader) or not waves:
+            continue
+        checked += 1
+        db_name = os.path.basename(db)
+        with tempfile.TemporaryDirectory(prefix=f"verify_rebuild_{name}_") as td:
+            kb_copy = os.path.join(td, name)
+            os.makedirs(kb_copy)
+            shutil.copy2(schema, os.path.join(kb_copy, "schema.sql"))
+            shutil.copytree(os.path.join(kb, "scripts"), os.path.join(kb_copy, "scripts"))
+            shutil.copytree(os.path.join(kb, "waves"), os.path.join(kb_copy, "waves"))
+            for opt in ("verification", "recipes", "baselines"):
+                src = os.path.join(kb, opt)
+                if os.path.isdir(src):
+                    shutil.copytree(src, os.path.join(kb_copy, opt))
+            shared_src = os.path.join(ROOT, "shared")
+            if os.path.isdir(shared_src):
+                os.symlink(shared_src, os.path.join(td, "shared"))
+
+            load_err = None
+            for w in sorted(glob.glob(os.path.join(kb_copy, "waves", "*", "research-raw.json"))):
+                r = subprocess.run(
+                    [sys.executable, os.path.join(kb_copy, "scripts", "load_db.py"), w],
+                    capture_output=True, text=True, encoding="utf-8", env=env,
+                )
+                if r.returncode != 0:
+                    msg = (r.stderr.strip() or r.stdout.strip()).splitlines()
+                    load_err = f"{os.path.basename(os.path.dirname(w))}: {msg[-1] if msg else f'exit {r.returncode}'}"
+                    break
+            if load_err:
+                bad.append(f"{name}: load_db failed on {load_err}")
+                continue
+
+            rebuilt = os.path.join(kb_copy, db_name)
+            if not os.path.isfile(rebuilt):
+                bad.append(f"{name}: load_db did not create {db_name}")
+                continue
+
+            c_real = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            c_new = sqlite3.connect(f"file:{rebuilt}?mode=ro", uri=True)
+            try:
+                issues = []
+                if c_new.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    issues.append("integrity_check failed")
+                if c_new.execute("PRAGMA foreign_key_check").fetchall():
+                    issues.append("foreign_key_check failed")
+
+                tabs_real = {r[0] for r in c_real.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                tabs_new = {r[0] for r in c_new.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+
+                if "waves" in tabs_real and "waves" in tabs_new:
+                    w_real = {r[0] for r in c_real.execute("SELECT wave_number FROM waves WHERE wave_number >= 1")}
+                    w_new = {r[0] for r in c_new.execute("SELECT wave_number FROM waves WHERE wave_number >= 1")}
+                    missing_w = sorted(w_real - w_new)
+                    if missing_w:
+                        issues.append(f"missing waves {missing_w}")
+
+                ent = entity_of(c_real)
+                if ent and ent in tabs_new:
+                    ecols = {r[1] for r in c_real.execute(f"PRAGMA table_info({ent})")}
+                    if {"slug", "verified"} <= ecols:
+                        v_real = {r[0] for r in c_real.execute(f"SELECT slug FROM {ent} WHERE verified=1")}
+                        e_new = {r[0] for r in c_new.execute(f"SELECT slug FROM {ent}")}
+                        lost_v = sorted(v_real - e_new)
+                        if lost_v:
+                            shown = ", ".join(lost_v[:3]) + (f" (+{len(lost_v) - 3})" if len(lost_v) > 3 else "")
+                            issues.append(f"lost verified {ent}: {shown}")
+
+                for tbl in sorted(tabs_real):
+                    if tbl == "config_recipes" or tbl == "recipes" or tbl.startswith("recipe_"):
+                        n_real = c_real.execute(f'SELECT COUNT(*) FROM "{tbl}"').fetchone()[0]
+                        n_new = c_new.execute(f'SELECT COUNT(*) FROM "{tbl}"').fetchone()[0] if tbl in tabs_new else 0
+                        if n_new < n_real:
+                            issues.append(f"{tbl} {n_new}/{n_real}")
+
+                if issues:
+                    bad.append(f"{name}: {'; '.join(issues)}")
+            finally:
+                c_real.close()
+                c_new.close()
+    fail("clean rebuild parity", " | ".join(bad)) if bad else \
+        ok("clean rebuild parity", f"{checked} KBs rebuild cleanly with zero wave, verified-entry, or recipe loss")
+
+
 CHECKS = [
     ("no shadow DB", check_no_shadow_db),
     ("sqlite integrity", check_sqlite_integrity),
+    ("schema matches schema.sql", check_schema_parity),
+    ("schema column order", check_schema_column_order),
+    ("clean rebuild parity", check_clean_rebuild),
     ("FTS rowid alignment", check_fts_alignment),
     ("verified implies a source", check_verified_has_source),
     ("verified is external", check_verified_is_external),
@@ -461,6 +653,12 @@ CODES = {
                      "Delete the empty .db file; each KB keeps one real database."),
     "sqlite integrity": ("STATE_DB_CORRUPT",
                          "Restore the KB's .db from git, or rebuild it from its wave files."),
+    "schema matches schema.sql": ("STATE_SCHEMA_DRIFT",
+                                  "Fold any extra tables/indexes/views/columns into the KB's schema.sql and align the DB."),
+    "schema column order": ("STATE_SCHEMA_COL_ORDER",
+                            "Known and recorded: historical ALTER TABLE appended columns after schema.sql order."),
+    "clean rebuild parity": ("STATE_REBUILD_LOSS",
+                             "Export missing waves/recipes into research-raw.json or declarative JSON loaded by scripts/load_db.py."),
     "FTS rowid alignment": ("STATE_FTS_MISALIGNED",
                             "Run `python shared/rebuild_fts.py`, then re-run this."),
     "verified implies a source": ("STATE_VERIFIED_UNSOURCED",
