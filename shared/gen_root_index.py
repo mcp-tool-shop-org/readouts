@@ -30,6 +30,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 from readout_profiles import PROFILES
 ROOT = os.path.dirname(SCRIPT_DIR)  # shared/ -> readouts/
+TOKENS = os.path.join(SCRIPT_DIR, "readout_tokens.css")
 LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
 try:  # py3.14 parent console is cp1252; keep our own prints UTF-8
     sys.stdout.reconfigure(encoding="utf-8")
@@ -231,8 +232,10 @@ def main():
         f'<td><a class="go" href="{k["index_html"]}">open ↗</a></td></tr>' for k in kbs)
     axes = "".join(f'<li><b>{esc(k["kb"])}</b> — {esc(k["axis"])}</li>' for k in kbs)
     payload = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
+    with open(TOKENS, encoding="utf-8") as f:
+        tokens_css = f.read().strip()
     html = ROOT_HTML
-    for key, val in {"__LOGO__": logo_data_uri(), "__WHAT__": esc(MONOREPO_WHAT), "__GEN__": generated,
+    for key, val in {"__TOKENS_CSS__": tokens_css, "__LOGO__": logo_data_uri(), "__WHAT__": esc(MONOREPO_WHAT), "__GEN__": generated,
                      "__KBN__": str(totals["knowledge_bases"]), "__ENT__": str(totals["entries"]),
                      "__VER__": str(totals["verified"]), "__NDOM__": str(totals["domains"]),
                      "__WAVES__": str(totals["waves"]), "__ROWS__": rows, "__AXES__": axes,
@@ -249,10 +252,7 @@ ROOT_HTML = """<!doctype html><html lang="en" data-theme="dark"><head>
 <title>readouts — knowledge bases</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a0f1f;--panel:#111a30;--panel2:#0d1526;--border:#22304f;--fg:#e8edf6;--muted:#93a1bd;--faint:#62719455;
---blue:#5aa6e8;--sky:#8fc4e8;--accent:#5aa6e8;--grad:linear-gradient(90deg,#2f6fb0,#8fc4e8);--ok:#46c98b;--bad:#ef6b6b;--cond:#7da6d9;
---mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-[data-theme="light"]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}
+__TOKENS_CSS__
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}
 .wrap{max-width:980px;margin:0 auto;padding:0 24px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}
@@ -264,7 +264,7 @@ h1{font-size:30px;font-weight:750;letter-spacing:-.02em;margin:0 0 6px;backgroun
 .what{color:var(--muted);font-size:15px;max-width:760px;margin-bottom:14px}
 .stamps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.stamp{font:600 11px var(--mono);padding:6px 9px;border-radius:7px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}.stamp b{color:var(--fg)}.stamp .v{color:var(--ok)}
 .agent{border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--panel2);border-radius:8px;padding:13px 15px;margin-bottom:24px;font-size:13.5px;color:var(--muted)}
-.agent b{color:var(--fg)}.agent code{font:600 12px var(--mono);color:var(--sky);background:#8fc4e814;padding:1px 6px;border-radius:5px}
+.agent b{color:var(--fg)}.agent code{font:600 12px var(--mono);color:var(--sky);background:var(--sky-bg);padding:1px 6px;border-radius:5px}
 h2{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px;display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:1px;background:var(--border)}
 table{width:100%;border-collapse:collapse}th{text-align:left;font:700 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--border)}
 td{padding:13px 12px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:top}td.n{font:700 13px var(--mono);text-align:right;color:var(--fg)}td .v{color:var(--ok)}td .d{color:var(--faint);font-size:12px;margin-top:3px;font-family:var(--sans);font-weight:400}.go{font:700 12px var(--sans);white-space:nowrap}

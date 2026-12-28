@@ -13,6 +13,7 @@ sys.path.insert(0, SCRIPT_DIR)
 from readout_profiles import detect
 
 TEMPLATE = os.path.join(SCRIPT_DIR, "readout", "readout_template.html")
+TOKENS = os.path.join(SCRIPT_DIR, "readout_tokens.css")
 LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
 STATUS_ORDER = {"recommended": 0, "runner-up": 1, "situational": 2, "legacy": 3, "avoid": 4}
 
@@ -57,8 +58,11 @@ def build_one(domain, db_path, prof):
                 totals=dict(items=tot, verified=totv), columns=prof["columns"], detail_spec=prof["detail_spec"],
                 items=items)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = open(TEMPLATE, encoding="utf-8").read()
-    for k, v in {"__DOMAIN_NAME__": cat["name"], "__DOMAIN_DESC__": cat["description"] or "",
+    with open(TEMPLATE, encoding="utf-8") as f:
+        html = f.read()
+    with open(TOKENS, encoding="utf-8") as f:
+        tokens_css = f.read().strip()
+    for k, v in {"__TOKENS_CSS__": tokens_css, "__DOMAIN_NAME__": cat["name"], "__DOMAIN_DESC__": cat["description"] or "",
                  "__KB_NAME__": prof["kb"], "__KB_WAVES__": str(waves), "__GENERATED__": gen,
                  "__LOGO_URI__": logo_data_uri(), "__READOUT_DATA__": payload}.items():
         html = html.replace(k, v)

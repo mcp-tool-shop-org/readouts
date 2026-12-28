@@ -9,6 +9,7 @@ import sqlite3, json, base64, io, os, sys, re, datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 from readout_profiles import detect
+TOKENS = os.path.join(SCRIPT_DIR, "readout_tokens.css")
 LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
 
 def logo_data_uri(h=80):
@@ -27,10 +28,7 @@ def parse_vn(vn):
     return v, fx
 
 BRAND_CSS = """*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a0f1f;--panel:#111a30;--panel2:#0d1526;--border:#22304f;--fg:#e8edf6;--muted:#93a1bd;--faint:#62719455;
---blue:#5aa6e8;--sky:#8fc4e8;--accent:#5aa6e8;--grad:linear-gradient(90deg,#2f6fb0,#8fc4e8);--ok:#46c98b;--warn:#e6b450;--bad:#ef6b6b;--cond:#7da6d9;
---mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-[data-theme=light]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}
+__TOKENS_CSS__
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}.wrap{max-width:900px;margin:0 auto;padding:0 24px}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}
@@ -44,23 +42,26 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .whead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.wnum{font:700 11px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
 .wave h3{font-size:17px;font-weight:700;margin:0}.wdate{font:600 11px var(--mono);color:var(--faint);margin-left:auto}
 .wmeta{font:600 11px var(--mono);color:var(--muted);margin:6px 0 10px;display:flex;gap:8px;flex-wrap:wrap}
-.tag{padding:2px 7px;border:1px solid var(--border);border-radius:5px}.tag.add{color:var(--sky);border-color:#8fc4e844;background:#8fc4e814}
+.tag{padding:2px 7px;border:1px solid var(--border);border-radius:5px}.tag.add{color:var(--sky);border-color:var(--sky-border);background:var(--sky-bg)}
 .wbody{font-size:14px;color:var(--fg)}.wbody.method{color:var(--muted);font-size:13px;margin-bottom:8px}.wbody.method b{color:var(--ok)}
 .vsum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .metric{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 16px;min-width:120px}.metric .big{font:750 24px var(--sans);color:var(--fg)}.metric .lbl{font:600 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .metric .big.ok{color:var(--ok)}.metric .big.fix{color:var(--warn)}.metric .big.bad{color:var(--bad)}
 .note{border-top:1px solid var(--border);padding:10px 0;font-size:13.5px}.note:first-child{border:0}.note b{color:var(--fg)}
 .vd{font:700 10px var(--mono);text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-right:8px}
-.vd-confirmed{color:var(--ok);background:#46c98b14;border:1px solid #46c98b44}.vd-fix{color:var(--warn);background:#e6b45014;border:1px solid #e6b45044}.vd-no{color:var(--bad);background:#ef6b6b14;border:1px solid #ef6b6b44}
+.vd-confirmed{color:var(--ok);background:var(--ok-bg);border:1px solid var(--ok-border)}.vd-fix{color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-border)}.vd-no{color:var(--bad);background:var(--bad-bg);border:1px solid var(--bad-border)}
 .fixtext{color:var(--muted);font-size:12.5px;margin-top:3px}
 ul.plain{list-style:none}ul.plain li{padding:5px 0;font-size:13.5px;border-bottom:1px solid var(--border)}
 footer{border-top:1px solid var(--border);margin-top:30px;padding:20px 0 44px;color:var(--muted);font-size:13px}.prov{display:flex;gap:9px;align-items:center}
 .lead{color:var(--muted);font-size:14.5px;max-width:680px;margin-bottom:6px}"""
 
 def doc(title, eyebrow, body, logo, kb, waves, generated):
+    with open(TOKENS, encoding="utf-8") as f:
+        tokens_css = f.read().strip()
+    css = BRAND_CSS.replace("__TOKENS_CSS__", tokens_css)
     return (f'<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>readouts — {esc(kb)} · {esc(title)}</title>'
-        f'<style>{BRAND_CSS}</style></head><body>'
+        f'<style>{css}</style></head><body>'
         f'<header><div class="wrap"><div class="head"><a class="brand" href="index.html" title="all readouts"><img src="{logo}" alt="readouts"><span class="sweep"></span></a><span class="spacer"></span>'
         f'<button class="pill" onclick="var h=document.documentElement;h.dataset.theme=h.dataset.theme===\'dark\'?\'light\':\'dark\'">◐ theme</button></div>'
         f'<div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(title)}</h1>'

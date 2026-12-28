@@ -439,6 +439,125 @@ def check_source_flag_independent() -> None:
     warn("source flag is independent", "; ".join(bad)) if bad else         ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
 
 
+_HEX6_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+_CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+_CSS_PROP_RE = re.compile(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);")
+_VAR_REF_RE = re.compile(r"^var\(\s*(--[a-zA-Z0-9_-]+)\s*\)$")
+
+CONTRAST_AA_NORMAL = 4.5
+CONTRAST_TEXT_TOKENS = ("--fg", "--muted", "--faint", "--accent", "--ok", "--warn", "--bad", "--cond", "--sky")
+CONTRAST_SURFACE_TOKENS = ("--bg", "--panel", "--panel2")
+CONTRAST_BADGE_PAIRS = (
+    ("--ok", "--ok-bg"),
+    ("--warn", "--warn-bg"),
+    ("--bad", "--bad-bg"),
+    ("--cond", "--cond-bg"),
+    ("--sky", "--sky-bg"),
+)
+
+
+def _srgb_linear(channel: int) -> float:
+    v = channel / 255.0
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def relative_luminance(hex_color: str) -> float:
+    h = hex_color.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return 0.2126 * _srgb_linear(r) + 0.7152 * _srgb_linear(g) + 0.0722 * _srgb_linear(b)
+
+
+def contrast_ratio(fg: str, bg: str) -> float:
+    l1, l2 = relative_luminance(fg), relative_luminance(bg)
+    if l1 < l2:
+        l1, l2 = l2, l1
+    return (l1 + 0.05) / (l2 + 0.05)
+
+
+def _extract_css_block(css: str, selector: str) -> str | None:
+    pat = re.compile(re.escape(selector) + r"\s*\{([^}]*)\}", re.S)
+    m = pat.search(css)
+    return m.group(1) if m else None
+
+
+def parse_token_themes(css_text: str) -> dict[str, dict[str, str]]:
+    """Parse :root and [data-theme="light"] custom properties from shared/readout_tokens.css."""
+    cleaned = _CSS_COMMENT_RE.sub("", css_text)
+    root_body = _extract_css_block(cleaned, ":root")
+    light_body = _extract_css_block(cleaned, '[data-theme="light"]')
+    if root_body is None or light_body is None:
+        raise ValueError('missing :root or [data-theme="light"] block')
+    dark = {k: v.strip() for k, v in _CSS_PROP_RE.findall(root_body)}
+    light = dict(dark)
+    light.update({k: v.strip() for k, v in _CSS_PROP_RE.findall(light_body)})
+
+    def _resolve(tokens: dict[str, str], key: str, seen: set[str] | None = None) -> str:
+        val = tokens.get(key, "")
+        m = _VAR_REF_RE.match(val)
+        if not m:
+            return val
+        seen = seen or set()
+        if key in seen:
+            return val
+        seen.add(key)
+        return _resolve(tokens, m.group(1), seen)
+
+    resolved: dict[str, dict[str, str]] = {}
+    for theme_name, raw in (("dark", dark), ("light", light)):
+        resolved[theme_name] = {k: _resolve(raw, k) for k in raw}
+    return resolved
+
+
+def check_color_contrast(tokens_path: str | None = None) -> None:
+    """Shared CSS tokens in dark and light themes must meet WCAG 2.2 AA (>= 4.5:1) with opaque 6-digit hex."""
+    path = tokens_path or os.path.join(ROOT, "shared", "readout_tokens.css")
+    if not os.path.isfile(path):
+        fail("color tokens meet AA contrast", f"missing token file: {os.path.relpath(path, ROOT)}")
+        return
+    with open(path, encoding="utf-8") as f:
+        css_text = f.read()
+    try:
+        themes = parse_token_themes(css_text)
+    except ValueError as exc:
+        fail("color tokens meet AA contrast", str(exc))
+        return
+
+    bad: list[str] = []
+    checked = 0
+    min_ratio = 21.0
+    required = set(CONTRAST_TEXT_TOKENS) | set(CONTRAST_SURFACE_TOKENS) | {bg for _, bg in CONTRAST_BADGE_PAIRS}
+
+    for theme_name, tokens in themes.items():
+        invalid: set[str] = set()
+        for tok in sorted(required):
+            val = tokens.get(tok)
+            if not val or not _HEX6_RE.match(val):
+                bad.append(f"{theme_name} {tok}={val!r} (expected opaque #rrggbb)")
+                invalid.add(tok)
+
+        pairs = [(fg, bg) for fg in CONTRAST_TEXT_TOKENS for bg in CONTRAST_SURFACE_TOKENS]
+        pairs.extend(CONTRAST_BADGE_PAIRS)
+        pairs.append(("--bg", "--accent"))  # inverted active toggle / hover button
+
+        for fg, bg in pairs:
+            if fg in invalid or bg in invalid:
+                continue
+            ratio = contrast_ratio(tokens[fg], tokens[bg])
+            checked += 1
+            if ratio < min_ratio:
+                min_ratio = ratio
+            if ratio < CONTRAST_AA_NORMAL:
+                bad.append(
+                    f"{theme_name} {fg}({tokens[fg]}) on {bg}({tokens[bg]}) = {ratio:.2f}:1 (< {CONTRAST_AA_NORMAL}:1)"
+                )
+
+    if bad:
+        shown = "; ".join(bad[:5]) + (f"; +{len(bad) - 5} more" if len(bad) > 5 else "")
+        fail("color tokens meet AA contrast", shown)
+    else:
+        ok("color tokens meet AA contrast", f"{checked} pairs across dark/light themes >= {CONTRAST_AA_NORMAL}:1 (min {min_ratio:.2f}:1)")
+
+
 CHECKS = [
     ("no shadow DB", check_no_shadow_db),
     ("sqlite integrity", check_sqlite_integrity),
@@ -450,6 +569,7 @@ CHECKS = [
     ("front door matches DBs", check_front_door_counts),
     ("README table current", check_readme_table),
     ("no dead relative links", check_dead_links),
+    ("color tokens meet AA contrast", check_color_contrast),
     ("every entry has a source", check_entries_have_sources),
     ("no collision-forked slugs", check_duplicate_slugs),
 ]
@@ -477,6 +597,8 @@ CODES = {
                              "Run `python shared/sync_readme_table.py`."),
     "no dead relative links": ("IO_DEAD_LINK",
                                "Fix the link, or restore the file it points at."),
+    "color tokens meet AA contrast": ("STYLE_CONTRAST_AA",
+                                      "Adjust failing hex tokens in shared/readout_tokens.css to >= 4.5:1, then run `python regen.py`."),
     "every entry has a source": ("STATE_ENTRY_UNSOURCED",
                                  "Known and recorded: the next wave for that KB adds sources."),
     "no collision-forked slugs": ("STATE_SLUG_FORKED",
