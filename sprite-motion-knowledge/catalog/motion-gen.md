@@ -1,7 +1,7 @@
 # Text-to-motion & motion synthesis
 _Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
-10 recipes · 0 recommended · 0 measured-on-rig.
+6 recipes · 0 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -11,10 +11,6 @@ _Generative motion models (text->motion / motion synthesis): MDM, MoMask, Motion
 | 6 | MotionGPT — Human Motion as a Foreign Language (Jiang et al. 2023) | python | text-to-motion | ▸ reproduced | ⛔ no | 4 | 1 | ✓ |
 | 6 | OmniControl — Spatial Joint Control for Motion Generation (Xie et al. 2023) | python | text-to-motion | ▸ reproduced | ⛔ no | 4 | 2 | ✓ |
 | 6 | T2M-GPT — Text-to-Motion via VQ-VAE + GPT (Zhang et al. 2023) | python | text-to-motion | ▸ reproduced | ⛔ no | 4 | 1 | ✓ |
-| 9 | CharacterShot — pose to multi-view to 4D | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | MVAnimate — multi-view pose optimization | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | MultiAnimate — multi-character identity-pose | comfy | all-motion | paper | check | 4 | 4 | · |
-| 11 | FlowMDM — Seamless Human Motion Composition (Barquero et al. 2024) | python | text-to-motion | ▸ reproduced | ⛔ no | 3 | 1 | ✓ |
 
 ## Detail
 
@@ -89,46 +85,4 @@ Treats text-to-motion as a discrete token prediction problem: VQ-VAE encodes mot
 - **Best for:** prototyping (-, fit -) ; architecture-reference (-, fit -) ; clean-retrain-candidate (-, fit -)
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed minimax-m3=confirmed-with-fixes] -> confirmed [confirmed by 3 of 3 juror(s) [confirmed, confirmed-with-fixes]]
 - **Sources:** [Mael-zys/T2M-GPT](https://github.com/Mael-zys/T2M-GPT) (Jianrong Zhang, Yangsong Zhang, Xiaodong Cun, Shaoli Huang, Yong Zhang, Hongbo Fu, Yujun Shen, Ying Shan, 2023) — Apache-2.0 licensed code; trains on HumanML3D and KIT-ML datasets; uses SMPL mesh rendering. Confirmed from GitHub repository. ; [T2M-GPT: Generating Human Motion from Textual Descriptions with Discrete Representations](https://arxiv.org/abs/2301.06052) (Jianrong Zhang et al., 2023) — CVPR 2023 paper; VQ-VAE tokenizes motion, GPT autoregressively generates token sequences from text descriptions.
-
-### CharacterShot — pose to multi-view to 4D · `situational` · paper
-**Single character image + 2D pose to multi-view video to neighbor-constrained 4DGS; turnaround/spatial-view consistency.**
-Single character image + 2D pose to multi-view video to neighbor-constrained 4DGS; turnaround/spatial-view consistency.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [CharacterShot — pose to multi-view to 4D](https://arxiv.org/abs/2508.07409) — Single character image + 2D pose to multi-view video to neighbor-constrained 4DGS; turnaround/spatial-view consistency.
-
-### MVAnimate — multi-view pose optimization · `situational` · paper
-**Hybrid 2D+3D pose guidance with multi-view attention and MV-Opt loss to cut texture contamination and complex-gesture failure.**
-Hybrid 2D+3D pose guidance with multi-view attention and MV-Opt loss to cut texture contamination and complex-gesture failure.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [MVAnimate — multi-view pose optimization](https://arxiv.org/abs/2602.08753) — Hybrid 2D+3D pose guidance with multi-view attention and MV-Opt loss to cut texture contamination and complex-gesture failure.
-
-### MultiAnimate — multi-character identity-pose · `situational` · paper
-**Identity-specific ReferenceNet + identity-aware pose encoder so multiple characters keep identity-pose binding.**
-Identity-specific ReferenceNet + identity-aware pose encoder so multiple characters keep identity-pose binding.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [MultiAnimate — multi-character identity-pose](https://arxiv.org/abs/2607.13415) — Identity-specific ReferenceNet + identity-aware pose encoder so multiple characters keep identity-pose binding.
-
-### FlowMDM — Seamless Human Motion Composition (Barquero et al. 2024) · `avoid` · ▸ reproduced
-**FlowMDM (CVPR 2024) generates long continuous motion sequences composed from multiple sequential text prompts using Blended Positional Encodings; however its code LICENSE is explicitly non-commercial academic-only, and it trains on BABEL and HumanML3D (AMASS-derived).**
-Addresses compositional long-sequence generation: given a list of ordered text prompts, produce a single seamless motion clip that transitions coherently between them. Uses Blended Positional Encodings alternating absolute (global coherence) and relative (smooth transitions) phases. Particularly relevant for complex multi-action character sequences like run→attack→recover. The LICENSE file is a custom Universitat de Barcelona academic license, stricter than CC BY-NC.
-- **For the pipeline:** The multi-prompt composition is the most useful prototyping tool in this set for sequencing full combat or traversal animations. However FlowMDM has a double non-commercial lock: the code itself is academic-only licensed (not MIT/Apache), AND the training data (BABEL + HumanML3D from AMASS) is non-commercial. Do not even host or distribute this internally without academic affiliation. Useful only as ideation reference.
-- **Engine:** python · **Applies to:** text-to-motion · **Kind:** model
-- **VRAM:** 12-24
-- **Output license:** commercial **no** (license: Custom academic non-commercial (Universitat de Barcelona); trained on HumanML3D (AMASS-derived, non-commercial) + BABEL dataset) — FlowMDM's LICENSE file explicitly restricts use to 'noncommercial research purposes' by academic institutions or non-profit organizations. Commercial use requires written permission from Universitat de Barcelona. On top of the code restriction, training data includes HumanML3D (AMASS-derived, prohibited for commercial model training) and BABEL (also AMASS-based). This is the most restrictively licensed model in this lane — both code and data layers are blocked for commercial use.
-- **Fit:** rig 3/5 · studio 1/5
-- **Best for:** ideation-only (-, fit -) ; compositional-reference (-, fit -)
-- **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed minimax-m3=confirmed] -> confirmed [confirmed by 3 of 3 juror(s) [confirmed]]
-- **Sources:** [BarqueroGerman/FlowMDM](https://github.com/BarqueroGerman/FlowMDM) (German Barquero, Sergio Escalera, Cristina Palmero, 2024) — Custom academic-only license (not MIT/Apache) — explicitly non-commercial, derivatives become property of Universitat de Barcelona. Trains on BABEL and HumanML3D (AMASS-derived). CVPR 2024. ; [Seamless Human Motion Composition with Blended Positional Encodings](https://arxiv.org/abs/2402.15509) (German Barquero et al., 2024) — CVPR 2024 paper; introduces Blended Positional Encodings for seamless multi-prompt long-motion composition.
 

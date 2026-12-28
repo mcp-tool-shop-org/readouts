@@ -10,16 +10,7 @@ Recipes whose `evidence_strength` is ▣ **measured-on-rig** — validated on th
 
 | Lane | Recipe | Engine | Applies | Comm | Validated under | ✓ |
 |---|---|---|---|---|---|---|
-| Rigging & skeletons | 24-Bone Radial Verlet Coat Drape + Buckle/Crease Weight Purification (VRMC_springBone) | python | animation | ✅ yes | armature feat/collision-aware-glb (c1abd15), Warden GLBs across S91_C01-C04_v12 and S88_W05/W06/R02/R03_v6. | · |
-| Rigging & skeletons | Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning | python | animation | ✅ yes | armature feat/collision-aware-glb (c1abd15), 30/30 pytest passing, Sprint 91 humanoid canon (7/7 5/5 PASS). | · |
-| Rigging & skeletons | High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts) | blender | rigging | ✅ yes | RTX 5090 / Blender 5.0.1; blackguard.glb 817k verts/992k tris -> 150k-tri collapse -> cleanup -> 148k verts/149k tris (97,341 removed); UniRig WSL2 re-rig (28-bone skeleton + learned skin). | · |
-| Rigging & skeletons | Pose rigid plate armor on a learned auto-rig: ROM cap + DQS bake + skin rigidify | blender | rigging | ✅ yes | RTX 5090 / Blender 5.0.1; blackguard hifi rig (28 bones); elbow cap 70deg, DQS preserve_volume, rigidify 0.75 on limb-armor verts; cross-family jury front 0/3 -> 2/3. | · |
 | Rigging & skeletons | Rigid weapon on a hand→weapon_grip→weapon_tip bone chain | blender | rigging | ✅ yes |  | ✓ |
-| Rigging & skeletons | Signed Back-to-Back Normal Solid-Wall DC Pairing + Multi-Morphology .pmbank Creature Pipeline | python | animation | ✅ yes | Windows 11 RTX 5090 (Watchdog armed, 1 GPU job at a time), facet FACET-DOGFOOD-01..07 + armature multimorph_mocap + S90_WB03_gargoyle_hover_v4 cleanup (2026-12-23..25). | · |
-| Rigging & skeletons | TRELLIS.2-4B mesh → Blender rig → 8-dir sprite render pipeline | blender | rigging | ✅ yes |  | · |
-| Rigging & skeletons | UniRig auto-rig (skeleton + learned skin) on RTX 5090 sm_120 via WSL2 — MEASURED | huggingface | rigging | ✅ yes |  | · |
-| Motion verification & QA | All-Parts Deformed-Triangle Moller-Trumbore GLB Clip Scanner + Mandatory 4-Angle Proof Gate | python | animation | ✅ yes | Windows 11 RTX 5090 workstation, armature feat/collision-aware-glb (c1abd15), 30/30 pytest passing, 36 clips across 17 GLBs, Director Review Desk ledger 96 reviews (2026-12-25T00:23:16Z). | · |
-| Motion verification & QA | Anchor the cross-family vision jury with a bug-free reference image (kill false positives on dark/ornate characters) | n/a | all-motion | ✅ yes | ollama-cloud jury (minimax-m3 / kimi-k2.6 / gemini-3-flash canary), refute-by-default 2-of-3; blackguard clean hifi rig fails rest+guard on hallucinated defects contradicted by full-res inspection. | · |
 
 ## Recommended shortlist
 
@@ -36,14 +27,7 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Motion architecture & contracts | 6 | [8-direction consistency strategy (5 unique + 3 mirrored)](motion-arch.md) | n/a | all-motion | · community | ✅ yes | ✓ |
 | Motion architecture & contracts | 6 | [JRPG frame budget table (idle/walk/attack/hurt/death)](motion-arch.md) | n/a | all-motion | · community | ✅ yes | ✓ |
 | Motion architecture & contracts | 6 | [Layer separation strategy (body / weapon / shadow / fx)](motion-arch.md) | n/a | all-motion | · community | ✅ yes | ✓ |
-| Rigging & skeletons | 1 | [24-Bone Radial Verlet Coat Drape + Buckle/Crease Weight Purification (VRMC_springBone)](rigging.md) | python | animation | ▣ measured | ✅ yes |  |
-| Rigging & skeletons | 1 | [Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning](rigging.md) | python | animation | ▣ measured | ✅ yes |  |
-| Rigging & skeletons | 1 | [High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts)](rigging.md) | blender | rigging | ▣ measured | ✅ yes |  |
-| Rigging & skeletons | 1 | [Pose rigid plate armor on a learned auto-rig: ROM cap + DQS bake + skin rigidify](rigging.md) | blender | rigging | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 1 | [Rigid weapon on a hand→weapon_grip→weapon_tip bone chain](rigging.md) | blender | rigging | ▣ measured | ✅ yes | ✓ |
-| Rigging & skeletons | 1 | [Signed Back-to-Back Normal Solid-Wall DC Pairing + Multi-Morphology .pmbank Creature Pipeline](rigging.md) | python | animation | ▣ measured | ✅ yes |  |
-| Rigging & skeletons | 1 | [TRELLIS.2-4B mesh → Blender rig → 8-dir sprite render pipeline](rigging.md) | blender | rigging | ▣ measured | ✅ yes |  |
-| Rigging & skeletons | 1 | [UniRig auto-rig (skeleton + learned skin) on RTX 5090 sm_120 via WSL2 — MEASURED](rigging.md) | huggingface | rigging | ▣ measured | ✅ yes |  |
 | Rigging & skeletons | 2 | [Auto-rigger license landscape: UniRig MIT vs Rigify GPL vs AccuRIG EULA vs Auto-Rig Pro paid vs Mixamo NC-redistribute](rigging.md) | n/a | rigging | ▸ reproduced | ✅ yes | ✓ |
 | Rigging & skeletons | 2 | [Rigify — Blender's bundled modular auto-rigger](rigging.md) | blender | rigging | ▸ reproduced | ✅ yes | ✓ |
 | Rigging & skeletons | 2 | [UniRig Hugging Face checkpoints: what is actually downloadable vs. coming soon](rigging.md) | huggingface | rigging | ▸ reproduced | ✅ yes | ✓ |
@@ -70,8 +54,6 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Inbetweening & interpolation | 2 | [ComfyUI-Frame-Interpolation (Fannovel16) — production integration node](inbetween.md) | comfyui | walk-cycle, attack-swing, any-sprite-animation, comfyui-pipeline | ▸ reproduced | ⚠ cond | ✓ |
 | Inbetweening & interpolation | 2 | [FILM: Frame Interpolation for Large Motion (Google, ECCV 2022)](inbetween.md) | python | attack-swing, dodge-burst, sparse-2-key-poses, large-displacement | ▸ reproduced | ✅ yes | ✓ |
 | Inbetweening & interpolation | 4 | [Large-displacement vs smooth-displacement: FILM vs RIFE decision principle](inbetween.md) | n/a | attack-swing, walk-cycle, any-sprite-animation | · single-run | ✅ yes | ✓ |
-| Inbetweening & interpolation | 4 | [Thin-limb and contact-pose artifact cleanup (post-interpolation)](inbetween.md) | n/a | attack-swing, walk-cycle, any-thin-limb-sprite | · single-run | ✅ yes |  |
-| Inbetweening & interpolation | 6 | [4-6 Keypose → Inbetween → Palette Cleanup workflow](inbetween.md) | comfyui | walk-cycle, attack-swing, any-sprite-animation | · community | ✅ yes |  |
 | Cloud GPU workers | 2 | [ComfyUI-as-serverless pattern (platform-agnostic)](cloud-workers.md) | custom | cloud-compute/pipeline | ▸ reproduced | ✅ yes | ✓ |
 | Cloud GPU workers | 2 | [Modal custom Python pipeline on H100/H200/B200](cloud-workers.md) | modal | cloud-compute/pipeline | ▸ reproduced | ✅ yes | ✓ |
 | Cloud GPU workers | 2 | [RunPod serverless ComfyUI worker](cloud-workers.md) | runpod | cloud-compute/pipeline | ▸ reproduced | ✅ yes | ✓ |
@@ -79,7 +61,6 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Cloud GPU workers | 4 | [Replicate Cog custom model deployment](cloud-workers.md) | replicate | cloud-compute/pipeline | ▸ reproduced | ✅ yes | ✓ |
 | Cloud GPU workers | 6 | [Cloud worker pipeline architecture (input/output contract)](cloud-workers.md) | custom | cloud-compute/pipeline | · community | ✅ yes | ✓ |
 | Combat animation craft | 2 | [Attack structure: anticipation → active/hit frame → follow-through → recovery](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
-| Combat animation craft | 2 | [Author the 6 battle key-poses to biomechanical targets (hand-author, don't retarget, don't guess)](combat-craft.md) | blender | all-motion | ▸ reproduced | ✅ yes |  |
 | Combat animation craft | 2 | [Exaggeration for small sprites: push poses 30–50% beyond naturalistic to survive the pixel grid](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
 | Combat animation craft | 2 | [Follow-through and overlapping action: capes, hair, cloth settle after the primary motion ends](combat-craft.md) | n/a | all-motion | ▸ reproduced | ✅ yes | ✓ |
 | Combat animation craft | 2 | [Hit-stop / freeze frame: the moment of impact is held to deliver game feel](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
@@ -88,8 +69,6 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Combat animation craft | 2 | [Readable silhouette: every key pose reads at thumbnail size in all 8 directions](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
 | Combat animation craft | 2 | [Slow-in / slow-out (ease in/out): spacing that makes attacks feel weighted, not mechanical](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
 | Combat animation craft | 2 | [Smear / multi-position blur frame: one frame captures the full arc of a fast swing](combat-craft.md) | n/a | attack | ▸ reproduced | ✅ yes | ✓ |
-| Motion verification & QA | 1 | [All-Parts Deformed-Triangle Moller-Trumbore GLB Clip Scanner + Mandatory 4-Angle Proof Gate](motion-verify.md) | python | animation | ▣ measured | ✅ yes |  |
-| Motion verification & QA | 1 | [Anchor the cross-family vision jury with a bug-free reference image (kill false positives on dark/ornate characters)](motion-verify.md) | n/a | all-motion | ▣ measured | ✅ yes |  |
 | Motion verification & QA | 2 | [Frame-to-frame face identity / no-mutation detector](motion-verify.md) | python | verify | ▸ reproduced | ⚠ cond | ✓ |
 | Motion verification & QA | 2 | [Frame-to-frame temporal LPIPS / SSIM consistency](motion-verify.md) | python | verify | ▸ reproduced | ✅ yes | ✓ |
 | Motion verification & QA | 6 | [Foot-contact / no-slide detector](motion-verify.md) | python | verify | · community | ⚠ cond | ✓ |
@@ -122,7 +101,6 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Motion data licensing doctrine | 2 | [The non-commercial training-data poison rule (AMASS / HumanML3D)](motion-licensing.md) | n/a | licensing | ▸ reproduced | ⛔ no | ✓ |
 | Motion data licensing doctrine | 2 | [The safe-harbor recipe for shippable motion](motion-licensing.md) | n/a | all-motion | ▸ reproduced | ✅ yes | ✓ |
 | Motion data licensing doctrine | 6 | [Data license governs — not the code license](motion-licensing.md) | n/a | licensing | · community | ⚠ cond | ✓ |
-| Structure-preserving repaint (ControlNet) | 4 | [Depth-from-mesh + Qwen-Image-Edit-2511 + InstantX ControlNet-Union repaint](repaint-controlnet.md) | comfyui | repaint | · single-run | ✅ yes |  |
 | Structure-preserving repaint (ControlNet) | 6 | [Depth + Lineart/AnyLine ControlNet stack for 3D-render-to-painterly repaint](repaint-controlnet.md) | comfyui | repaint | · community | ⚠ cond | ✓ |
 | Structure-preserving repaint (ControlNet) | 6 | [Render depth + normal passes directly from the TRELLIS.2 mesh (Blender Cycles) for ControlNet input](repaint-controlnet.md) | custom | repaint | · community | ✅ yes | ✓ |
 | Structure-preserving repaint (ControlNet) | 6 | [Structure-from-ControlNet, style-from-LoRA decomposition principle](repaint-controlnet.md) | n/a | repaint | · community | ✅ yes | ✓ |
@@ -136,7 +114,6 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | House-style injection | 6 | [Avoiding style-bleed and over-stylization — selective block targeting for LoRAs](style-injection.md) | comfyui | LoRA inference — prevent house LoRA from over-stylizing face or weapon regions | · community | ✅ yes | ✓ |
 | Identity & face preservation | 2 | [IP-Adapter (base, ViT-bigG) reference-image identity conditioning](identity-preserve.md) | comfyui | identity | ▸ reproduced | ✅ yes | ✓ |
 | Identity & face preservation | 2 | [Masked-face differential-denoise repaint (preserve the approved face)](identity-preserve.md) | comfyui | identity | ▸ reproduced | ✅ yes | ✓ |
-| Identity & face preservation | 5 | [Cross-frame face region anchor — locking identity across animation frames](identity-preserve.md) | comfyui | identity | community-confirmed-primary-source | ✅ yes |  |
 | Rigid-weapon compositing | 2 | [Alpha-composite the aligned weapon crop onto the painterly view (rigid, no diffusion)](weapon-composite.md) | python | weapon-composite | ▸ reproduced | ✅ yes | ✓ |
 | Rigid-weapon compositing | 2 | [Depth-aware occlusion: weapon in front of / behind body and limbs per view angle](weapon-composite.md) | blender | weapon-composite | ▸ reproduced | ✅ yes | ✓ |
 | Rigid-weapon compositing | 2 | [Extract weapon mask from Blender mesh via Cryptomatte / Object-Index pass](weapon-composite.md) | blender | weapon-composite | ▸ reproduced | ✅ yes | ✓ |
@@ -155,31 +132,28 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Repaint QA gate | 2 | [Palette adherence (Earth Mover's Distance on color histograms vs. approved palette)](repaint-eval.md) | python | verify | ▸ reproduced | ✅ yes | ✓ |
 | Repaint QA gate | 2 | [Style-match score (SigLIP2/CLIP cosine) to the approved house baseline](repaint-eval.md) | python | verify | ▸ reproduced | ✅ yes | ✓ |
 | Repaint QA gate | 2 | [Temporal-flicker metric for repainted cycle (LPIPS frame-delta + optical-flow warping error)](repaint-eval.md) | python | verify | ▸ reproduced | ⚠ cond | ✓ |
-| Repaint QA gate | 6 | [Cross-family vision-LLM jury for repaint style + painterly + not-anime verdict](repaint-eval.md) | custom | verify | · community | ✅ yes |  |
-| Repaint QA gate | 6 | [Repaint accept/reject gate: assembling all sub-metrics into a single admission decision](repaint-eval.md) | python | verify | · community | ✅ yes |  |
-| Repaint QA gate | 6 | [Weapon-continuity check post-repaint (length + tip position, reuse wave-1 detector)](repaint-eval.md) | python | verify | · community | ✅ yes |  |
 
 ## Lanes
 
 - [Motion architecture & contracts](motion-arch.md) — The rig-truth-first doctrine: motion truth -> AI polish -> sprite-sheet export; per-character animation contracts/manifests (views, frame counts, loop flags, anchors, layers); the 3-lane production model; one shared motion cage rendered per-direction, NOT 80 independent images. (9 recipes)
-- [Rigging & skeletons](rigging.md) — Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo). (47 recipes)
-- [AI motion models](ai-motion.md) — Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited). (20 recipes)
-- [Inbetweening & interpolation](inbetween.md) — Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs. (14 recipes)
+- [Rigging & skeletons](rigging.md) — Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo). (30 recipes)
+- [AI motion models](ai-motion.md) — Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited). (8 recipes)
+- [Inbetweening & interpolation](inbetween.md) — Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs. (5 recipes)
 - [Cloud GPU workers](cloud-workers.md) — Run bigger-than-VRAM animation/edit models as a pipeline worker, not a website: RunPod / Modal / fal.ai / Replicate / HF Inference Endpoints; ComfyUI-as-serverless, cold starts, model caching, cost. Source-of-truth stays in the repo. (7 recipes)
-- [Combat animation craft](combat-craft.md) — The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable. (19 recipes)
-- [Motion verification & QA](motion-verify.md) — The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics. (24 recipes)
+- [Combat animation craft](combat-craft.md) — The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable. (9 recipes)
+- [Motion verification & QA](motion-verify.md) — The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics. (9 recipes)
 - [Commercial mocap & animation libraries](mocap-libraries.md) — Ready-made mocap/animation packs licensed for commercial games: Mixamo, Reallusion ActorCore, Rokoko, marketplace/asset-store packs — coverage, license terms for shipping, FBX/BVH formats, humanoid-skeleton fit. (9 recipes)
-- [Open mocap datasets & license traps](mocap-datasets.md) — Open/research motion-capture datasets and their licenses: CMU, AMASS, LAFAN1, Motion-X, 100STYLE, HumanML3D — which are commercial-safe vs RESEARCH-ONLY (the NC trap that poisons every downstream model trained on them). (9 recipes)
-- [Text-to-motion & motion synthesis](motion-gen.md) — Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output). (10 recipes)
-- [Driving & reference video sources](driving-video.md) — Sourcing commercial-safe driving/reference video for pose-transfer animation, the license implications, and the shoot-your-own-reference recipe (always license-clean). (8 recipes)
+- [Open mocap datasets & license traps](mocap-datasets.md) — Open/research motion-capture datasets and their licenses: CMU, AMASS, LAFAN1, Motion-X, 100STYLE, HumanML3D — which are commercial-safe vs RESEARCH-ONLY (the NC trap that poisons every downstream model trained on them). (3 recipes)
+- [Text-to-motion & motion synthesis](motion-gen.md) — Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output). (6 recipes)
+- [Driving & reference video sources](driving-video.md) — Sourcing commercial-safe driving/reference video for pose-transfer animation, the license implications, and the shoot-your-own-reference recipe (always license-clean). (5 recipes)
 - [Retargeting onto stylized rigs](retarget.md) — Getting external mocap onto the studio stylized / non-humanoid 2.5D rigs: Blender Rokoko / Auto-Rig-Pro remap, UE5 IK Retargeter, proportion mismatch (the JRPG / exotic-species silhouette problem), foot-IK cleanup. (8 recipes)
 - [Motion data licensing doctrine](motion-licensing.md) — How motion-capture DATA licensing actually works for shipping a commercial game: royalty-free vs no-raw-redistribution vs research-only; whether you may train a model on it; Mixamo must-incorporate; the AMASS-NC downstream-poison trap. (8 recipes)
-- [Structure-preserving repaint (ControlNet)](repaint-controlnet.md) — Repaint a 3D mesh/proxy render to the painterly house style while HOLDING structure: ControlNet depth/lineart/canny/tile/softedge stacks on Qwen-Image-Edit-2511; denoise + control-strength schedules. The mesh-render -> painterly-skin core that closes the §D style gap. (14 recipes)
+- [Structure-preserving repaint (ControlNet)](repaint-controlnet.md) — Repaint a 3D mesh/proxy render to the painterly house style while HOLDING structure: ControlNet depth/lineart/canny/tile/softedge stacks on Qwen-Image-Edit-2511; denoise + control-strength schedules. The mesh-render -> painterly-skin core that closes the §D style gap. (7 recipes)
 - [House-style injection](style-injection.md) — Applying the painterly house style during repaint: the studio sfhd_style LoRA, IP-Adapter style-reference, img2img denoise ranges, content/style separation, palette/color-grade matching to the approved look. (8 recipes)
-- [Identity & face preservation](identity-preserve.md) — Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC). (13 recipes)
+- [Identity & face preservation](identity-preserve.md) — Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC). (2 recipes)
 - [Rigid-weapon compositing](weapon-composite.md) — The §D Lane B: segment the mesh rigid weapon per view, align it to the painterly view, composite + harmonize (ControlNet-depth / inpaint / tile) — keep the weapon RIGID through the repaint. (8 recipes)
 - [Cross-frame & cross-direction coherence](temporal-coherence.md) — The motion-specific hard part: style + identity stable across 8 directions AND animation frames — batch-consistent seeds, reference-frame propagation, AnimateDiff / video temporal modules for repaint, flicker/shimmer reduction, optical-flow-guided consistency. (8 recipes)
-- [Repaint QA gate](repaint-eval.md) — QA specific to repaint: identity preserved (face-distance), weapon continuity, style-match to the house reference (SigLIP/CLIP), no over-smoothing / detail-loss, palette adherence. Extends motion-verify to the repaint stage. (8 recipes)
+- [Repaint QA gate](repaint-eval.md) — QA specific to repaint: identity preserved (face-distance), weapon continuity, style-match to the house reference (SigLIP/CLIP), no over-smoothing / detail-loss, palette adherence. Extends motion-verify to the repaint stage. (5 recipes)
 
 ## Legend
 

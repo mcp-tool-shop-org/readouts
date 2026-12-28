@@ -1,7 +1,7 @@
 # Build-focus: Identity & compliance
 _The XRPL capabilities you assemble for **identity & compliance** — across every feature domain._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-163 capabilities (61 depth-curated) · 150 mainnet-live · 142 cross-family verified.
+142 capabilities (52 depth-curated) · 130 mainnet-live · 142 cross-family verified.
 
 ## Curated — the building blocks
 _From the focused depth wave for this folder, ranked by builder fitness._
@@ -10,7 +10,6 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 |------------|----------------|------|---------|-----|---|
 | [Age-gating via credentials (game pattern)](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
 | [Clawback as an economy-recall lever (IOU + MPT)](tokens.md) | Tokens & issued assets | transaction | ● live | 5 | ✓ |
-| [Credential-based deposit preauthorization](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | · |
 | [Credential-gated DepositPreauth (AuthorizeCredentials)](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
 | [CredentialAccept transaction](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | ✓ |
 | [CredentialCreate transaction](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | ✓ |
@@ -20,7 +19,6 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [DID amendment (XLS-40)](identity-compliance.md) | Identity & compliance | standard | ● live | 5 | ✓ |
 | [DID ledger object](identity-compliance.md) | Identity & compliance | concept | ● live | 5 | ✓ |
 | [DIDSet transaction](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | ✓ |
-| [Deposit Authorization gate (DepositAuth + credential-based XLS-70)](payments-advanced.md) | Advanced payments | concept | ● live | 5 | · |
 | [Deposit-auth + preauth-by-credential gating](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
 | [DepositAuth account flag (block unsolicited deposits)](identity-compliance.md) | Identity & compliance | concept | ● live | 5 | ✓ |
 | [DepositPreauth — address allow-list](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | ✓ |
@@ -39,27 +37,21 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [Permissioned & hybrid Offers (DomainID on OfferCreate)](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
 | [Permissioned DEX / credential-gated order books (XLS-81)](identity-compliance.md) | Identity & compliance | standard | ● live | 5 | ✓ |
 | [Permissioned Domains (XLS-80)](identity-compliance.md) | Identity & compliance | standard | ● live | 5 | ✓ |
-| [Permissioned Domains (XLS-80) credential gating](identity-compliance.md) | Identity & compliance | standard | ● live | 5 | · |
 | [PermissionedDomainSet transaction](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | ✓ |
 | [Portable cross-game player identity (DID anchor)](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
 | [Privacy tradeoffs of on-chain identity (what leaks)](identity-compliance.md) | Identity & compliance | concept | · n/a | 5 | ✓ |
 | [Region-locked / regulated game-economy build pattern](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
-| [Region/jurisdiction compliance & verified-player status (game pattern)](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | · |
-| [Regulated reward payouts to verified players only](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | · |
 | [Regulatory & compliance reality of paying players real value](stablecoins-institutional.md) | Stablecoins & institutional | concept | ● live | 5 | ✓ |
 | [RequireAuth — authorized trust lines](identity-compliance.md) | Identity & compliance | concept | ● live | 5 | ✓ |
 | [Sanction and recall handling: freeze-then-clawback workflow](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
 | [Security & audit considerations for game contracts](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 5 | ✓ |
 | [Shared allowlist / blocklist registries via foreign state + HookGrants](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 5 | ✓ |
-| [Treasury hardening recipe (KYC-gated deposits)](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | · |
 | [did:xrpl method & DID document resolution](identity-compliance.md) | Identity & compliance | standard | ● live | 5 | ✓ |
 | [Account abstraction (ERC-4337) for gasless player UX](programmability-evm.md) | Programmability — XRPL EVM sidechain | pattern | ● live | 4 | ✓ |
 | [Branded regulated stablecoin issuance via Brale](stablecoins-institutional.md) | Stablecoins & institutional | service | ● live | 4 | ✓ |
 | [DIDDelete transaction](identity-compliance.md) | Identity & compliance | transaction | ● live | 4 | ✓ |
-| [Freeze tiers as sanction levers (Individual / Global / Deep Freeze)](tokens.md) | Tokens & issued assets | concept | ● live | 4 | · |
 | [Hook State (key-value store, namespaces, foreign reads)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 4 | ✓ |
 | [Hook chaining (up to 10 hooks per account)](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 4 | ✓ |
-| [MPT allow-listing for compliant game currencies](identity-compliance.md) | Identity & compliance | pattern | ● live | 4 | · |
 | [MPT authorized-holder gating (RequireAuth + MPTokenAuthorize)](tokens.md) | Tokens & issued assets | transaction | ● live | 4 | ✓ |
 | [On-chain invariant / anti-cheat checks at the ledger layer](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 4 | ✓ |
 | [PermissionedDomainDelete transaction](identity-compliance.md) | Identity & compliance | transaction | ● live | 4 | ✓ |
@@ -67,7 +59,6 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [RequireDest — force destination tags](identity-compliance.md) | Identity & compliance | concept | ● live | 4 | ✓ |
 | [Transactional stakeholders — strong vs weak execution](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 4 | ✓ |
 | [What Hooks CANNOT do — the deliberate non-Turing-complete envelope](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 4 | ✓ |
-| [Permissioned DEX for compliant secondary markets](identity-compliance.md) | Identity & compliance | pattern | ● live | 3 | · |
 | [Tokenized real-world reward assets on XRPL](stablecoins-institutional.md) | Stablecoins & institutional | concept | ● live | 2 | ✓ |
 
 ## Broader — also relevant
@@ -83,12 +74,9 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [Clawback (Issued Currencies)](tokens.md) | Tokens & issued assets | amendment | ● live | 5 | ✓ |
 | [Clio (read-optimized API server)](infrastructure-tooling.md) | Infrastructure & tooling | service | ● live | 5 | ✓ |
 | [Clio API server (history & read scaling)](protocol-consensus.md) | Protocol & consensus | service | ● live | 5 | ✓ |
-| [CredentialCreate / CredentialAccept / CredentialDelete](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | · |
 | [Credentials](stablecoins-institutional.md) | Stablecoins & institutional | amendment | ● live | 5 | ✓ |
-| [Credentials (on-chain attestations)](identity-compliance.md) | Identity & compliance | amendment | ● live | 5 | · |
 | [Deep Freeze](tokens.md) | Tokens & issued assets | amendment | ● live | 5 | ✓ |
 | [Deposit Authorization (DepositAuth flag)](identity-compliance.md) | Identity & compliance | concept | ● live | 5 | ✓ |
-| [DepositPreauth (account + credential preauthorization)](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | · |
 | [Destination tags & source tags](payments-advanced.md) | Advanced payments | concept | ● live | 5 | ✓ |
 | [EVM mainnet network parameters (chain ID & RPC)](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 5 | ✓ |
 | [Hardhat deployment toolchain](programmability-evm.md) | Programmability — XRPL EVM sidechain | library | ● live | 5 | ✓ |
@@ -106,11 +94,7 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [Official XRPL Explorer (livenet.xrpl.org)](infrastructure-tooling.md) | Infrastructure & tooling | service | ● live | 5 | ✓ |
 | [Partial payments (tfPartialPayment) & delivered_amount](payments-advanced.md) | Advanced payments | concept | ● live | 5 | ✓ |
 | [Payment transaction (direct & cross-currency)](payments-advanced.md) | Advanced payments | transaction | ● live | 5 | ✓ |
-| [Permissioned DEX](stablecoins-institutional.md) | Stablecoins & institutional | amendment | ● live | 5 | · |
-| [Permissioned DEX (XLS-81)](dex-amm.md) | DEX & AMM | amendment | ● live | 5 | · |
-| [Permissioned Domains](identity-compliance.md) | Identity & compliance | amendment | ● live | 5 | · |
 | [Permissioned Domains](protocol-consensus.md) | Protocol & consensus | amendment | ● live | 5 | ✓ |
-| [Permissioned Domains](stablecoins-institutional.md) | Stablecoins & institutional | amendment | ● live | 5 | · |
 | [RLUSD (Ripple USD) on XRPL](stablecoins-institutional.md) | Stablecoins & institutional | service | ● live | 5 | ✓ |
 | [RLUSD XRPL issuer flag configuration](stablecoins-institutional.md) | Stablecoins & institutional | pattern | ● live | 5 | ✓ |
 | [Reliable Transaction Submission Lifecycle (autofill -> sign -> submit -> verify)](transactions.md) | Transactions & accounts | pattern | ● live | 5 | ✓ |
@@ -144,7 +128,6 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [Compliance freeze controls (Freeze / Deep Freeze / Clawback)](identity-compliance.md) | Identity & compliance | concept | ● live | 4 | ✓ |
 | [DIDSet / DIDDelete transactions](identity-compliance.md) | Identity & compliance | transaction | ● live | 4 | ✓ |
 | [Decentralized Identifiers (DID)](identity-compliance.md) | Identity & compliance | amendment | ● live | 4 | ✓ |
-| [Dynamic / Mutable NFTs (dNFTs)](nfts.md) | NFTs | amendment | ● live | 4 | · |
 | [Escrow (XRP) — time-based & conditional](payments-advanced.md) | Advanced payments | transaction | ● live | 4 | ✓ |
 | [Foundry deployment toolchain](programmability-evm.md) | Programmability — XRPL EVM sidechain | library | ● live | 4 | ✓ |
 | [Guard / weak-guard (_g) and bounded execution](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 4 | ✓ |
@@ -154,7 +137,6 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [Lending Protocol & Single Asset Vaults](protocol-consensus.md) | Protocol & consensus | amendment | ◐ pending | 4 | ✓ |
 | [Multi-Purpose Tokens (MPTokensV1)](protocol-consensus.md) | Protocol & consensus | amendment | ● live | 4 | ✓ |
 | [Pathfinding & Cross-Currency Payments (Flow engine)](dex-amm.md) | DEX & AMM | concept | ● live | 4 | ✓ |
-| [Permissioned DEXes](identity-compliance.md) | Identity & compliance | amendment | ● live | 4 | · |
 | [Public RPC node providers (QuickNode, GetBlock, public clusters)](infrastructure-tooling.md) | Infrastructure & tooling | service | ● live | 4 | ✓ |
 | [Remix + MetaMask quick path](programmability-evm.md) | Programmability — XRPL EVM sidechain | pattern | ● live | 4 | ✓ |
 | [Source & Destination Tags](transactions.md) | Transactions & accounts | concept | ● live | 4 | ✓ |
@@ -167,13 +149,10 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [XRPSCAN (explorer + analytics API)](infrastructure-tooling.md) | Infrastructure & tooling | service | ● live | 4 | ✓ |
 | [ripple-address-codec](client-libraries.md) | Client libraries & SDKs | library | · n/a | 4 | ✓ |
 | [ripple-keypairs](client-libraries.md) | Client libraries & SDKs | library | · n/a | 4 | ✓ |
-| [rippled / xrpld core server (v3.2.0 rebrand)](protocol-consensus.md) | Protocol & consensus | service | ● live | 4 | · |
 | [xrpl4j](client-libraries.md) | Client libraries & SDKs | library | · n/a | 4 | ✓ |
-| [Account Permission Delegation (DelegateSet / Delegate)](transactions.md) | Transactions & accounts | amendment | ○ devnet | 3 | · |
 | [AccountDelete](transactions.md) | Transactions & accounts | transaction | ● live | 3 | ✓ |
 | [Checks (CheckCreate / CheckCash / CheckCancel)](payments-advanced.md) | Advanced payments | transaction | ● live | 3 | ✓ |
 | [Crypto-conditions (PREIMAGE-SHA-256)](payments-advanced.md) | Advanced payments | standard | ● live | 3 | ✓ |
-| [DisallowIncoming flags](identity-compliance.md) | Identity & compliance | concept | ● live | 3 | · |
 | [Invoice ID (InvoiceID field)](payments-advanced.md) | Advanced payments | concept | ● live | 3 | ✓ |
 | [JS Hooks (JSHooks — JavaScript authoring)](programmability-hooks.md) | Programmability — Hooks (Xahau) | library | ○ devnet | 3 | ✓ |
 | [xrpl-secret-numbers](client-libraries.md) | Client libraries & SDKs | library | · n/a | 3 | ✓ |

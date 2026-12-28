@@ -2,19 +2,19 @@
 
 > Verified knowledge base of the best local generative-AI MODELS per purpose (image / edit / control / video / 3D / audio / LLM / caption) for the RTX 5090 rig — commercial-license-first.
 >
-> **130 models · 127 verified · 566 sources · 23 waves · generated 2026-12-18.**  
+> **123 models · 123 verified · 554 sources · 23 waves · generated 2026-12-28.**  
 > Decisive axis: commercial license (a LoRA/asset inherits its base model's license) + fits 32 GB VRAM.
 
 ## Domains
 
 | Domain | Models | Verified | Top pick | License | Readout |
 |---|--:|--:|---|---|---|
-| Image — base models | 24 | 23/24 | FLUX.2 [klein] base 4B | commercial | [`readout-image-base.html`](readout-image-base.html) |
-| Image — editing | 10 | 10/10 | Qwen-Image-Edit-2511 | commercial | [`readout-image-edit.html`](readout-image-edit.html) |
+| Image — base models | 22 | 22/22 | FLUX.2 [klein] base 4B | commercial | [`readout-image-base.html`](readout-image-base.html) |
+| Image — editing | 9 | 9/9 | Qwen-Image-Edit-2511 | commercial | [`readout-image-edit.html`](readout-image-edit.html) |
 | Image — control & utility | 11 | 11/11 | ai-toolkit (Ostris) — LoRA trainer | commercial | [`readout-image-control.html`](readout-image-control.html) |
-| Video generation | 22 | 21/22 | LightX2V Wan2.2 4-step Distill (LoRAs + merged models) | commercial | [`readout-video.html`](readout-video.html) |
-| 3D asset generation | 14 | 14/14 | Hi3DGen (Stable3DGen) | commercial | [`readout-3d.html`](readout-3d.html) |
-| Audio generation | 27 | 26/27 | ACE-Step 1.5 | commercial | [`readout-audio.html`](readout-audio.html) |
+| Video generation | 21 | 21/21 | LightX2V Wan2.2 4-step Distill (LoRAs + merged models) | commercial | [`readout-video.html`](readout-video.html) |
+| 3D asset generation | 12 | 12/12 | Hi3DGen (Stable3DGen) | commercial | [`readout-3d.html`](readout-3d.html) |
+| Audio generation | 26 | 26/26 | ACE-Step 1.5 | commercial | [`readout-audio.html`](readout-audio.html) |
 | Local LLM + vision | 10 | 10/10 | CapRL-InternVL3.5-8B | commercial | [`readout-llm.html`](readout-llm.html) |
 | Captioning & tagging | 11 | 11/11 | JoyCaption Beta One | commercial | [`readout-caption.html`](readout-caption.html) |
 | ComfyUI + workflows | 1 | 1/1 | ComfyUI | commercial | [`readout-comfy.html`](readout-comfy.html) |
@@ -51,4 +51,4 @@
 
 ## Provenance
 
-Every fact carries a **wave id** and a **verified** flag; sources are retrieval-checked by a different-family verifier. 23 waves; 127/130 models verified.
+Every fact carries a **wave id** and a **verified** flag; sources are retrieval-checked by a different-family verifier. 23 waves; 123/123 models verified.

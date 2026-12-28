@@ -1,6 +1,6 @@
 # readouts — training-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 19 waves · generated 2026-12-18.
+> The research log: how this KB was built, wave by wave. 19 waves · generated 2026-12-28.
 
 ## Wave 1 — Foundation — the SDXL spine + cross-cutting method/dataset/eval/debug craft (thin pass, prove the partition) (2026-06-06)
 
@@ -58,37 +58,37 @@ _all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, l
 
 ## Wave 10 — Wave 10 (2026-09-06)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 5 agents · synthesized · +14 techniques · +14 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 5 agents · synthesized · +0 techniques · +0 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 11 — Wave 11 (2026-09-07)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 3 agents · synthesized · +10 techniques · +15 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 3 agents · synthesized · +1 techniques · +1 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 12 — Wave 12 (2026-09-07)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 3 agents · synthesized · +15 techniques · +19 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 3 agents · synthesized · +1 techniques · +1 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 13 — Wave 13 (2026-09-07)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +22 techniques · +22 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +0 techniques · +0 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 14 — Wave 14 (2026-09-07)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +22 techniques · +22 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +0 techniques · +0 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 
 ## Wave 15 — Wave 15 (2026-09-07)
 
-_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +22 techniques · +22 sources_
+_all (peft-methods, diffusion-sdxl-lora, diffusion-flux-lora, dataset-caption, llm-finetune, efficiency, evaluation, debugging) · 1 agents · synthesized · +0 techniques · +0 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 

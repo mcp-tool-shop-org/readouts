@@ -1,7 +1,7 @@
 # readouts — model-knowledge · verification receipt
 
-> **127/130 models verified · 566 sources (323 resolve) · 23 waves · generated 2026-12-18.**  
-> Verdicts: 93 confirmed clean · 34 confirmed-with-fixes · 3 unverified.
+> **123/123 models verified · 554 sources (314 resolve) · 23 waves · generated 2026-12-28.**  
+> Verdicts: 89 confirmed clean · 34 confirmed-with-fixes · 0 unverified.
 
 ## Verification method, by wave
 
@@ -65,8 +65,6 @@
 - **Woosh (Sony AI Sound Effect Foundation Model)** — Release date is WRONG: the item says 'released April 2026'; the repo's v1.0.0 was released 2026-03-16 (March, not April). Correct to March 2026. (The arXiv tech report is arXiv:2604.01929.) | Repo SonyResearch/Woosh confirmed real. License framing is ACCURATE: code MIT for most components, V2A (Woosh-VFlow) under Apache-2.0, and OPEN WEIGHTS = CC-BY-NC (non-commercial) — commercial_use:'no' is correct. Architecture (flow-matching generators Woosh-Flow/DFlow + CLAP-style Woosh-CLAP text-audio alignment + Woosh-AE neural codec, with distilled fast T2A/V2A variants) is confirmed. Authors: Hadjeres, Ferras, Koutini, Weck, Bittar, Hummel, Lahrichi, Missoum, Serrà, Mitsufuji (Sony). Only the month is wrong.
 - **YuE (lyrics-to-song)** — Repo confirmed (6.3k stars), Apache 2.0 confirmed (explicitly permits commercial use of outputs), LLaMA-style AR backbone + audio tokens, lyrics2song with vocals+accompaniment. VRAM nuance: claim says 7B '~16GB at fp16, comfortable on 32GB' — defensible, but the repo's own guidance is more conservative ('24GB or less: run ≤2 sessions to avoid OOM'; 'full song generation: ≥80GB' for the unconstrained path). On 32GB it runs fine with sessioning/quantization; the YuEGP ~6GB fork is real. The 16GB figure is optimistic but not wrong for fp16 weights alone. | Two-stage (s1-7B semantic + s2-1B acoustic). Apache option alongside MIT ACE-Step is a fair framing.
 
-## Unverified (3)
+## Unverified (0)
 
-- Alice v1 (Wan2.2 distill)
-- FLUX.1 [dev] (Non-Commercial base)
-- Pocket TTS
+- None.

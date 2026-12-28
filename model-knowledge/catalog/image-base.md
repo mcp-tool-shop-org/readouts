@@ -1,7 +1,7 @@
 # Image — base models
 _Text-to-image base checkpoints_ · wave 22 · 2026-10-20 · [‹ catalog index](README.md)
 
-24 models · 12 recommended · 14 commercial-safe (license=yes). Narrative + re-download plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+22 models · 12 recommended · 14 commercial-safe (license=yes). Narrative + re-download plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Model | Arch | License | Comm | VRAM | Game | Mkt | ✓ |
 |---|-------|------|---------|------|------|------|-----|---|
@@ -27,8 +27,6 @@ _Text-to-image base checkpoints_ · wave 22 · 2026-10-20 · [‹ catalog index]
 | 7 | Juggernaut XL (Ragnarok) — SDXL community checkpoint | SDXL 1.0 fine-tune | CreativeML Open RAIL++-M (Civitai distribution; commercial license required for some uses) | ⚠ cond | 8.0 | 4 | 4 | ✓ |
 | 7 | Stable Diffusion 3.5 Large | 8.1B MMDiT (rectified flow) | Stability AI Community License | ⚠ cond | 16.0 | 3 | 3 | ✓ |
 | 8 | FLUX.2 [klein] base 9B | FLUX.2 (rectified flow transformer) | FLUX Non-Commercial License | ⛔ no | 29.0 | 1 | 1 | ✓ |
-| 10 | FLUX.1 [dev] (Non-Commercial base) | FLUX.1 [dev] | FLUX.1 [dev] Non-Commercial License | ⛔ no |  | 4 | 4 | · |
-| 11 | NoobAI XL (Laxhar) — NON-COMMERCIAL, contrast entry | SDXL finetune on Illustrious (EPS + v-pred variants) | Fair AI Public License 1.0-SD + explicit no-commercialization addendum | ⛔ no | 8.0 | 1 | 1 | ✓ |
 
 ## Detail
 
@@ -252,23 +250,6 @@ Distinct release from the cataloged distilled klein 9B: the NON-DISTILLED 9B fou
 - **Sources:** [black-forest-labs/FLUX.2-klein-base-9B](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-9B) — FLUX Non-Commercial License; '9 billion parameter rectified flow transformer'; 'full-capacity foundation model. Undistilled, preserving complete training signal'; 'Trained without step or guidance distillation'; 'Higher output diversity than the distilled models'; fits in ~29GB VRAM, RTX 4090 and above ; [FLUX.2-klein-base-9B file tree](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-9B/tree/main) — flux-2-klein-base-9b.safetensors = 18.2 GB (single weight file) ; [black-forest-labs/FLUX.2-klein-9b-fp8](https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-fp8) — Sibling FP8 quant of distilled klein 9B is FLUX Non-Commercial License, 'fits in ~29GB VRAM'; weight file 9.43 GB — same non-commercial blocker
 - **Repo:** https://huggingface.co/black-forest-labs/FLUX.2-klein-base-9B
 
-### FLUX.1 [dev] (Non-Commercial base) · `avoid` · frontier
-FLUX.1 [dev] Non-Commercial — quality-famous but not commercial-first. STUDY-015 reopen contrast row.
-- **Dev:** Black Forest Labs · **Arch:** FLUX.1 [dev] · **Released:** 2024
-- **License:** FLUX.1 [dev] Non-Commercial License — commercial: **no**. STUDY-005 Practitioner Verifier ✅ — NC gated weights; license-axis contrast vs FLUX.2-klein Apache. Prefer Apache/MIT shortlist for sellable assets.
-- **Cloud:** unknown — Not measured this wave.
-- **Sources:** [FLUX.1-dev](https://huggingface.co/black-forest-labs/FLUX.1-dev) — Non-Commercial License (gated).
-- **Repo:** https://huggingface.co/black-forest-labs/FLUX.1-dev
-
-### NoobAI XL (Laxhar) — NON-COMMERCIAL, contrast entry · `avoid` · strong
-Listed deliberately as the commercial-DANGER contrast to Illustrious. NoobAI XL is one of the best-quality open anime bases and dominates community merges, which is exactly why it is dangerous: its license forbids ALL commercialization of the model, derivatives, and even generated images, and imposes share-alike copyleft on every downstream work. For a hobby/personal project it is superb; for the user's commercial game-asset or marketing lane it is off-limits, and so is any checkpoint that silently merges it. Treat 'is there NoobAI (or Pony, or Anima) weight in this merge?' as a mandatory pre-flight check before any asset ships.
-- **Dev:** Laxhar Lab · **Arch:** SDXL finetune on Illustrious (EPS + v-pred variants) · **Params:** ~3.5B (SDXL UNet) · **Released:** 2024-2025 · **Disk:** 7.0 GB · **VRAM:** min 8.0 GB / rec 12.0 GB
-- **License:** Fair AI Public License 1.0-SD + explicit no-commercialization addendum — commercial: **no**. EXPLICITLY NON-COMMERCIAL — flagged as a warning, not a recommendation. NoobAI's license takes FAIPL-1.0-SD and ADDS: 'We prohibit any form of commercialization, including but not limited to monetization or commercial use of the model, derivative models, or model-generated products.' It is also strong copyleft: derivatives, merges, LoRAs and even workflows/prompts must be shared under the same terms. This is the single biggest licensing trap for a commercial game shop, because NoobAI produces excellent anime output and is merged into a huge number of popular Civitai checkpoints — any merge containing NoobAI weights inherits this non-commercial + copyleft restriction. Same caution applies to Pony Diffusion (Fair Source-style restrictions) and the new Anima 2B base (CircleStone Labs Non-Commercial License). For commercial anime, use the Illustrious-OpenRAIL lineage above and verify no NoobAI/Pony weights are blended in.
-- **Best for:** Personal / non-commercial anime art and experimentation (game-asset, fit 5) ; Any commercial game asset or sellable product (license forbids it) (both, fit 1) ; Commercial marketing imagery (license forbids monetizing outputs) (marketing, fit 1)
-- **Verify:** verdict=confirmed | currency=current | HF card confirms license fair-ai-public-license-1.0-sd inheriting from Illustrious-xl-early-release-v0, PLUS an explicit added Section II 'Commercial Prohibition' banning ALL commercialization including model-generated products, and Section III share-alike/open-source copyleft on all derivatives/merges/LoRAs — every part of the commercial-DANGER framing verified. Fine-tuned from Illustrious (kohaku-xl-beta5 → Illustrious-early-v0 → NoobAI) confirmed. EPS + v-pred variants claim VERIFIED: the eps line is Laxhar/noobai-XL-1.0 and the v-prediction line is the separate repo Laxhar/noobai-XL-Vpred-1.0 (same FAIPL+no-commercial license). commercial_use 'no' correct. min_vram 8GB correct for SDXL.
-- **Sources:** [Laxhar/noobai-XL-1.0 (Hugging Face)](https://huggingface.co/Laxhar/noobai-XL-1.0) — NoobAI XL is licensed under Fair AI Public License 1.0-SD with an addendum prohibiting any commercialization of the model, derivative models, or model-generated products, and requiring share-alike on derivatives. ; [Anima (Civitai)](https://civitai.com/models/2359125/anima) — The new Anima 2B anime base (CircleStone Labs x Comfy Org) is under the CircleStone Labs Non-Commercial License — model and derivatives non-commercial unless a separate commercial license is obtained. ; [Pony Diffusion V6 XL (Civitai)](https://civitai.com/models/257749/pony-diffusion-v6-xl) — Pony Diffusion V6 XL is a heavily-used SDXL anime/cartoon finetune whose lineage carries restrictive (Fair Source-style) terms — another base to vet before commercial use.
-- **Repo:** https://huggingface.co/Laxhar/noobai-XL-1.0
-
 ## Workflows & sources
 
 | Kind | Name | URL | Note |
@@ -281,20 +262,4 @@ Listed deliberately as the commercial-DANGER contrast to Illustrious. NoobAI XL 
 | workflow | image_qwen_image_instantx_controlnet.json | https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/image_qwen_image_instantx_controlnet.json | Qwen-Image + InstantX ControlNet — commercial-safe control |
 | workflow | image_z_image_turbo.json | https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/image_z_image_turbo.json | Z-Image-Turbo text-to-image — fast daily driver (Apache, commercial-safe) |
 | workflow | sdxl_simple_example.json | https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/sdxl_simple_example.json | SDXL base text-to-image — the LoRA-trainable workhorse |
-
-## December 2026 refresh
-
-_Status note (2026-12-20):_ Adds late-2026 Comfy-Org and Black Forest Labs image-base entries for the RTX 5090 (32 GB) stack.
-
-| Model | License | Commercial | Notes / RTX 5090 |
-|---|---|---|---|
-| `Comfy-Org/Z-Image-Turbo` | Apache-2.0 | Yes | 6B S3-DiT, 8-step distillation, ~3.4s/plate on RTX 5090. |
-| `Comfy-Org/Ming-Image` (`Ming-Image-0.2-Design` + `-Layer`) | MIT | Yes | INT8 + w4a8 ~19 GB VRAM footprint; design and layered composition variants. |
-| `HiDream-ai/HiDream-O1-Image` | MIT | Yes | 8B pixel-space unified T2I + instruction editing + multi-ref identity up to `2048x2048` (`8-12 GB` VRAM quantized on RTX 5090, 1115 Arena score; arXiv `2605.11061v1`). |
-| `black-forest-labs/flux-3-image-klein-comfy` | FLUX Kommunity v1.0 | Conditional (`<$5M` cap) | `gated: auto`; review revenue cap before shipping beyond threshold. |
-
-### Blocked entries (retained)
-
-- Keep `Qwen-Image-2.1` blocked for commercial shipping pending license review.
-- Keep `FLUX.2 [dev]` and `FLUX.2 [klein] 9B` blocked (non-commercial licenses).
 

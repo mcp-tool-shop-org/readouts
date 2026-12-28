@@ -1,7 +1,7 @@
 # Turn-based combat architecture
 _Turn/initiative ordering, action-point economy, the turn state machine, deterministic damage/effects, ability/status as Resources, part/called-shot targeting, enemy AI._ · wave 7 · 2026-09-07 · [‹ catalog index](README.md)
 
-17 recipes · 8 solid.
+11 recipes · 8 solid.
 
 | Recipe | Godot | Currency | ✓ | What |
 |--------|-------|----------|---|------|
@@ -14,12 +14,6 @@ _Turn/initiative ordering, action-point economy, the turn state machine, determi
 | Node-based combat state machine (CombatState child nodes + a tiny CombatStateMachine) | 4.x | ✅ solid | ✓ | Model the battle loop as an explicit finite state machine where each phase is it |
 | Per-part / called-shot targeting hooks (parts as a sub-grid of HP+armor on each Battler) | 4.x | ✅ solid | ✓ | Give each Battler an ordered set of targetable PartResources (e.g. head/torso/le |
 | Sequence turns with `await` on signals/coroutines (NOT yield) + a signal-bus for UI decoupling | 4.x | ▸ plausible | ✓ | Two complementary 4.x patterns. (1) Sequencing: use the `await` keyword to write |
-| 2D sprite animation (id 37 URL) | 4.x | ⚠ shaky | · | **On page:** AnimatedSprite2D + SpriteFrames (individual images or sheet) vs Spr |
-| AnimatedSprite2D class | 4.x | ⚠ shaky | · | Confirms SpriteFrames resource, named animations, `play`/`stop`/`pause`. Support |
-| Animation Blueprints | 4.x | ⚠ shaky | · | Analog: graph-driven animation control for complex behaviors vs simpler clip pla |
-| Animation FAQ (Mecanim) | 4.x | ⚠ shaky | · | Analog: dual animation paths — Animator/Mecanim vs legacy Animation component. H |
-| Data-Driven Animation Controller: A Prioritized Visual System for Decoupled Animation Logic in Godot Game Engine | 4.x | ⚠ shaky | · | Godot DDAC as AnimatedSprite2D component with priority mutual-exclusion rules; c |
-| LLM-Based Authoring of Agent-Based Narratives through Scene Descriptions | 4.x | ⚠ shaky | · | Concurrent grab vs stationary resolved by layered animation blending (upper-body |
 | HeroBench — long-horizon grid RPG planning | 4.x |  | ✓ | Grid RPG with turn-based combat, gear, and discrete locations — long-horizon tac |
 | StarBench — turn-based RPG agent bench | 4.x |  | ✓ | Turn-based RPG agent benchmark; tool-assisted action space separates strategy fr |
 
@@ -87,48 +81,6 @@ _Turn/initiative ordering, action-point economy, the turn state machine, determi
 - **Gotchas:** `yield(...)` is GODOT-3-ONLY and removed in 4.x — every `yield` must become `await`; flag any tutorial using `yield` as stale. THE await deadlock: if you `await unit.turn_finished` but the unit is `queue_free()`d (dies mid-turn) before emitting, the signal is disconnected and the coroutine hangs forever — always guarantee the awaited signal fires (emit on skip/stun/death paths) or await with a timeout fallback. Don't overuse the bus into 'signal spaghetti'; reserve it for genuine decoupling. Connect in code (not only via the editor) so combat wiring is greppable and reviewable.
 - **Verify (plausible):** CORRECTED: 'animation_finished fires even on interruption' is FALSE. The signal belongs to AnimationMixer, and every documented statement about it is a negative: 'This signal is not emitted if an animation is looping' and 'Seeking to the end of the animation doesn't emit AnimationMixer.animation_finished'; stop() documents no emission at all. Safe form: emitted when a non-looping animation reaches its end - which is precisely why the recipe's own await-deadlock gotcha bites. Second fix: a function becomes a coroutine only when it awaits a SIGNAL OR A COROUTINE - 'If you use await with an expression that isn't a signal nor a coroutine, the value will be returned immediately and the function won't give the control back to the caller.' Third, minor: yield was not deleted, it is a reserved keyword ('Previously used for coroutines. Kept as keyword for transition') - non-functional, so the practical advice stands. · Godot 4.7: await-on-signal, the autoload signal bus and Signal.emit()/.connect() are all confirmed, and animation_finished(anim_name: StringName) does pass the name. The interruption claim is refuted by the docs. [research note: await + autoload Events bus all correct Godot 4, and yield-is-Godot-3-only is verified. BUT one factual error: claims animation_finished "fires even on interruption" — official docs + community say it does NOT emit when interrupted by a new play(); signature is animation_finished(anim_name: StringName) (name part correct). Ironically contradicts the recipe's own await-deadlock gotcha. Fix the parenthetical.]
 - **Sources:** [GDScript's await Keyword Is the Underused Way to Kill Callback Hell — DEV (Ziva)](https://dev.to/ziva/gdscripts-await-keyword-is-the-underused-way-to-kill-callback-hell-in-godot-1oei) ; [Understanding await and Coroutines in Godot Engine (incl. yield migration) — UhiyamaLab](https://uhiyama-lab.com/en/notes/godot/await-coroutine-basics/) ; [Godot Signals Architecture: Best Practices & Event Bus — Febucci](https://blog.febucci.com/2024/12/godot-signals-architecture/) ; [The Events bus singleton — GDQuest](https://www.gdquest.com/tutorial/godot/design-patterns/event-bus-singleton/)
-
-### 2D sprite animation (id 37 URL) · `⚠ shaky` · Godot 4.x
-****On page:** AnimatedSprite2D + SpriteFrames (individual images or sheet) vs Sprite2D Hframes/Vframes + AnimationPlayer; `play()`/`stop()`; summary: AnimationPlayer more complex, can animate other properties, can also drive AnimatedSprite2D. **Mismatch risk:** page does **not** name AnimationTree; recipe title’s “(+ AnimationTree)” is not on this URL.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [2D sprite animation (id 37 URL)](https://docs.godotengine.org/en/stable/tutorials/2d/2d_sprite_animation.html) — **On page:** AnimatedSprite2D + SpriteFrames (individual images or sheet) vs Sprite2D Hframes/Vframes + AnimationPlayer; `play()`/`stop()`; summary: AnimationPlayer more complex, can animate other pro
-
-### AnimatedSprite2D class · `⚠ shaky` · Godot 4.x
-**Confirms SpriteFrames resource, named animations, `play`/`stop`/`pause`. Supports claim’s SpriteFrames path; no AnimationTree.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [AnimatedSprite2D class](https://docs.godotengine.org/en/stable/classes/class_animatedsprite2d.html) — Confirms SpriteFrames resource, named animations, `play`/`stop`/`pause`. Supports claim’s SpriteFrames path; no AnimationTree.
-
-### Animation Blueprints · `⚠ shaky` · Godot 4.x
-**Analog: graph-driven animation control for complex behaviors vs simpler clip playback. Holds as “pick path by need” for recipe 37. Limit: Skeletal Mesh AnimBP ≠ SpriteFrames / AnimationPlayer API.**
-- **How:** Adjacent analog hold-with-limit
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Animation Blueprints](https://dev.epicgames.com/documentation/unreal-engine/animation-blueprints-in-unreal-engine) — Analog: graph-driven animation control for complex behaviors vs simpler clip playback. Holds as “pick path by need” for recipe 37. Limit: Skeletal Mesh AnimBP ≠ SpriteFrames / AnimationPlayer API.
-
-### Animation FAQ (Mecanim) · `⚠ shaky` · Godot 4.x
-**Analog: dual animation paths — Animator/Mecanim vs legacy Animation component. Holds for recipe 37 (AnimatedSprite2D SpriteFrames clips vs AnimationPlayer/AnimationTree). Limit: Unity humanoid/legacy history ≠ Godot 2D node split.**
-- **How:** Adjacent analog hold-with-limit
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Animation FAQ (Mecanim)](https://docs.unity3d.com/2021.2/Documentation/Manual/MecanimFAQ.html) — Analog: dual animation paths — Animator/Mecanim vs legacy Animation component. Holds for recipe 37 (AnimatedSprite2D SpriteFrames clips vs AnimationPlayer/AnimationTree). Limit: Unity humanoid/legacy
-
-### Data-Driven Animation Controller: A Prioritized Visual System for Decoupled Animation Logic in Godot Game Engine · `⚠ shaky` · Godot 4.x
-**Godot DDAC as AnimatedSprite2D component with priority mutual-exclusion rules; contrasts imperative FSM and AnimationTree-style explicit states — dual-controller craft for recipe 37 (does not flip verified=1).**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Data-Driven Animation Controller: A Prioritized Visual System for Decoupled Anim](https://arxiv.org/abs/2605.08088) — Godot DDAC as AnimatedSprite2D component with priority mutual-exclusion rules; contrasts imperative FSM and AnimationTree-style explicit states — dual-controller craft for recipe 37 (does not flip ver
-
-### LLM-Based Authoring of Agent-Based Narratives through Scene Descriptions · `⚠ shaky` · Godot 4.x
-**Concurrent grab vs stationary resolved by layered animation blending (upper-body Layer 1 over lower-body Layer 0) — multi-path animation arbitration adjacent to AnimatedSprite2D vs AnimationPlayer/Tree (recipe 37).**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [LLM-Based Authoring of Agent-Based Narratives through Scene Descriptions](https://arxiv.org/abs/2512.20550) — Concurrent grab vs stationary resolved by layered animation blending (upper-body Layer 1 over lower-body Layer 0) — multi-path animation arbitration adjacent to AnimatedSprite2D vs AnimationPlayer/Tre
 
 ### HeroBench — long-horizon grid RPG planning · `?` · Godot 4.x
 **Grid RPG with turn-based combat, gear, and discrete locations — long-horizon tactics remain planning over grid state, matching a loot/fight spine.**

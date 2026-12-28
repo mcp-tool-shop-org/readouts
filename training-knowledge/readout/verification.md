@@ -1,7 +1,7 @@
 # readouts — training-knowledge · verification receipt
 
-> **119/222 techniques verified · 472 sources (300 resolve) · 19 waves · generated 2026-12-18.**  
-> Verdicts: 104 confirmed clean · 13 confirmed-with-fixes · 103 unverified.
+> **119/119 techniques verified · 360 sources (286 resolve) · 19 waves · generated 2026-12-28.**  
+> Verdicts: 104 confirmed clean · 13 confirmed-with-fixes · 0 unverified.
 
 ## Verification method, by wave
 
@@ -41,108 +41,6 @@
 - **The guidance-distilled-base training problem (FLUX.1-dev/FLUX.2-dev) - train at guidance_scale=1.0, reintroduce CFG at sampling** — SimpleTuner says non-1.0 'reintroduces CFG and affects inference compatibility / requires a different inference pipeline' — NOT that it 'collapses the model on long runs.' The collapse language is not supported by the cited source. Remove or soften to 'de-distills the base and requires a modified inference pipeline.' Medium blog (John Shi) is PARTIAL as marked — acceptable. evidence_strength 'reproduced-from-source' is justified. DEDUP: wave-1 flux-flow-matching-timestep-prediction-theory mentions guidance_scale briefly as a lever; this wave-3 entry goes substantially deeper into the distillation mechanism and inference re-introduction at 2-4. Not a duplicate.
 - **Two-stage dedup: pHash gate then CLIP/DINO cosine gate (with thresholds)** — the threshold values (Hamming ≤8, cosine ≥0.90–0.93) should be tagged community-claim or marked as 'practical starting points from community practice' rather than paper-derived results. The DataComp citation is a reasonable PARTIAL fit for embedding-based filtering quality. Not a dedup of wave-1's semantic-dedup entry — this genuinely extends it by adding the pHash fast-pass gate.
 
-## Unverified (103)
+## Unverified (0)
 
-- `train_lora_qwen_image_24gb.yaml`
-- A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA
-- A Unified Study of LoRA Variants: Taxonomy, Review, Codebase, and Empirical Evaluation
-- AlpacaEval
-- AlpacaEval annotator protocol (same repo §Evaluators)
-- Amulet: Putting Complex Multi-Turn Conversations on the Stand with LLM Juries
-- Axolotl docs — LoRA/QLoRA/DPO/GRPO surface
-- Bradley–Terry model
-- Calendar Versioning (CalVer)
-- Clean First, Align Later: Benchmarking Preference Data Cleaning for Reliable LLM Alignment
-- CLIP+MLP Aesthetic Predictor
-- CMMD README CLI eval stack (google-research)
-- Cohen's kappa
-- CoT legibility: Judged != actual CoT importance
-- DAA differences are a blur — SFT then preference
-- DAPO — open-source LLM RL at scale
-- Datasheets for Datasets
-- Datasheets for Datasets provenance gate (Gebru et al.)
-- Diffusers adapter scale 0–1 checkpoint grid
-- Diffusers LoRA training guide
-- Diffusers Training LoRA — train_text_to_image_lora
-- DreamSim
-- EleutherAI lm-evaluation-harness pinned LLM eval
-- FastChat LLM Judge / MT-Bench
-- Frozen Cores: Fisher-whitened low-resource PEFT
-- G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment
-- GoF Adapter pattern hold-with-limit (≠ ΔW)
-- GRPO/SFT/DPO: Context-grounding post-train audit
-- HF PEFT LoRA/QLoRA + Diffusers LoRA + bnb AdamW8bit stack
-- HF Trainer — TrainingArguments surface
-- HPSv2 human preference scorer (Wu et al. 2023)
-- HPSv3
-- HPSv3 README Updates
-- Human Preference Score v2
-- ImageReward learned T2I preference reward (Xu et al. 2023)
-- Inter-rater reliability
-- JoyCaption diffusion-dataset caption VLM
-- Judging LLM-as-a-Judge (MT-Bench / Arena)
-- Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
-- Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges
-- KanAdapter: KAN plug-and-play PEFT module
-- Keep a Changelog 1.1.0
-- kohya sd-scripts 0.11.1
-- kohya train_network.md
-- kohya-ss dataset TOML craft (aug/repeats/reg)
-- Kustomize kustomization overlays
-- Large-Scale Data Selection for Instruction Tuning
-- Learning Rate Matters — LoRA LR retuning
-- Learning Rate Matters: Vanilla LoRA May Suffice for LLM Fine-tuning
-- LIMA quality-over-quantity alignment data (Zhou et al. 2023)
-- LoFT — LoRA that behaves like full fine-tuning
-- LoFT: Low-Rank Adaptation That Behaves Like Full Fine-Tuning
-- LoRA Dropout as a Sparsity Regularizer for Overfitting Control
-- LoRA learns less and forgets less (Biderman et al. 2024)
-- LoRA+ asymmetric learning rates (Hayou et al. 2024)
-- LoRA-GA: Low-Rank Adaptation with Gradient Approximation
-- LoRA-Pro: Are Low-Rank Adapters Properly Optimized?
-- LoRA-TSD: Tangent-space LoRA updates
-- LPIPS / PerceptualSimilarity
-- MoE+LoRA: Intra-adapter subspace contention
-- npm outdated
-- Ostris AI Toolkit README
-- Ostris train_lora_qwen_image_24gb.yaml (sourced 24GB path)
-- ostris/ai-toolkit tip commit
-- PEFT docs index
-- PEFT docs main
-- PEFT library index — live mid-2026 surface
-- PEFT LoRA conceptual guide (`LoraConfig` r / `lora_alpha`)
-- PEFT LoraConfig package ref
-- PEFT v0.20.0
-- Pick-a-Pic open user preference pairs (Kirstain et al. 2023)
-- PiSSA principal-subspace adapter init (Meng et al. 2024)
-- Pre-SPEC pre-specified eval endpoints
-- Prometheus 2: An Open Source Language Model Specialized in Evaluating Other Language Models
-- Prometheus: Inducing Fine-grained Evaluation Capability in Language Models
-- Rating Scales in UX (Likert biases)
-- Reliability without Validity — LLM-as-judge audit
-- Reliability without Validity: A Systematic, Large-Scale Evaluation of LLM-as-a-Judge Models Across Agreement, Consistency, and Bias
-- Semantic Versioning 2.0.0
-- Semantic Versioning 2.0.0
-- sklearn common pitfalls — train/test leakage
-- sklearn train/test leakage + learning-curve overfit checks
-- Spaced repetition / sequenced curriculum hold-with-limit
-- SSCD copy-detection
-- TaRA: Training-aware LoRA initialization
-- train_lora_chroma_24gb.yaml
-- train_lora_flex_24gb.yaml
-- train_lora_flux_24gb.yaml
-- train_lora_qwen_image_edit_32gb.yaml
-- train_lora_wan22_14b_24gb.yaml
-- TruthInsightBench: Evidence-grounded open-ended eval
-- TsqLoRA — sensitivity and quality LoRA
-- TsqLoRA: Towards Sensitivity and Quality Low-Rank Adaptation for Efficient Fine-Tuning
-- Twelve-Factor App III. Config
-- Unified Study of LoRA Variants — taxonomy
-- Unsloth docs — local run+train surface
-- Unsloth fine-tune + Blackwell RTX 50 series tooling
-- Unsloth LoRA Hyperparameters Guide
-- Unsloth Updates changelog
-- VeRA vector-based random matrix adaptation (Kopiczko et al. 2023)
-- WCR PEFT fine-tune license flow-down
-- WD EVA02-Large Tagger v3 card metrics (sourced only)
-- What Happens to the License When You Fine‑Tune a Model
+- None.

@@ -1,7 +1,7 @@
 # Training & fine-tuning engines
 _Full / LoRA / QLoRA / RLHF / DPO training frameworks_ · wave 21 · 2026-10-20 · [‹ catalog index](README.md)
 
-20 engines · 6 recommended · 15 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+18 engines · 6 recommended · 14 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Engine | Type | License | Comm | BW | Rig | Studio | ✓ |
 |---|--------|------|---------|------|----|-----|--------|---|
@@ -21,10 +21,8 @@ _Full / LoRA / QLoRA / RLHF / DPO training frameworks_ · wave 21 · 2026-10-20 
 | 7 | TorchTitan | training-framework (distributed pre-training; SFT-capable) | BSD-3-Clause | ✅ yes | ✓ | 2 | 1 | ✓ |
 | 7 | open-instruct (AllenAI / Ai2) | training-framework | Apache-2.0 (code; some datasets/recipes carry separate terms) | ⚠ cond | ✗ | 2 | 2 | ✓ |
 | 9 | SkyRL | training-framework | Apache-2.0 | ✅ yes | ✗ | 3 | 2 | ✓ |
-| 10 | Megatron-Core / Megatron-LM | training-framework | Apache-2.0 (with some NVIDIA-source components) | ✅ yes | ✓ | 1 | 1 | ✓ |
 | 15 | NeMo-Aligner | training-framework | Apache-2.0 | ✅ yes | ✗ | 1 | 1 | ✓ |
 | 15 | torchtune | training-framework | BSD-3-Clause | ✅ yes | ✓ | 3 | 2 | ✓ |
-| 17 | trlX / CarperAI (legacy reference) | training-framework (RLHF — legacy) | MIT | ✅ yes | ✗ | 1 | 1 | ✓ |
 
 ## Detail
 
@@ -220,18 +218,6 @@ A modular full-stack RL library for LLMs from Berkeley's Sky Computing Lab — t
 - **Sources:** [NovaSky-AI/SkyRL README](https://github.com/NovaSky-AI/SkyRL) — Apache-2.0, v0.2.0 (2026-04-23); full-stack RL library = skyrl-train + skyrl-gym + skyrl-agent + skyrl-tx (Tinker API); built at Berkeley Sky Computing Lab w/ Anyscale; Harbor integration 2026-02-17, Tinker local backend 2026-02-13. ; [SkyRL-Agent: Efficient RL Training for Multi-turn LLM Agent (2025-11-26)](https://arxiv.org/abs/2511.16108) — Async dispatching + lightweight tool integration for long-horizon agents; interoperable with SkyRL-train, veRL, and Tinker.
 - **Repo:** https://github.com/NovaSky-AI/SkyRL
 
-### Megatron-Core / Megatron-LM · `avoid` · production
-Megatron-Core is NVIDIA's GPU-optimized building-block library for custom large-scale training frameworks — the parallelism engine (tensor/pipeline/data/expert/context) underneath Megatron-LM and NeMo, latest 0.16.1 (2026-03-20), Apache-2.0, with Blackwell FP8 optimizations. For THIS single-GPU Windows rig it's the wrong tool: its entire reason for being is sharding huge models across many NVLink-connected GPUs/nodes, it's benchmarked on thousands of H100s, and it's Linux/container-only. There is no single-GPU LoRA story worth using here. Recorded for completeness and because it's the substrate behind NeMo/LLaMA-Factory's Megatron path — but on this machine, avoid; use Unsloth/PEFT instead.
-- **Dev:** NVIDIA · **Type:** training-framework · **Lang:** Python / CUDA · **Version:** megatron-core 0.16.1 · **Released:** 2026-03-20
-- **Platforms:** linux (Windows via WSL2/container only) · **Accelerators:** cuda (Blackwell FP8-optimized, NVLink-oriented) · **Formats:** Megatron checkpoints (HF conversion via bridges)
-- **Blackwell/Win-ready:** yes · **Optimizes for:** throughput · **Multi-GPU:** tensor-parallel + pipeline + data + expert + context parallel · **Fit:** rig 1/5 · studio 1/5
-- **License:** Apache-2.0 (with some NVIDIA-source components) — commercial: **yes**. Megatron-LM/Core is Apache-2.0. Built for large-scale multi-GPU; not meaningfully a single-GPU tool.
-- **Best for:** Datacenter large-model pretraining/finetune (reference) (server, fit 5) ; Parallelism substrate under NeMo/LLaMA-Factory (training, fit 3)
-- **Speed/notes:** State-of-the-art parallelism (TP/PP/DP/EP/CP) and Blackwell FP8 optimizations benchmarked across thousands of H100s; January 2026 added Dynamic Context Parallelism (~1.48x on variable-length). All of this is multi-GPU/multi-node value with little single-GPU payoff.
-- **Verify:** verdict=confirmed-with-fixes | currency=current | fixes: latest_version should be 'megatron-core 0.17.1' (May 28, 2026), not '0.16.1'. | Repo NVIDIA/Megatron-LM confirmed. Apache-2.0 confirmed. Developer NVIDIA confirmed. Platform Linux-only (WSL2/container for Windows) confirmed. However, latest_version 'megatron-core 0.16.1' is stale: the actual latest is megatron-core 0.17.1, released May 28, 2026 (v0.16.0 was February 26, v0.16.1 March 20 — both now superseded by 0.17.1).
-- **Sources:** [NVIDIA/Megatron-LM](https://github.com/NVIDIA/Megatron-LM) — Megatron-LM is Apache-2.0, built for large-scale multi-GPU training (benchmarked on thousands of H100s); Megatron-Core is its composable parallelism library. ; [megatron-core · PyPI](https://pypi.org/project/megatron-core/) — megatron-core 0.16.1 was published 2026-03-20.
-- **Repo:** https://github.com/NVIDIA/Megatron-LM
-
 ### NeMo-Aligner · `legacy` · legacy
 NVIDIA's original scalable model-alignment toolkit — one of the earliest end-to-end open RLHF stacks — supporting RLHF (PPO/REINFORCE), DPO, SteerLM (attribute-conditioned SFT as a steerable RLHF alternative), reward modeling and self-rewarding, all on a Megatron-Core backend with TensorRT-LLM-accelerated generation. IMPORTANT STATUS: the repository was archived and made read-only on 2025-11-19; the final release is v0.7.0 (2025-03-12), and NVIDIA has re-architected it into NeMo-RL (covered in wave 2). It is included here because the lane explicitly flagged it as a row distinct from the NeMo framework, but for THIS rig it scores near-zero: Linux/WSL2 NVIDIA-container only, multi-node Megatron with no single-5090 path, and no Blackwell/sm_120 validation. Treat it as the historical reference for SteerLM and NVIDIA's RLHF lineage — and route any actual alignment work to NeMo-RL or, for local single-GPU, ms-swift.
 - **Dev:** NVIDIA · **Type:** training-framework · **Lang:** Python · **Version:** v0.7.0 (final; repo archived) · **Released:** 2025-03-12
@@ -255,18 +241,6 @@ torchtune was Meta's lean, PyTorch-native post-training library: readable config
 - **Verify:** verdict=confirmed-with-fixes | currency=deprecated | fixes: currency should be 'deprecated'. The claim 'blackwell_ready: true' cannot be confirmed — the project stopped development before Blackwell stable PyTorch support landed. The note should warn that torchtune is effectively unmaintained as of mid-2025 and should not be recommended for new projects. | Repo meta-pytorch/torchtune confirmed. BSD-3-Clause confirmed. v0.6.1 is confirmed as the latest PyPI release. However, v0.6.1 was released April 7, 2025 — over 13 months before the verification date of 2026-06-02. The project has no releases in over a year, and multiple community sources (including an RFC in OpenPipe/ART recommending deprecation) confirm development wound down in 2025. Presenting this as a current active training engine is materially misleading. currency=deprecated is the accurate classification.
 - **Sources:** [[IMPORTANT] The future of torchtune (issue #2883)](https://github.com/meta-pytorch/torchtune/issues/2883) — Active development on torchtune has stopped; only critical bug/security fixes continue while the team moves to a successor. ; [torchtune · PyPI](https://pypi.org/project/torchtune/) — Latest torchtune is v0.6.1 with no new PyPI release in roughly the past year.
 - **Repo:** https://github.com/meta-pytorch/torchtune
-
-### trlX / CarperAI (legacy reference) · `avoid` · legacy
-Included as an explicit AVOID/legacy marker, not a recommendation. trlX was a pioneering distributed RLHF library (PPO + ILQL on HF models via Accelerate/DeepSpeed) but has seen no meaningful 2026 development; its role has been fully absorbed by HF TRL (wave-1), veRL, and OpenRLHF. It has no documented Blackwell/sm_120 path and depends on older Accelerate/DeepSpeed pins. On this rig do not invest in it — use TRL for library-style RLHF/DPO, or veRL/OpenRLHF for scaled RL. The entry exists so future sessions do not rediscover it and waste time porting it to cu128.
-- **Dev:** CarperAI (EleutherAI-adjacent) · **Type:** training-framework (RLHF — legacy) · **Lang:** Python · **Version:** v0.7.0 (no active 2026 releases) · **Released:** 2023-08 (last meaningful release)
-- **Platforms:** Linux (native); WSL2 on Windows. Tied to older Accelerate/DeepSpeed; not validated on Blackwell. · **Accelerators:** NVIDIA (older CUDA); no verified sm_120/Blackwell support — would require a from-source torch-cu128 retrofit that the project does not document. · **Formats:** HuggingFace Transformers; Accelerate/DeepSpeed sharding
-- **Blackwell/Win-ready:** no · **Optimizes for:** Early distributed RLHF (PPO, ILQL) on HF models — historically important, now superseded. · **Multi-GPU:** Accelerate + DeepSpeed data/ZeRO parallelism; scaled to ~30B-65B in its day. No modern 5D/HybridFlow design. · **Fit:** rig 1/5 · studio 1/5
-- **License:** MIT — commercial: **yes**. MIT — fully permissive. License is not the issue; maintenance is.
-- **Best for:** Historical reference / understanding pre-2024 RLHF tooling (historical, fit 2) ; Any new RLHF work on this rig (use TRL / veRL / OpenRLHF instead) (new-rlhf, fit 0)
-- **Speed/notes:** Effectively unmaintained since 2023-2024; the field moved to veRL/OpenRLHF/TRL. No Blackwell validation. Listed only so the KB explicitly steers AWAY from it.
-- **Verify:** verdict=confirmed | currency=deprecated | All claims confirmed. v0.7.0 is the last release, dated June 23, 2023 — no releases since. MIT license confirmed. blackwell_ready: false confirmed (no sm_120 or CUDA 12.8 mentions; Accelerate/DeepSpeed stack predates Blackwell). The 'legacy reference' framing is appropriate. The repo remains public and shows 86 open issues and 16 open PRs (community activity without maintainer releases), consistent with the 'no active 2026 releases' characterization. Deprecated currency is correct.
-- **Sources:** [CarperAI/trlx — Distributed RLHF (PPO/ILQL) [legacy]](https://github.com/CarperAI/trlx) — MIT-licensed PPO/ILQL RLHF via Accelerate/DeepSpeed; last meaningful release v0.7.0 (2023), no 2026 activity, no Blackwell validation — superseded by TRL/veRL/OpenRLHF.
-- **Repo:** https://github.com/CarperAI/trlx
 
 ## Config recipes, tools & resources
 

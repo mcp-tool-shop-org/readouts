@@ -1,7 +1,7 @@
 # Rendering & 2.5D sprites
 _2D rendering of painterly sprites, Y-sort/depth, 2D lighting (CanvasModulate/Light2D/normal maps/glow), AnimatedSprite2D vs AnimationPlayer, atlases, the renderer choice._ · wave 7 · 2026-09-07 · [‹ catalog index](README.md)
 
-33 recipes · 6 solid.
+10 recipes · 6 solid.
 
 | Recipe | Godot | Currency | ✓ | What |
 |--------|-------|----------|---|------|
@@ -13,30 +13,7 @@ _2D rendering of painterly sprites, Y-sort/depth, 2D lighting (CanvasModulate/Li
 | Y-sort the modern way: y_sort_enabled property, NOT the removed YSort node | 4.x (TileMapLayer node since 4.3; y_sort_enabled property since 4.0) | ✅ solid | ✓ | Correct front/back ordering of overlapping sprites on a 2.5D field. In Godot 4 t |
 | Glow / bloom via WorldEnvironment (Canvas background) with a controlled HDR threshold | 4.x (HDR 2D since 4.2; pre-tonemap glow on all renderers 4.4+; verify threshold UI per point release after 4.6 changes) | ▸ plausible | ✓ | Glow/bloom is a post-process on the 2D canvas, enabled by a WorldEnvironment nod |
 | Pick the renderer deliberately: Forward+ for HDR-2D glow on a desktop painterly game | 4.x (4.4+ for pre-tonemap glow on all renderers; HDR 2D since 4.2) | ▸ plausible | ✓ | Godot 4 ships three rendering methods, set in Project Settings > Rendering > Ren |
-| 2D lights and shadows | 4.x | ⚠ shaky | · | Setup: CanvasModulate + **PointLight2D** + **DirectionalLight2D** + LightOcclude |
-| A Space-Optimal Hidden Surface Removal Algorithm for Iso-Oriented Rectangles | 4.x | ⚠ shaky | · | Efficient visible-surface reporting for iso-oriented rectangles — axis-aligned / |
-| Absences (on these official pages) | 4.x | ⚠ shaky | · | Absences: no YSort node; no bare Light2D placeable; TileMap deprecated for TileM |
-| Analysis and Compilation of Normal Map Generation Techniques for Pixel Art | 4.x | ⚠ shaky | · | Compiles normal-map generation for game sprites so dynamic lighting can shade ea |
-| CSS stacking contexts | 4.x | ⚠ shaky | · | Analog: nested contexts are atomic; child z only ranks inside the parent. Holds  |
-| CanvasItem | 4.x | ⚠ shaky | · | Exposes `y_sort_enabled` (higher Y in front; sorts only vs same `z_index`), `z_i |
-| CanvasModulate class | 4.x | ⚠ shaky | · | Single property `color` tint for a canvas; “Only one can be used to tint a canva |
-| DeepMind Lab2D | 4.x | ⚠ shaky | · | Grid worlds as one or more 2D layers with position `(x,y,layer)` and user-contro |
-| Fast Sprite Decomposition from Animated Graphics | 4.x | ⚠ shaky | · | Decomposes animated graphics into sprites as basic elements/layers with static t |
-| Godot 4 Using TileMaps | 4.x | ⚠ shaky | · | Analog (engine-adjacent currency): TileMap → per-layer TileMapLayer migration is |
-| Lights tutorial intro | 4.x | ⚠ shaky | · | Without CanvasModulate, 2D lights only brighten already-unshaded look. Backgroun |
-| Narrative-to-Scene Generation: An LLM-Driven Pipeline for 2D Game Environments | 4.x | ⚠ shaky | · | Scenes as multi-layer tile matrices (terrain/environment/objects/items/character |
-| Painter's algorithm (depth-sort) | 4.x | ⚠ shaky | · | Analog: draw farthest→nearest by a depth key (polygon-by-polygon). Holds for God |
-| Same lights tutorial | 4.x | ⚠ shaky | · | CanvasTexture slots: Diffuse / Normal Map / Specular (+ Color/Shininess). After  |
-| Six Ways to Draw Vangers with WebGPU: Real-Time Rendering of Editable Multi-Layer Height Fields | 4.x | ⚠ shaky | · | Compares six interactive methods for hand-authored multi-layer game height field |
-| Sketch2Scene: Automatic Generation of Interactive 3D Game Scenes from User’s Casual Sketches | 4.x | ⚠ shaky | · | Pipeline starts from an isometric 2D depiction and recovers isometric depth / la |
-| TileMapLayer class | 4.x | ⚠ shaky | · | **TileMap deprecated**; TileMapLayer = one layer. Knobs: `y_sort_origin`, `x_dra |
-| Two Dimensional Hidden Surface Removal with Frame-to-frame Coherence | 4.x | ⚠ shaky | · | HSR for two-dimensional layered scenes with a front-to-back rendering model that |
-| URP 2D Lights | 4.x | ⚠ shaky | · | Analog: 2D lights use sprite normals with a virtual light-to-sprite distance. Ho |
-| Unity 2D sorting + Transparency Sort Mode Custom Axis | 4.x | ⚠ shaky | · | Analog: Sorting Layer / Order in Layer plus vertical custom axis (0,1,0) for top |
-| Unity Tilemap layers / multi-layer render order | 4.x | ⚠ shaky | · | Analog: separate tile layers as depth bands + Order in Layer. Holds for one `Til |
-| Using TileMaps | 4.x | ⚠ shaky | · | Advises **TileMapLayer** nodes (paint/optimize/collision/occlusion/nav). Exposes |
 | AnimatedSprite2D vs AnimationPlayer (+ AnimationTree) — pick per need, drive combat with multi-track sync | 4.x (AnimatedSprite2D + SpriteFrames, AnimationPlayer, AnimationTree all current; note `await` replaces 3.x `yield` in any animation-driven coroutine) |  | ✓ | Two native paths. AnimatedSprite2D uses a SpriteFrames resource (named clips of  |
-| Bevy ECS system order — multi-track sync analog | 4.x |  | · | Analog: incompatible systems need explicit.before/.after/.chain. Holds for multi |
 | Unity Mecanim FAQ — dual animation paths analog | 4.x |  | ✓ | Analog: dual animation paths (Animator/Mecanim vs legacy Animation). Holds for r |
 
 ## Detail
@@ -97,169 +74,12 @@ _2D rendering of painterly sprites, Y-sort/depth, 2D lighting (CanvasModulate/Li
 - **Verify (plausible):** CORRECTED: Glow-before-tonemapping is 4.6 (PR #110671), not 4.4, and it did not change all three renderers: Compatibility already applied glow before tonemapping, and the PR moved Mobile and Forward+ to match it, excluding soft light. 4.6 did not remove the 2D glow threshold UI - a dev-only default change was reverted before stable. 'hint_color' is the Godot 3 name and does not exist in Godot 4; only source_color does. Everything else checks out exactly, including rendering/renderer/rendering_method = 'forward_plus' with values forward_plus / mobile / gl_compatibility, and the source_color rule: 'required in the Forward+ and Mobile renderers, and in canvas_item shaders when HDR 2D is enabled... the texture will appear washed out.' · Godot 4.7 feature table confirms the core claim: 2D HDR Viewport and MSAA 2D are Mobile+Forward+ only and Compatibility supports neither; web is Compatibility-only. Version claims are wrong. [research note: Core claims VERIFIED on stable docs (HDR 2D + MSAA 2D = Forward+/Mobile only; Compatibility unsupported; web export forces Compatibility). One version error: 'as of Godot 4.4 glow blends BEFORE tonemapping on all three renderers' is WRONG — that change landed in 4.6 (the 4.6 release page states the new curves 'don't break compatibility with 4.4 and 4.5', i.e. the pre-tonemap behavior is new in 4.6). hdr_2d-since-4.2 is correct. source_color requirement (#84989) and RAW-tab >1.0 are real.]
 - **Sources:** [Overview of renderers — Godot Engine stable docs](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html) ; [Dev snapshot: Godot 4.6 dev 2 (glow now blends before tonemapping on all renderers)](https://godotengine.org/article/dev-snapshot-godot-4-6-dev-2/) ; [Using vec4/color in canvas_item shaders washed out when 2D HDR active (source_color requirement) — godot#84989](https://github.com/godotengine/godot/issues/84989)
 
-### 2D lights and shadows · `⚠ shaky` · Godot 4.x
-**Setup: CanvasModulate + **PointLight2D** + **DirectionalLight2D** + LightOccluder2D; receivers include Sprite2D/TileMapLayer. PointLight2D: Texture, Offset, Texture Scale, **Height** (normals). DirectionalLight2D: Height, Max Distance. Common Light2D base: Energy, Blend Mode, Range Z Min/Max, Item Cull Mask. Shadows: Enabled, Filter None/PCF5/PCF13, Item Cull Mask.**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [2D lights and shadows](https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html) — Setup: CanvasModulate + **PointLight2D** + **DirectionalLight2D** + LightOccluder2D; receivers include Sprite2D/TileMapLayer. PointLight2D: Texture, Offset, Texture Scale, **Height** (normals). Direct
-
-### A Space-Optimal Hidden Surface Removal Algorithm for Iso-Oriented Rectangles · `⚠ shaky` · Godot 4.x
-**Efficient visible-surface reporting for iso-oriented rectangles — axis-aligned / iso-oriented occlusion frame adjacent to isometric tile depth sorting (no API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [A Space-Optimal Hidden Surface Removal Algorithm for Iso-Oriented Rectangles](https://arxiv.org/abs/1109.0389) — Efficient visible-surface reporting for iso-oriented rectangles — axis-aligned / iso-oriented occlusion frame adjacent to isometric tile depth sorting (no API invent).
-
-### Absences (on these official pages) · `⚠ shaky` · Godot 4.x
-**Absences: no YSort node; no bare Light2D placeable; TileMap deprecated for TileMapLayer. No Godot-3 bare `Light2D` placeable node (split subclasses). No YSort node. No claim that DirectionalHeight shortens shadows (docs: directional shadows always infinitely long).**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-
-### Analysis and Compilation of Normal Map Generation Techniques for Pixel Art · `⚠ shaky` · Godot 4.x
-**Compiles normal-map generation for game sprites so dynamic lighting can shade each pixel by surface direction — sprite normal-map lighting craft for CanvasTexture/Light2D notes (no API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Analysis and Compilation of Normal Map Generation Techniques for Pixel Art](https://arxiv.org/abs/2212.09692) — Compiles normal-map generation for game sprites so dynamic lighting can shade each pixel by surface direction — sprite normal-map lighting craft for CanvasTexture/Light2D notes (no API invent).
-
-### CSS stacking contexts · `⚠ shaky` · Godot 4.x
-**Analog: nested contexts are atomic; child z only ranks inside the parent. Holds for “stray `z_index` / Z-as-Relative breaks Y-sort” gotcha. Limit: CSS paint order ≠ Godot canvas item tree.**
-- **How:** Adjacent analog hold-with-limit; fail-transfers omitted.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [CSS stacking contexts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Understanding_z-index/Stacking_context) — Analog: nested contexts are atomic; child z only ranks inside the parent. Holds for “stray `z_index` / Z-as-Relative breaks Y-sort” gotcha. Limit: CSS paint order ≠ Godot canvas item tree.
-
-### CanvasItem · `⚠ shaky` · Godot 4.x
-**Exposes `y_sort_enabled` (higher Y in front; sorts only vs same `z_index`), `z_index`, `z_as_relative`, `light_mask`, `visibility_layer`, modulate/self_modulate. **Absent:** dedicated YSort node (sorting is a property).**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [CanvasItem](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html) — Exposes `y_sort_enabled` (higher Y in front; sorts only vs same `z_index`), `z_index`, `z_as_relative`, `light_mask`, `visibility_layer`, modulate/self_modulate. **Absent:** dedicated YSort node (sort
-
-### CanvasModulate class · `⚠ shaky` · Godot 4.x
-**Single property `color` tint for a canvas; “Only one can be used to tint a canvas” (CanvasLayers independent). Ambient/mood floor knob = that color.**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [CanvasModulate class](https://docs.godotengine.org/en/stable/classes/class_canvasmodulate.html) — Single property `color` tint for a canvas; “Only one can be used to tint a canvas” (CanvasLayers independent). Ambient/mood floor knob = that color.
-
-### DeepMind Lab2D · `⚠ shaky` · Godot 4.x
-**Grid worlds as one or more 2D layers with position `(x,y,layer)` and user-controlled layer rendering order — multi-layer tile substrate / draw-order craft for TileMapLayer banding (no API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [DeepMind Lab2D](https://arxiv.org/abs/2011.07027) — Grid worlds as one or more 2D layers with position `(x,y,layer)` and user-controlled layer rendering order — multi-layer tile substrate / draw-order craft for TileMapLayer banding (no API invent).
-
-### Fast Sprite Decomposition from Animated Graphics · `⚠ shaky` · Godot 4.x
-**Decomposes animated graphics into sprites as basic elements/layers with static textures — sprite-as-layer representation adjacent to multi-band 2.5D sprite stacks (no API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Fast Sprite Decomposition from Animated Graphics](https://arxiv.org/abs/2408.03923) — Decomposes animated graphics into sprites as basic elements/layers with static textures — sprite-as-layer representation adjacent to multi-band 2.5D sprite stacks (no API invent).
-
-### Godot 4 Using TileMaps · `⚠ shaky` · Godot 4.x
-**Analog (engine-adjacent currency): TileMap → per-layer TileMapLayer migration is the current substrate. Holds for 2.5D tile practice on 4.3+. Limit: docs are same-engine; still not a flip of unverified leftover recipes.**
-- **How:** Adjacent analog hold-with-limit; fail-transfers omitted.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Godot 4 Using TileMaps](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html) — Analog (engine-adjacent currency): TileMap → per-layer TileMapLayer migration is the current substrate. Holds for 2.5D tile practice on 4.3+. Limit: docs are same-engine; still not a flip of unverifie
-
-### Lights tutorial intro · `⚠ shaky` · Godot 4.x
-**Without CanvasModulate, 2D lights only brighten already-unshaded look. Background color itself receives no lighting (needs a Sprite2D/visual).**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-
-### Narrative-to-Scene Generation: An LLM-Driven Pipeline for 2D Game Environments · `⚠ shaky` · Godot 4.x
-**Scenes as multi-layer tile matrices (terrain/environment/objects/items/characters) composited in semantic order to preserve depth — layered tile depth composite craft (no API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Narrative-to-Scene Generation: An LLM-Driven Pipeline for 2D Game Environments](https://arxiv.org/abs/2509.04481) — Scenes as multi-layer tile matrices (terrain/environment/objects/items/characters) composited in semantic order to preserve depth — layered tile depth composite craft (no API invent).
-
-### Painter's algorithm (depth-sort) · `⚠ shaky` · Godot 4.x
-**Analog: draw farthest→nearest by a depth key (polygon-by-polygon). Holds for Godot `y_sort_enabled` (higher screen-Y draws in front). Limit: 3D polygon sort ≠ CanvasItem origin/Y Sort Origin.**
-- **How:** Adjacent analog hold-with-limit; fail-transfers omitted.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Painter's algorithm (depth-sort)](https://en.wikipedia.org/wiki/Painter%27s_algorithm) — Analog: draw farthest→nearest by a depth key (polygon-by-polygon). Holds for Godot `y_sort_enabled` (higher screen-Y draws in front). Limit: 3D polygon sort ≠ CanvasItem origin/Y Sort Origin.
-
-### Same lights tutorial · `⚠ shaky` · Godot 4.x
-**CanvasTexture slots: Diffuse / Normal Map / Specular (+ Color/Shininess). After normals, raise light **Height** (and often Energy). Additive Sprite2D alternative noted (no shadows/normals).**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-
-### Six Ways to Draw Vangers with WebGPU: Real-Time Rendering of Editable Multi-Layer Height Fields · `⚠ shaky` · Godot 4.x
-**Compares six interactive methods for hand-authored multi-layer game height fields (two solid intervals per sample) — multi-layer terrain depth beyond single-valued DEM (no API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Six Ways to Draw Vangers with WebGPU: Real-Time Rendering of Editable Multi-Laye](https://arxiv.org/abs/2608.17390) — Compares six interactive methods for hand-authored multi-layer game height fields (two solid intervals per sample) — multi-layer terrain depth beyond single-valued DEM (no API invent).
-
-### Sketch2Scene: Automatic Generation of Interactive 3D Game Scenes from User’s Casual Sketches · `⚠ shaky` · Godot 4.x
-**Pipeline starts from an isometric 2D depiction and recovers isometric depth / layout before engine playable scenes — isometric depth as a first-class 2.5D authoring signal (no API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Sketch2Scene: Automatic Generation of Interactive 3D Game Scenes from User’s Cas](https://arxiv.org/abs/2408.04567) — Pipeline starts from an isometric 2D depiction and recovers isometric depth / layout before engine playable scenes — isometric depth as a first-class 2.5D authoring signal (no API invent).
-
-### TileMapLayer class · `⚠ shaky` · Godot 4.x
-****TileMap deprecated**; TileMapLayer = one layer. Knobs: `y_sort_origin`, `x_draw_order_reversed`, `rendering_quadrant_size` (ignored when Y-sorted), `occlusion_enabled`, `collision_enabled`, `navigation_enabled`, `local_to_map`/`map_to_local`. Absent on page: old multi-layer TileMap API as current.**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [TileMapLayer class](https://docs.godotengine.org/en/stable/classes/class_tilemaplayer.html) — **TileMap deprecated**; TileMapLayer = one layer. Knobs: `y_sort_origin`, `x_draw_order_reversed`, `rendering_quadrant_size` (ignored when Y-sorted), `occlusion_enabled`, `collision_enabled`, `navigat
-
-### Two Dimensional Hidden Surface Removal with Frame-to-frame Coherence · `⚠ shaky` · Godot 4.x
-**HSR for two-dimensional layered scenes with a front-to-back rendering model that cuts unnecessary rasterization — painter-style layered depth order craft for 2.5D Y-sort notes (no Godot API invent).**
-- **How:** Literature deepen for 2.5D depth/lighting/tiles; no Godot API invent.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Two Dimensional Hidden Surface Removal with Frame-to-frame Coherence](https://arxiv.org/abs/2411.00131) — HSR for two-dimensional layered scenes with a front-to-back rendering model that cuts unnecessary rasterization — painter-style layered depth order craft for 2.5D Y-sort notes (no Godot API invent).
-
-### URP 2D Lights · `⚠ shaky` · Godot 4.x
-**Analog: 2D lights use sprite normals with a virtual light-to-sprite distance. Holds for CanvasTexture normals + Light2D Height. Limit: URP package knobs ≠ Godot CanvasTexture slots.**
-- **How:** Adjacent analog hold-with-limit; fail-transfers omitted.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [URP 2D Lights](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@14.0/manual/2DLightProperties.html) — Analog: 2D lights use sprite normals with a virtual light-to-sprite distance. Holds for CanvasTexture normals + Light2D Height. Limit: URP package knobs ≠ Godot CanvasTexture slots.
-
-### Unity 2D sorting + Transparency Sort Mode Custom Axis · `⚠ shaky` · Godot 4.x
-**Analog: Sorting Layer / Order in Layer plus vertical custom axis (0,1,0) for top-down depth. Holds for TileMapLayer/layer order + Y-sort peers. Limit: Unity Transparency Sort ≠ Godot `y_sort_enabled` property.**
-- **How:** Adjacent analog hold-with-limit; fail-transfers omitted.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Unity 2D sorting + Transparency Sort Mode Custom Axis](https://docs.unity3d.com/Manual/2DSorting.html) — Analog: Sorting Layer / Order in Layer plus vertical custom axis (0,1,0) for top-down depth. Holds for TileMapLayer/layer order + Y-sort peers. Limit: Unity Transparency Sort ≠ Godot `y_sort_enabled`
-
-### Unity Tilemap layers / multi-layer render order · `⚠ shaky` · Godot 4.x
-**Analog: separate tile layers as depth bands + Order in Layer. Holds for one `TileMapLayer` per logical band (ground/cover/overlays). Limit: Unity Tilemap API ≠ Godot 4.3+ TileMapLayer methods.**
-- **How:** Adjacent analog hold-with-limit; fail-transfers omitted.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Unity Tilemap layers / multi-layer render order](https://docs.unity3d.com/Manual/sprites-sort.html) — Analog: separate tile layers as depth bands + Order in Layer. Holds for one `TileMapLayer` per logical band (ground/cover/overlays). Limit: Unity Tilemap API ≠ Godot 4.3+ TileMapLayer methods.
-
-### Using TileMaps · `⚠ shaky` · Godot 4.x
-**Advises **TileMapLayer** nodes (paint/optimize/collision/occlusion/nav). Exposes per-layer: Enabled, TileSet; Rendering **Y Sort Origin**, **X Draw Order Reversed** (need CanvasItem Y Sort Enabled), Rendering Quadrant Size; Physics Collision Enabled / Use Kinematic Bodies; Navigation Enabled. Multiple layers by multiple nodes.**
-- **How:** Official Godot 4.x docs; TileMapLayer + y_sort_enabled + Point/Directional lights.
-- **Gotchas:** STUDY-045.
-- **Verify (shaky):** STUDY-045 deepen [no external verdict — not checked]
-- **Sources:** [Using TileMaps](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html) — Advises **TileMapLayer** nodes (paint/optimize/collision/occlusion/nav). Exposes per-layer: Enabled, TileSet; Rendering **Y Sort Origin**, **X Draw Order Reversed** (need CanvasItem Y Sort Enabled), R
-
 ### AnimatedSprite2D vs AnimationPlayer (+ AnimationTree) — pick per need, drive combat with multi-track sync · `?` · Godot 4.x (AnimatedSprite2D + SpriteFrames, AnimationPlayer, AnimationTree all current; note `await` replaces 3.x `yield` in any animation-driven coroutine)
 **Two native paths. AnimatedSprite2D uses a SpriteFrames resource (named clips of frames) and is purpose-built, low-overhead frame playback — ideal for simple state loops (idle/walk). AnimationPlayer is general-purpose: it keyframes ANY property on ANY node over a timeline — a Sprite2D's frame, plus modulate, position, a hitbox's disabled flag, an audio trigger, a particle emit — all synced. For a tactical RPG's discrete, event-precise actions, AnimationPlayer (optionally fed by an AnimationTree state machine) is the stronger backbone.**
 - **How:** Simple ambient/loop motion -> AnimatedSprite2D: build a SpriteFrames (add frames from a sprite sheet via the editor, set FPS/loop per clip), then play("walk")/stop() in code. Event-coupled combat -> AnimationPlayer: drive a Sprite2D's frame via either AnimatedSprite2D's clip OR a Sprite2D with hframes/vframes and keyframe the Frame property; on the same timeline keyframe Call Method tracks (apply damage on the exact contact frame), enable/disable a hit Area2D, fire VFX/audio. Wrap multiple AnimationPlayer clips in an AnimationTree (AnimationNodeStateMachine) for clean idle->aim->fire->recoil->hit transitions. Trigger one-shot logic with the animation_finished signal.
 - **Gotchas:** Don't reach for AnimationPlayer when AnimatedSprite2D suffices — it's more setup for no gain on a pure loop. Mixing both on one actor (AnimatedSprite2D playing AND AnimationPlayer keying its frame) causes fighting over the frame property. Any old tutorial using `yield(...)` to wait on animation is Godot-3-stale — use `await player.animation_finished`. AnimationTree must have.active = true and a configured state-machine playback or nothing plays.
 - **Verify ():** CORRECTED: 'AnimationTree must have .active = true or nothing plays' is Godot-3 residue: active is inherited from AnimationMixer and DEFAULTS TO TRUE in Godot 4 (it defaulted to false in Godot 3), so nothing needs setting. Also set_method_call_mode / get_method_call_mode - the 'Call Method' track API the recipe leans on - are deprecated in favour of AnimationMixer.callback_mode_method. · Godot 4.7: SpriteFrames, Animation.TYPE_METHOD (=5) 'Method tracks call functions with given arguments per key', Sprite2D hframes/vframes/frame, AnimationNodeStateMachine + parameters/playback all confirmed.
 - **Sources:** [2D sprite animation — Godot Engine stable docs (AnimatedSprite2D/SpriteFrames vs AnimationPlayer + Sprite2D hframes/vframes)](https://docs.godotengine.org/en/stable/tutorials/2d/2d_sprite_animation.html) ; [AnimatedSprite2D vs AnimationPlayer: When to Use Each (UhiyamaLab)](https://uhiyama-lab.com/en/notes/godot/animatedsprite2d-vs-animationplayer-comparison/) ; [Godot Spritesheet Animation: AnimatedSprite2D vs AnimationPlayer Explained (Spritesheets.ai)](https://www.spritesheets.ai/blog/godot-spritesheet-animation-guide)
-
-### Bevy ECS system order — multi-track sync analog · `?` · Godot 4.x
-**Analog: incompatible systems need explicit.before/.after/.chain. Holds for multi-track AnimationPlayer / turn-state sync (recipe 37 combat backbone); limit: ECS schedule ≠ SpriteFrames vs AnimationPlayer product choice.**
-- **How:** See source URL; STUDY-002 Verifier-verified finding.
-- **Verify ():** STUDY-012 from STUDY-002 Verifier ✅; default verified=0 [No Godot engine claim, and the record's own source is absent: 'how' reads 'See source URL' with no URL present, and STUDY-002 is not locatable. Bevy's .before/.after/.chain do exist (checked Bevy 0.19.1).]
-- **Sources:** [Bevy ECS system order — multi-track sync analog](https://docs.rs/bevy/latest/bevy/ecs/system/index.html) — multi-track sync analog
 
 ### Unity Mecanim FAQ — dual animation paths analog · `?` · Godot 4.x
 **Analog: dual animation paths (Animator/Mecanim vs legacy Animation). Holds for recipe 37 (AnimatedSprite2D vs AnimationPlayer): pick path by need; limit: Unity deprecates legacy — Godot keeps both current.**

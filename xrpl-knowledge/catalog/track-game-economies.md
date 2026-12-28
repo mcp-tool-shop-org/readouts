@@ -1,7 +1,7 @@
 # Build-focus: Game token economies
 _The XRPL capabilities you assemble for **game token economies** — across every feature domain._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-253 capabilities (146 depth-curated) · 227 mainnet-live · 230 cross-family verified.
+228 capabilities (131 depth-curated) · 208 mainnet-live · 228 cross-family verified.
 
 ## Curated — the building blocks
 _From the focused depth wave for this folder, ranked by builder fitness._
@@ -21,7 +21,6 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [Destination tags for custodial player sub-accounts](payments-advanced.md) | Advanced payments | concept | ● live | 5 | ✓ |
 | [Direct token Payment with trustline (player <-> game value transfer)](payments-advanced.md) | Advanced payments | transaction | ● live | 5 | ✓ |
 | [Dual-currency mapping: MPT (soft/earned) vs IOU (hard/tradeable) vs XRP (gas/settlement)](tokens.md) | Tokens & issued assets | pattern | · n/a | 5 | ✓ |
-| [Dynamic NFTs — mutable URI (NFTokenModify + tfMutable)](nfts.md) | NFTs | transaction | ● live | 5 | · |
 | [DynamicNFT Amendment](nfts.md) | NFTs | amendment | ● live | 5 | ✓ |
 | [ERC-1155 multi-token contract for mixed game inventories](programmability-evm.md) | Programmability — XRPL EVM sidechain | standard | ● live | 5 | ✓ |
 | [ERC-20 in-game currency contract on the sidechain](programmability-evm.md) | Programmability — XRPL EVM sidechain | standard | ● live | 5 | ✓ |
@@ -29,7 +28,6 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [Escrow as marketplace / trade settlement (counterparty-risk-free)](payments-advanced.md) | Advanced payments | pattern | ● live | 5 | ✓ |
 | [Escrow-secured player-to-player trade (token escrow)](payments-advanced.md) | Advanced payments | pattern | ● live | 5 | ✓ |
 | [Evolving / Leveling Game-Item Pattern (dNFT)](nfts.md) | NFTs | pattern | ● live | 5 | ✓ |
-| [Fungible Consumables & Currency as MPTs](nfts.md) | NFTs | service | ● live | 5 | · |
 | [Game-item metadata schema (traits, rarity, stats)](nfts.md) | NFTs | pattern | · n/a | 5 | ✓ |
 | [General Message Passing (GMP) — cross-chain contract calls](programmability-evm.md) | Programmability — XRPL EVM sidechain | service | ● live | 5 | ✓ |
 | [Hook API conventions & primitives (hook_account / otxn_* / return codes)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 5 | ✓ |
@@ -75,12 +73,10 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [Permissioned Domains (XLS-80)](identity-compliance.md) | Identity & compliance | standard | ● live | 5 | ✓ |
 | [PermissionedDomainSet transaction](identity-compliance.md) | Identity & compliance | transaction | ● live | 5 | ✓ |
 | [Player cash-in / cash-out (on-ramp / off-ramp) pattern](stablecoins-institutional.md) | Stablecoins & institutional | pattern | ● live | 5 | ✓ |
-| [Price Oracle (XLS-47) for game-token price discovery](dex-amm.md) | DEX & AMM | standard | ● live | 5 | · |
 | [Protocol-Enforced Royalties (TransferFee) & Brokered Sales](nfts.md) | NFTs | service | ● live | 5 | ✓ |
 | [RLUSD as in-game store of value / premium-currency backing](stablecoins-institutional.md) | Stablecoins & institutional | concept | ● live | 5 | ✓ |
 | [Region-locked / regulated game-economy build pattern](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
 | [Region-locking and age-gating with credential types](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | ✓ |
-| [Regulated reward payouts to verified players only](identity-compliance.md) | Identity & compliance | pattern | ● live | 5 | · |
 | [Reserve-Cost Blowup Anti-Pattern (NFTokenPage Economics)](nfts.md) | NFTs | concept | ● live | 5 | ✓ |
 | [Reward distribution at scale (and the Batch XLS-56 gap)](tokens.md) | Tokens & issued assets | pattern | · n/a | 5 | ✓ |
 | [Reward-distribution architecture: per-tx vs batched](transactions.md) | Transactions & accounts | pattern | ● live | 5 | ✓ |
@@ -96,7 +92,6 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [TokenEscrow — escrow of IOUs and MPTs (XLS-85)](payments-advanced.md) | Advanced payments | standard | ● live | 5 | ✓ |
 | [Two-currency design: premium MPT + earned IOU](tokens.md) | Tokens & issued assets | pattern | ● live | 5 | ✓ |
 | [URI-Only Mutability Boundary](nfts.md) | NFTs | concept | ● live | 5 | ✓ |
-| [Verifiable randomness for loot/gacha — VRF gap and commit-reveal](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 5 | · |
 | [What Hooks CANNOT do — the deliberate non-Turing-complete envelope](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 5 | ✓ |
 | [XRPL EVM Sidechain (execution layer)](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 5 | ✓ |
 | [XRPL Game-NFT Prior Art (CryptoLand, Space Mermaids, Distribution)](nfts.md) | NFTs | concept | ● live | 5 | ✓ |
@@ -104,7 +99,6 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [AMMVote — set/govern the swap fee as studio revenue](dex-amm.md) | DEX & AMM | transaction | ● live | 4 | ✓ |
 | [Anti-RMT & compliance levers (clawback, freeze, RequireAuth allow-listing)](tokens.md) | Tokens & issued assets | pattern | · n/a | 4 | ✓ |
 | [Anyone-can-finish & owner-reserve mechanics of escrow](payments-advanced.md) | Advanced payments | concept | ● live | 4 | ✓ |
-| [At-scale minting throughput — Tickets & sequence pipelining](nfts.md) | NFTs | pattern | ● live | 4 | · |
 | [Auto-bridging for cross-currency player trades](dex-amm.md) | DEX & AMM | concept | ● live | 4 | ✓ |
 | [Axelar trust & security model (PoS committee, quadratic voting)](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 4 | ✓ |
 | [C/WASM toolchain & hook-cleaner (build pipeline)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 4 | ✓ |
@@ -116,18 +110,14 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [Dynamic / Mutable-Metadata NFTs (Equipment Leveling)](nfts.md) | NFTs | pattern | ● live | 4 | ✓ |
 | [Emitted transactions — emit() / etxn_reserve / burden & generation](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 4 | ✓ |
 | [Faucet implementation (quest rewards & drops via issuer Payments)](tokens.md) | Tokens & issued assets | pattern | · n/a | 4 | ✓ |
-| [Freeze tiers as sanction levers (Individual / Global / Deep Freeze)](tokens.md) | Tokens & issued assets | concept | ● live | 4 | · |
 | [Hook State (key-value store, namespaces, foreign reads)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 4 | ✓ |
 | [Hook chaining (up to 10 hooks per account)](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 4 | ✓ |
 | [HookOn bitmap (active-low transaction-type trigger mask)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 4 | ✓ |
 | [Issuer freeze & clawback controls for a real-value currency](stablecoins-institutional.md) | Stablecoins & institutional | standard | ● live | 4 | ✓ |
-| [MPT allow-listing for compliant game currencies](identity-compliance.md) | Identity & compliance | pattern | ● live | 4 | · |
 | [MPT authorized-holder gating (RequireAuth + MPTokenAuthorize)](tokens.md) | Tokens & issued assets | transaction | ● live | 4 | ✓ |
 | [Micropayment tipping & streaming via payment channels (XRP-only)](payments-advanced.md) | Advanced payments | pattern | ● live | 4 | ✓ |
-| [Off-Chain Metadata vs On-Chain Mutability (XLS-24d)](nfts.md) | NFTs | concept | ◐ pending | 4 | · |
 | [On-chain randomness via deterministic nonce (and why true RNG is impossible)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 4 | ✓ |
 | [PaymentChannelFund (extend funds & Expiration)](payments-advanced.md) | Advanced payments | transaction | ● live | 4 | ✓ |
-| [Permissioned DEX for compliant secondary markets](identity-compliance.md) | Identity & compliance | pattern | ● live | 4 | · |
 | [Regulatory & compliance reality of paying players real value](stablecoins-institutional.md) | Stablecoins & institutional | concept | ● live | 4 | ✓ |
 | [Shared allowlist / blocklist registries via foreign state + HookGrants](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 4 | ✓ |
 | [Time / rate limiting actions by ledger sequence](programmability-hooks.md) | Programmability — Hooks (Xahau) | pattern | ● live | 4 | ✓ |
@@ -137,23 +127,18 @@ _From the focused depth wave for this folder, ranked by builder fitness._
 | [Watchtower / claim-redemption pattern](payments-advanced.md) | Advanced payments | pattern | ● live | 4 | ✓ |
 | [callContractWithToken — value + message in one hop](programmability-evm.md) | Programmability — XRPL EVM sidechain | pattern | ● live | 4 | ✓ |
 | [AMMBid — auction slot for discounted-fee market making](dex-amm.md) | DEX & AMM | transaction | ● live | 3 | ✓ |
-| [Batch reward distribution / mass payout (Batch — NOT on mainnet)](payments-advanced.md) | Advanced payments | transaction | ● live | 3 | · |
 | [Batch transaction (XLS-56)](transactions.md) | Transactions & accounts | transaction | ◐ pending | 3 | ✓ |
 | [Branded regulated stablecoin issuance via Brale](stablecoins-institutional.md) | Stablecoins & institutional | service | ● live | 3 | ✓ |
 | [Hook fees & resource limits (deterministic up-front pricing)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 3 | ✓ |
 | [JSHooks — JavaScript Hooks authoring (alpha, mid-2026)](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ○ devnet | 3 | ✓ |
-| [MPT escrow capability for time-locked currency (CanEscrow / XLS-85)](tokens.md) | Tokens & issued assets | concept | ● live | 3 | · |
 | [MPT lock as the MPT-native freeze (CanLock)](tokens.md) | Tokens & issued assets | transaction | ● live | 3 | ✓ |
 | [MPT transfer fee vs IOU TransferRate as a currency sink](tokens.md) | Tokens & issued assets | concept | ● live | 3 | ✓ |
-| [Marketplace-fee routing to studio treasury](tokens.md) | Tokens & issued assets | pattern | · n/a | 3 | · |
 | [Multi-chain RLUSD liquidity & XRPL EVM bridging](stablecoins-institutional.md) | Stablecoins & institutional | concept | ● live | 3 | ✓ |
 | [Premium-currency liquidity via the native DEX & AMM (XLS-30)](tokens.md) | Tokens & issued assets | pattern | ● live | 3 | ✓ |
 | [Squid router (Axelar-powered transfer UX & routing)](programmability-evm.md) | Programmability — XRPL EVM sidechain | service | ● live | 3 | ✓ |
 | [Tokenized real-world reward assets on XRPL](stablecoins-institutional.md) | Stablecoins & institutional | concept | ● live | 3 | ✓ |
 | [Burn + Remint Fallback (fixNFTokenRemint)](nfts.md) | NFTs | pattern | ● live | 2 | ✓ |
 | [Cross-Game / Interoperable Assets (Cosmetic-Reality Pattern)](nfts.md) | NFTs | concept | ● live | 2 | ✓ |
-| [JSHooks (JavaScript/QuickJS hooks) — alpha, testnet-only](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ○ devnet | 2 | ✓ |
-| [Permissioned DEX (XLS-81) for regulated game economies](dex-amm.md) | DEX & AMM | amendment | ● live | 2 | · |
 
 ## Broader — also relevant
 _Tagged by the foundation wave (wide net). Curation happens in this folder's depth wave._
@@ -167,11 +152,8 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [AccountSet Flags](transactions.md) | Transactions & accounts | transaction | ● live | 5 | ✓ |
 | [Authorized Minter Delegation](nfts.md) | NFTs | pattern | ● live | 5 | ✓ |
 | [Axelar bridge (XRPL ⇄ EVM sidechain)](programmability-evm.md) | Programmability — XRPL EVM sidechain | service | ● live | 5 | ✓ |
-| [Batch Minting & NFTokenMintOffer](nfts.md) | NFTs | pattern | ● live | 5 | · |
 | [Clio (read-optimized API server)](infrastructure-tooling.md) | Infrastructure & tooling | service | ● live | 5 | ✓ |
 | [Clio API server (history & read scaling)](protocol-consensus.md) | Protocol & consensus | service | ● live | 5 | ✓ |
-| [Credentials (on-chain attestations)](identity-compliance.md) | Identity & compliance | amendment | ● live | 5 | · |
-| [Dynamic / Mutable NFTs (dNFTs)](nfts.md) | NFTs | amendment | ● live | 5 | · |
 | [Dynamic NFTs (DynamicNFT / XLS-46)](protocol-consensus.md) | Protocol & consensus | amendment | ● live | 5 | ✓ |
 | [EVM mainnet network parameters (chain ID & RPC)](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 5 | ✓ |
 | [Faucet / test-network helpers (fundWallet)](client-libraries.md) | Client libraries & SDKs | service | · n/a | 5 | ✓ |
@@ -191,7 +173,6 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [NFTokenPage & Owner Reserve](nfts.md) | NFTs | concept | ● live | 5 | ✓ |
 | [OfferCreate (native order-book DEX)](dex-amm.md) | DEX & AMM | transaction | ● live | 5 | ✓ |
 | [Payment transaction (direct & cross-currency)](payments-advanced.md) | Advanced payments | transaction | ● live | 5 | ✓ |
-| [Permissioned Domains](identity-compliance.md) | Identity & compliance | amendment | ● live | 5 | · |
 | [Reliable Transaction Submission Lifecycle (autofill -> sign -> submit -> verify)](transactions.md) | Transactions & accounts | pattern | ● live | 5 | ✓ |
 | [SetHook transaction](programmability-hooks.md) | Programmability — Hooks (Xahau) | transaction | ● live | 5 | ✓ |
 | [Solidity / EVM smart contracts](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 5 | ✓ |
@@ -239,7 +220,6 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [NFTokenTaxon & Collections](nfts.md) | NFTs | concept | ● live | 4 | ✓ |
 | [OfferCancel](dex-amm.md) | DEX & AMM | transaction | ● live | 4 | ✓ |
 | [Payment Channels (PaymentChannelCreate / Fund / Claim)](payments-advanced.md) | Advanced payments | transaction | ● live | 4 | ✓ |
-| [Permissioned DEXes](identity-compliance.md) | Identity & compliance | amendment | ● live | 4 | · |
 | [Proof-of-Authority / CometBFT consensus](programmability-evm.md) | Programmability — XRPL EVM sidechain | concept | ● live | 4 | ✓ |
 | [Public RPC node providers (QuickNode, GetBlock, public clusters)](infrastructure-tooling.md) | Infrastructure & tooling | service | ● live | 4 | ✓ |
 | [Remix + MetaMask quick path](programmability-evm.md) | Programmability — XRPL EVM sidechain | pattern | ● live | 4 | ✓ |
@@ -251,13 +231,9 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [XLS-47 Native Price Oracles](infrastructure-tooling.md) | Infrastructure & tooling | amendment | ● live | 4 | ✓ |
 | [XRP Ledger Consensus Protocol (XRP LCP)](protocol-consensus.md) | Protocol & consensus | concept | ● live | 4 | ✓ |
 | [XRPL EVM sidechain dev stack (ethers / web3 / viem)](client-libraries.md) | Client libraries & SDKs | concept | ● live | 4 | ✓ |
-| [rippled / xrpld core server (v3.2.0 rebrand)](protocol-consensus.md) | Protocol & consensus | service | ● live | 4 | · |
 | [tfImmediateOrCancel / tfFillOrKill / tfSell (offer execution flags)](dex-amm.md) | DEX & AMM | pattern | ● live | 4 | ✓ |
 | [AMMBid (continuous auction slot)](dex-amm.md) | DEX & AMM | transaction | ● live | 3 | ✓ |
 | [AMMVote (governable trading fee)](dex-amm.md) | DEX & AMM | transaction | ● live | 3 | ✓ |
-| [Account Permission Delegation (DelegateSet / Delegate)](transactions.md) | Transactions & accounts | amendment | ○ devnet | 3 | · |
-| [Batch Transactions (XLS-56)](transactions.md) | Transactions & accounts | amendment | ○ devnet | 3 | · |
-| [Batch transactions (BatchV1_1 revival)](protocol-consensus.md) | Protocol & consensus | amendment | ◐ pending | 3 | ✓ |
 | [Compliance freeze controls (Freeze / Deep Freeze / Clawback)](identity-compliance.md) | Identity & compliance | concept | ● live | 3 | ✓ |
 | [Hook fees & execution metering](programmability-hooks.md) | Programmability — Hooks (Xahau) | concept | ● live | 3 | ✓ |
 | [Hooks (Xahau L1 programmability)](infrastructure-tooling.md) | Infrastructure & tooling | amendment | × deprecated | 3 | ✓ |
@@ -265,7 +241,6 @@ _Tagged by the foundation wave (wide net). Curation happens in this folder's dep
 | [NFTokenCancelOffer](nfts.md) | NFTs | transaction | ● live | 3 | ✓ |
 | [Source & Destination Tags](transactions.md) | Transactions & accounts | concept | ● live | 3 | ✓ |
 | [Token Escrow (IOU & MPT)](tokens.md) | Tokens & issued assets | amendment | ● live | 3 | ✓ |
-| [Xahau / Hooks SDK note (xahau.js)](client-libraries.md) | Client libraries & SDKs | library | ● live | 3 | · |
 | [hooks-rs (Rust authoring)](programmability-hooks.md) | Programmability — Hooks (Xahau) | library | ○ devnet | 2 | ✓ |
 
 _Each capability's full detail (key fields, gotchas, sources) lives in its feature-domain readout, linked above._

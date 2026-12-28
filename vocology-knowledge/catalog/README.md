@@ -4,7 +4,7 @@ Generated from `findings.db` · wave 27 · 2026-12-19. NEVER hand-edited — reg
 
 Sung-voice craft for **score-lock** SVS vs lyrics-to-song generators. Not a models table — weights live in [model-knowledge](../../model-knowledge/catalog/audio.md).
 
-**388 findings · 285/388 verified** (nine abstract-supported accepts from wave-1 verification).
+**285 findings · 285/285 verified** (nine abstract-supported accepts from wave-1 verification).
 
 ## Verified shortlist
 
@@ -298,22 +298,22 @@ Sung-voice craft for **score-lock** SVS vs lyrics-to-song generators. Not a mode
 
 ## Lanes
 
-- [Vocology / source-filter floor](vocology-source-filter.md) — Source–filter theory, singer formant, registers, vibrato, breathiness cues (48 findings)
-- [Musical vs speech prosody](musical-vs-speech-prosody.md) — Duration, F0, and prosody differences that break speech-TTS copied onto lyrics (15 findings)
-- [Lyric-to-note alignment](lyric-to-note-alignment.md) — Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing (32 findings)
-- [SVS vs lyrics-to-song routes](svs-vs-song-generator.md) — Score-conditioned singing synthesis vs mixed-song generators; MIDI-lock and licenses (47 findings)
-- [Singing eval and teaching HCI](eval-and-teaching-hci.md) — MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI (55 findings)
+- [Vocology / source-filter floor](vocology-source-filter.md) — Source–filter theory, singer formant, registers, vibrato, breathiness cues (29 findings)
+- [Musical vs speech prosody](musical-vs-speech-prosody.md) — Duration, F0, and prosody differences that break speech-TTS copied onto lyrics (14 findings)
+- [Lyric-to-note alignment](lyric-to-note-alignment.md) — Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing (25 findings)
+- [SVS vs lyrics-to-song routes](svs-vs-song-generator.md) — Score-conditioned singing synthesis vs mixed-song generators; MIDI-lock and licenses (30 findings)
+- [Singing eval and teaching HCI](eval-and-teaching-hci.md) — MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI (21 findings)
 - [Music is a seconds grid, not a prompt](music-as-seconds-grid.md) — auto-created from wave lane (12 findings)
 - [One identity, retune F0 — never 14 people](one-identity-retune-f0.md) — auto-created from wave lane (2 findings)
-- [Timing is a contract; Comfy fills the window](timing-as-contract.md) — auto-created from wave lane (22 findings)
-- [Comfy Cloud audio-to-audio (what actually takes a wav)](comfy-cloud-audio-to-audio.md) — auto-created from wave lane (9 findings)
+- [Timing is a contract; Comfy fills the window](timing-as-contract.md) — auto-created from wave lane (7 findings)
+- [Comfy Cloud audio-to-audio (what actually takes a wav)](comfy-cloud-audio-to-audio.md) — auto-created from wave lane (1 findings)
 - [What a vision model can read off a spectrogram](vlm-spectrogram-reading.md) — auto-created from wave lane (10 findings)
 - [Which transform for pitched music](time-frequency-representation.md) — auto-created from wave lane (9 findings)
 - [How to draw it so a vision model can read it](spectrogram-rendering.md) — auto-created from wave lane (9 findings)
 - [What a spectrogram can honestly measure](audio-evaluation-metrics.md) — auto-created from wave lane (10 findings)
 - [Building it in TypeScript, license-safe](js-dsp-implementation.md) — auto-created from wave lane (12 findings)
-- [Breath, consonants & articulation in sung voice](breath-articulation.md) — auto-created from wave lane (18 findings)
-- [Expressive control surfaces — vibrato, dynamics, transitions](expressive-control.md) — auto-created from wave lane (19 findings)
+- [Breath, consonants & articulation in sung voice](breath-articulation.md) — auto-created from wave lane (17 findings)
+- [Expressive control surfaces — vibrato, dynamics, transitions](expressive-control.md) — auto-created from wave lane (18 findings)
 - [Automatic singing assessment & practice feedback](singing-assessment.md) — auto-created from wave lane (22 findings)
 - [Singing-voice datasets, provenance & licences](singing-datasets.md) — auto-created from wave lane (21 findings)
 - [Singing voice conversion & vocal identity](singing-voice-conversion.md) — auto-created from wave lane (16 findings)

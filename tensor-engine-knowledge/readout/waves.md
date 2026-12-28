@@ -1,28 +1,28 @@
 # readouts — tensor-engine-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 21 waves · generated 2026-12-18.
+> The research log: how this KB was built, wave by wave. 21 waves · generated 2026-12-28.
 
 ## Wave 1 — Foundation — best tensor / inference / training engines per lane (2026-06-02)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +77 engines · +235 sources · +40 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +71 engines · +221 sources · +40 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 2 — Deep — close the verifier queue + version-pinned config recipes (2026-06-02)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +18 engines · +69 sources · +44 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 14 agents · synthesized · +16 engines · +64 sources · +44 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 3 — Expansion — 3 new lanes (structured-output, speech, profiling) + deepen kernels & training (2026-06-02)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 10 agents · synthesized · +39 engines · +127 sources · +33 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 10 agents · synthesized · +36 engines · +119 sources · +33 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 4 — Measured rig baseline — RTX 5090 thermals / power / throughput via Ollama (2026-06-02)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 2 agents · synthesized · +1 engines · +2 sources · +18 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 2 agents · synthesized · +0 engines · +1 sources · +18 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
@@ -108,19 +108,19 @@ Recipe #177. The capstone of the verifier arc: deterministic floor (existence + 
 
 ## Wave 15 — Wave 15 (2026-09-06)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 8 agents · synthesized · +13 engines · +13 sources · +0 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 8 agents · synthesized · +0 engines · +0 sources · +0 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 16 — Wave 16 (2026-09-07)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 6 agents · synthesized · +22 engines · +22 sources · +0 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 6 agents · synthesized · +0 engines · +0 sources · +0 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 17 — Wave 17 (2026-09-07)
 
-_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 8 agents · synthesized · +22 engines · +22 sources · +0 recipes_
+_all (llm-inference, llm-serving, quantization, attention-kernels, training, diffusion-engines, runtime-foundations) · 8 agents · synthesized · +0 engines · +0 sources · +0 recipes_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle (existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.
 

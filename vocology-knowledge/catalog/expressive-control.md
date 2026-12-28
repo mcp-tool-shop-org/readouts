@@ -1,7 +1,7 @@
 # Expressive control surfaces — vibrato, dynamics, transitions
 _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
-19 findings · 18 verified (abstract-supported accept).
+18 findings · 18 verified (abstract-supported accept).
 
 | Finding | Authors · year | Claim | ✓ |
 |---------|----------------|-------|---|
@@ -23,7 +23,6 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 | Vibrato Expression Control for Singing Voice Conversion with Improving Independent Control (VibE-SVC2) | Choi, Byun, Lee · 2026 | Accepted to IEEE Trans. Audio, Speech and Language Processing; submitted 15 June 2026. The system adds independent vibrato RATE control on top of the previous VibE-SVC, which the authors note was 'limited to vibrato extent scaling'. Both controls are dimensionless SCALERS, not acoustic units: extent alpha usable to about 0.0-3.0 (style accuracy degrades beyond ~3.0), rate beta usable 0.1-2.0 (beyond 2.0 the result is 'mechanical vibration rather than a musical expression'), against a stated typical singing vibrato range of 3-9 Hz. An Energy Style Converter is required because conventional conversion 'fails to explicitly decouple' pitch-energy entanglement, leaking residual style into the target speaker representation. Measured: average pitch-style accuracy 0.736 (vibrato-to-straight 0.725, straight-to-vibrato 0.747), zero-shot 0.614, nMOS 4.000 ± 0.077, sMOS 2.932 ± 0.069, SECS 0.785. | ✓ |
 | Vibrato extent and intonation in professional Western lyric singing | Prame · 1997 | Twenty-five tones taken from ten commercial CD recordings of Schubert's Ave Maria, F0 read at every vibrato turning point via a high overtone: mean vibrato extent per tone ranged from ±34 to ±123 cents, with the grand mean across tones and singers at ±71 cents. Extent correlated NEGATIVELY with tone duration and positively with intonation (sharpness); informal measurement of Verdi opera arias gave much higher figures than the Schubert set. J. Acoust. Soc. Am. 102, 616-621. | ✓ |
 | Vibrato rate and extent in soprano voice: a survey on one century of singing | Ferrante · 2011 | More than one hundred recordings of the same tone sung by 75 soprano artists spanning the twentieth century: mean vibrato rate fell by -1.8 ± 0.3 Hz per century while extent rose by 56.4 ± 0.3 cents per century; rate and extent are significantly negatively correlated (r = -0.62); rate increase near the end of the tone was reproduced, along with a mean rise in tone pitch, and note duration correlates weakly positively with extent. J. Acoust. Soc. Am. 130, 1683-1688. | ✓ |
-| Measurements of the vibrato rate of ten singers | Prame · 1994 | Sonogram measurement of ten professional singers on commercial CDs, all performing Schubert's Ave Maria: mean vibrato rate across singers 6.0 Hz once the end-of-tone acceleration is excluded; the rate typically INCREASED at the end of each tone by +15% on average, with no typical structure at tone beginnings; within one artist the spread between maximum and minimum rate is about ±8% of that artist's own average. J. Acoust. Soc. Am. 96, 1979-1984. | · |
 
 ## Detail
 
@@ -152,11 +151,4 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 - **Identifier:** `DOI:10.1121/1.3621017`
 - **Verify:** JASA 130:1683-8 abstract: -1.8+/-0.3 Hz/century, +56.4+/-0.3 cent/century, r = -0.62, rate rise near tone end, weak positive duration-extent link. N = 100+ recordings of one tone by 75 soprano recording artists.
 - **Sources:** [Vibrato rate and extent in soprano voice: a survey on one century of singing](https://doi.org/10.1121/1.3621017)
-
-### Measurements of the vibrato rate of ten singers · `directional`
-**Sonogram measurement of ten professional singers on commercial CDs, all performing Schubert's Ave Maria: mean vibrato rate across singers 6.0 Hz once the end-of-tone acceleration is excluded; the rate typically INCREASED at the end of each tone by +15% on average, with no typical structure at tone beginnings; within one artist the spread between maximum and minimum rate is about ±8% of that artist's own average. J. Acoust. Soc. Am. 96, 1979-1984.**
-- **Implication:** A vibrato oscillator locked to a constant Hz value is measurably wrong at every note release — the engine needs a per-note rate ramp of roughly +15% into the offset, and a practice tool must score a student's rate against their OWN running average (±8% band), not against a fixed 5-7 Hz textbook window.
-- **Identifier:** `DOI:10.1121/1.410141`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Measurements of the vibrato rate of ten singers](https://doi.org/10.1121/1.410141)
 

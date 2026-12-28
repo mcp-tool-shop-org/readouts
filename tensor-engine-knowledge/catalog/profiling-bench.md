@@ -1,14 +1,13 @@
 # Profiling, benchmarking & observability
 _Tools to measure throughput / latency / VRAM and observe engines on this rig_ · wave 21 · 2026-10-20 · [‹ catalog index](README.md)
 
-28 engines · 9 recommended · 23 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+12 engines · 8 recommended · 12 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Engine | Type | License | Comm | BW | Rig | Studio | ✓ |
 |---|--------|------|---------|------|----|-----|--------|---|
 | 1 | Arize Phoenix | serving-layer | Elastic License v2.0 (ELv2) | ⚠ cond | ✓ | 4 | 5 | ✓ |
 | 1 | NVIDIA Nsight Systems | tool | Proprietary (free, NVIDIA SLA for Developer Tools) | ✅ yes | ✓ | 5 | 4 | ✓ |
 | 1 | PyTorch Profiler (torch.profiler) + Holistic Trace Analysis | library | BSD-3-Clause (PyTorch); BSD-3-Clause (HTA) | ✅ yes | ✓ | 4 | 4 | ✓ |
-| 1 | bytefit | tool / loadout-planner | MIT | ✅ yes | ✓ | 5 | 5 | · |
 | 1 | llama-bench (llama.cpp) | tool | MIT | ✅ yes | ✓ | 5 | 5 | ✓ |
 | 1 | nvidia-smi / gpustat (NVML CLIs) | tool | Proprietary (nvidia-smi, bundled with driver) / MIT (gpustat) | ✅ yes | ✓ | 5 | 4 | ✓ |
 | 1 | nvitop | tool | Apache-2.0 (library API) + GPL-3.0 (CLI) | ✅ yes | ✓ | 5 | 5 | ✓ |
@@ -18,21 +17,6 @@ _Tools to measure throughput / latency / VRAM and observe engines on this rig_ �
 | 5 | NVIDIA Nsight Compute | tool | Proprietary (free, NVIDIA SLA for Developer Tools) | ✅ yes | ✓ | 3 | 3 | ✓ |
 | 7 | OpenLLMetry (Traceloop) | library | Apache-2.0 | ✅ yes | ✓ | 4 | 4 | ✓ |
 | 7 | vLLM benchmark suite (vllm bench) | tool | Apache-2.0 | ✅ yes | ✓ | 3 | 3 | ✓ |
-| 9 | Compile Model Libraries (hold) | analog | Apache-2.0 | check | ✓ | 4 | 4 | · |
-| 9 | Google Benchmark MinWarmUpTime (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | Google Benchmark — warm-up method analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | How Nix Works (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | K8s ResourceQuota — capacity refuse analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | Kubernetes ResourceQuota (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | Kubernetes ResourceQuota (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | SPEC CPU Run and Reporting Rules (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | SPEC CPU runrules — disclosure analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | bytefit SPEC anti-paging (hold) | analog | MIT | check | ✓ | 4 | 4 | · |
-| 9 | cgroup v2 memory.max (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | cgroup v2 memory.max (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | cgroup v2 memory.max — hard ceiling analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | fio direct / O_DIRECT (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | fio — O_DIRECT honest I/O measure analog | methodology | see source | check | ✗ | 4 | 4 | · |
 
 ## Detail
 
@@ -71,17 +55,6 @@ The in-framework profiler for everything you run through PyTorch — diffusion (
 - **Verify:** verdict=confirmed-with-fixes | currency=current | license-correction: HTA license is MIT (not BSD-3-Clause). PyTorch itself is BSD-3-Clause, but HTA (github.com/facebookresearch/HolisticTraceAnalysis) is MIT-licensed per the repository. | fixes: HTA license is MIT, not BSD-3-Clause as claimed. HTA v0.6.1 confirmed (released April 21, 2026). PyTorch 2.12 cu130 confirmed. HTA requires Python >= 3.10 and 'runs on Linux and Mac' per the repo — Windows native is not listed for HTA, only for torch.profiler itself (PyTorch 2.7 enabled Windows profiler support). Claim that this runs natively on Windows as a combo tool is partially misleading since HTA explicitly targets Linux/Mac.
 - **Sources:** [PyTorch Profiler recipe (2.12.0+cu130)](https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html) — torch.profiler records CPU+CUDA op/kernel time, memory, FLOPs; export_chrome_trace; TensorBoard; PyTorch 2.12 / cu130 ; [Holistic Trace Analysis GitHub](https://github.com/facebookresearch/HolisticTraceAnalysis) — Open-source lib consuming Kineto traces; idle-time breakdown, frequent-kernel patterns, trace-diff, CUPTI counter analysis ; [HTA / TraceInsight 0.6.1 docs](https://hta.readthedocs.io/en/latest/) — Docs branded TraceInsight 0.6.1; up-levels PyTorch Profiler Kineto traces ; [PyTorch automated trace collection + HTA](https://pytorch.org/blog/automated-trace-collection/) — torch.profiler + Dynolog + HTA pipeline for trace collection and low-GPU-util detection
 - **Repo:** https://github.com/facebookresearch/HolisticTraceAnalysis
-
-### bytefit · `recommended` · production
-Hardware-aware local-LLM loadout planner (same org). Probes VRAM/RAM/bandwidth, ranks installed Ollama models, and emits model-class + quant + KV-cache + context + offload + ready-to-run llama.cpp/Ollama args — and REFUSES configs that would silently page to disk (which collapses decode ~78x). On this rig it confirmed 1792 GB/s GDDR7 bandwidth and that the qwen3.6 family holds full 128K context in VRAM while gemma4/granite/aya degrade. Its tok/s predictions matched wave-4 measurements on the MoE + gemma4 and over-predicted dense models ~25-29% (theoretical bandwidth bound vs real attention/KV/WDDM overhead). Use bytefit to PLAN; use the measured baseline to EXPECT. `bytefit probe | recommend | plan <model> [--ctx N] [--use-case reasoning]`.
-- **Dev:** MCP Tool Shop (mcp-tool-shop-org) · **Type:** tool / loadout-planner · **Lang:** TypeScript (Node >=20) · **Version:** 1.0.0 · **Released:** 2026-05
-- **Platforms:** windows, linux, macos · **Accelerators:** cuda, rocm, metal (probe) · **Formats:** gguf
-- **Blackwell/Win-ready:** yes · **Optimizes for:** flexibility · **Multi-GPU:** none · **Fit:** rig 5/5 · studio 5/5
-- **License:** MIT — commercial: **yes**. MIT — permissive, in-org tool.
-- **Best for:** Pick the optimal model + quant + KV + context + offload loadout for this rig (local, fit 5) ; Refuse / avoid configs that silently page to disk (local, fit 5) ; Size context to VRAM headroom (e.g. qwen3.6 @128K in VRAM) (local, fit 5)
-- **Speed/notes:** Instant — probe + arithmetic, no model load.
-- **Sources:** [mcp-tool-shop-org/bytefit](https://github.com/mcp-tool-shop-org/bytefit) — Hardware-aware local-LLM loadout planner (probe/recommend/plan); MIT; v1.0.0; tested live on an RTX 5090; refuses paging configs.
-- **Repo:** https://github.com/mcp-tool-shop-org/bytefit
 
 ### llama-bench (llama.cpp) · `recommended` · production
 The authoritative micro-benchmark for GGUF inference and the tool that turns wave-1/2 config laws into numbers. It lives in `tools/llama-bench/` inside the llama.cpp build you already compiled with CUDA — so it is the FREE, zero-install way to validate a recipe. It reports prompt-processing throughput (pp, e.g. pp512) and generation throughput (tg, e.g. tg128) as separate tok/s figures with stddev over N repetitions, deliberately excluding tokenization/sampling so you measure the kernels. Critically for this rig: it does cartesian sweeps — pass `-ngl 0,99 -fa 0,1 -b 256,512` and it runs every combination, which is exactly how you prove 'flash-attention on' and 'all layers offloaded' wins, or detect the CUDA-13.x MMQ slowdown (run the same model on a 12.8 build vs a 13.x build and compare pp). Outputs markdown/CSV/JSON/JSONL via `-o`. This is the receipt generator for every GGUF config recipe in the KB.
@@ -190,141 +163,6 @@ vLLM's built-in benchmark CLI, exposed as three subcommands: `vllm bench serve` 
 - **Verify:** verdict=confirmed | currency=current | Apache-2.0 confirmed. Rolling release — latest stable v0.22.0 released May 29, 2026. 'vLLM 0.x 2026' descriptor is accurate. Blackwell support confirmed (benchmarked on RTX PRO 6000 Blackwell April 2026). Platform claim that vLLM is Linux-native only (WSL2 path on Windows) is accurate — no native Windows support. HF Transformers / safetensors / AWQ / GPTQ / FP8 format support confirmed.
 - **Sources:** [vLLM benchmarks README](https://github.com/vllm-project/vllm/blob/main/benchmarks/README.md) — Subcommands vllm bench latency / serve / throughput; serving = online perf, throughput = offline batch ; [vllm bench serve CLI docs](https://docs.vllm.ai/en/latest/cli/bench/serve.html) — Reports TTFT/TPOT/ITL/E2EL/throughput; requires a running server; flags --model/--dataset-name/--num-prompts/--request-rate/--backend/--host/--port ; [vLLM vs Ollama vs LM Studio 2026 benchmark](https://codersera.com/blog/vllm-vs-ollama-vs-lm-studio-production-2026/) — vLLM ~793 tok/s peak vs Ollama ~41 tok/s; P99 80ms vs 673ms at peak
 - **Repo:** https://github.com/vllm-project/vllm/tree/main/benchmarks
-
-### Compile Model Libraries (hold) · `situational` · experimental
-Hold: convert_weight → gen_config → compile → deploy (TVM). Hold for compile-then-run honesty on MLC-class engines. Limit: docs surface ≠ verified flip of engine 12.
-- **Dev:** MLC · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** Apache-2.0 — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [Compile Model Libraries](https://llm.mlc.ai/docs/compilation/compile_models.html) — hold compile-then-run
-
-### Google Benchmark MinWarmUpTime (hold) · `situational` · experimental
-Hold: soak/warmup before any engine rate. Limit: CPU microbench ≠ GPU eval_duration.
-- **Dev:** Google · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Google Benchmark MinWarmUpTime (hold)](https://google.github.io/benchmark/user_guide.html) — discard cold iterations; report steady state
-
-### Google Benchmark — warm-up method analog · `situational` · experimental
-Discard cold iterations; report only after steady state. Holds for soak methodology.
-- **Dev:** Google · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Google Benchmark — warm-up method analog](https://google.github.io/benchmark/user_guide.html) — MinWarmUpTime
-
-### How Nix Works (hold) · `situational` · experimental
-Hold: purely functional build → immutable store path before run. Adjacent compile-then-run / hermetic artifact pattern. Limit: package manager ≠ LLM engine row invent-verify.
-- **Dev:** NixOS · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [How Nix Works](https://nixos.org/guides/how-nix-works/) — hold hermetic build-then-run
-
-### K8s ResourceQuota — capacity refuse analog · `situational` · experimental
-Over-quota requests get 403, not silent overcommit. Holds for capacity refusal.
-- **Dev:** Kubernetes · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [K8s ResourceQuota — capacity refuse analog](https://kubernetes.io/docs/concepts/policy/resource-quotas/) — ResourceQuota
-
-### Kubernetes ResourceQuota (hold) · `situational` · experimental
-Hold: bytefit-style capacity refuse. Limit: cluster quota ≠ single card
-- **Dev:** Kubernetes · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Kubernetes ResourceQuota (hold)](https://kubernetes.io/docs/concepts/policy/resource-quotas/) — over-quota → 403 not silent overcommit
-
-### Kubernetes ResourceQuota (hold) · `situational` · experimental
-Hold: over-quota create/update → 403, not silent overcommit. Hard capacity refuse vs false-green loadouts. Limit: cluster quota ≠ single 32 GB card.
-- **Dev:** Kubernetes · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [Kubernetes ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) — hold capacity refuse
-
-### SPEC CPU Run and Reporting Rules (hold) · `situational` · experimental
-Hold: honest bench methodology (method + raw logs). Limit: SPEC ≠ LLM decode.
-- **Dev:** SPEC · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [SPEC CPU Run and Reporting Rules (hold)](https://www.spec.org/cpu2026/Docs/runrules.html) — disclosed conditions or label estimates
-
-### SPEC CPU runrules — disclosure analog · `situational` · experimental
-Public numbers must be reproducible with disclosed conditions. Holds for on-rig baselines with method + raw logs vs marketing peaks.
-- **Dev:** SPEC · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [SPEC CPU runrules — disclosure analog](https://www.spec.org/cpu2026/Docs/runrules.html) — SPEC disclosure
-
-### bytefit SPEC anti-paging (hold) · `situational` · experimental
-Hold: advisor refuses configs that would silently page; probe then plan. Anti-paging / capacity-refuse craft. Limit: SPEC text ≠ flip of engine 143.
-- **Dev:** mcp-tool-shop-org · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** MIT — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [bytefit SPEC](https://raw.githubusercontent.com/mcp-tool-shop-org/bytefit/main/SPEC.md) — hold anti-paging refuse
-
-### cgroup v2 memory.max (hold) · `situational` · experimental
-Hold: fits VRAM/RAM as hard admit. Limit: host memcg ≠ CUDA residency
-- **Dev:** Linux · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [cgroup v2 memory.max (hold)](https://docs.kernel.org/admin-guide/cgroup-v2.html) — hard ceiling refuses; soft high throttles
-
-### cgroup v2 memory.max (hold) · `situational` · experimental
-Hold: hard ceiling vs memory.high throttle-only. Fits VRAM/RAM as hard admit. Limit: host memcg ≠ CUDA residency
-- **Dev:** Linux · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [cgroup v2 memory.max](https://docs.kernel.org/admin-guide/cgroup-v2.html) — hold hard ceiling admit
-
-### cgroup v2 memory.max — hard ceiling analog · `situational` · experimental
-Hard ceiling kills/refuses; soft high only throttles. Holds for fits-in-VRAM as hard admit.
-- **Dev:** Linux · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [cgroup v2 memory.max — hard ceiling analog](https://docs.kernel.org/admin-guide/cgroup-v2.html) — memory.max
-
-### fio direct / O_DIRECT (hold) · `situational` · experimental
-Hold: bypass page cache so measured I/O is device-honest. Anti-paging honesty in benches (method disclosed). Limit: storage fio ≠ invent LLM tok/s.
-- **Dev:** fio · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [fio direct / O_DIRECT](https://fio.readthedocs.io/en/latest/fio_doc.html) — hold honest measure
-
-### fio — O_DIRECT honest I/O measure analog · `situational` · experimental
-Bypass page cache so numbers reflect the device. Holds for honest engine benches.
-- **Dev:** fio · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [fio — O_DIRECT honest I/O measure analog](https://fio.readthedocs.io/) — fio O_DIRECT
 
 ## Config recipes, tools & resources
 

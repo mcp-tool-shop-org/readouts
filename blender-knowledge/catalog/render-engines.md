@@ -1,14 +1,12 @@
 # Render engines: EEVEE Next & Cycles
 _EEVEE Next (4.2+, replaced legacy EEVEE) vs Cycles, GPU backends, samples/denoising, film_transparent alpha output, fast sprite-render settings._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
 
-15 recipes · 9 solid.
+9 recipes · 7 solid.
 
 | Recipe | Blender | Currency | ✓ | What |
 |--------|-------|----------|---|------|
 | Cycles GPU rendering: OptiX/CUDA via bpy in headless mode | 4.0+ | ✅ solid | ✓ | Cycles is the path-traced renderer. In headless mode it defaults to CPU unless y |
-| Cycles Introduction (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | Cycles path-tracing engine docs for 4.5 LTS. |
 | Cycles adaptive sampling for sprite renders: fast convergence with quality floor | 4.0+ (adaptive sampling stable since Cycles X, ~3.0) | ✅ solid | ✓ | Cycles adaptive sampling automatically stops tracing pixels that have converged  |
-| EEVEE Introduction (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | EEVEE realtime engine docs for 4.5 LTS line. |
 | EEVEE Next in Blender 4.2+: what replaced legacy EEVEE | 4.2+ | ✅ solid | ✓ | Blender 4.2 LTS (July 2024) removed EEVEE Legacy entirely and shipped EEVEE Next |
 | EEVEE Next material transparency: Render Method replaces Blend Mode (4.2+) | 4.2+ | ✅ solid | ✓ | In Blender 4.2+, the per-material Blend Mode dropdown (Alpha Clip / Alpha Blend  |
 | EEVEE Next vs Cycles for batch sprite/turnaround renders: choosing the right engine | 4.2+ | ✅ solid | ✓ | For a headless 8-direction sprite turnaround pipeline (import GLB → rotate camer |
@@ -16,10 +14,6 @@ _EEVEE Next (4.2+, replaced legacy EEVEE) vs Cycles, GPU backends, samples/denoi
 | Transparent background alpha PNG output for sprite rendering | 4.2+ | ✅ solid | ✓ | Rendering sprites as RGBA PNG with transparent background requires two independe |
 | Cycles denoising: OptiX denoiser vs OpenImageDenoise (OIDN) | 4.2+ | ▸ plausible | ✓ | Cycles produces noisy output at low sample counts; denoising is essential for fa |
 | EEVEE Next: key render settings via bpy for headless batch renders | 4.2–4.4 | ▸ plausible | ✓ | The Python-accessible settings on `scene.eevee` (a `SceneEEVEE` struct) that con |
-| Freestyle NPR introduction — hold-with-limit | 4.5 LTS | ▸ plausible | · | Edge/line-based NPR silhouette/crease → Line Style. |
-| Blender 5.0 core logging rewrite | 4.x |  | · | Background render progress uses unified logger; --debug-cycles → --log cycles; f |
-| Blender 5.0 product notes — pin version | 4.x |  | · | Recaps 5.0 color-management/HDR overhaul and EEVEE/Cycles changes; pipeline must |
-| Blender 5.0 release notes — major compat (pin 4.x) | 4.x |  | · | Major 5.0 shipped Nov 18 2025 with listed compatibility breaks; not a silent 4.x |
 
 ## Detail
 
@@ -47,14 +41,6 @@ blender -b scene.blend -E CYCLES -f 1 -- --cycles-device OPTIX
 - **Verify (solid):** bpy code confirmed via danthemango gist (tested as of Blender 4.0, stable API) and renderday CLI guide for 4.4. OptiX fallback behavior confirmed via Blender 4.2 issue #125392. | cross-family (deepseek-v3.1): confirmed — Accurate description of GPU device configuration in headless mode with proper fallback logic. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [enable optix GPU rendering in blender python — GitHub Gist (danthemango)](https://gist.github.com/danthemango/1aaab8264c75be9c165dc8610357e3f3) — Complete working Python script for OptiX/CUDA/CPU fallback device selection; tested Blender 4.0. ; [Mastering the Blender CLI — renderday.com](https://renderday.com/blog/mastering-the-blender-cli) — --cycles-device OPTIX confirmed as Blender 4.4 CLI flag; OPTIX, CUDA, HIP, ONEAPI, METAL all valid values. ; [GPU Rendering — Blender 5.1 Manual](https://docs.blender.org/manual/en/latest/render/cycles/gpu_rendering.html) — OptiX requires NVIDIA GPU with OptiX support and driver >= 535; compute capability 5.0+.
 
-### Cycles Introduction (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**Cycles path-tracing engine docs for 4.5 LTS.**
-- **How:** Cycles-first farms remain the easier headless path.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Cycles Introduction (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/render/cycles/introduction.html) — Cycles 4.5
-
 ### Cycles adaptive sampling for sprite renders: fast convergence with quality floor · `✅ solid` · Blender 4.0+ (adaptive sampling stable since Cycles X, ~3.0)
 **Cycles adaptive sampling automatically stops tracing pixels that have converged below a noise threshold, allowing noisy regions (complex lighting) to get more samples while simple regions finish early. For sprite renders this means clean flat surfaces converge fast; complex hair/metal/subsurface areas get more samples automatically.**
 - **How:** ```python
@@ -76,14 +62,6 @@ scene.cycles.denoiser = 'OPTIX' # RTX 5090: use OptiX
 - **For Studio:** Pair adaptive sampling with OptiX denoiser for Cycles hero-render passes. At 128 ceiling + 0.01 threshold + OptiX denoise, a 512×512 sprite typically completes in under 60 seconds on RTX 5090 — acceptable for infrequent reference renders.
 - **Verify (solid):** Adaptive sampling properties (cycles.samples, use_adaptive_sampling, adaptive_threshold, adaptive_min_samples) are stable Cycles API since 3.0; confirmed still active in 4.x via multiple render guides and official sampling docs. | cross-family (deepseek-v3.1): confirmed — Accurate description of adaptive sampling workflow with appropriate threshold values for sprite rendering. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [Render Smarter in Blender, with Adaptive Samples — Blendergrid](https://blendergrid.com/articles/render-smarter-in-blender-with-adaptive-samples) — Adaptive sampling automatically reduces samples in converged areas; min samples below 16 risks gradient artifacts; threshold 0.01 is a good production default. ; [Sampling — Blender 5.1 Manual](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html) — Noise Threshold 0.1–0.001 range; adaptive_min_samples default 0 (auto); cycles.samples is the hard ceiling. ; [Blender Render Settings: Cycles & Eevee Guide (2026) — SuperRenders](https://superrendersfarm.com/article/blender-render-settings-optimization-guide) — Recommended: 256–512 samples, adaptive threshold 0.01, OIDN/OptiX denoiser for production scenes.
-
-### EEVEE Introduction (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**EEVEE realtime engine docs for 4.5 LTS line.**
-- **How:** Pin 4.5 EEVEE Next for headless sprite craft.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [EEVEE Introduction (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/render/eevee/introduction.html) — EEVEE 4.5
 
 ### EEVEE Next in Blender 4.2+: what replaced legacy EEVEE · `✅ solid` · Blender 4.2+
 **Blender 4.2 LTS (July 2024) removed EEVEE Legacy entirely and shipped EEVEE Next as the only EEVEE variant. It is a ground-up rewrite that adds screen-space ray tracing for all BSDFs, Virtual Shadow Maps (VSM), unlimited lights (up to 4096 visible simultaneously), light visibility through refractive surfaces, and dynamic sphere light probes. Features that no longer exist: Contact Shadows (removed; VSM handles it), the old irradiance-volume bake workflow (replaced by per-object Volume Light Probe baking), and the legacy Ambient Occlusion distance/quality knob. Screen Space Reflections (SSR) was replaced by proper ray-traced reflections governed by `use_raytracing`. GI is now screen-space ray traced and configurable via `gi_diffuse_bounces`. Volumetric rendering capability expanded.**
@@ -213,36 +191,4 @@ scene.render.resolution_percentage = 100
 - **For Studio:** Set these at the top of the turnaround render script after opening the GLB/blend. `use_raytracing=False` + `taa_render_samples=64` gives clean fast frames for 256×256 sprite sheets. Raise samples if dithered transparency noise is visible on character edges.
 - **Verify (plausible):** Property names confirmed against UPBGE SceneEEVEE API (mirrors upstream Blender API docs) and cross-checked with SuperRenders guide. | cross-family (deepseek-v3.1): confirmed-with-fixes — Most properties are correct but shadow_ray_count was renamed to shadow_ray_count_per_step in EEVEE Next. [fix: shadow_ray_count should be shadow_ray_count_per_step (actual property name in 4.2+)] [confirmed by 1 of 1 juror(s) [confirmed-with-fixes]]
 - **Sources:** [SceneEEVEE(bpy_struct) — UPBGE/Blender Python API](https://upbge.org/docs/latest/api/bpy.types.SceneEEVEE.html) — taa_render_samples default 64, shadow_pool_size, shadow_resolution_scale, use_raytracing, gi_diffuse_bounces all confirmed as valid SceneEEVEE properties. ; [Blender Render Settings: Cycles & Eevee Guide (2026) — SuperRenders](https://superrendersfarm.com/article/blender-render-settings-optimization-guide) — taa_render_samples and Cycles equivalents documented with recommended values for production renders.
-
-### Freestyle NPR introduction — hold-with-limit · `▸ plausible` · Blender 4.5 LTS
-**Edge/line-based NPR silhouette/crease → Line Style.**
-- **How:** Classic vector-line NPR; not GP strokes; keep 4.x pin.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (plausible):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Freestyle NPR introduction — hold-with-limit](https://docs.blender.org/manual/en/latest/render/freestyle/introduction.html) — Freestyle NPR
-
-### Blender 5.0 core logging rewrite · `?` · Blender 4.x
-**Background render progress uses unified logger; --debug-cycles → --log cycles; farm parsers that scrape old stdout must update.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Blender 5.0 core logging rewrite](https://developer.blender.org/docs/release_notes/5.0/core/) — logging scrape break
-
-### Blender 5.0 product notes — pin version · `?` · Blender 4.x
-**Recaps 5.0 color-management/HDR overhaul and EEVEE/Cycles changes; pipeline must pin a version explicitly.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Blender 5.0 product notes — pin version](https://www.blender.org/download/releases/5-0/) — pin version; no silent flip
-
-### Blender 5.0 release notes — major compat (pin 4.x) · `?` · Blender 4.x
-**Major 5.0 shipped Nov 18 2025 with listed compatibility breaks; not a silent 4.x patch. Pin turnaround to named 4.x (4.2+/4.5 LTS).**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Invented 5.x recipes: 0.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Blender 5.0 release notes — major compat (pin 4.x)](https://developer.blender.org/docs/release_notes/5.0/) — 5.0 = major break; pin 4.x
 

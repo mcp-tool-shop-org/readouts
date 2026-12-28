@@ -1,7 +1,7 @@
 # Video generation
 _Text/image-to-video models_ · wave 22 · 2026-10-20 · [‹ catalog index](README.md)
 
-22 models · 11 recommended · 17 commercial-safe (license=yes). Narrative + re-download plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+21 models · 11 recommended · 17 commercial-safe (license=yes). Narrative + re-download plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Model | Arch | License | Comm | VRAM | Game | Mkt | ✓ |
 |---|-------|------|---------|------|------|------|-----|---|
@@ -18,7 +18,6 @@ _Text/image-to-video models_ · wave 22 · 2026-10-20 · [‹ catalog index](REA
 | 2 | Wan2.2-VACE-Fun-A14B | Wan2.2 MoE (A14B), finetuned from Wan2.2-I2V-A14B + VACE editing scheme | Apache-2.0 | ✅ yes | 12.0 | 5 | 3 | ✓ |
 | 4 | Wan2.2-Lightning (V2.0) | Step-distillation of Wan 2.2 A14B MoE | Apache-2.0 | ✅ yes | 16.0 | 4 | 5 | ✓ |
 | 5 | Wan 2.7 (announced, weights not yet public) | MoE diffusion transformer, 27B total / 14B active | Apache-2.0 (announced) — weights not yet released | ? unk | 24.0 | 4 | 4 | ✓ |
-| 6 | Alice v1 (Wan2.2 distill) | Wan2.2 student distill | open weights (see paper) | check |  | 4 | 4 | · |
 | 6 | HunyuanVideo 1.5 | 8.3B Diffusion Transformer (DiT) + 3D causal VAE, optional super-res to 1080p | Tencent Hunyuan Community License | ⚠ cond | 10.0 | 3 | 3 | ✓ |
 | 6 | QuantStack/Wan2.2-Fun-A14B-Control-GGUF | Wan 2.2 A14B MoE (GGUF quant; HighNoise/ + LowNoise/ expert folders) | Apache-2.0 | ✅ yes | 16.0 | 8 | 7 | ✓ |
 | 6 | Wan 2.2 Animate-14B | Wan 2.2 14B diffusion transformer, animation + replacement modes | Apache-2.0 | ✅ yes | 20.0 | 4 | 3 | ✓ |
@@ -170,15 +169,6 @@ Announced early April 2026 as a four-model suite (T2V, I2V, reference-to-video w
 - **Verify:** verdict=confirmed | currency=current | STRONGLY CONFIRMED — this is the researcher's best call. Direct check of the official huggingface.co/Wan-AI org returns ONLY Wan2.1 and Wan2.2 repos (Wan2.2-T2V/I2V-A14B, TI2V-5B, S2V-14B, Animate-14B, plus Wan2.1-VACE); NO Wan2.7 repo exists as of fetch. The numerous 'Wan 2.7 open source / run it locally today' results (alici.ai, wan27.org, wavespeed.ai, even one general 2026 roundup asserting 'Wan 2.7 (Apache 2.0) is the latest version') are exactly the third-party SEO the researcher warned about — none is backed by an official Wan-AI checkpoint. The advice ('do NOT plan your local pipeline around it; watch huggingface.co/Wan-AI') is correct. commercial_use 'unknown' and 'Apache-2.0 (announced)' are appropriately hedged since no official license page exists yet. Note repo_url points at the Wan2.2 repo as a placeholder, which is fine given no 2.7 repo exists.
 - **Sources:** [Wan-AI HuggingFace organization page](https://huggingface.co/Wan-AI) — The official Wan-AI HuggingFace org lists only Wan 2.1/2.2 model cards (T2V-A14B, I2V-A14B, TI2V-5B, Animate-14B, S2V-14B) with NO Wan2.7-* repositories present. ; [Wan 2.7 open-source guide (third-party)](https://wan27.org/blog/wan-2-7-open-source-guide) — Third-party guide claims Wan 2.7 is open-weight under Apache 2.0 with downloadable T2V/I2V-14B checkpoints, but training code/datasets remain proprietary. ; [Is Wan 2.7 open source, API-only, or platform-first?](https://flaq.ai/blog/detail/Is-Wan-2-7-Open-Source-API-Only-or-Platform-First-What-to-Expect-Next-f8a95542d6cc/) — Analysis notes Wan 2.7 availability skews API/platform-first, with self-hosting status uncertain as of 2026.
 - **Repo:** https://github.com/Wan-Video/Wan2.2
-
-### Alice v1 (Wan2.2 distill) · `situational` · strong
-14B student of Wan2.2; 4-step distill path for local video (LightX2V / Wan2.2 craft). STUDY-015 reopen — new vs prior catalog.
-- **Dev:** Wang / Nguyen / Zhao (Mirage) · **Arch:** Wan2.2 student distill · **Params:** 14B · **Released:** 2026
-- **License:** open weights (see paper) — commercial: **check**. STUDY-005 Scholar Verifier ✅ arXiv:2605.08115. Wan2.2 distill path.
-- **Cloud:** unknown — Not measured this wave.
-- **Speed/notes:** Paper claims 4-step ~8s H100; no on-rig measure.
-- **Sources:** [Alice v1](https://arxiv.org/abs/2605.08115) — Wan2.2 distill; few-step local video path.
-- **Repo:** https://arxiv.org/abs/2605.08115
 
 ### HunyuanVideo 1.5 · `situational` · strong
 A lightweight (8.3B) T2V+I2V model that punches above its size and is very comfortable on 32 GB — even runs on 10-12 GB with fp8 + text-encoder offload. Generates 5-10s clips at 480p/720p with a fast few-step super-res network to 1080p. ComfyUI added NATIVE day-1 support on 2025-11-25, so it is a clean re-download with first-class workflows. It is the new SMALL Hunyuan, not the older 13B HunyuanVideo. The dealbreaker for a game studio is licensing: it ships under the Tencent Hunyuan Community License, which permits research/personal use but RESTRICTS commercial deployment (regional + MAU caveats). Great for fast personal/prototyping motion and concept exploration; verify license before any commercial game-asset or marketing shipment.

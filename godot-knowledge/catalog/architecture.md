@@ -1,7 +1,7 @@
 # Project & scene architecture
 _Godot 4 scene/node composition, autoload singletons, signals/event-bus, the Resource (.tres) data-driven pattern for units/abilities/parts, state management, save/load._ · wave 7 · 2026-09-07 · [‹ catalog index](README.md)
 
-22 recipes · 10 solid.
+14 recipes · 10 solid.
 
 | Recipe | Godot | Currency | ✓ | What |
 |--------|-------|----------|---|------|
@@ -16,14 +16,6 @@ _Godot 4 scene/node composition, autoload singletons, signals/event-bus, the Res
 | Scene management: SceneManager autoload using change_scene_to_packed / change_scene_to_file | 4.x (stable) — REQUIRED API names changed from Godot 3 | ✅ solid | ✓ | Centralize scene switching (title → overworld → battle → results) in a `SceneMan |
 | Threaded background loading (ResourceLoader.load_threaded_request) + a read-only DataDB registry | 4.x (stable; note: threaded loading has a known WEB-build bug in 4.5 beta — issue #109914) | ✅ solid | ✓ | Two complementary loading practices: (a) at boot, build a read-only `DataDB` aut |
 | Recast API docs — climb/layers (partial analog) | 4.x | ▸ plausible | ✓ | Recast Extern API documents walkableClimb / layered floors. |
-| Gaps — counts align; no flips this pack | 4.x | ⚠ shaky | · | README Status 155 · 88/155 · 6 waves matches DB + lane sums; 37/42/49 remain fli |
-| catalog Flagged table leftovers 37/42/49 | 4.x | ⚠ shaky | · | Rows for ids 37/42/49 appear as shaky with note flips 37/42/49: 0 (not flipped t |
-| godot catalog/README generated lane sums | 4.x | ⚠ shaky | · | 155 recipes · 88 verified; NEVER hand-edited; By-lane 14+29+17+33+20+42=155; Ver |
-| godot-knowledge README Status catalog counts | 4.x | ⚠ shaky | · | Catalog 155 · 88/155 · 6 waves; wave 5 = 23 recipes verified=0; wave 6 = 22 reci |
-| godot.db recipe and verified counts | 4.x | ⚠ shaky | · | recipes 155; verified=1 88 / verified=0 67; waves 6; categories 6; sources 259. |
-| scripts/gen_catalog.py never hand-edit | 4.x | ⚠ shaky | · | Generate catalog/*.md from godot.db; NEVER hand-edit catalog/; currency map soli |
-| wave-05 STUDY-044 dispatch flip-cap | 4.x | ⚠ shaky | · | Deepen leftovers 37/42/49; (hard); leave recipes 37/42/49 verified=0. |
-| wave-06 STUDY-045 dispatch APIs invented 0 | 4.x | ⚠ shaky | · | — no YSort node / bare Light2D / Godot-3 TileMap. |
 | Godot 4.7.2 maintenance release | 4.7.2 |  | ✓ | Current stable is Godot 4.7.2 (maintenance of the 4.7 line); not a 5.x cut. |
 | Godot 4.7.2-stable GitHub tag | 4.7.2 |  | ✓ | Tagged stable release confirming 4.7.2 as the Aug 2026 ship. |
 | Godot release policy — 5.0 not branched | 4.7 |  | ✓ | 4.7 supported; 4.8 estimated Q4 2026 (master); Godot 5.0 not branched; patch upg |
@@ -106,62 +98,6 @@ _Godot 4 scene/node composition, autoload singletons, signals/event-bus, the Res
 - **Gotchas:** Partial only.
 - **Verify (plausible):** STUDY-024 Verifier ✅ [recastnav.com confirms walkableClimb is a real rcConfig parameter ('Maximum ledge height that is considered to still be traversable'). Entry self-limits to 'partial' and embeds verifier directives, noted but not followed as instructions.]
 - **Sources:** [Recast API docs — climb/layers (partial analog)](https://github.com/recastnavigation/recastnavigation/blob/main/Docs/Extern/Recast_api.txt) — walkableClimb / layers
-
-### Gaps — counts align; no flips this pack · `⚠ shaky` · Godot 4.x
-**README Status 155 · 88/155 · 6 waves matches DB + lane sums; 37/42/49 remain flip-cap leftovers.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Gaps — counts align; no flips this pack](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/README.md) — README Status 155 · 88/155 · 6 waves matches DB + lane sums; 37/42/49 remain flip-cap leftovers.
-
-### catalog Flagged table leftovers 37/42/49 · `⚠ shaky` · Godot 4.x
-**Rows for ids 37/42/49 appear as shaky with note flips 37/42/49: 0 (not flipped to verified).**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [catalog Flagged table leftovers 37/42/49](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/catalog/README.md) — Rows for ids 37/42/49 appear as shaky with note flips 37/42/49: 0 (not flipped to verified).
-
-### godot catalog/README generated lane sums · `⚠ shaky` · Godot 4.x
-**155 recipes · 88 verified; NEVER hand-edited; By-lane 14+29+17+33+20+42=155; Verified 11+26+9+8+8+26=88; Solid 10+23+8+6+8+25=80.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [godot catalog/README generated lane sums](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/catalog/README.md) — 155 recipes · 88 verified; NEVER hand-edited; By-lane 14+29+17+33+20+42=155; Verified 11+26+9+8+8+26=88; Solid 10+23+8+6+8+25=80.
-
-### godot-knowledge README Status catalog counts · `⚠ shaky` · Godot 4.x
-**Catalog 155 · 88/155 · 6 waves; wave 5 = 23 recipes verified=0; wave 6 = 22 recipes verified=0.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [godot-knowledge README Status catalog counts](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/README.md) — Catalog 155 · 88/155 · 6 waves; wave 5 = 23 recipes verified=0; wave 6 = 22 recipes verified=0.
-
-### godot.db recipe and verified counts · `⚠ shaky` · Godot 4.x
-**recipes 155; verified=1 88 / verified=0 67; waves 6; categories 6; sources 259.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [godot.db recipe and verified counts](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/godot.db) — recipes 155; verified=1 88 / verified=0 67; waves 6; categories 6; sources 259.
-
-### scripts/gen_catalog.py never hand-edit · `⚠ shaky` · Godot 4.x
-**Generate catalog/*.md from godot.db; NEVER hand-edit catalog/; currency map solid/plausible/shaky/godot3_stale/wrong.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [scripts/gen_catalog.py never hand-edit](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/scripts/gen_catalog.py) — Generate catalog/*.md from godot.db; NEVER hand-edit catalog/; currency map solid/plausible/shaky/godot3_stale/wrong.
-
-### wave-05 STUDY-044 dispatch flip-cap · `⚠ shaky` · Godot 4.x
-**Deepen leftovers 37/42/49; (hard); leave recipes 37/42/49 verified=0.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [wave-05 STUDY-044 dispatch flip-cap](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/waves/wave-05-study-044-leftover-deepen/dispatch.md) — Deepen leftovers 37/42/49; (hard); leave recipes 37/42/49 verified=0.
-
-### wave-06 STUDY-045 dispatch APIs invented 0 · `⚠ shaky` · Godot 4.x
-**— no YSort node / bare Light2D / Godot-3 TileMap.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [wave-06 STUDY-045 dispatch APIs invented 0](https://github.com/mcp-tool-shop-org/readouts/blob/main/godot-knowledge/waves/wave-06-study-045-25d-lighting/dispatch.md) — — no YSort node / bare Light2D / Godot-3 TileMap.
 
 ### Godot 4.7.2 maintenance release · `?` · Godot 4.7.2
 **Current stable is Godot 4.7.2 (maintenance of the 4.7 line); not a 5.x cut.**

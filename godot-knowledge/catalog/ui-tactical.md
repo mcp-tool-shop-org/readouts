@@ -1,7 +1,7 @@
 # Tactical UI (legibility)
 _Control nodes & containers, the Theme system, the legibility-critical HUD (shown outcomes, loot panels, collateral indicator, range/AP), tooltips, responsive layout._ · wave 7 · 2026-09-07 · [‹ catalog index](README.md)
 
-26 recipes · 8 solid.
+13 recipes · 8 solid.
 
 | Recipe | Godot | Currency | ✓ | What |
 |--------|-------|----------|---|------|
@@ -13,20 +13,7 @@ _Control nodes & containers, the Theme system, the legibility-critical HUD (show
 | Encode semantic UI states as Theme Type Variations (DangerButton, DisabledChipPanel, CollateralLabel) | 4.x (4.0+; documented 4.3/4.4/4.6) | ✅ solid | ✓ | Theme Type Variations let you define named variants that extend a base type (e.g |
 | Lock UI legibility across resolutions with stretch_mode = canvas_items + a base size | 4.x (4.0+; note a reported canvas_items scaling regression in 4.4 — verify on your pinned 4.x and test fullscreen) | ✅ solid | ✓ | Configure Project Settings → Display → Window so the whole 2.5D game + UI scales |
 | Render shown outcomes as BBCode in a RichTextLabel (color-coded, append_text not +=) | 4.x (4.0+; `bbcode_enabled`, `append_text`, `push_*`, `meta_clicked` all current) | ✅ solid | ✓ | Use a RichTextLabel with `bbcode_enabled = true` to render multi-color, multi-st |
-| Control class `_make_custom_tooltip` (id 42 URL) | 4.x | ⚠ shaky | · | **On page:** virtual `_make_custom_tooltip(for_text)` returns a Control (PopupPa |
-| Covariant return type | 4.x | ⚠ shaky | · | Analog: override may return a narrower type. Holds for `_make_custom_tooltip` →  |
-| Coverage.py excluding code | 4.x | ⚠ shaky | · | Report Stmts/Miss/Cover; exclusions only via explicit pragma — holds for catalog |
-| Dashboard Design Patterns | 4.x | ⚠ shaky | · | Detail-on-demand (47% of surveyed dashboards) shows extra content on mouseover v |
-| Flowy: Supporting UX Design Decisions Through AI-Driven Pattern Annotation in Multi-Screen User Flows | 4.x | ⚠ shaky | · | Overview→hover popup summaries→click details-on-demand (Visual Information-Seeki |
-| GAM Coach: Towards Interactive and User-centered Algorithmic Recourse | 4.x | ⚠ shaky | · | Progressive disclosure: collapsed cards; hover feature name → tooltip definition |
-| Keep a Changelog 1.1.0 | 4.x | ⚠ shaky | · | Inconsistent changelog as dangerous as none — holds for README Status matching c |
 | Override _make_custom_tooltip() to show full deterministic breakdowns on hover | 4.x (4.0+; signature returns Control, formerly returned Object) | ⚠ shaky | ✓ | Replace Godot's plain-text tooltip with a designed Control (a styled panel + Ric |
-| Progressive Disclosure | 4.x | ⚠ shaky | · | Analog: defer rare detail to a secondary reveal. Holds for recipe 42 tooltip cra |
-| SPDX Package verification code / NOASSERTION | 4.x | ⚠ shaky | · | NOASSERTION when not determined — holds for default verified=0 / do-not-assert l |
-| SPEC Fair Use Rules | 4.x | ⚠ shaky | · | Non-compliant vs compliant must not mislead — holds for README 88/155 verified-r |
-| Semantic Versioning 2.0.0 | 4.x | ⚠ shaky | · | Released contents MUST NOT be modified — holds for do-not-flip verified on recip |
-| Timing Guidelines for Exposing Hidden Content | 4.x | ⚠ shaky | · | Analog: hover/click reveal needs intent delay (avoid accidental show). Holds for |
-| pytest skip and xfail | 4.x | ⚠ shaky | · | skip/xfail counted separately; xfail does not become pass — holds for 37/42/49 s |
 | Covariant return type — Control tooltip analog | 4.x |  | ✓ | Analog: override may return a narrower type; callers still see the declared type |
 | Liskov substitution — tooltip contract analog | 4.x |  | ✓ | Analog: return types must be covariant. Holds as the reason a bare Object that i |
 | NN/g progressive disclosure — tooltip analog | 4.x |  | ✓ | Analog: HCI — defer detail to secondary reveal. Holds for recipe 42 tooltip craf |
@@ -90,103 +77,12 @@ _Control nodes & containers, the Theme system, the legibility-critical HUD (show
 - **Verify (solid):** Verified verbatim against bbcode_in_richtextlabel docs: docs explicitly recommend append_text() over the text property for performance (only parses the new fragment); push_color/push_bold/pop, meta_clicked, [lb]/[rb] escapes, and [img] are all current 4.x. tooltip_text is correctly the 4.x name. [class_richtextlabel.html confirms near-verbatim: '+=' is 'unadvised... replaces the whole text and can cause slowdowns... will also erase all BBCode added to stack using push_* methods'; append_text()/push_color() confirmed.]
 - **Sources:** [BBCode in RichTextLabel — Godot Engine (stable) docs](https://docs.godotengine.org/en/stable/tutorials/ui/bbcode_in_richtextlabel.html) ; [godot-docs source: bbcode_in_richtextlabel.rst](https://github.com/godotengine/godot-docs/blob/master/tutorials/ui/bbcode_in_richtextlabel.rst)
 
-### Control class `_make_custom_tooltip` (id 42 URL) · `⚠ shaky` · Godot 4.x
-****On page:** virtual `_make_custom_tooltip(for_text)` returns a Control (PopupPanel + contents); default tooltip is PopupPanel+Label; theming via TooltipPanel/TooltipLabel; example uses Label or scene instance. **Mismatch risk:** page does not prescribe “deterministic breakdowns” or require RichTextLabel — those are recipe invent beyond the API surface. Method exists → keep verified=0 until claim trimmed.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Control class `_make_custom_tooltip` (id 42 URL)](https://docs.godotengine.org/en/stable/classes/class_control.html) — **On page:** virtual `_make_custom_tooltip(for_text)` returns a Control (PopupPanel + contents); default tooltip is PopupPanel+Label; theming via TooltipPanel/TooltipLabel; example uses Label or scene
-
-### Covariant return type · `⚠ shaky` · Godot 4.x
-**Analog: override may return a narrower type. Holds for `_make_custom_tooltip` → Control (not bare Object) on recipe 42. Limit: type rule ≠ visual layout of the panel.**
-- **How:** Adjacent analog hold-with-limit
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Covariant return type](https://en.wikipedia.org/wiki/Covariant_return_type) — Analog: override may return a narrower type. Holds for `_make_custom_tooltip` → Control (not bare Object) on recipe 42. Limit: type rule ≠ visual layout of the panel.
-
-### Coverage.py excluding code · `⚠ shaky` · Godot 4.x
-**Report Stmts/Miss/Cover; exclusions only via explicit pragma — holds for catalog vs README count honesty aligned with godot.db.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Coverage.py excluding code](https://coverage.readthedocs.io/en/latest/excluding.html) — Report Stmts/Miss/Cover; exclusions only via explicit pragma — holds for catalog vs README count honesty aligned with godot.db.
-
-### Dashboard Design Patterns · `⚠ shaky` · Godot 4.x
-**Detail-on-demand (47% of surveyed dashboards) shows extra content on mouseover via tooltips/pop-ups — progressive secondary reveal for recipe 42 custom tooltip craft.**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Dashboard Design Patterns](https://arxiv.org/abs/2205.00757) — Detail-on-demand (47% of surveyed dashboards) shows extra content on mouseover via tooltips/pop-ups — progressive secondary reveal for recipe 42 custom tooltip craft.
-
-### Flowy: Supporting UX Design Decisions Through AI-Driven Pattern Annotation in Multi-Screen User Flows · `⚠ shaky` · Godot 4.x
-**Overview→hover popup summaries→click details-on-demand (Visual Information-Seeking Mantra) — multi-step hover disclosure for recipe 42.**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Flowy: Supporting UX Design Decisions Through AI-Driven Pattern Annotation in Mu](https://arxiv.org/abs/2406.16177) — Overview→hover popup summaries→click details-on-demand (Visual Information-Seeking Mantra) — multi-step hover disclosure for recipe 42.
-
-### GAM Coach: Towards Interactive and User-centered Algorithmic Recourse · `⚠ shaky` · Godot 4.x
-**Progressive disclosure: collapsed cards; hover feature name → tooltip definition; click reveals detail — hover disclosure pattern for recipe 42.**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [GAM Coach: Towards Interactive and User-centered Algorithmic Recourse](https://arxiv.org/abs/2302.14165) — Progressive disclosure: collapsed cards; hover feature name → tooltip definition; click reveals detail — hover disclosure pattern for recipe 42.
-
-### Keep a Changelog 1.1.0 · `⚠ shaky` · Godot 4.x
-**Inconsistent changelog as dangerous as none — holds for README Status matching catalog/DB 155 · 88/155 · 6 waves.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) — Inconsistent changelog as dangerous as none — holds for README Status matching catalog/DB 155 · 88/155 · 6 waves.
-
 ### Override _make_custom_tooltip() to show full deterministic breakdowns on hover · `⚠ shaky` · Godot 4.x (4.0+; signature returns Control, formerly returned Object)
 **Replace Godot's plain-text tooltip with a designed Control (a styled panel + RichTextLabel) by overriding `_make_custom_tooltip(for_text: String) -> Object`. This lets a hovered target/part/ability surface its complete, formatted outcome math instead of a one-line string.**
 - **How:** On a Control (or a small script you attach to many widgets), override: `func _make_custom_tooltip(for_text: String) -> Control: var t = preload("res://ui/shot_tooltip.tscn").instantiate(); t.populate(for_text); return t`. Godot auto-wraps the returned Control in a PopupPanel and draws that panel's StyleBox behind it. Feed structured data either by parsing `for_text` or (cleaner) by reading the hovered widget's bound Resource (Recipe 4) before returning. Set the trigger string via the node's `tooltip_text` property (the Godot-4 name; Godot-3 `hint_tooltip` is gone) — it must be non-empty for the tooltip to appear.
 - **Gotchas:** The auto-added PopupPanel draws its own background ON TOP — to remove the default box, set the PopupPanel/tooltip StyleBox to StyleBoxEmpty (or theme it) or you get a double-background. Tooltip placement has known quirks (issue #39677). `tooltip_text` must be non-empty or the override never fires. Returning a node that's already in the tree throws — always instantiate a fresh one.
 - **Verify (shaky):** CORRECTED: Issue #39677 ('Custom tooltip placement bug when using _make_custom_tooltip') is CLOSED/fixed, not an open current quirk. Placement bugs recurred later under separate numbers (e.g. #96721) — cite one of those if a currently-live quirk is needed. · _make_custom_tooltip signature/Object return and tooltip_text property confirmed on class_control.html. Cited issue #39677 is stale; see corrections. [research note: How-to (instantiate a Control scene, populate, return it; tooltip_text must be non-empty; PopupPanel draws its own StyleBox; use StyleBoxEmpty) is all correct. BUT the version note is INVERTED: current stable class_control declares `_make_custom_tooltip(for_text) -> Object` — it still returns Object (the returned node must be Control-derived), NOT 'returns Control, formerly Object'. Fix the note; the recipe itself works.]
 - **Sources:** [Control._make_custom_tooltip — Godot Engine class reference](https://docs.godotengine.org/en/stable/classes/class_control.html) ; [Custom Tooltips with BBCode in Godot 4 — Godot Forum](https://forum.godotengine.org/t/custom-tooltips-with-bbcode-in-godot-4-video-tutorial/93047) ; [How to Remove Tooltip Background in Godot 4 (StyleBox fix) — Dre Dyson](https://dredyson.com/how-to-remove-tooltip-background-in-godot-4-a-complete-beginners-step-by-step-guide-to-custom-tooltip-panels-and-stylebox-fixes/)
-
-### Progressive Disclosure · `⚠ shaky` · Godot 4.x
-**Analog: defer rare detail to a secondary reveal. Holds for recipe 42 tooltip craft (`_make_custom_tooltip` → designed Control). Limit: UX pattern ≠ Godot Control return contract.**
-- **How:** Adjacent analog hold-with-limit
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/) — Analog: defer rare detail to a secondary reveal. Holds for recipe 42 tooltip craft (`_make_custom_tooltip` → designed Control). Limit: UX pattern ≠ Godot Control return contract.
-
-### SPDX Package verification code / NOASSERTION · `⚠ shaky` · Godot 4.x
-**NOASSERTION when not determined — holds for default verified=0 / do-not-assert leftovers until a real gate.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [SPDX Package verification code / NOASSERTION](https://spdx.github.io/spdx-spec/v2.3/package-information/) — NOASSERTION when not determined — holds for default verified=0 / do-not-assert leftovers until a real gate.
-
-### SPEC Fair Use Rules · `⚠ shaky` · Godot 4.x
-**Non-compliant vs compliant must not mislead — holds for README 88/155 verified-ratio honesty. Limit: SPEC ≠ recipe verified bit.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [SPEC Fair Use Rules](https://www.spec.org/fairuse.html) — Non-compliant vs compliant must not mislead — holds for README 88/155 verified-ratio honesty. Limit: SPEC ≠ recipe verified bit.
-
-### Semantic Versioning 2.0.0 · `⚠ shaky` · Godot 4.x
-**Released contents MUST NOT be modified — holds for do-not-flip verified on recipes 37/42/49. Limit: package ≠ recipe row.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Semantic Versioning 2.0.0](https://semver.org/) — Released contents MUST NOT be modified — holds for do-not-flip verified on recipes 37/42/49. Limit: package ≠ recipe row.
-
-### Timing Guidelines for Exposing Hidden Content · `⚠ shaky` · Godot 4.x
-**Analog: hover/click reveal needs intent delay (avoid accidental show). Holds for tactical breakdown tooltip pacing on recipe 42. Limit: web timing heuristics ≠ Godot tooltip timer knobs.**
-- **How:** Adjacent analog hold-with-limit
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Timing Guidelines for Exposing Hidden Content](https://www.nngroup.com/articles/timing-exposing-content/) — Analog: hover/click reveal needs intent delay (avoid accidental show). Holds for tactical breakdown tooltip pacing on recipe 42. Limit: web timing heuristics ≠ Godot tooltip timer knobs.
-
-### pytest skip and xfail · `⚠ shaky` · Godot 4.x
-**skip/xfail counted separately; xfail does not become pass — holds for 37/42/49 stay verified=0.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [pytest skip and xfail](https://docs.pytest.org/en/stable/how-to/skipping.html) — skip/xfail counted separately; xfail does not become pass — holds for 37/42/49 stay verified=0.
 
 ### Covariant return type — Control tooltip analog · `?` · Godot 4.x
 **Analog: override may return a narrower type; callers still see the declared type. Holds for recipe 42 (_make_custom_tooltip → Object but must be Control-derived).**

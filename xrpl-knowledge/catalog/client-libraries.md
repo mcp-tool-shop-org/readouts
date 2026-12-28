@@ -1,7 +1,7 @@
 # Client libraries & SDKs
 _xrpl.js, xrpl-py, xrpl4j, ripple-binary-codec, keypairs/signing, wallets, faucets, which lib for which stack._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-12 capabilities · 2 mainnet-live · 10 cross-family verified.
+10 capabilities · 1 mainnet-live · 10 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -13,10 +13,8 @@ _xrpl.js, xrpl-py, xrpl4j, ripple-binary-codec, keypairs/signing, wallets, fauce
 | 4 | ripple-address-codec | library | · n/a | xrpl-mainnet |  | 3 | situational | ✓ |
 | 4 | ripple-binary-codec | library | · n/a | xrpl-mainnet |  | 3 | situational | ✓ |
 | 4 | ripple-keypairs | library | · n/a | xrpl-mainnet |  | 3 | situational | ✓ |
-| 4 | Xahau / Hooks SDK note (xahau.js) | library | ● live | xahau |  | 2 | situational | · |
 | 4 | XRPL EVM sidechain dev stack (ethers / web3 / viem) | concept | ● live | xrpl-evm-sidechain |  | 4 | situational | ✓ |
 | 4 | xrpl-secret-numbers | library | · n/a | xrpl-mainnet |  | 2 | situational | ✓ |
-| 7 | xrpl-mpp-sdk (Ripple's XRPL payment method for MPP) | library | · n/a | xrpl-mainnet |  | 2 | situational | · |
 
 ## Detail
 
@@ -92,15 +90,6 @@ The cryptographic keypair and signing primitive for XRPL, supporting both secp25
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: n/a | currency=current | Keypair generation and signing library supporting secp256k1 and ed25519 algorithms.
 - **Sources:** [XRPLF/xrpl.js Releases — ripple-keypairs@3.0.0](https://github.com/XRPLF/xrpl.js/releases) — ripple-keypairs 3.0.0 was published 2026-06-05 as part of the xrpl.js monorepo release. ; [ripple-keypairs — npm](https://www.npmjs.com/package/ripple-keypairs) — ripple-keypairs provides seed generation and keypair derivation supporting both secp256k1 and ed25519 with sign/verify.
 
-### Xahau / Hooks SDK note (xahau.js) · `library` · ● live
-Xahau is a separate, XRPL-derived network that adds Hooks (lightweight on-ledger smart-contract logic in WebAssembly). It is interacted with via a fork/variant of the XRPL JS tooling (commonly referred to as xahau.js / xrpl.js with the Hooks/Xahau definitions) rather than the canonical XRPLF xrpl.js targeting XRPL mainnet. Reach for it only if your project specifically targets Xahau Hooks; for standard XRPL use xrpl.js.
-- **Chain:** xahau · **Maturity:** stable · **Use:** situational
-- **Key fields / API:** {"install": "Use the Xahau-flavored xrpl.js fork / xahau.js per the Xahau docs", "current_version": "Tracks xrpl.js but with Xahau/Hooks definitions; verify against xahau.network docs", "key_apis": "Same Client/Wallet surface as xrpl.js plus Hooks-related transaction types (SetHook)", "runtime": "Node.js + browser"}
-- **Gotchas:** Xahau is NOT XRPL mainnet — it has its own network_id, native token economics, and amendment set. Do not point the canonical XRPLF xrpl.js at Xahau without the Xahau definitions, and do not assume XRPL-mainnet behavior carries over. Hooks development (WASM) is a distinct skillset from writing XRPL transactions. Confirm the maintained client and version from official Xahau resources before depending on it.
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=unverified | net-check: mainnet-live | currency=unknown | fix: Evidence does not confirm existence of xahau.js library or Xahau mainnet status | Provided evidence only mentions XRPL sidechains concept but does not verify specific xahau.js library or Xahau mainnet launch.
-- **Sources:** [XRPL Sidechains — xrpl.org](https://xrpl.org/docs/concepts/xrpl-sidechains) — XRPL has multiple sidechains/related networks (including Hooks-enabled networks) that are distinct from XRPL mainnet and use their own tooling/configuration.
-
 ### XRPL EVM sidechain dev stack (ethers / web3 / viem) · `concept` · ● live ✓
 The XRPL EVM sidechain is an Ethereum-compatible chain (Cosmos SDK + CometBFT, Proof-of-Authority) whose mainnet went live 2025-06-30, using XRP as the native gas token. Because it exposes a standard Ethereum JSON-RPC, you build on it with the normal Ethereum toolchain — ethers.js, web3.js, viem, Hardhat/Foundry, MetaMask — NOT the native XRPL SDKs. Mainnet chain ID is 1440000 (native currency XRP); the testnet is a separate chain ID. Use this when you need Solidity smart contracts alongside XRP.
 - **Chain:** xrpl-evm-sidechain · **Enabled:** 2025-06-30 · **Maturity:** stable · **Use:** situational
@@ -118,13 +107,4 @@ A helper library for the XRPL 'secret numbers' format — a human-friendlier rep
 - **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: n/a | currency=current | Secret number representation library for reduced backup transcription errors.
 - **Sources:** [XRPLF/xrpl.js Releases — secret-numbers@3.0.0](https://github.com/XRPLF/xrpl.js/releases) — The secret-numbers package version 3.0.0 was published 2026-06-05 within the xrpl.js monorepo. ; [@xrplf/secret-numbers — npm](https://www.npmjs.com/package/@xrplf/secret-numbers) — secret-numbers represents an XRPL seed as eight groups of six digits to reduce backup transcription errors.
-
-### xrpl-mpp-sdk (Ripple's XRPL payment method for MPP) · `library` · · n/a
-Ripple's xrpl-mpp-sdk (Apache-2.0, created 2026-08-14, latest tag 0.1.0-beta.4 as read 2026-10-20) is the SDK for using XRPL with the Machine Payments Protocol (MPP). MPP is Stripe and Tempo's protocol, announced by Stripe on 2026-03-18; its specs (tempoxyz/mpp-specs) are CC0 1.0.
-- **Chain:** xrpl-mainnet · **Maturity:** experimental · **Use:** situational
-- **Key fields / API:** Repo: ripple/xrpl-mpp-sdk. Protocol specs: tempoxyz/mpp-specs. Version at last read: 0.1.0-beta.4.
-- **Gotchas:** Beta: the latest tag at the last read was 0.1.0-beta.4, so expect breaking changes. Stripe's MPP announcement (co-authored with Tempo) does not mention XRPL or Ripple; the XRPL support comes from Ripple's SDK, not from that announcement.
-- **Build-focus tracks:** [payments](track-payments.md)
-- **Verify:** rnd entry claims verified at source by the Editor (2026-10-20) and R&D's research agent (2026-10-22); no cloud seat
-- **Sources:** [ripple/xrpl-mpp-sdk](https://github.com/ripple/xrpl-mpp-sdk) — Apache-2.0, created 2026-08-14, latest tag 0.1.0-beta.4. ; [Stripe: Machine Payments Protocol (2026-03-18)](https://stripe.com/blog/machine-payments-protocol) — Stripe announced MPP on 2026-03-18, co-authored with Tempo, without mentioning XRPL or Ripple. ; [tempoxyz/mpp-specs (CC0 1.0)](https://github.com/tempoxyz/mpp-specs) — MPP's specs are licensed CC0 1.0 (LICENSE.md).
 

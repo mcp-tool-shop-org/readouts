@@ -32,6 +32,7 @@ WAVE_TITLES = {1: "Foundation — the XRPL ecosystem, with current mainnet/amend
 STATUS_RANK = {"recommended": 0, "situational": 3, "legacy": 7, "avoid": 9}
 MATURITY_RANK = {"stable": 0, "new": 1, "experimental": 3, "deprecated": 7}
 CONFIRMED = ("confirmed", "confirmed-with-fixes")
+REFUTING = ("refuted", "wrong", "not-supported", "not_supported", "avoid", "false")
 
 
 def txt(v):
@@ -175,7 +176,7 @@ def main(path):
             cslug = uniq_slug(cur, "capabilities", slugify(m.get("slug") or name))
             cv = cloud.get(key, {})
             rv = retrieval.get(key, {})
-            cloud_overall = (cv.get("overall") or "").strip()
+            cloud_overall = (cv.get("overall") or "").strip().lower()
             verified = 1 if cloud_overall in CONFIRMED else 0
 
             parts = []
@@ -201,6 +202,8 @@ def main(path):
             verify_note = " | ".join(p for p in parts if p) or None
 
             status, maturity = txt(m.get("status")), txt(m.get("maturity_tier"))
+            if cloud_overall in REFUTING:
+                status = "avoid"
             bf = m.get("builder_fit")
             bf = int(bf) if isinstance(bf, (int, float)) else None
             cur.execute(

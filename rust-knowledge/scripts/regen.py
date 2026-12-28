@@ -51,12 +51,12 @@ def main():
     if glob.glob(os.path.join("verification", "sweep-*", "lanes", "*.json")):
         run("ledger   (verifier files + compile gate -> verification/verdicts.json)", [PY, "scripts/build_ledger.py"])
 
-    # 1. ingest every wave (sorted) — idempotent per wave
+    # 1. ingest every wave (sorted) — idempotent per wave (skipped when regenerating from a pre-filtered DB)
     waves = sorted(glob.glob(os.path.join("waves", "*", "research-raw.json")))
-    if waves:
+    if waves and not os.environ.get("READOUTS_NO_LOAD"):
         for w in waves:
             run(f"load_db  ({w})", [PY, "scripts/load_db.py", w])
-    else:
+    elif not waves:
         print("\n› load_db  (no waves/*/research-raw.json yet — DB stays schema-only, categories seeded)")
 
     # 2. meta FIRST (self-heal the currency pointer before generators read it) — only if a wave exists

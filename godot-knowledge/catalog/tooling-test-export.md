@@ -1,7 +1,7 @@
 # Tooling, test, export, CI
 _GUT unit testing, debugging/profiling, headless + GitHub-Actions CI, export templates + Windows/Steam, performance for tactical grids, the Godot .gitignore + version control, the LLM-crew data-authoring workflow._ · wave 7 · 2026-09-07 · [‹ catalog index](README.md)
 
-50 recipes · 25 solid.
+31 recipes · 25 solid.
 
 | Recipe | Godot | Currency | ✓ | What |
 |--------|-------|----------|---|------|
@@ -30,25 +30,6 @@ _GUT unit testing, debugging/profiling, headless + GitHub-Actions CI, export tem
 | Profile with the built-in Profiler + custom performance monitors before optimizing | Godot 4.x built-in Profiler + custom monitors (custom monitors since 4.0; Visual Profiler folding 4.7-dev) | ✅ solid | ✓ | Godot 4 ships a built-in GDScript Profiler and a Monitors tab in the Debugger pa |
 | Target Godot 4.5.x as production baseline; track 4.6 as the upgrade lane | 4.5.2 (support ended 2026-03) or 4.6.3 (active) — recommend 4.6.3 for a fresh 2026 start | ✅ solid | ✓ | Pick one pinned 4.x stable to build against, with a deliberate policy for when t |
 | TileMapLayer (not TileMap) for the tactical grid, with deliberate overlay-layer budgeting | Godot 4.3+ for TileMapLayer (4.6 has further 2D/tilemap improvements); REQUIRED on 4.4+ | ✅ solid | ✓ | Build the combat grid on `TileMapLayer` nodes — the current API. `TileMap` was D |
-| A Standardized Machine-readable Dataset Documentation Format for Responsible AI | 4.x | ⚠ shaky | · | Croissant-RAI machine-readable RAI metadata extension — structured docs so disco |
-| Command line tutorial | 4.x | ⚠ shaky | · | Official `--headless` (“display-driver headless + Dummy audio”); `--import` star |
-| Croissant Baker: Metadata Generation for Discoverable, Governable, and Reusable ML Datasets | 4.x | ⚠ shaky | · | Automates Croissant metadata so discovery/ingestion is machine-checkable — favor |
-| Cross-check note | 4.x | ⚠ shaky | · | **do not flip**. |
-| Datasheets Aren't Enough: DataRubrics for Automated Quality Metrics and Accountability | 4.x | ⚠ shaky | · | Datasheets alone miss quality/accountability; DataRubrics add automated checks — |
-| FAIR principles for AI models with a practical application for accelerated high energy diffraction microscopy | 4.x | ⚠ shaky | · | Extends FAIR to AI models with measurable stewardship — catalog 155 · 88/155 hon |
-| GPUAlert: A Zero-Instrumentation Process-Boundary Monitor for Diagnosing GPU Training-Job Failures | 4.x | ⚠ shaky | · | Notifier isolation: wrapper exit code is a pure function of the child status acr |
-| GUT Command Line (official pair for 49) | 4.x | ⚠ shaky | · | Official GUT CLI documents -gexit and -gexit_on_success only — no -gexit_on_comp |
-| GUT README | 4.x | ⚠ shaky | · | GUT 9.7.1 targets Godot **4.7.x**; main branch 4.6.x. Blog sample pins **4.2.2** |
-| Gradle #8739 System.exit false-green | 4.x | ⚠ shaky | · | Analog: wrong exit path → BUILD SUCCESSFUL while tests never finished. Holds for |
-| Open Datasheets: Machine-readable Documentation for Open Datasets and Responsible AI Assessments | 4.x | ⚠ shaky | · | No-code machine-readable open-dataset documentation for RAI assessments — suppor |
-| Pytest exit codes | 4.x | ⚠ shaky | · | Analog: named public exit-code contract. Holds: recipe 49 CI must consume docume |
-| Regulatory compliance-readiness in the AI Supply Chain: examining datasets in Hugging Face | 4.x | ⚠ shaky | · | Audits HF datasets for regulatory readiness gaps — claim vs documented readiness |
-| Run GUT headlessly in GitHub Actions with cache + import warm-up (the green-CI pattern) | Godot 4.5.x/4.6.x headless; GUT 9.x; actions/checkout@v4, actions/cache@v4 | ⚠ shaky | · | A reliable GitHub Actions workflow that installs a pinned Godot binary, warms th |
-| SetGo: Metadata Readiness for Scientific AI Datasets | 4.x | ⚠ shaky | · | Separates computational readiness from metadata readiness — README status must m |
-| The Importance of Discerning Flaky from Fault-triggering Test Failures: A Case Study on the Chromium CI | 4.x | ⚠ shaky | · | Flaky tests pass/fail on same version and create false alerts; CI must separate  |
-| Understanding and Detecting Flaky Builds in GitHub Actions | 4.x | ⚠ shaky | · | Large-scale GHA study: reruns; 67.73% of rerun builds flaky (outcome changes wit |
-| Workflow Cards: Structured Summaries of Workflow Executions Using Provenance Data | 4.x | ⚠ shaky | · | Extends Model/Data Cards to workflow provenance for executions — wave/load recei |
-| helpmetest Godot CI blog (id 49 URL) | 4.x | ⚠ shaky | · | **On page:** `--headless`, binary+import cache, `gut_cmdln.gd`, workflow sample, |
 | GUT CLI -gexit / -gexit_on_success (4.7.x) | 4.7.x |  | ✓ | CLI documents -gexit / -gexit_on_success only (no -gexit_on_complete); GUT 9.7.1 |
 | GameCraft-Bench — Godot 4 end-to-end agent bench | 4.x |  | ✓ | Instantiates end-to-end game gen in Godot 4 (text scenes, native 2D, headless CL |
 | GameDevBench — Godot 4 tutorial agent tasks | 4.x |  | ✓ | 333 Godot 4 tutorial tasks; agents ~51% on gameplay vs ~33% on 2D graphics/anima |
@@ -214,138 +195,6 @@ _GUT unit testing, debugging/profiling, headless + GitHub-Actions CI, export tem
 - **Gotchas:** STALE: `TileMap` the node and its `set_cell(layer,...)` signature are Godot-3/early-4 — any crew-generated code using `TileMap` or passing a layer index into cell calls is deprecated; use `TileMapLayer`. Perf notes: scene files bloat hugely when hand-painted (KB to MB) which slows LOAD time (not runtime); editor brush lags past ~500x500 tiles but runtime is fine — don't over-optimize a small tactical map. Many stacked layers DO cost: budget the overlay layers, don't spawn one per unit. For very large continuous worlds you'd need chunked loading, but a bounded tactical battle map does not.
 - **Verify (solid):** Verified: TileMap deprecated in 4.3, replaced by individual TileMapLayer nodes; cell methods (set_cell/get_cell_source_id/get_cell_tile_data/local_to_map/map_to_local) now live on TileMapLayer with no layer-index arg. The editor 'Extract TileMap layers as individual TileMapLayer nodes' toolbox flow is described exactly as the docs/migration guides state. Stale-warning about TileMap.set_cell(layer,...) is correct. [Godot stable docs confirm TileMap deprecated since 4.3 favoring TileMapLayer; set_cell/get_cell_source_id/local_to_map/map_to_local live directly on TileMapLayer; 'Extract TileMap layers...' editor action confirmed.]
 - **Sources:** [Godot TileMap Replaced with TileMapLayers — GameFromScratch](https://gamefromscratch.com/godot-tilemap-replaced-with-tilelayers/) ; [Godot Tilemap in 2026: TileMapLayer Migration Guide — Ziva](https://ziva.sh/blogs/godot-tilemap) ; [Using TileMaps — Godot Engine (stable) docs](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html)
-
-### A Standardized Machine-readable Dataset Documentation Format for Responsible AI · `⚠ shaky` · Godot 4.x
-**Croissant-RAI machine-readable RAI metadata extension — structured docs so discoverable counts track declared provenance, not invented Godot APIs.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [A Standardized Machine-readable Dataset Documentation Format for Responsible AI](https://arxiv.org/abs/2407.16883) — Croissant-RAI machine-readable RAI metadata extension — structured docs so discoverable counts track declared provenance, not invented Godot APIs.
-
-### Command line tutorial · `⚠ shaky` · Godot 4.x
-**Official `--headless` (“display-driver headless + Dummy audio”); `--import` starts editor, waits for import, quits; `-s`/`--script` for scripts. Supports headless CI substrate; does not endorse blog’s `-gexit_on_complete`.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html) — Official `--headless` (“display-driver headless + Dummy audio”); `--import` starts editor, waits for import, quits; `-s`/`--script` for scripts. Supports headless CI substrate; does not endorse blog’s
-
-### Croissant Baker: Metadata Generation for Discoverable, Governable, and Reusable ML Datasets · `⚠ shaky` · Godot 4.x
-**Automates Croissant metadata so discovery/ingestion is machine-checkable — favors generated catalog from DB over hand-edited verified counts.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Croissant Baker: Metadata Generation for Discoverable, Governable, and Reusable ML Datasets](https://arxiv.org/abs/2605.15079) — Automates Croissant metadata so discovery/ingestion is machine-checkable — favors generated catalog from DB over hand-edited verified counts.
-
-### Cross-check note · `⚠ shaky` · Godot 4.x
-****do not flip**.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-
-### Datasheets Aren't Enough: DataRubrics for Automated Quality Metrics and Accountability · `⚠ shaky` · Godot 4.x
-**Datasheets alone miss quality/accountability; DataRubrics add automated checks — count honesty needs measurable gates; 37/42/49 stay verified=0.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Datasheets Aren't Enough: DataRubrics for Automated Quality Metrics and Accountability](https://arxiv.org/abs/2506.01789) — Datasheets alone miss quality/accountability; DataRubrics add automated checks — count honesty needs measurable gates; 37/42/49 stay verified=0.
-
-### FAIR principles for AI models with a practical application for accelerated high energy diffraction microscopy · `⚠ shaky` · Godot 4.x
-**Extends FAIR to AI models with measurable stewardship — catalog 155 · 88/155 honesty as findable verified vs unreused unverified rows.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [FAIR principles for AI models with a practical application for accelerated high energy diffraction microscopy](https://arxiv.org/abs/2207.00611) — Extends FAIR to AI models with measurable stewardship — catalog 155 · 88/155 honesty as findable verified vs unreused unverified rows.
-
-### GPUAlert: A Zero-Instrumentation Process-Boundary Monitor for Diagnosing GPU Training-Job Failures · `⚠ shaky` · Godot 4.x
-**Notifier isolation: wrapper exit code is a pure function of the child status across failure modes — exit-contract craft against silent/wrong greens for recipe 49.**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [GPUAlert: A Zero-Instrumentation Process-Boundary Monitor for Diagnosing GPU Tra](https://arxiv.org/abs/2607.01409) — Notifier isolation: wrapper exit code is a pure function of the child status across failure modes — exit-contract craft against silent/wrong greens for recipe 49.
-
-### GUT Command Line (official pair for 49) · `⚠ shaky` · Godot 4.x
-**Official GUT CLI documents -gexit and -gexit_on_success only — no -gexit_on_complete. Documents **`-gexit`** and **`-gexit_on_success` only**. **No `-gexit_on_complete`.** Returns 0 on pass / 1 on fail. **Hard mismatch with blog (4):** invented/wrong exit flag → false-green risk. verified=0 stays for 49.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [GUT Command Line (official pair for 49)](https://gut.readthedocs.io/en/latest/Command-Line.html) — Official GUT CLI documents -gexit and -gexit_on_success only — no -gexit_on_complete. Documents **`-gexit`** and **`-gexit_on_success` only**. **No `-gexit_on_complete`.** Ret
-
-### GUT README · `⚠ shaky` · Godot 4.x
-**GUT 9.7.1 targets Godot **4.7.x**; main branch 4.6.x. Blog sample pins **4.2.2** — version skew vs current 4.7 docs.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [GUT README](https://raw.githubusercontent.com/bitwes/Gut/main/README.md) — GUT 9.7.1 targets Godot **4.7.x**; main branch 4.6.x. Blog sample pins **4.2.2** — version skew vs current 4.7 docs.
-
-### Gradle #8739 System.exit false-green · `⚠ shaky` · Godot 4.x
-**Analog: wrong exit path → BUILD SUCCESSFUL while tests never finished. Holds for recipe 49 (missing `-gexit` / invented flags → false CI green; note 60). Limit: JVM System.exit ≠ Godot/GUT process model.**
-- **How:** Adjacent analog hold-with-limit
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Gradle #8739 System.exit false-green](https://github.com/gradle/gradle/issues/8739) — Analog: wrong exit path → BUILD SUCCESSFUL while tests never finished. Holds for recipe 49 (missing `-gexit` / invented flags → false CI green; note 60). Limit: JVM System.exit ≠ Godot/GUT process mod
-
-### Open Datasheets: Machine-readable Documentation for Open Datasets and Responsible AI Assessments · `⚠ shaky` · Godot 4.x
-**No-code machine-readable open-dataset documentation for RAI assessments — supports README/catalog counts that mirror declared fields, not silent verified invent.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Open Datasheets: Machine-readable Documentation for Open Datasets and Responsible AI Assessments](https://arxiv.org/abs/2312.06153) — No-code machine-readable open-dataset documentation for RAI assessments — supports README/catalog counts that mirror declared fields, not silent verified invent.
-
-### Pytest exit codes · `⚠ shaky` · Godot 4.x
-**Analog: named public exit-code contract. Holds: recipe 49 CI must consume documented GUT codes (`-gexit` / `-gexit_on_success` only; gut.readthedocs.io Command-Line). Limit: pytest integers ≠ GUT `-g*` spelling.**
-- **How:** Adjacent analog hold-with-limit
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Pytest exit codes](https://docs.pytest.org/en/stable/reference/exit-codes.html) — Analog: named public exit-code contract. Holds: recipe 49 CI must consume documented GUT codes (`-gexit` / `-gexit_on_success` only; gut.readthedocs.io Command-Line). Limit: pytest integers ≠ GUT `-g*
-
-### Regulatory compliance-readiness in the AI Supply Chain: examining datasets in Hugging Face · `⚠ shaky` · Godot 4.x
-**Audits HF datasets for regulatory readiness gaps — claim vs documented readiness mismatch; supports refusing silent verified mass-flips.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Regulatory compliance-readiness in the AI Supply Chain: examining datasets in Hugging Face](https://arxiv.org/abs/2607.03310) — Audits HF datasets for regulatory readiness gaps — claim vs documented readiness mismatch; supports refusing silent verified mass-flips.
-
-### Run GUT headlessly in GitHub Actions with cache + import warm-up (the green-CI pattern) · `⚠ shaky` · Godot Godot 4.5.x/4.6.x headless; GUT 9.x; actions/checkout@v4, actions/cache@v4
-**A reliable GitHub Actions workflow that installs a pinned Godot binary, warms the import cache, then runs GUT headlessly so a single failing test fails the job. This is the external-verifier gate for every crew-authored change.**
-- **How:** Use a setup action — `chickensoft-games/setup-godot` or `SolarLabyrinth/Action-Setup-Godot` — pinned to your exact version (e.g. 4.6.3) WITH export templates. Then two steps: (1) IMPORT WARM-UP: `godot --headless --import` (or `--headless --import --quit-after 100`) with `continue-on-error: true` — Godot's headless import is flaky and may exit non-zero even on success, so tolerate it here and only here. (2) TEST RUN: `godot --headless -s res://addons/gut/gut_cmdln.gd -gdir=res://test -gprefix=test_ -gsuffix=.gd -glog=2 -gexit_on_complete` (NO continue-on-error — let exit code 1 fail the job). Cache two things with `actions/cache@v4`: the Godot binary keyed by version, and the `.godot/` import directory keyed by a hash of project files (saves 30-60s/run). Required GUT CI flags: `-gexit_on_complete` (exit when done), `-gdir` (test dir), and `-glog=2`. Always add `workflow_dispatch` for manual runs and `paths:` filters so CI only fires on script/scene/test changes.
-- **Gotchas:** Godot-3 CI tutorials use `-s` script execution differently and lack `--headless` (3.x used `--no-window`); on 4.x always use `--headless`. The single biggest CI failure mode is a cold asset cache: run the import warm-up BEFORE tests or the first headless run can crash. Some setups also need `--audio-driver Dummy`/`--display-driver headless` on bare runners, and `GODOT_DISABLE_LEAK_CHECKS=1` to avoid leak-check false negatives failing the job. Use `ubuntu-latest` (Linux ≈ 1× cost) for the test job — Windows/macOS runners are only needed for platform-specific EXPORT, not for running tests.
-- **Verify (shaky):** Defect: the headline CI command and 'Required GUT CI flags' list both rely on -gexit_on_complete, which does NOT exist in the official GUT 9.5.0/9.6.0 readthedocs docs — they list only -gexit and -gexit_on_success. The flag propagates from the recipe's own cited helpmetest.com blog, not GUT docs. -gexit already returns exit code 1 on any failure (the exact CI behavior wanted), so the command should use -gexit. As written it risks the 'Unrecognized options' error the recipe's OWN gotcha warns about. Everything else (setup-godot pinning+templates confirmed maintained 4.x, --headless --import warm-up, continue-on-error only on import, actions/cache@v4, ubuntu-latest) is solid. [-gexit_on_complete does not exist in any current GUT docs (9.x lists only -gexit/-gexit_on_success). Presenting it as a 'Required GUT CI flag' is fabricated and breaks the job's stated exit-honesty contract.]
-- **Sources:** [CI/CD for Godot Projects: GUT + GitHub Actions (2026)](https://helpmetest.com/blog/godot-ci-cd-testing/) ; [chickensoft-games/setup-godot (headless CI setup action)](https://github.com/chickensoft-games/setup-godot) ; [CI-tested GUT for Godot 4: fast, green, and reliable — Kpicaza](https://medium.com/@kpicaza/ci-tested-gut-for-godot-4-fast-green-and-reliable-c56f16cde73d)
-
-### SetGo: Metadata Readiness for Scientific AI Datasets · `⚠ shaky` · Godot 4.x
-**Separates computational readiness from metadata readiness — README status must match metadata readiness, not invent flips for leftover 37/42/49.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [SetGo: Metadata Readiness for Scientific AI Datasets](https://arxiv.org/abs/2607.22677) — Separates computational readiness from metadata readiness — README status must match metadata readiness, not invent flips for leftover 37/42/49.
-
-### The Importance of Discerning Flaky from Fault-triggering Test Failures: A Case Study on the Chromium CI · `⚠ shaky` · Godot 4.x
-**Flaky tests pass/fail on same version and create false alerts; CI must separate flaky failures from fault-triggering ones — false-signal CI frame for recipe 49.**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [The Importance of Discerning Flaky from Fault-triggering Test Failures: A Case S](https://arxiv.org/abs/2302.10594) — Flaky tests pass/fail on same version and create false alerts; CI must separate flaky failures from fault-triggering ones — false-signal CI frame for recipe 49.
-
-### Understanding and Detecting Flaky Builds in GitHub Actions · `⚠ shaky` · Godot 4.x
-**Large-scale GHA study: reruns; 67.73% of rerun builds flaky (outcome changes without code change) — unreliable green/rerun CI for recipe 49 deepen (omit STUDY-025 eight).**
-- **How:** Literature deepen for leftover 37/42/49; no verified flip.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [Understanding and Detecting Flaky Builds in GitHub Actions](https://arxiv.org/abs/2602.02307) — Large-scale GHA study: reruns; 67.73% of rerun builds flaky (outcome changes without code change) — unreliable green/rerun CI for recipe 49 deepen (omit STUDY-025 eight).
-
-### Workflow Cards: Structured Summaries of Workflow Executions Using Provenance Data · `⚠ shaky` · Godot 4.x
-**Extends Model/Data Cards to workflow provenance for executions — wave/load receipts as structured provenance without inventing APIs or flipping gated rows.**
-- **How:** Catalog/README count honesty deepen
-- **Gotchas:** STUDY-065.
-- **Verify (shaky):** STUDY-065; default unverified [no external verdict — not checked]
-- **Sources:** [Workflow Cards: Structured Summaries of Workflow Executions Using Provenance Data](https://arxiv.org/abs/2608.11022) — Extends Model/Data Cards to workflow provenance for executions — wave/load receipts as structured provenance without inventing APIs or flipping gated rows.
-
-### helpmetest Godot CI blog (id 49 URL) · `⚠ shaky` · Godot 4.x
-****On page:** `--headless`, binary+import cache, `gut_cmdln.gd`, workflow sample, flags table including **`-gexit_on_complete`**. Blog SEO — distrust alone.**
-- **How:** URL-open / official support deepen; 37/42/49 verified=0 stays.
-- **Gotchas:** STUDY-044 deepen note.
-- **Verify (shaky):** STUDY-044 deepen; default unverified [no external verdict — not checked]
-- **Sources:** [helpmetest Godot CI blog (id 49 URL)](https://helpmetest.com/blog/godot-ci-cd-testing/) — **On page:** `--headless`, binary+import cache, `gut_cmdln.gd`, workflow sample, flags table including **`-gexit_on_complete`**. Blog SEO — distrust alone.
 
 ### GUT CLI -gexit / -gexit_on_success (4.7.x) · `?` · Godot 4.7.x
 **CLI documents -gexit / -gexit_on_success only (no -gexit_on_complete); GUT 9.7.1 targets Godot 4.7.x.**

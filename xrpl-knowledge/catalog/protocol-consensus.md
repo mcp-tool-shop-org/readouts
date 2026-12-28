@@ -1,7 +1,7 @@
 # Protocol & consensus
 _XRP LCP, validators & UNL, ledger objects, fees & reserves, the XRP asset, the amendment process._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-48 capabilities · 13 mainnet-live · 22 cross-family verified.
+21 capabilities · 12 mainnet-live · 21 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -11,7 +11,6 @@ _XRP LCP, validators & UNL, ledger objects, fees & reserves, the XRP asset, the 
 | 1 | Dynamic NFTs (DynamicNFT / XLS-46) | amendment | ● live | xrpl-mainnet | XLS-46 | 4 | recommended | ✓ |
 | 1 | Ledger structure & ledger objects | concept | ● live | all |  | 5 | recommended | ✓ |
 | 1 | Multi-Purpose Tokens (MPTokensV1) | amendment | ● live | xrpl-mainnet | XLS-33 | 4 | recommended | ✓ |
-| 1 | rippled / xrpld core server (v3.2.0 rebrand) | service | ● live | xrpl-mainnet |  | 4 | recommended | · |
 | 1 | Transaction cost & fee escalation | concept | ● live | all |  | 5 | recommended | ✓ |
 | 1 | Validators & Unique Node List (UNL) | concept | ● live | all |  | 3 | recommended | ✓ |
 | 1 | XRP Ledger Consensus Protocol (XRP LCP) | concept | ● live | all |  | 4 | recommended | ✓ |
@@ -25,34 +24,8 @@ _XRP LCP, validators & UNL, ledger objects, fees & reserves, the XRP asset, the 
 | 4 | Ripple Consensus: Theory & Formalization (Chase–MacBrough lineage) | concept | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 4 | UNL Topology & Quorum Overlap (XRPL consensus topology) | concept | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 4 | Validator Incentive & UNL Economics | concept | · n/a | off-ledger |  | 3 | situational | ✓ |
-| 5 | Amendments (concept) | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Amendments ledger entry | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Bitcoin, a DAO? | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Blockchain Governance Framework | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Canarying Releases | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Cardano Voltaire | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Chrome Origin Trials | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Cobalt | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Coinbugs | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Configure Amendment Voting | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | EnableAmendment | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | feature (admin) | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | feature (public) | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Feature Toggles (Release / Experiment / Canary) | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Forks & Coordination | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Known Amendments | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Kubernetes Feature Gates (Alpha) | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | ledger_entry Amendments | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
 | 5 | Lending Protocol & Single Asset Vaults | amendment | ◐ pending | xrpl-mainnet | XLS-66 | 3 | situational | ✓ |
-| 5 | Parallel Networks | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
 | 5 | Permissioned Domains | amendment | ● live | xrpl-mainnet | XLS-80 | 4 | situational | ✓ |
-| 5 | Ripple Consensus Security | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Transactional statistics of high-scalability chains (Perez et al. 2020) | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Upgrade-gate analogs (Speedy Trial / K8s Alpha / Origin Trials) | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | XRPL Amendments process | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 5 | XRPL Consensus | concept | ◐ pending | xrpl-mainnet |  | 3 | situational | · |
-| 7 | BatchV1_1 / PermissionDelegationV1_1 Known Amendments note (process) | concept | ◐ pending | xrpl-mainnet | XLS-56/XLS-75 | 3 | situational | · |
-| 13 | Batch transactions (BatchV1_1 revival) | amendment | ◐ pending | xrpl-mainnet | XLS-56 | 2 | avoid | ✓ |
 
 ## Detail
 
@@ -109,15 +82,6 @@ MPTokensV1 (XLS-33) introduced Multi-Purpose Tokens, a compact fungible-token ty
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | MPTokensV1 amendment (XLS-33) was enabled on mainnet October 2025 as claimed.
 - **Sources:** [XLS-0033: Multi-Purpose Tokens (MPTs)](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0033-multi-purpose-tokens) — XLS-33 defines Multi-Purpose Tokens with new ledger structures and Payment integration for a compact fungible token type. ; [Bithomp Amendment: MPTokensV1](https://bithomp.com/en/amendment/MPTokensV1) — The MPTokensV1 amendment was enabled on XRPL mainnet on 2025-10-01.
-
-### rippled / xrpld core server (v3.2.0 rebrand) · `service` · ● live
-rippled is the reference C++ server that runs the XRP Ledger: it participates in the peer-to-peer network, runs consensus, validates ledgers, holds ledger state, and serves the full JSON-RPC/WebSocket API including transaction submission. As of v3.2.0 (targeting June 15 2026) the software is being renamed rippled -> xrpld, decoupling the name from Ripple the company and delivering a 30-40% memory-footprint reduction plus rounding/number-handling fixes. Builders submit transactions and query live/consensus data through a rippled/xrpld node (or an upstream provider's node).
-- **Chain:** xrpl-mainnet · **Enabled:** 2026-06-15 · **Maturity:** stable · **Use:** recommended
-- **Key fields / API:** JSON-RPC + WebSocket API; methods: submit, submit_multisigned, fee, server_info, server_state, ledger_current, ledger_closed, account_info, account_objects, tx, path_find, ripple_path_find; config rippled.cfg (now xrpld.cfg); modes: validator vs stock/tracking node; online_delete + ledger history retention. Current line: 3.1.x enabled on mainnet; 3.2.0 = rename + perf.
-- **Gotchas:** Use a node (or provider) on the right software version or you risk amendment-blocked state and stale features. Full-history nodes are storage-heavy; most operators run with online_delete and keep only recent history - for deep history use Clio or a full-history provider. Submission MUST go to rippled/xrpld (Clio forwards submit/fee to it). The 3.2.0 rename means config/binary names change; CI and tooling referencing 'rippled' should track the 'xrpld' rename. Public clusters (s1/s2) rate-limit; run your own node for production.
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [identity-compliance](track-identity-compliance.md), [nft-assets](track-nft-assets.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: not-live-yet | currency=unknown | rippled v3.2.0 with xrpld rebrand is targeted for June 2026 but not yet mainnet-live as of mid-2026 verification.
-- **Sources:** [XRP Ledger 3.2.0 nears launch as core system shifts from rippled to xrpld](https://www.cryptopolitan.com/xrp-ledger-3-2-0-nears-launch/) — v3.2.0 renames the core server from rippled to xrpld and targets ~30-40% lower memory consumption, with mainnet activation targeted for June 15 2026. ; [rippled Server](https://xrpl.org/docs/concepts/networks-and-servers) — rippled is the core peer-to-peer server that runs consensus, validates ledgers, and serves the submission and query API.
 
 ### Transaction cost & fee escalation · `concept` · ● live ✓
 Every transaction destroys a small amount of XRP as its cost (anti-spam, deflationary). The reference/base cost is 10 drops (0.00001 XRP) for a standard transaction. Under load the open-ledger cost escalates exponentially once a soft per-ledger transaction limit is reached, so transactions that don't meet the open-ledger cost but exceed the local load cost get queued for a later ledger. The actual required fee = base_fee * load_factor / load_base, queried live via the fee API method.
@@ -228,150 +192,6 @@ Incentive analysis for UNL operators; off-ledger economics.
 - **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Validator Incentive & UNL Economics](https://arxiv.org/abs/2505.19216) — Incentive analysis for UNL operators; off-ledger economics.
 
-### Amendments (concept) · `concept` · ◐ pending
->80% trusted validators for two weeks → enable; drop below 80% restarts clock; amendment-blocked if enabled+unsupported. Process honesty — does not name which Mainnet features are live. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Amendments (concept)](https://xrpl.org/docs/concepts/networks-and-servers/amendments) — >80% trusted validators for two weeks → enable; drop below 80% restarts clock; amendment-blocked if enabled+unsupported. Process honesty — does not name which Mainnet features are live.
-
-### Amendments ledger entry · `concept` · ◐ pending
-`Amendments` array = currently enabled IDs; `Majorities` = pending with majority support not yet enabled (`Amendment` + `CloseTime`). Page: ≥2 weeks in Majorities → EnableAmendment no-flags moves to A Invent-enabled: 0. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Amendments ledger entry](https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/amendments) — `Amendments` array = currently enabled IDs; `Majorities` = pending with majority support not yet enabled (`Amendment` + `CloseTime`). Page: ≥2 weeks in Majorities → EnableAmendment no-flags moves to A
-
-### Bitcoin, a DAO? · `concept` · ◐ pending
-BIP9/BIP8 + UASF pending signaling before de facto live. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Bitcoin, a DAO?](https://arxiv.org/abs/2504.20838) — BIP9/BIP8 + UASF pending signaling before de facto live.
-
-### Blockchain Governance Framework · `concept` · ◐ pending
-Dash >80% client delay; Tezos phases — shipped≠enabled. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Blockchain Governance Framework](https://arxiv.org/abs/2110.13374) — Dash >80% client delay; Tezos phases — shipped≠enabled.
-
-### Canarying Releases · `concept` · ◐ pending
-Analog: subset production probe before full roll. Holds as gradual-gate class adjacent to pending windows. Limit: % canary ≠ XRPL all-or-nothing EnableAmendment. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Canarying Releases](https://sre.google/workbook/canarying-releases/) — Analog: subset production probe before full roll. Holds as gradual-gate class adjacent to pending windows. Limit: % canary ≠ XRPL all-or-nothing EnableAmendment.
-
-### Cardano Voltaire · `concept` · ◐ pending
-Hard-fork waits SPO readiness; insufficient nullifies. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Cardano Voltaire](https://arxiv.org/abs/2607.11601) — Hard-fork waits SPO readiness; insufficient nullifies.
-
-### Chrome Origin Trials · `concept` · ◐ pending
-Analog: token-scoped experimental access ≠ stable for everyone. Holds for experiment lanes ≠ Mainnet-live. Limit: origin tokens ≠ ledger votes. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Chrome Origin Trials](https://developer.chrome.com/docs/web-platform/origin-trials) — Analog: token-scoped experimental access ≠ stable for everyone. Holds for experiment lanes ≠ Mainnet-live. Limit: origin tokens ≠ ledger votes.
-
-### Cobalt · `concept` · ◐ pending
-Amendments as DABC with explicit activation time; pending ≠ live. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Cobalt](https://arxiv.org/abs/1802.07240) — Amendments as DABC with explicit activation time; pending ≠ live.
-
-### Coinbugs · `concept` · ◐ pending
-MASF/UASF/flag-day; Loading≠enabled activation consistency. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Coinbugs](https://arxiv.org/abs/2104.06540) — MASF/UASF/flag-day; Loading≠enabled activation consistency.
-
-### Configure Amendment Voting · `concept` · ◐ pending
-Admin `feature` + `vetoed` / `[rpc_startup]` sets validator votes. Vote config ≠ Mainnet-enabled flip. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Configure Amendment Voting](https://xrpl.org/docs/infrastructure/configuration/configure-amendment-voting) — Admin `feature` + `vetoed` / `[rpc_startup]` sets validator votes. Vote config ≠ Mainnet-enabled flip.
-
-### EnableAmendment · `concept` · ◐ pending
-Flags `0`/omitted = amendment **enabled**; `tfGotMajority` / `tfLostMajority` = supermajority gain/loss only — not yet enabled. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [EnableAmendment](https://xrpl.org/docs/references/protocol/transactions/pseudo-transaction-types/enableamendment) — Flags `0`/omitted = amendment **enabled**; `tfGotMajority` / `tfLostMajority` = supermajority gain/loss only — not yet enabled.
-
-### feature (admin) · `concept` · ◐ pending
-Same `enabled`/`supported` plus `vetoed` (vote against / Obsolete). Vote configure persists; vote ≠ invent-enabled. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [feature (admin)](https://xrpl.org/docs/references/http-websocket-apis/admin-api-methods/status-and-debugging-methods/feature) — Same `enabled`/`supported` plus `vetoed` (vote against / Obsolete). Vote configure persists; vote ≠ invent-enabled.
-
-### feature (public) · `concept` · ◐ pending
-Returns amendments this server knows: `enabled` (bool: currently enabled in latest ledger), `supported` (bool: server can apply). Example MultiSign `enabled:false`. Status API — not a Mainnet enable c Invent-enabled: 0. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [feature (public)](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/server-info-methods/feature) — Returns amendments this server knows: `enabled` (bool: currently enabled in latest ledger), `supported` (bool: server can apply). Example MultiSign `enabled:false`. Status API — not a Mainnet enable c
-
-### Feature Toggles (Release / Experiment / Canary) · `concept` · ◐ pending
-Analog: release toggles gate incomplete work; canary ≠ GA. Holds for amendment-pending craft staying out of live shortlists. Limit: app toggles ≠ UNL consensus flip. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Feature Toggles (Release / Experiment / Canary)](https://martinfowler.com/articles/feature-toggles.html) — Analog: release toggles gate incomplete work; canary ≠ GA. Holds for amendment-pending craft staying out of live shortlists. Limit: app toggles ≠ UNL consensus flip.
-
-### Forks & Coordination · `concept` · ◐ pending
-Hard/soft fork coordination; signaling ≠ completed change. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Forks & Coordination](https://arxiv.org/abs/2102.10006) — Hard/soft fork coordination; signaling ≠ completed change.
-
-### Known Amendments · `concept` · ◐ pending
-Mainnet Status UI: **"Loading amendments..."**. Per-amendment Status often **Loading...**. Amendments in Development (manual): InvariantsV1_1, MPTokensV2, SmartEscrow, LendingProtocolV1_1. Batch→Batch Invent-enabled: 0. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Known Amendments](https://xrpl.org/resources/known-amendments) — Mainnet Status UI: **"Loading amendments..."**. Per-amendment Status often **Loading...**. Amendments in Development (manual): InvariantsV1_1, MPTokensV2, SmartEscrow, LendingProtocolV1_1. Batch→Batch
-
-### Kubernetes Feature Gates (Alpha) · `concept` · ◐ pending
-Analog: Alpha default-disabled until graduated. Holds for amendment-pending / in-dev IDs. Limit: admin flip ≠ XRPL unilateral enable. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Kubernetes Feature Gates (Alpha)](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) — Analog: Alpha default-disabled until graduated. Holds for amendment-pending / in-dev IDs. Limit: admin flip ≠ XRPL unilateral enable.
-
-### ledger_entry Amendments · `concept` · ◐ pending
-`amendments: true` retrieves Amendments entry: "list of all enabled amendments on the network." Live query surface for enabled IDs. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [ledger_entry Amendments](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/ledger-methods/ledger_entry) — `amendments: true` retrieves Amendments entry: "list of all enabled amendments on the network." Live query surface for enabled IDs.
-
 ### Lending Protocol & Single Asset Vaults · `amendment` · ◐ pending ✓
 The Lending Protocol (XLS-66) is a native DeFi primitive for on-chain, fixed-term, currently uncollateralized loans funded from pooled liquidity in a Single Asset Vault (XLS-65). Vaults let managers pool one asset with permissioning; the lending layer adds term loans with automated repayment, targeting institutional credit/yield. The amendments entered validator voting in late January 2026 (after v3.1.0) and have been progressively hardened on mainnet (fixCleanup3_1_3, enabled 2026-05-27, shipped vault/lending fixes), but as of mid-2026 builders must verify whether LendingProtocol itself has crossed the 80%/2-week threshold to fully enabled.
 - **Chain:** xrpl-mainnet · **XLS:** XLS-66 · **Amendment:** LendingProtocol · **Maturity:** new · **Use:** situational
@@ -381,14 +201,6 @@ The Lending Protocol (XLS-66) is a native DeFi primitive for on-chain, fixed-ter
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: amendment-pending | currency=current | Lending Protocol (XLS-66) is correctly identified as amendment-pending, not yet enabled on mainnet.
 - **Sources:** [XRPL's New Lending Protocol Could Attract Institutional Capital](https://finance.yahoo.com/news/xrpl-lending-protocol-could-attract-164620885.html) — The XRPL Lending Protocol (XLS-66) entered validator voting on 2026-01-28 following the v3.1.0 release, enabling fixed-term loans from Single Asset Vault pooled funds. ; [XLS-0065: Single Asset Vault](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0065-single-asset-vault) — XLS-65 defines a Single Asset Vault that pools one asset with permissioning to back the Lending Protocol. ; [XRP Ledger Upgrade 3.1.3 Goes Live on Mainnet](https://coingape.com/xrp-ledger-upgrade-3-1-3-goes-live-on-mainnet-with-major-node-adoption/) — v3.1.3 went live on mainnet 2026-05-27 with fixCleanup3_1_3 enabled, delivering fixes across NFTs, Permissioned Domains, Vaults, and the Lending Protocol.
 
-### Parallel Networks · `concept` · ◐ pending
-Analog: Devnet holds experimental amendments not yet Mainnet; Testnet mirrors. Holds: **Loading/Devnet ≠ Mainnet-shipped**. Limit: altnet ≠ invent-enabled on Mainnet. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Parallel Networks](https://xrpl.org/docs/concepts/networks-and-servers/parallel-networks) — Analog: Devnet holds experimental amendments not yet Mainnet; Testnet mirrors. Holds: **Loading/Devnet ≠ Mainnet-shipped**. Limit: altnet ≠ invent-enabled on Mainnet.
-
 ### Permissioned Domains · `amendment` · ● live ✓
 PermissionedDomains creates rule-based, credential-gated environments on the public ledger so institutions can restrict who may participate in certain activity (e.g., permissioned DEX trading or lending) while still using XRPL's shared security and transparency. It builds on the Credentials amendment: a domain defines which credentials are accepted, and participants must hold a matching credential to act inside it. It was enabled on mainnet on 2026-02-04 with more than 91% validator support.
 - **Chain:** xrpl-mainnet · **XLS:** XLS-80 · **Amendment:** PermissionedDomains · **Enabled:** 2026-02-04 · **Maturity:** new · **Use:** situational
@@ -397,61 +209,4 @@ PermissionedDomains creates rule-based, credential-gated environments on the pub
 - **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | PermissionedDomains amendment (XLS-80) was enabled on mainnet February 2026 as stated.
 - **Sources:** [Ripple's permissioned domains go live on XRPL mainnet](https://www.thecoinrepublic.com/2026/02/04/xrp-ledger-xrpl-to-launch-permission-domain-amendment-in-hours-details/) — The PermissionedDomains amendment was enabled on XRPL mainnet on 2026-02-04 with more than 91% validator support, gating activity via rule-based credentials. ; [Known Amendments](https://xrpl.org/resources/known-amendments) — PermissionedDomains and Credentials are listed among XRPL amendments enabled on mainnet.
-
-### Ripple Consensus Security · `concept` · ◐ pending
-Safety/liveness under UNL/Byzantine; running ≠ feature-safe. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [Ripple Consensus Security](https://arxiv.org/abs/2011.14816) — Safety/liveness under UNL/Byzantine; running ≠ feature-safe.
-
-### Transactional statistics of high-scalability chains (Perez et al. 2020) · `concept` · · n/a
-Empirical throughput/usage across high-scalability chains including XRPL.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Measured statistics ≠ status flips. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Revisiting Transactional Statistics](https://arxiv.org/abs/2003.02693) — Empirical throughput comparison including XRPL.
-
-### Upgrade-gate analogs (Speedy Trial / K8s Alpha / Origin Trials) · `concept` · · n/a
-Speedy Trial signaling≠enforcing; K8s Alpha default-off; Chrome Origin Trials experiment≠stable — hold-with-limit for amendment-pending.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Pending ≠ mainnet-live. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Bitcoin Speedy Trial PR #21377](https://github.com/bitcoin/bitcoin/pull/21377) — STARTED→LOCKED_IN→ACTIVE; signaling ≠ enforcing. ; [Kubernetes feature gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) — Alpha disabled by default. ; [Chrome Origin Trials](https://developer.chrome.com/docs/web-platform/origin-trials) — Token-scoped experiment ≠ stable.
-
-### XRPL Amendments process · `concept` · ◐ pending
-Analog: >80% support for two weeks → EnableAmendment; majority signaling ≠ already enabled. Holds: **pending ≠ enabled**. Limit: docs ≠ live `feature` bit (re-check); Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [XRPL Amendments process](https://xrpl.org/docs/concepts/networks-and-servers/amendments) — Analog: >80% support for two weeks → EnableAmendment; majority signaling ≠ already enabled. Holds: **pending ≠ enabled**. Limit: docs ≠ live `feature` bit (re-check)
-
-### XRPL Consensus · `concept` · ◐ pending
-UNL safety; no Known Amendment invent-enabled. Loading≠enabled. Pending≠enabled.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-056 deepen; invent-enabled: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** STUDY-056 deepen; no mainnet; no funds; Loading≠enabled
-- **Sources:** [XRPL Consensus](https://arxiv.org/abs/1802.07242) — UNL safety; no Known Amendment invent-enabled.
-
-### BatchV1_1 / PermissionDelegationV1_1 Known Amendments note (process) · `concept` · ◐ pending
-Known Amendments: Batch disabled in v3.1.1 replaced by BatchV1_1 (XLS-56); PermissionDelegation → PermissionDelegationV1_1 (XLS-75). Loading UI ≠ enabled.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-56|XLS-75 · **Amendment:** BatchV1_1|PermissionDelegationV1_1 · **Maturity:** experimental · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Process note only. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Known Amendments](https://xrpl.org/resources/known-amendments) — BatchV1_1 and PermissionDelegationV1_1 replacements; Loading ≠ enabled.
-
-### Batch transactions (BatchV1_1 revival) · `amendment` · ◐ pending ✓
-Batch (XLS-56) lets a single signed transaction atomically apply multiple inner transactions with modes such as all-or-nothing, only-one, until-failure, and independent. It is a powerful primitive for multi-step game/DeFi actions, but its rollout is a cautionary tale: the original Batch and fixBatchInnerSigs amendments were found to contain a critical signature-bypass flaw (discovered Feb 19 2026 by Cantina AI's Apex tooling) while still in validator voting, and were marked unsupported in the emergency rippled 3.1.1 release (Feb 23 2026). A corrected BatchV1_1 was proposed with stricter authorization and signer-validation guards.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-56 · **Amendment:** BatchV1_1 · **Maturity:** experimental · **Use:** avoid
-- **Key fields / API:** Transaction: Batch with RawTransactions (inner txns) and BatchTxn fields; flags: tfAllOrNothing, tfOnlyOne, tfUntilFailure, tfIndependent; inner-txn signing rules (the area that was hardened in BatchV1_1). Amendments: Batch + fixBatchInnerSigs (DISABLED/unsupported as of 3.1.1), BatchV1_1 (corrected proposal).
-- **Gotchas:** Do NOT build on the original Batch amendment - it is explicitly unsupported as of rippled 3.1.1 and will not activate. Track BatchV1_1 status before relying on atomic batching; as of mid-2026 it is the corrected-but-not-yet-confirmed-enabled successor, so treat as pending/experimental. The flaw was an inner-signature/early-exit authorization bypass - exactly the kind of subtle multi-sig hazard that makes batching risky; wait for the audited, enabled version. This entry exists to stop builders from coding against a withdrawn amendment.
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [nft-assets](track-nft-assets.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: amendment-pending | currency=current | BatchV1_1 is correctly identified as amendment-pending following security issues with original Batch.
-- **Sources:** [XRPL batch amendment security patch blocks mainnet risk](https://en.cryptonomist.ch/2026/02/27/xrpl-batch-amendment-security/) — A critical Batch-amendment flaw found Feb 19 2026 by Cantina AI's Apex tool led to rippled 3.1.1 (Feb 23 2026) marking Batch and fixBatchInnerSigs unsupported, with a corrected BatchV1_1 proposed. ; [Introducing XRP Ledger version 3.1.1](https://xrpl.org/blog/2026/rippled-3.1.1) — rippled 3.1.1 was released as an emergency update related to the Batch amendment issue.
 

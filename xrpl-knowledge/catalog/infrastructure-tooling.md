@@ -1,7 +1,7 @@
 # Infrastructure & tooling
 _rippled, Clio, public nodes & data APIs, explorers, wallets, price oracles (XLS-47), indexers, dev networks._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-29 capabilities · 12 mainnet-live · 21 cross-family verified.
+21 capabilities · 12 mainnet-live · 21 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -25,15 +25,7 @@ _rippled, Clio, public nodes & data APIs, explorers, wallets, price oracles (XLS
 | 4 | Chrome Origin Trials | analog | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 4 | Kubernetes Feature Gates | analog | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 4 | Semantic Versioning (SemVer) | analog | · n/a | off-ledger |  | 3 | situational | ✓ |
-| 5 | Cross-chain CCI Survey — Cosmos IBC Hub-and-Zone | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Parallel Networks (Hooks V3 Testnet ≠ Mainnet Hooks) | doc | ○ devnet | xrpl-mainnet |  | 3 | situational | · |
-| 5 | Parallel Networks Mainnet/Testnet/Devnet (process) | concept | · n/a | xrpl-mainnet |  | 3 | situational | · |
-| 5 | SoK Cross-chain Bridges — lock-and-mint / OP / Axelar | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | WebAssembly (portable sandboxed VM ≠ EVM opcodes hold) | analog | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | XRPL AI Starter Kit (MCP servers and Claude skills) | service | · n/a | xrpl-mainnet |  | 3 | situational | · |
 | 7 | Hooks (Xahau L1 programmability) | amendment | × deprecated | xahau |  | 2 | situational | ✓ |
-| 13 | Finch percentage / feature-flag analogy (fail-transfer) | analog | · n/a | off-ledger |  | 3 | avoid | · |
-| 13 | LaunchDarkly feature flags (fail-transfer) | analog | · n/a | off-ledger |  | 3 | avoid | · |
 
 ## Detail
 
@@ -210,55 +202,6 @@ Adjacent: version-gated compatibility contracts — maps to rippled version / am
 - **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Semantic Versioning (SemVer)](https://semver.org/) — Adjacent: version-gated compatibility contracts — maps to rippled version / amendment coupling without invent-enabled.
 
-### Cross-chain CCI Survey — Cosmos IBC Hub-and-Zone · `concept` · · n/a
-Cosmos IBC Hub-and-Zone; sidechain plane≠Hooks L1. Invent Mainnet Hooks: 0.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Cross-chain CCI Survey — Deng et al., 2025 — arXiv:2505.04934](https://arxiv.org/abs/2505.04934) — Cosmos IBC Hub-and-Zone; sidechain plane≠Hooks L1.
-
-### Parallel Networks (Hooks V3 Testnet ≠ Mainnet Hooks) · `doc` · ○ devnet
-One XRPL Mainnet; Hooks V3 Testnet separate preview. ≠ Mainnet Hooks. Invent Mainnet Hooks: 0.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Parallel Networks](https://xrpl.org/docs/concepts/networks-and-servers/parallel-networks) — One XRPL Mainnet; Hooks V3 Testnet separate preview. ≠ Mainnet Hooks.
-
-### Parallel Networks Mainnet/Testnet/Devnet (process) · `concept` · · n/a
-One production Mainnet; Testnet mirrors; Devnet experimental; Hooks V3 Testnet separate — Altnets ≠ invent Mainnet-live.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Parallel Networks](https://xrpl.org/docs/concepts/networks-and-servers/parallel-networks) — Mainnet/Testnet/Devnet roles; Hooks V3 Testnet separate.
-
-### SoK Cross-chain Bridges — lock-and-mint / OP / Axelar · `concept` · · n/a
-Lock-and-mint / OP / Axelar; bridge≠L1 enable. Invent Mainnet Hooks: 0.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [SoK Cross-chain Bridges — Zhang et al., 2023 — arXiv:2312.12573](https://arxiv.org/abs/2312.12573) — Lock-and-mint / OP / Axelar; bridge≠L1 enable.
-
-### WebAssembly (portable sandboxed VM ≠ EVM opcodes hold) · `analog` · · n/a
-Portable sandboxed VM ≠ EVM opcodes. Holds for Hooks WASM lane.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [WebAssembly](https://webassembly.org/) — Portable sandboxed VM ≠ EVM opcodes. Holds for Hooks WASM lane.
-
-### XRPL AI Starter Kit (MCP servers and Claude skills) · `service` · · n/a
-Ripple's post of 2026-06-09 lists the Starter Kit as an XRPL docs MCP server, two Claude skills in XRPLF/xrpl-dev-portal, two xrpl.org pages and x402 support (paying in XRP or RLUSD), and credits t54 for the x402 contribution. xrpl.org's AI-tools page now lists the XRPL Docs MCP server at mcp.xrpledger.ai, an xrpl.org MCP server at xrpl.org/mcp, and wallet, payments and trading skills.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** Docs MCP server: mcp.xrpledger.ai. xrpl.org MCP server: xrpl.org/mcp. Claude skills: wallet, payments, trading (in XRPLF/xrpl-dev-portal). Current list: xrpl.org/resources/dev-tools/ai-tools.
-- **Gotchas:** The kit's contents have changed since the 2026-06-09 post: the post names one docs MCP server and two skills, while xrpl.org's AI-tools page now lists two MCP servers and three skills (wallet, payments, trading). Treat that page, not the post, as the current list.
-- **Build-focus tracks:** [payments](track-payments.md)
-- **Verify:** rnd entry claims verified at source by the Editor (2026-10-20) and R&D's research agent (2026-10-22); no cloud seat
-- **Sources:** [Ripple: XRPL AI Starter Kit (2026-06-09)](https://ripple.com/insights/xrpl-ai-starter-kit/) — Lists the Starter Kit as a docs MCP server, two Claude skills in XRPLF/xrpl-dev-portal, two xrpl.org pages and x402 support in XRP or RLUSD, and credits t54 for the x402 contribution. ; [xrpl.org: AI tools](https://xrpl.org/resources/dev-tools/ai-tools) — Lists the XRPL Docs MCP server at mcp.xrpledger.ai, an xrpl.org MCP server at xrpl.org/mcp, and wallet, payments and trading skills. ; [XRPLF/xrpl-dev-portal (Claude skills)](https://github.com/XRPLF/xrpl-dev-portal) — Hosts the Starter Kit's Claude skills, as listed in Ripple's 2026-06-09 post.
-
 ### Hooks (Xahau L1 programmability) · `amendment` · × deprecated ✓
 Hooks add lightweight WebAssembly-based 'smart contract' logic that executes on transactions at the protocol layer. They are LIVE on Xahau (an XRPL-core L1 fork) and Xahau-Testnet, but NOT enabled on XRPL Mainnet — the community is gaining confidence before any Mainnet governance vote. For native XRPL programmability the forward path is instead XLS-100d (WASM smart contracts, on WASM-Devnet) and smart escrows. Use Hooks only if you are deliberately targeting Xahau, not XRPL Mainnet. (network_status marked 'deprecated' only in the sense of 'not the Mainnet path' — it remains active on Xahau.)
 - **Chain:** xahau · **Amendment:** Hooks · **Maturity:** experimental · **Use:** situational
@@ -267,20 +210,4 @@ Hooks add lightweight WebAssembly-based 'smart contract' logic that executes on 
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: xahau-mainnet-live | currency=current | fix: Hooks are live on Xahau mainnet, not deprecated - the claim incorrectly states deprecated status | Hooks are actively used on Xahau mainnet, providing L1 smart contract functionality, contrary to the deprecated claim.
 - **Sources:** [Hooks — Xahau Network docs](https://docs.xahau.network/readme-1) — Hooks run directly on Xahau, a Layer-1 XRPL-core fork, providing smart-contract-like functionality. ; [XLS-0101 XRPL Smart Contracts](https://xls.xrpl.org/xls/XLS-0101-smart-contracts.html) — XLS-101d proposes native L1 smart contracts for the XRP Ledger and is in Draft/Proposal status as of 2025-07-28; Hooks remain Xahau-only, not on XRPL Mainnet.
-
-### Finch percentage / feature-flag analogy (fail-transfer) · `analog` · · n/a
-Analogist Finch-% rollout analog. Verifier fail-transfer — no XRPL enablement claim.
-- **Chain:** off-ledger · **Maturity:** experimental · **Use:** avoid
-- **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
-- **Gotchas:** Verifier fail-transfer. Amendment-pending stays unverified.
-- **Verify:** cross-family(study-010-verifier-pass)=fail-transfer | net-check: n/a — fail-transfer; | currency=2026-09 | fix: leave unverified | STUDY-010 Verifier flag: Finch+% / LaunchDarkly fail-transfer.
-- **Sources:** [Finch percentage / feature-flag analogy (fail-transfer)](https://developer.chrome.com/docs/web-platform/chrome-variations) — Analogist Finch-% rollout analog. Verifier fail-transfer — no XRPL enablement claim.
-
-### LaunchDarkly feature flags (fail-transfer) · `analog` · · n/a
-Analogist LaunchDarkly analog. Verifier fail-transfer.
-- **Chain:** off-ledger · **Maturity:** experimental · **Use:** avoid
-- **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
-- **Gotchas:** Verifier fail-transfer. Amendment-pending stays unverified.
-- **Verify:** cross-family(study-010-verifier-pass)=fail-transfer | net-check: n/a — fail-transfer; | currency=2026-09 | fix: leave unverified | STUDY-010 Verifier flag: Finch+% / LaunchDarkly fail-transfer.
-- **Sources:** [LaunchDarkly feature flags (fail-transfer)](https://launchdarkly.com/docs/home) — Analogist LaunchDarkly analog. Verifier fail-transfer.
 

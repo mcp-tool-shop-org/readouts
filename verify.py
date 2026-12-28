@@ -439,12 +439,148 @@ def check_source_flag_independent() -> None:
     warn("source flag is independent", "; ".join(bad)) if bad else         ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
 
 
+REFUTED_VERDICT_RE = re.compile(
+    r"(?:"
+    r"(?:^|[\s\[|,;(])(?:verdict|overall|cross-family\([^)]*\))\s*=\s*(?:refuted|wrong|not[-_]supported|false|avoid)\b"
+    r"|(?:^|[\s\[|,;(])[a-z0-9._-]+=(?:refuted|not[-_]supported)\b"
+    r"|\brefuted\s+by\s+\d+\s+of\s+\d+\s+juror"
+    r"|^\s*(?:refuted|not[-_]supported)\b"
+    r")",
+    re.I,
+)
+POSITIVE_STATUS_RE = re.compile(
+    r"^(?:recommended|live|stable|situational|runner-up|load-bearing|supporting"
+    r"|verified|production-ready|useful|must-understand|consider)\b",
+    re.I,
+)
+
+# Set to True by --public to enforce public graduation gates even inside readouts-internal.
+FORCE_PUBLIC = False
+
+
+def is_internal_tree() -> bool:
+    """True when running inside the private readouts-internal working tree."""
+    return not FORCE_PUBLIC and os.path.isfile(os.path.join(ROOT, "shared", "export_public.py"))
+
+
+def is_refuted_note(note: str | None) -> bool:
+    return bool(note and REFUTED_VERDICT_RE.search(note))
+
+
+def is_positive_status(status: str | None) -> bool:
+    return bool(status and POSITIVE_STATUS_RE.match(status.strip()))
+
+
+def check_no_unverified_public() -> None:
+    """Public databases must contain zero unverified (verified=0 or NULL) entries."""
+    if is_internal_tree():
+        ok("no unverified entries", "internal tree — enforced at public export")
+        return
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        ent = entity_of(con)
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")} if ent else set()
+        if not ent or "verified" not in cols:
+            con.close()
+            continue
+        n = con.execute(f"SELECT COUNT(*) FROM {ent} WHERE verified IS NULL OR verified != 1").fetchone()[0]
+        con.close()
+        if n:
+            bad.append(f"{os.path.basename(kb)}: {n}")
+    fail("no unverified entries", "; ".join(bad)) if bad else \
+        ok("no unverified entries", "every public entry has verified=1")
+
+
+def check_no_avoid_public() -> None:
+    """Public databases must contain zero status='avoid' entries."""
+    if is_internal_tree():
+        ok("no avoid entries", "internal tree — enforced at public export")
+        return
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        ent = entity_of(con)
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")} if ent else set()
+        if not ent or "status" not in cols:
+            con.close()
+            continue
+        n = con.execute(f"SELECT COUNT(*) FROM {ent} WHERE LOWER(COALESCE(status, '')) = 'avoid'").fetchone()[0]
+        con.close()
+        if n:
+            bad.append(f"{os.path.basename(kb)}: {n}")
+    fail("no avoid entries", "; ".join(bad)) if bad else \
+        ok("no avoid entries", "no public entry carries status='avoid'")
+
+
+def check_no_refuted_public() -> None:
+    """Public databases must contain zero externally refuted entries."""
+    if is_internal_tree():
+        ok("no refuted entries", "internal tree — enforced at public export")
+        return
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        con.text_factory = lambda b: b.decode("utf-8", "replace")
+        ent = entity_of(con)
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")} if ent else set()
+        if not ent or "verify_note" not in cols:
+            con.close()
+            continue
+        rows = con.execute(f"SELECT verify_note FROM {ent} WHERE verify_note IS NOT NULL").fetchall()
+        con.close()
+        n = sum(1 for (note,) in rows if is_refuted_note(note))
+        if n:
+            bad.append(f"{os.path.basename(kb)}: {n}")
+    fail("no refuted entries", "; ".join(bad)) if bad else \
+        ok("no refuted entries", "no public entry records a refutation verdict")
+
+
+def check_no_refuted_positive_status() -> None:
+    """No externally refuted entry may carry a positive status (recommended, live, stable, etc.)."""
+    bad = []
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        con.text_factory = lambda b: b.decode("utf-8", "replace")
+        ent = entity_of(con)
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")} if ent else set()
+        if not ent or "verify_note" not in cols or "status" not in cols:
+            con.close()
+            continue
+        rows = con.execute(
+            f"SELECT slug, status, verify_note FROM {ent} WHERE verify_note IS NOT NULL"
+        ).fetchall()
+        con.close()
+        hits = [slug for slug, status, note in rows if is_refuted_note(note) and is_positive_status(status)]
+        if hits:
+            shown = ", ".join(hits[:3]) + (f", +{len(hits) - 3} more" if len(hits) > 3 else "")
+            bad.append(f"{os.path.basename(kb)}: {len(hits)} ({shown})")
+    fail("no refuted positive status", "; ".join(bad)) if bad else \
+        ok("no refuted positive status", "no refuted entry carries a positive status")
+
+
 CHECKS = [
     ("no shadow DB", check_no_shadow_db),
     ("sqlite integrity", check_sqlite_integrity),
     ("FTS rowid alignment", check_fts_alignment),
     ("verified implies a source", check_verified_has_source),
     ("verified is external", check_verified_is_external),
+    ("no unverified entries", check_no_unverified_public),
+    ("no avoid entries", check_no_avoid_public),
+    ("no refuted entries", check_no_refuted_public),
+    ("no refuted positive status", check_no_refuted_positive_status),
     ("source flag is independent", check_source_flag_independent),
     ("meta.latest_wave current", check_meta_wave),
     ("front door matches DBs", check_front_door_counts),
@@ -467,6 +603,14 @@ CODES = {
                                   "Add the entry's sources, or clear verified, then rebuild the KB."),
     "verified is external": ("STATE_VERIFIED_NOT_EXTERNAL",
                              "verified=1 needs an external verdict in the KB's verification/verdicts.json."),
+    "no unverified entries": ("STATE_UNVERIFIED_IN_PUBLIC",
+                              "Re-export via `shared/export_public.py` so verified=0 rows stay internal."),
+    "no avoid entries": ("STATE_AVOID_IN_PUBLIC",
+                         "Re-export via `shared/export_public.py` so status='avoid' rows stay internal."),
+    "no refuted entries": ("STATE_REFUTED_IN_PUBLIC",
+                           "Re-export via `shared/export_public.py` so refuted rows stay internal."),
+    "no refuted positive status": ("STATE_REFUTED_POSITIVE_STATUS",
+                                   "Downgrade refuted entries to status='avoid' in the KB loader and re-ingest."),
     "source flag is independent": ("STATE_SOURCE_FLAG_COPIED",
                                    "Known and recorded: these source flags copy the entry's verdict."),
     "meta.latest_wave current": ("STATE_META_STALE",
@@ -490,10 +634,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--strict", action="store_true", help="treat WARN as FAIL")
+    ap.add_argument("--public", action="store_true",
+                    help="enforce public graduation checks even inside readouts-internal")
     ap.add_argument("--list", action="store_true", help="list the checks and exit")
     ap.add_argument("--json", action="store_true",
                     help="print one JSON object per check: level, check, code, message, hint")
     args = ap.parse_args()
+
+    global FORCE_PUBLIC
+    FORCE_PUBLIC = args.public
 
     if args.list:
         for name, fn in CHECKS:

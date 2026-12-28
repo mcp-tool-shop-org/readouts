@@ -38,7 +38,22 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_REMOTE = re.compile(r"github\.com[:/]mcp-tool-shop-org/readouts(\.git)?/?$")
 ATLAS_GENERATED = {"atlas/README.md", "atlas/page.json", "atlas/statistics.json", "atlas/structure.json"}
+RETIRED_UNVERIFIED_RE = re.compile(r"^docs/unverified/[^/]+\.md$")
+EMPTY_CATEGORY_RE = re.compile(
+    r"^[a-z0-9-]+-knowledge/(?:catalog/(?!README\.md$)[a-z0-9-]+\.md|readout/readout-[a-z0-9-]+\.html)$"
+)
 TRAILER = "Internal-Commit"
+
+
+def is_allowed_deletion(path: str, allow_delete: set[str] | list[str] = ()) -> bool:
+    """Only Atlas generated maps, retired docs/unverified lists, empty category pages,
+    or explicit --allow-delete paths may be deleted from the public mirror."""
+    return (
+        path in ATLAS_GENERATED
+        or path in allow_delete
+        or bool(RETIRED_UNVERIFIED_RE.match(path))
+        or bool(EMPTY_CATEGORY_RE.match(path))
+    )
 
 
 class Halt(Exception):
@@ -194,7 +209,8 @@ def _publish(clone, push, allow_delete, report):
     if got.returncode != 0 or not tail or tail[-1].strip() != "all gates passed":
         raise Halt("export_public.py stopped: " + " | ".join(tail[-4:]))
 
-    gone = sorted(set(deleted(clone)) - ATLAS_GENERATED - set(allow_delete))
+    allow_set = set(allow_delete)
+    gone = sorted(p for p in set(deleted(clone)) if not is_allowed_deletion(p, allow_set))
     if gone:
         raise Halt(f"the export would delete {len(gone)} path(s) from the public repo: " + ", ".join(gone[:10]))
 

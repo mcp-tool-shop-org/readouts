@@ -1,7 +1,7 @@
 # Audio generation
 _Music, SFX/foley, TTS/voice_ · wave 22 · 2026-10-20 · [‹ catalog index](README.md)
 
-27 models · 13 recommended · 13 commercial-safe (license=yes). Narrative + re-download plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+26 models · 13 recommended · 13 commercial-safe (license=yes). Narrative + re-download plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Model | Arch | License | Comm | VRAM | Game | Mkt | ✓ |
 |---|-------|------|---------|------|------|------|-----|---|
@@ -28,7 +28,6 @@ _Music, SFX/foley, TTS/voice_ · wave 22 · 2026-10-20 · [‹ catalog index](RE
 | 6 | HunyuanVideo-Foley | Multimodal diffusion with representation alignment; video(+text)-to-foley, 48kHz | Tencent Hunyuan Community License | ⚠ cond | 8.0 | 4 | 3 | ✓ |
 | 6 | IndexTTS-2.5 | IndexTTS zero-shot clone | bilibili Model Use License | ? unk |  | 3 | 3 | ✓ |
 | 6 | MMAudio | Multimodal flow-matching; video-to-audio AND text-to-audio (synchronized foley) | Code MIT / model weights CC-BY-NC 4.0 | ⛔ no | 6.0 | 2 | 2 | ✓ |
-| 6 | Pocket TTS | Kyutai Pocket TTS (~100M) | code MIT; weight SPDX unconfirmed this wave | ? unk |  | 3 | 3 | · |
 | 6 | ThinkSound (multimodal V2A / foley, with PrismAudio successor) | Multimodal DiT + Chain-of-Thought reasoning (MLLM-guided); Stable Audio VAE dependency | Apache-2.0 code BUT research/education only — commercial use NOT permitted; bundled Stability AI VAE needs separate permission | ⛔ no | 8.0 | 3 | 4 | ✓ |
 | 7 | YuE (lyrics-to-song) | Autoregressive LLM-based lyrics2song (LLaMA-style backbone + audio tokens), full-song with vocals+accompaniment | Apache 2.0 | ✅ yes | 16.0 | 4 | 4 | ✓ |
 | 7 | piper1-gpl | Piper ONNX (espeak-ng phonemes) | GPL-3.0 engine; voices keep per-file licenses | ⚠ cond |  | 3 | 2 | ✓ |
@@ -284,17 +283,6 @@ The reference open model for video-to-audio foley — give it a video clip (and 
 - **Verify:** verdict=confirmed | currency=current | Repo confirmed (2.2k stars). Code MIT / weights CC-BY-NC 4.0 confirmed verbatim — commercial_use 'no' is correct. Multimodal flow-matching, video-to-audio AND text-to-audio, ~6GB in 16-bit. 'Prototyping/temp-track only' caveat is the right call given CC-BY-NC weights.
 - **Sources:** [hkchengrex/MMAudio GitHub](https://github.com/hkchengrex/MMAudio) — MMAudio's code is MIT but its pretrained model checkpoints are CC-BY-NC 4.0, and the repo does not guarantee the models are suitable for commercial use; inference needs ~6GB VRAM in 16-bit and supports both video-to-audio and text-to-audio. ; [kijai/ComfyUI-MMAudio GitHub](https://github.com/kijai/ComfyUI-MMAudio) — MMAudio has a ComfyUI integration (kijai/ComfyUI-MMAudio) with weights hosted by Kijai on Hugging Face.
 - **Repo:** https://github.com/hkchengrex/MMAudio
-
-### Pocket TTS · `situational` · strong
-CPU-claimed ~100M TTS with voice cloning. New vs the wave-8 shortlist. Weight SPDX unverified. Unverified this wave.
-- **Dev:** Kyutai · **Arch:** Kyutai Pocket TTS (~100M) · **Params:** ~100M · **Released:** 2026
-- **License:** code MIT; weight SPDX unconfirmed this wave — commercial: **unknown**. Code MIT. DR-001: confirm weight license (CC-BY-4.0 appears on related Kyutai artifacts in third-party notes) before commercial ship. Do not mark commercial-yes.
-- **Cloud:** unknown — CPU path; not measured on Comfy Cloud.
-- **Best for:** TTS / voice clone (both, fit 4)
-- **Speed/notes:** Authors claim CPU real-time vs F5-TTS 336M / Chatterbox Turbo 350M marked not CPU-real-time. Not measured on this rig.
-- **Verify:** verdict=unverified | currency=current | JOB-R-014 mixed. kyutai.org/pocket-tts-technical-report/ retrieved; weight SPDX unconfirmed. Stay ·.
-- **Sources:** [Pocket TTS: a high-quality TTS with voice cloning that runs on CPU](https://kyutai.org/pocket-tts-technical-report/) — ~100M, CPU real-time claimed; code MIT; API lists english_2026-04 plus 24l FR/DE/PT/IT/ES.
-- **Repo:** https://kyutai.org/pocket-tts-technical-report/
 
 ### ThinkSound (multimodal V2A / foley, with PrismAudio successor) · `situational` · strong
 SOTA-on-release video-to-audio / foley framework using Chain-of-Thought reasoning to align generated SFX semantically and temporally to video — beats MMAudio/V-AURA/MovieGenAudio on standard V2A benchmarks. The PrismAudio successor (2026-03) continues the line. Compelling for foley ideation but double-gated as non-commercial (project license + Stability VAE), so research/prototyping only.

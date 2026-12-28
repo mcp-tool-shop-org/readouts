@@ -1,7 +1,7 @@
 # Foundational runtimes & compilers
 _PyTorch/JAX/ONNX/TensorRT/MLX/ggml/Triton — what every other engine sits on_ · wave 21 · 2026-10-20 · [‹ catalog index](README.md)
 
-23 engines · 4 recommended · 19 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+12 engines · 4 recommended · 8 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Engine | Type | License | Comm | BW | Rig | Studio | ✓ |
 |---|--------|------|---------|------|----|-----|--------|---|
@@ -14,18 +14,7 @@ _PyTorch/JAX/ONNX/TensorRT/MLX/ggml/Triton — what every other engine sits on_ 
 | 5 | OpenVINO | runtime | Apache-2.0 | ✅ yes | ✗ | 2 | 3 | ✓ |
 | 6 | Triton (compiler / language) | compiler | MIT | ✅ yes | ✓ | 4 | 3 | ✓ |
 | 8 | AMD ROCm (HIP + MIOpen + rocBLAS/hipBLAS) | runtime + kernel-lib (CUDA-stack counterpart / cross-platform substrate) | Per-component open source — mostly MIT and Apache-2.0 (GPU firmware blobs closed) | ✅ yes | ✗ | 0 | 1 | ✓ |
-| 9 | Ansor: Generating High-Performance Tensor Programs for Deep Learning | paper-guide | see source | check | ✓ | 4 | 4 | · |
 | 9 | Apache TVM (Unity / Relax) | compiler | Apache-2.0 | ✅ yes | ? | 2 | 2 | ✓ |
-| 9 | Learning to Optimize Tensor Programs (AutoTVM) | paper-guide | see source | check | ✓ | 4 | 4 | · |
-| 9 | MATCH: Model-Aware TVM-based Compilation for Heterogeneous Edge Devices | paper-guide | see source | check | ✓ | 4 | 4 | · |
-| 9 | MLC Compile Model Libraries (hold) | docs | Apache-2.0 | check | ✓ | 4 | 4 | · |
-| 9 | MLC Install TVM Compiler (hold) | docs | Apache-2.0 | check | ✓ | 4 | 4 | · |
-| 9 | MLC LLM install docs — CUDA 12.8/13 wheels | docs | Apache-2.0 | check | ✓ | 4 | 4 | · |
-| 9 | Relax: Composable Abstractions for End-to-End Dynamic Machine Learning | paper-guide | see source | check | ✓ | 4 | 4 | · |
-| 9 | TVM: An Automated End-to-End Optimizing Compiler for Deep Learning | paper-guide | see source | check | ✓ | 4 | 4 | · |
-| 9 | Tensor Program Optimization with Probabilistic Programs (MetaSchedule) | paper-guide | see source | check | ✓ | 4 | 4 | · |
-| 9 | TensorIR: An Abstraction for Automatic Tensorized Program Optimization | paper-guide | see source | check | ✓ | 4 | 4 | · |
-| 9 | Vortex: Sample-Free Dynamic Tensor Program Optimization | paper-guide | see source | check | ✓ | 4 | 4 | · |
 | 9 | tinygrad | runtime + compiler (minimalist ML framework, UOp IR) | MIT | ✅ yes | ✓ | 2 | 2 | ✓ |
 | 10 | Apple MLX (cross-platform reference) | runtime | MIT | ✅ yes | ✗ | 0 | 1 | ✓ |
 
@@ -139,15 +128,6 @@ ROCm is AMD's open compute stack and the direct counterpart to NVIDIA's CUDA Too
 - **Sources:** [ROCm 7.2.4 release notes (latest stable, Linux)](https://rocm.docs.amd.com/en/latest/about/release-notes.html) — ROCm 7.2.x is current stable; Instinct MI350/MI300 (gfx950/gfx942) focus ; [HIP SDK for Windows 7.1.1 — system requirements](https://rocm.docs.amd.com/projects/install-on-windows/en/latest/reference/system-requirements.html) — HIP SDK 7.1.1 production on Windows 11 22H2; RDNA2/3/4 Radeon only; no NVIDIA ; [AMD ROCm 7.1 Released — MI350 improvements (Phoronix)](https://www.phoronix.com/news/AMD-ROCm-7.1-Released) — ROCm 7.1 shipped early 2026 with MI350X/MI355X improvements ; [ROCm license (per-component)](https://rocm.docs.amd.com/en/latest/about/license.html) — FOSS per-component (MIT/Apache-2.0); GPU firmware blobs closed ; [AMD enables Windows PyTorch for Radeon RX 7000/9000 with ROCm 6.4.4 (VideoCardz)](https://videocardz.com/newz/amd-enables-windows-pytorch-support-for-radeon-rx-7000-9000-with-rocm-6-4-4-update) — Native Windows PyTorch on RDNA3/RDNA4 via ROCm; AMD-only
 - **Repo:** https://github.com/ROCm/ROCm
 
-### Ansor: Generating High-Performance Tensor Programs for Deep Learning · `situational` · experimental
-Hierarchical search space for tensor programs beyond hand templates — MLC-class compilers inherit.
-- **Dev:** Zheng, Jia, Sun et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2020
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Ansor: Generating High-Performance Tensor Programs for Deep Learning](https://arxiv.org/abs/2006.06762) — Ansor hierarchical tensor-program search
-
 ### Apache TVM (Unity / Relax) · `situational` · experimental
 An open ML compiler framework with a cross-level design — TensorIR at the tensor level and Relax as the graph-level IR with a Python-first transformation flow — best known as the engine under MLC-LLM for compiling models to exotic targets (WebGPU, mobile, embedded, niche accelerators). Latest tagged release is 0.24.0 (May 2025), Apache-2.0. For THIS rig it is a poor default: there is no documented Blackwell/sm_120 story (hence blackwell_ready unknown), Windows support is limited to FFI build fixes rather than a smooth path, and for mainstream NVIDIA inference the PyTorch+Triton+TensorRT trio is both faster to set up and faster at runtime. Record it as reference knowledge — reach for TVM only if you specifically need to deploy a model to a target the other engines don't reach (a browser via WebGPU, an embedded/edge device, a non-NVIDIA accelerator), and budget real time for autotuning. Not part of the core studio install.
 - **Dev:** Apache Software Foundation (originating from University of Washington) · **Type:** compiler · **Lang:** C++ core with Python (TVMScript, Relax IR) · **Version:** 0.24.0 · **Released:** 2025-05-09
@@ -159,96 +139,6 @@ An open ML compiler framework with a cross-level design — TensorIR at the tens
 - **Verify:** verdict=confirmed-with-fixes | currency=current | fixes: v0.24.0 is confirmed as the latest official release (tagged and published May 9, 2024 per GitHub). However, active development is now on 0.25.dev0 per the TVM docs site, and v0.24.0 release schedule was discussed March 2026 with an April 28, 2026 target — the GitHub fetch confirmed it was released 'May 9' but the year shown in the fetch context appeared as 2024, which may reflect a display artifact; the March 2026 release thread and April 2026 schedule strongly suggest this is the April/May 2026 cycle release. blackwell_ready=null is appropriate given no explicit TVM Blackwell sm_120 confirmation found. | The latest official release is 0.24.0. The docs show 0.25.dev0 as development tip. This is consistent with a project that released 0.24 in Q2 2026 and is developing 0.25.
 - **Sources:** [Releases · apache/tvm](https://github.com/apache/tvm/releases) — Apache TVM latest tagged release is v0.24.0 (2025-05-09) under Apache-2.0, emphasizing Relax and PyTorch-frontend improvements with Windows FFI build fixes. ; [Install TVM Compiler — MLC-LLM documentation](https://llm.mlc.ai/docs/install/tvm.html) — TVM Unity (TensorIR + Relax) is the required compiler backend to build MLC-LLM.
 - **Repo:** https://github.com/apache/tvm
-
-### Learning to Optimize Tensor Programs (AutoTVM) · `situational` · experimental
-Learned cost-model search over tensor-program schedules — hardware-aware kernel tuning adjacent to compile-then-serve.
-- **Dev:** Chen, Zheng, Yan et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2018
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Learning to Optimize Tensor Programs (AutoTVM)](https://arxiv.org/abs/1805.08166) — AutoTVM learned cost-model search
-
-### MATCH: Model-Aware TVM-based Compilation for Heterogeneous Edge Devices · `situational` · experimental
-TVM + hardware cost-model DSE for heterogeneous targets — adjacent to bytefit loadout planning
-- **Dev:** Hamdi, Daghero, Sarda et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2024
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [MATCH: Model-Aware TVM-based Compilation for Heterogeneous Edge Devices](https://arxiv.org/abs/2410.08855) — MATCH hardware cost-model DSE
-
-### MLC Compile Model Libraries (hold) · `situational` · experimental
-Hold: compiler/runtime compile-serve pattern for MLC-class engines. Limit: docs ≠ verified flip of engine 12.
-- **Dev:** MLC · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** Apache-2.0 — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [MLC Compile Model Libraries (hold)](https://llm.mlc.ai/docs/compilation/compile_models.html) — convert_weight→gen_config→compile→deploy
-
-### MLC Install TVM Compiler (hold) · `situational` · experimental
-Hold: compile-then-run stack honesty. Limit: install docs ≠ native-Windows Blackwell survivability tick.
-- **Dev:** MLC · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** Apache-2.0 — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [MLC Install TVM Compiler (hold)](https://llm.mlc.ai/docs/install/tvm.html) — TVM toolchain prerequisite before serve
-
-### MLC LLM install docs — CUDA 12.8/13 wheels · `situational` · experimental
-Official install: nightly wheels for CPU / CUDA 12.8 / CUDA 13.0 / ROCm / Vulkan. Existence/surface only.
-- **Dev:** MLC · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** Apache-2.0 — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [MLC LLM install docs — CUDA 12.8/13 wheels](https://llm.mlc.ai/docs/install/mlc_llm.html) — MLC install
-
-### Relax: Composable Abstractions for End-to-End Dynamic Machine Learning · `situational` · experimental
-Cross-level Relax IR with symbolic shapes — graph/TensorIR unification used by MLC-LLM compilation.
-- **Dev:** Lai, Shao, Feng et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2023
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Relax: Composable Abstractions for End-to-End Dynamic Machine Learning](https://arxiv.org/abs/2311.02103) — Relax IR symbolic shapes
-
-### TVM: An Automated End-to-End Optimizing Compiler for Deep Learning · `situational` · experimental
-Apache TVM substrate literature floor for MLC-LLM compile-serve (engine 12).
-- **Dev:** Chen, Moreau, Jiang et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2018
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [TVM: An Automated End-to-End Optimizing Compiler for Deep Learning](https://arxiv.org/abs/1802.04799) — TVM end-to-end DL compiler
-
-### Tensor Program Optimization with Probabilistic Programs (MetaSchedule) · `situational` · experimental
-Probabilistic programming abstraction for modular tensor-program search — auto-tuning under TVM Unity.
-- **Dev:** Shao, Zhou, Feng et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2022
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Tensor Program Optimization with Probabilistic Programs (MetaSchedule)](https://arxiv.org/abs/2205.13603) — MetaSchedule probabilistic search
-
-### TensorIR: An Abstraction for Automatic Tensorized Program Optimization · `situational` · experimental
-Block-based IR for tensorized primitives — TVM Unity / MLC kernel-level compile path.
-- **Dev:** Feng, Hou, Jin et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2022
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [TensorIR: An Abstraction for Automatic Tensorized Program Optimization](https://arxiv.org/abs/2207.04296) — TensorIR block-based IR
-
-### Vortex: Sample-Free Dynamic Tensor Program Optimization · `situational` · experimental
-Hardware-aware hierarchical strategy spaces for dynamic-shape tensor programs
-- **Dev:** Zhou, Zhu, Qiu et al. · **Type:** paper-guide · **Lang:** see source · **Released:** 2024
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Vortex: Sample-Free Dynamic Tensor Program Optimization](https://arxiv.org/abs/2409.01075) — Vortex hardware-aware strategy spaces
 
 ### tinygrad · `situational` · experimental
 tinygrad is a pure-Python ML framework/compiler from George Hotz's tiny corp that has matured into a genuinely portable runtime. Its core abstraction is the UOp ('Unified Operation') IR — a single ~90-op IR that represents the tensor graph, the scheduled kernel graph, AND the linearized instructions, the only IR in the whole compiler. It lazily builds a graph and uses search to schedule kernels, then codegens to many backends: CUDA/PTX and the new open NVK/NAK path (via a Mesa NIR backend added in 0.12, Jan 2026), AMD HIP plus tiny corp's own 'AM' userspace driver (RDNA3/3.5/4, MI300X), Apple Metal, Qualcomm, WebGPU, OpenCL, CPU/LLVM, and x86 assembly. MIT-licensed; 0.13.0 shipped 2026-05-22. For THIS rig it is situational: the CUDA backend reaches sm_120, and it's the cleanest codebase in this lane to *learn* compiler internals or prototype a custom backend — but for production training/inference on the 5090, PyTorch+cuDNN and llama.cpp/vLLM are faster and better-supported. Keep it as the 'understand the compiler / weird-backend' tool.

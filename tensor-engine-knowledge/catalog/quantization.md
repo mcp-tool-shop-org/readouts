@@ -1,7 +1,7 @@
 # Quantization frameworks & formats
 _Quant algorithms, tools, and weight formats (GGUF/GPTQ/AWQ/EXL/FP8/FP4)_ · wave 21 · 2026-10-20 · [‹ catalog index](README.md)
 
-17 engines · 4 recommended · 16 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+11 engines · 4 recommended · 10 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Engine | Type | License | Comm | BW | Rig | Studio | ✓ |
 |---|--------|------|---------|------|----|-----|--------|---|
@@ -15,13 +15,7 @@ _Quant algorithms, tools, and weight formats (GGUF/GPTQ/AWQ/EXL/FP8/FP4)_ · wav
 | 7 | HQQ (Half-Quadratic Quantization) | quant-tool | Apache-2.0 | ✅ yes | ✓ | 3 | 3 | ✓ |
 | 7 | bitsandbytes (NF4 / LLM.int8()) | kernel-lib + quant-format | MIT | ✅ yes | ✗ | 3 | 4 | ✓ |
 | 7 | ik_llama.cpp (SOTA quants + CPU/MoE offload fork) | runtime + quant-format | MIT | ✅ yes | ✓ | 4 | 4 | ✓ |
-| 9 | Analyzing Quantization in TVM | paper-guide | see source | check | ✓ | 4 | 4 | · |
-| 9 | Attn-QAT — 4-bit attention QAT | library | see source | check | ✓ | 4 | 4 | · |
-| 9 | FireQ — INT4-FP8 kernel + RoPE-aware PTQ | library | see source | check | ✓ | 4 | 4 | · |
-| 9 | HALO: Hardware-aware quantization with low critical-path-delay weights for LLM acceleration | paper-guide | see source | check | ✓ | 4 | 4 | · |
 | 9 | NVFP4 / MXFP4 (Blackwell-native 4-bit float formats) | quant-format | format/spec (open; MXFP4 via OCP Microscaling Formats spec) | ✅ yes | ✓ | 3 | 3 | ✓ |
-| 9 | PolarQuant — polar KV cache quant | library | see source | check | ✓ | 4 | 4 | · |
-| 9 | TurboQuant — online vector quantization | library | see source | check | ✓ | 4 | 4 | · |
 
 ## Detail
 
@@ -145,42 +139,6 @@ Iwan Kawrakow's performance-and-quant-focused fork of llama.cpp — Kawrakow aut
 - **Sources:** [ikawrakow/ik_llama.cpp (GitHub)](https://github.com/ikawrakow/ik_llama.cpp) — llama.cpp fork with additional SOTA quants and improved performance; AVX-512 IQK GEMM kernels (Zen4/Sapphire Rapids+); user control over which RAM-resident tensors offload to GPU. ; [FP4 Just Landed in llama.cpp: NVFP4 vs MXFP4 Explained (2026)](https://insiderllm.com/guides/fp4-inference-llamacpp-nvfp4-mxfp4/) — MXFP4 lives in ik_llama.cpp with gguf-py constants merged Nov 2025 and kernels added since; it's the more relevant fork to watch for MXFP4.
 - **Repo:** https://github.com/ikawrakow/ik_llama.cpp
 
-### Analyzing Quantization in TVM · `situational` · experimental
-Survey/analysis of weight quantization support inside TVM — compile-stack quant craft for MLC/TVM deploy without inventing rates or flipping engines.
-- **Dev:** Guo · **Type:** paper-guide · **Lang:** see source · **Released:** 2023
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [Analyzing Quantization in TVM](https://arxiv.org/abs/2308.10905) — TVM quant survey
-
-### Attn-QAT — 4-bit attention QAT · `situational` · experimental
-Systematic 4-bit attention QAT; stabilized path for FP4 attention on FP4-capable GPUs including consumer Blackwell.
-- **Dev:** Zhang et al. · **Type:** library · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Attn-QAT — 4-bit attention QAT](https://arxiv.org/abs/2603.00040) — Attn-QAT
-
-### FireQ — INT4-FP8 kernel + RoPE-aware PTQ · `situational` · experimental
-Co-designed PTQ + INT4-FP8 matmul; weights/KV INT4, activations/queries FP8.
-- **Dev:** Baek et al. · **Type:** library · **Lang:** see source · **Released:** 2025
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [FireQ — INT4-FP8 kernel + RoPE-aware PTQ](https://arxiv.org/abs/2505.20839) — FireQ
-
-### HALO: Hardware-aware quantization with low critical-path-delay weights for LLM acceleration · `situational` · experimental
-Quantization that incorporates hardware critical-path delay, not bit-width alone — hardware-aware loadout craft adjacent to bytefit-class planning.
-- **Dev:** Juneja, Aggarwal, Huda & Mitra · **Type:** paper-guide · **Lang:** see source · **Released:** 2025
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [HALO: Hardware-aware quantization with low critical-path-delay weights for LLM acceleration](https://arxiv.org/abs/2502.19662) — HW-aware quant; adjacent bytefit
-
 ### NVFP4 / MXFP4 (Blackwell-native 4-bit float formats) · `situational` · experimental
 Two block-scaled 4-bit float formats that Blackwell executes in hardware tensor cores — the architectural reason a 5090 can beat older cards at 4-bit. NVFP4 (NVIDIA: E2M1 mantissa with an FP8 per-block scale and a global FP32 scale) is the higher-accuracy variant and NVIDIA's recommended Blackwell default; MXFP4 is the OCP open-standard cousin (E8M0 power-of-two block scale) used by gpt-oss-class models. Reach for FP4 when you want the maximum throughput the 5090's silicon can deliver and can tolerate 2–4% benchmark degradation. The honest 2026 caveat for THIS rig: native-Windows consumption is still rough — the production path (TensorRT-LLM + ModelOpt PTQ) on a GeForce 5090 is WSL2-only and community-patched (see trtllm-nvfp4-blackwell-fix), and in llama.cpp the Blackwell-native acceleration dispatch (PR #22196) was still open at writing so a stock build gets memory savings without full tensor-core speedup. Also note: on small models 4-bit can be SLOWER/less efficient than FP16 due to dequant overhead. Verdict: watch closely, prototype via WSL2 or ComfyUI, but don't make it the production default yet.
 - **Dev:** NVIDIA (NVFP4) / OCP Microscaling spec (MXFP4) · **Type:** quant-format · **Lang:** format spec (consumed by TensorRT-LLM, vLLM, llama.cpp, ComfyUI) · **Version:** NVFP4 (E2M1 + FP8 block scale + global FP32 scale); MXFP4 (E2M1 + E8M0 block scale) · **Released:** 2025-2026 (Blackwell launch onward)
@@ -192,24 +150,6 @@ Two block-scaled 4-bit float formats that Blackwell executes in hardware tensor 
 - **Verify:** verdict=confirmed-with-fixes | currency=current | fixes: The repo_url field points to a Red Hat developer article (developers.redhat.com), not a code repository. This is a format/spec entry so there is no single canonical repo, but the listed URL is misleading as a 'repo_url'. Format specs are accurate: NVFP4 uses E2M1 + FP8 per-group scale + global FP32 scale; MXFP4 uses E2M1 + E8M0 block scale per OCP spec. Commercial use: yes, confirmed — formats are open. Windows availability is qualified: TRT-LLM requires WSL2, llama.cpp partial native support, as claimed. | The Comfy-Org source (ComfyUI issue #11864) is a live GitHub issue. The JohnTDI-cpu/trtllm-nvfp4-blackwell-fix repo is a community workaround, not an official source — the researcher correctly uses it as evidence of practical status.
 - **Sources:** [FP4 Quantization on Blackwell GPUs: Throughput, Cost, and When It's Worth It](https://www.spheron.network/blog/fp4-quantization-blackwell-gpu-cost/) — NVFP4 delivers ~1.6x throughput over BF16 and ~31% over W4A16 at 2–4% quality degradation; FP4 tensor cores are Blackwell-exclusive (no RTX 40xx). ; [trtllm-nvfp4-blackwell-fix](https://github.com/JohnTDI-cpu/trtllm-nvfp4-blackwell-fix) — Running NVFP4 (e.g. 30B MoE) on RTX 5090 (32 GB) via TensorRT-LLM currently requires C++ runtime patches — native GeForce Blackwell NVFP4 support is not turnkey. ; [Native NVFP4 (Blackwell) Loading Failure on RTX 5090 — ComfyUI issue #11864](https://github.com/Comfy-Org/ComfyUI/issues/11864) — Native NVFP4 loading on RTX 5090 still hits failures in diffusion workflows (Wan/Flux/LTX) as of 2026.
 - **Repo:** https://developers.redhat.com/articles/2026/02/04/accelerating-large-language-models-nvfp4-quantization
-
-### PolarQuant — polar KV cache quant · `situational` · experimental
-Random preconditioning then recursive polar transform so KV embeddings are quantized in angle/radius coordinates.
-- **Dev:** Han et al. · **Type:** library · **Lang:** see source · **Released:** 2025
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [PolarQuant — polar KV cache quant](https://arxiv.org/abs/2502.02617) — PolarQuant
-
-### TurboQuant — online vector quantization · `situational` · experimental
-Online data-oblivious vector quantization with near-optimal MSE for high-dimensional vectors; cited for aggressive KV-cache type work.
-- **Dev:** Zandieh et al. · **Type:** library · **Lang:** see source · **Released:** 2025
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [TurboQuant — online vector quantization](https://arxiv.org/abs/2504.19874) — TurboQuant
 
 ## Config recipes, tools & resources
 

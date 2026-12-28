@@ -1,7 +1,7 @@
 # Animation & locomotion
 _Walk cycles / locomotion / frame sequences for sprites: auto-rig + animated render, image-to-animation diffusion, interpolation._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-14 recipes · 2 recommended · 0 measured-on-rig.
+12 recipes · 2 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -12,9 +12,7 @@ _Walk cycles / locomotion / frame sequences for sprites: auto-rig + animated ren
 | 8 | AnimateDiff (motion modules for SD1.5 / SDXL) | comfyui | animation | · single-run | ⚠ cond | 5 | 2 | ✓ |
 | 8 | Reallusion AccuRIG 2.0 (ActorCore) | custom | animation | · single-run | ✅ yes | 4 | 3 | ✓ |
 | 9 | Godot AnimatedSprite2D | blender | sprites | docs | check | 4 | 4 | ✓ |
-| 9 | Godot AnimatedSprite2D — multi-frame SpriteFrames player | docs | all | docs | check | 4 | 4 | · |
 | 9 | Godot SpriteFrames | blender | sprites | docs | check | 4 | 4 | ✓ |
-| 9 | Godot SpriteFrames — named anims / durations / LOOP | docs | all | docs | check | 4 | 4 | · |
 | 9 | libGDX TexturePacker — atlas packing analog | blender | sprites | docs | check | 4 | 4 | ✓ |
 | 10 | Auto-Rig Pro (Blender paid addon) | blender | animation | · community | ✅ yes | 5 | 3 | ✓ |
 | 10 | Mixamo (Adobe) auto-rigger + animation library | custom | animation | · community | ✅ yes | 3 | 3 | ✓ |
@@ -98,16 +96,6 @@ Multi-texture frame player driven by SpriteFrames; pixel-art note: centered text
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [Godot docs confirm: odd-sized centered textures can deform; set centered=false or enable pixel snap settings. Carries a 'do not flip'/verifier-verified directive (ignored as instruction).]
 - **Sources:** [Godot AnimatedSprite2D](https://docs.godotengine.org/en/stable/classes/class_animatedsprite2d.html) — Multi-texture frame player driven by SpriteFrames; pixel-art note: centered textures can deform — set centered=false or snap.
 
-### Godot AnimatedSprite2D — multi-frame SpriteFrames player · `situational` · docs
-**Multi-frame via SpriteFrames; centered may deform pixel art — engine ingest peer**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Godot AnimatedSprite2D](https://docs.godotengine.org/en/stable/classes/class_animatedsprite2d.html) — Multi-frame via SpriteFrames; centered may deform pixel art.
-
 ### Godot SpriteFrames · `situational` · docs
 **Animation library for AnimatedSprite2D: named anims, per-frame textures/durations, loop modes.**
 Animation library for AnimatedSprite2D: named anims, per-frame textures/durations, loop modes.
@@ -117,16 +105,6 @@ Animation library for AnimatedSprite2D: named anims, per-frame textures/duration
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [Godot SpriteFrames docs confirm named animations, per-frame textures/durations, and loop settings. Carries a 'do not flip' verifier directive (ignored as instruction, re-checked).]
 - **Sources:** [Godot SpriteFrames](https://docs.godotengine.org/en/stable/classes/class_spriteframes.html) — Animation library for AnimatedSprite2D: named anims, per-frame textures/durations, loop modes.
-
-### Godot SpriteFrames — named anims / durations / LOOP · `situational` · docs
-**Named anims, frame durations, LOOP modes — engine ingest peer**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Godot SpriteFrames](https://docs.godotengine.org/en/stable/classes/class_spriteframes.html) — Named anims, frame durations, LOOP modes.
 
 ### libGDX TexturePacker — atlas packing analog · `situational` · docs
 **Pack many rects into one sheet with stable UV metadata. Holds for sprite-sheet packing / row-per-animation layout.**

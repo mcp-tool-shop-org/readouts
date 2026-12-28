@@ -4,7 +4,7 @@ Generated from `xrpl.db` · wave 12 · 2026-10-22. NEVER hand-edited — regener
 
 The **XRP Ledger ecosystem for a builder** — protocol features, transaction types, XLS standards, client libraries and tooling — each tagged with its **current mainnet/amendment status** (the decisive axis). Whole-ecosystem: XRPL mainnet + Xahau/Hooks + the XRPL EVM sidechain + the institutional layer (RLUSD, compliance). Sibling KBs live in the same [readouts](../../index.md) monorepo.
 
-**460 capabilities · 362 cross-family verified · 897 sources · wave 12.**
+**360 capabilities · 360 cross-family verified · 740 sources · wave 12.**
 
 ## Decisive axis — what's live
 
@@ -12,10 +12,10 @@ XRPL moves by amendment. The first question for any feature is whether it is **e
 
 | network_status | capabilities |
 |---|--:|
-| ● live | 341 |
-| · n/a | 68 |
-| ◐ pending | 29 |
-| ○ devnet | 21 |
+| ● live | 310 |
+| · n/a | 40 |
+| ○ devnet | 5 |
+| ◐ pending | 4 |
 | × deprecated | 1 |
 
 ## Feature domains
@@ -24,18 +24,18 @@ The ingest backbone — every capability lives in exactly one.
 
 | Domain | Capabilities | Live | Verified |
 |---|--:|--:|--:|
-| [Protocol & consensus](protocol-consensus.md) | 48 | 13 | 22/48 |
-| [Transactions & accounts](transactions.md) | 20 | 17 | 18/20 |
-| [Tokens & issued assets](tokens.md) | 37 | 29 | 34/37 |
-| [Stablecoins & institutional](stablecoins-institutional.md) | 21 | 21 | 19/21 |
-| [DEX & AMM](dex-amm.md) | 29 | 27 | 24/29 |
-| [NFTs](nfts.md) | 57 | 48 | 50/57 |
-| [Programmability — Hooks (Xahau)](programmability-hooks.md) | 45 | 30 | 35/45 |
-| [Programmability — XRPL EVM sidechain](programmability-evm.md) | 54 | 40 | 40/54 |
-| [Advanced payments](payments-advanced.md) | 57 | 53 | 51/57 |
-| [Identity & compliance](identity-compliance.md) | 51 | 49 | 38/51 |
-| [Client libraries & SDKs](client-libraries.md) | 12 | 2 | 10/12 |
-| [Infrastructure & tooling](infrastructure-tooling.md) | 29 | 12 | 21/29 |
+| [Protocol & consensus](protocol-consensus.md) | 21 | 12 | 21/21 |
+| [Transactions & accounts](transactions.md) | 18 | 17 | 18/18 |
+| [Tokens & issued assets](tokens.md) | 34 | 27 | 34/34 |
+| [Stablecoins & institutional](stablecoins-institutional.md) | 19 | 19 | 19/19 |
+| [DEX & AMM](dex-amm.md) | 24 | 24 | 24/24 |
+| [NFTs](nfts.md) | 50 | 42 | 50/50 |
+| [Programmability — Hooks (Xahau)](programmability-hooks.md) | 34 | 30 | 34/34 |
+| [Programmability — XRPL EVM sidechain](programmability-evm.md) | 40 | 39 | 40/40 |
+| [Advanced payments](payments-advanced.md) | 51 | 51 | 51/51 |
+| [Identity & compliance](identity-compliance.md) | 38 | 36 | 38/38 |
+| [Client libraries & SDKs](client-libraries.md) | 10 | 1 | 10/10 |
+| [Infrastructure & tooling](infrastructure-tooling.md) | 21 | 12 | 21/21 |
 
 ## Build-focus folders
 
@@ -43,10 +43,10 @@ The four builder lenses — cross-cutting views that assemble the relevant capab
 
 | Folder | Curated | Total | Live | Verified |
 |---|--:|--:|--:|--:|
-| [Game token economies](track-game-economies.md) | 146 | 253 | 227 | 230/253 |
-| [NFT game assets & marketplaces](track-nft-assets.md) | 58 | 127 | 110 | 116/127 |
-| [Payments & micropayments](track-payments.md) | 95 | 233 | 210 | 211/233 |
-| [Identity & compliance](track-identity-compliance.md) | 61 | 163 | 150 | 142/163 |
+| [Game token economies](track-game-economies.md) | 131 | 228 | 208 | 228/228 |
+| [NFT game assets & marketplaces](track-nft-assets.md) | 52 | 115 | 101 | 115/115 |
+| [Payments & micropayments](track-payments.md) | 85 | 210 | 193 | 210/210 |
+| [Identity & compliance](track-identity-compliance.md) | 52 | 142 | 130 | 142/142 |
 ## Proven on-ledger
 
 Capabilities an [xrpl-lab](https://github.com/mcp-tool-shop-org/xrpl-lab) module has executed LIVE, with a real txid — the strongest verification tier (research-verified < retrieval-confirmed < proven-on-ledger).

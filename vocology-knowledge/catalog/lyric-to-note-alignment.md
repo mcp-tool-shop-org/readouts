@@ -1,7 +1,7 @@
 # Lyric-to-note alignment
 _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
-32 findings · 25 verified (abstract-supported accept).
+25 findings · 25 verified (abstract-supported accept).
 
 | Finding | Authors · year | Claim | ✓ |
 |---------|----------------|-------|---|
@@ -30,13 +30,6 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 | When Does a Sung Tone Start? | Sundberg & Bauer-Huppmann · 2007 | Sung tone onset is the vowel: accompanists most commonly synchronised their piano attacks with the singers' vowel onsets. Measured on commercial CD recordings of art songs performed by international vocal artists with piano. Lead and lag do occur, apparently for expressive purposes, and vary greatly by song - smallest at fast tempo, longest at slow tempo. UNVERIFIED: the specific '-100 to +300 ms' consonant-to-beat range is not in the abstract and the full text could not be retrieved (paywalled); do not quote that number without the paper in hand. | ✓ |
 | When are initial consonants articulated in choral performance? | Hauck · 2020 | Analog: music pedagogy - initial consonants are nearly always anticipated (articulated ahead of the beat to which they are assigned), with the amount of anticipation shaped by the consonant's 'lengthenability' and by its surroundings; exceptions noted for the plosive [kh] and occasionally the second consonant of a cluster. Measured on six recordings of Bach BWV 227/5 and four of Schubert's An die Sonne (German choral repertoire). The paper does not measure vowel-on-beat placement - that finding belongs to Sundberg & Bauer-Huppmann 2007, not to Hauck. | ✓ |
 | Whole-Word GTSinger note_type=3 Slur Binding Eliminates Hyphenated BPE Sub-Word G2P Corruption | Neon XHigh, Carbon (Dogfood-Lab Vocal Monograph II) · 2026 | Splitting multi-syllable or melismatic English lyrics into hyphenated sub-word tokens (e.g. 'How pre-cious') caused SemBridge's BPE text tokenizer to mis-phonemize 'pre' + 'cious' as 'preach-ees' at 1:06 (caught blind by AI Studio). Binding intact orthographic words across multi-note slurs via GTSinger continuation tokens ('precious' note_type=2 + 'precious' note_type=3) with pre-beat consonant P-center synchronization achieved 0.0% Whisper large-v3 WER across 20/20 random seeds on Verse 2 Phrase 3 and 0.0% WER across all 16 phrases of the 4-verse master. | ✓ |
-| CTC forced alignment API tutorial | Zhang & Hira / torchaudio · docs | Analog: modern CTC FA from frame emissions → token/word spans via `forced_align` + merge; blank treatment for duration is ambiguous/peaky. Holds as CTC-FA sibling to Stoller. Limit: speech FA on Wav2Vec2 emissions; not score-conditioned MIDI lock. | · |
-| Connectionist Temporal Classification | Graves, Fernández, Gomez & Schmidhuber · 2006 | Analog: CTC labels unsegmented sequences by summing blank/repeat paths (many-to-one, U≤T); no pre-segmentation. Holds for naming the CTC lyrics-to-audio family (Stoller ACCEPT). Limit: CTC transcript paths ≠ lyrics-to-MIDI note grid / vowel-on-beat score-lock. | · |
-| End-to-end Lyrics Alignment | Stoller, Durand & Ewert · 2019 | CTC lyrics-to-audio alignment (~0.35 s mean word error) is not lyrics-to-MIDI. | · |
-| How Does This Thing Work? (aeneas TTS+DTW) | Pettarin / readbeyond · docs | Analog: FA via TTS synth + Sakoe-Chiba DTW on MFCC → text↔audio sync map. Holds when structures match (monotonic sync). Limit: ebook/caption speech FA; no MIDI note hard constraint; melisma/repeats break clean transfer. | · |
-| Kaldi: HMM topology and alignments | Kaldi Project · docs | Analog: Viterbi forced path yields per-frame transition-ids given transcript (MFA substrate). Holds for naming HMM-FA mechanism under MFA/Gentle. Limit: speech GMM/HMM phone paths; sung duration/melisma not in the topology. | · |
-| Sequence Modeling with CTC | Hannun / Distill · 2017 | Analog: CTC alignments are monotonic many-to-one; blank merges; output cannot exceed input length. Holds for why CTC FA recovers audio spans, not MIDI note onsets. Limit: speech/handwriting framing; peaky blanks ≠ vowel-nucleus contract. | · |
-| Synchronising speech segments with musical beats in Mandarin and English singing | Zhang & Zhu · 2021 | English vowel beats sit near mid-vowel; sonorant onsets take earlier beats than stops/fricatives. | · |
 
 ## Detail
 
@@ -214,53 +207,4 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 - **Identifier:** `rnd:2026-12-17-whole-word-slur-g2p-alignment`
 - **Verify:** Verified 2026-12-17 across 20/20 seeds on v2_p3 and 16/16 phrases of 4-verse Amazing Grace at 0.0% Whisper WER.
 - **Sources:** [Whole-Word GTSinger note_type=3 Slur Binding Eliminates Hyphenated BPE Sub-Word G2P Corruption](https://github.com/dogfood-lab/dogfood-vocals)
-
-### CTC forced alignment API tutorial · `directional`
-**Analog: modern CTC FA from frame emissions → token/word spans via `forced_align` + merge; blank treatment for duration is ambiguous/peaky. Holds as CTC-FA sibling to Stoller. Limit: speech FA on Wav2Vec2 emissions; not score-conditioned MIDI lock.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://docs.pytorch.org/audio/stable/tutorials/ctc_forced_alignment_api_tutorial.html`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [CTC forced alignment API tutorial](https://docs.pytorch.org/audio/stable/tutorials/ctc_forced_alignment_api_tutorial.html)
-
-### Connectionist Temporal Classification · `directional`
-**Analog: CTC labels unsegmented sequences by summing blank/repeat paths (many-to-one, U≤T); no pre-segmentation. Holds for naming the CTC lyrics-to-audio family (Stoller ACCEPT). Limit: CTC transcript paths ≠ lyrics-to-MIDI note grid / vowel-on-beat score-lock.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `http://www.cs.toronto.edu/~graves/icml_2006.pdf`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Connectionist Temporal Classification](http://www.cs.toronto.edu/~graves/icml_2006.pdf)
-
-### End-to-end Lyrics Alignment · `directional`
-**CTC lyrics-to-audio alignment (~0.35 s mean word error) is not lyrics-to-MIDI.**
-- **Implication:** Synthesis from MIDI should stay score-constrained, not unconstrained-aligner-driven.
-- **Identifier:** `arXiv:1902.06797`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [End-to-end Lyrics Alignment](https://arxiv.org/abs/1902.06797)
-
-### How Does This Thing Work? (aeneas TTS+DTW) · `directional`
-**Analog: FA via TTS synth + Sakoe-Chiba DTW on MFCC → text↔audio sync map. Holds when structures match (monotonic sync). Limit: ebook/caption speech FA; no MIDI note hard constraint; melisma/repeats break clean transfer.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://raw.githubusercontent.com/readbeyond/aeneas/master/wiki/HOWITWORKS.md`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [How Does This Thing Work? (aeneas TTS+DTW)](https://raw.githubusercontent.com/readbeyond/aeneas/master/wiki/HOWITWORKS.md)
-
-### Kaldi: HMM topology and alignments · `directional`
-**Analog: Viterbi forced path yields per-frame transition-ids given transcript (MFA substrate). Holds for naming HMM-FA mechanism under MFA/Gentle. Limit: speech GMM/HMM phone paths; sung duration/melisma not in the topology.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://www.kaldi-asr.org/doc/hmm.html`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Kaldi: HMM topology and alignments](https://www.kaldi-asr.org/doc/hmm.html)
-
-### Sequence Modeling with CTC · `directional`
-**Analog: CTC alignments are monotonic many-to-one; blank merges; output cannot exceed input length. Holds for why CTC FA recovers audio spans, not MIDI note onsets. Limit: speech/handwriting framing; peaky blanks ≠ vowel-nucleus contract.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://distill.pub/2017/ctc`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Sequence Modeling with CTC](https://distill.pub/2017/ctc)
-
-### Synchronising speech segments with musical beats in Mandarin and English singing · `directional`
-**English vowel beats sit near mid-vowel; sonorant onsets take earlier beats than stops/fricatives.**
-- **Implication:** Fire the English nucleus slightly after note-on.
-- **Identifier:** `arXiv:2106.10045`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Synchronising speech segments with musical beats in Mandarin and English singing](https://arxiv.org/abs/2106.10045)
 

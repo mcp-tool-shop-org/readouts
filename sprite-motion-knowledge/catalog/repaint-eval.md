@@ -1,7 +1,7 @@
 # Repaint QA gate
 _QA specific to repaint: identity preserved (face-distance), weapon continuity, style-match to the house reference (SigLIP/CLIP), no over-smoothing / detail-loss, palette adherence. Extends motion-verify to the repaint stage._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
 
-8 recipes · 8 recommended · 0 measured-on-rig.
+5 recipes · 5 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -10,9 +10,6 @@ _QA specific to repaint: identity preserved (face-distance), weapon continuity, 
 | 2 | Palette adherence (Earth Mover's Distance on color histograms vs. approved palette) | python | verify | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Style-match score (SigLIP2/CLIP cosine) to the approved house baseline | python | verify | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Temporal-flicker metric for repainted cycle (LPIPS frame-delta + optical-flow warping error) | python | verify | ▸ reproduced | ⚠ cond | 5 | 5 | ✓ |
-| 6 | Cross-family vision-LLM jury for repaint style + painterly + not-anime verdict | custom | verify | · community | ✅ yes | 5 | 5 | · |
-| 6 | Repaint accept/reject gate: assembling all sub-metrics into a single admission decision | python | verify | · community | ✅ yes | 5 | 5 | · |
-| 6 | Weapon-continuity check post-repaint (length + tip position, reuse wave-1 detector) | python | verify | · community | ✅ yes | 5 | 5 | · |
 
 ## Detail
 
@@ -142,90 +139,4 @@ For each consecutive pair of repainted frames (f_t, f_{t+1}): (1) compute LPIPS(
 
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed-with-fixes minimax-m3=confirmed-with-fixes] -> confirmed [license -> commercial_use=conditional] [confirmed by 3 of 3 juror(s) [confirmed, confirmed-with-fixes]]
 - **Sources:** [The Unreasonable Effectiveness of Deep Features as a Perceptual Metric (LPIPS)](https://arxiv.org/abs/1801.03924) (Zhang, Isola, Efros, Shechtman, Wang, 2018) — LPIPS deep perceptual metric aligns with human judgment on image patch similarity; using frame-pair LPIPS as a temporal flicker signal is a standard practice in video quality research. ; [RAFT: Recurrent All-Pairs Field Transforms for Optical Flow](https://arxiv.org/abs/2003.12039) (Teed, Deng, 2020) — RAFT achieves SOTA optical flow estimation (Sintel EPE 2.855 px) and is the standard backbone for warping-error temporal consistency evaluation; Apache-2.0. ; [Frame Difference-Based Temporal Loss for Video Stylization](https://arxiv.org/abs/2102.05822) (Chen et al., 2021) — Establishes relational warping error (RWE) — subtract GT frame difference from warp error — as a more accurate temporal consistency metric than raw warping error in stylized video.
-
-### Cross-family vision-LLM jury for repaint style + painterly + not-anime verdict · `recommended` · · community
-**Quantitative metrics cannot catch 'technically within threshold but qualitatively wrong' repaint failures. The studio's existing cross-family vision-LLM jury (_concept_vision_qa.py: minimax-m3 / kimi / gemini, refute-by-default, 2-of-3 consensus, gemini as hyper-strict canary) is extended to the repaint axis: did the frame land a genuine painterly look, avoid the anime aesthetic, and preserve approved character design?**
-Submit a 2-up comparison image (approved reference | repainted candidate) to the existing _concept_vision_qa.py jury with a repaint-specific rubric: (1) is the style painterly and consistent with the approved reference (not over-rendered, not flat-shaded, not 3D-looking, not anime)? (2) is character identity preserved? (3) is any palette deviation noticeable? Each model returns accept/reject + a reasoning note; 2-of-3 consensus is required for acceptance; a gemini reject alone triggers manual review (canary rule). The jury is the final qualitative gate before sprite-sheet assembly — only frames that pass all metric gates AND the jury are admitted.
-- **For the pipeline:** The vision-LLM jury is the catch-all for metric-blind failures. Because the jury is already built and proven on concept QA, the marginal cost of adding a repaint rubric is low. Repaint-specific jury calls run per-cycle (one call per action, not per frame) to manage API cost. Log all jury outputs with reasoning for audit.
-- **Engine:** custom · **Applies to:** verify · **Kind:** eval
-- **VRAM:** 0
-- **Output license:** commercial **yes** (license: External cloud APIs (minimax-m3, kimi, gemini) — no local weight NC issue) — API-based models; commercial use governed by each provider's API ToS. Gemini (Google), kimi (Moonshot AI), minimax-m3 (MiniMax) — verify ToS before shipping outputs derived from their APIs. As of 2025, all three permit commercial output under standard API agreements.
-- **Fit:** rig 5/5 · studio 5/5
-
-**Hyperparameters**
-
-| Param | Value | Req | Note |
-|---|---|---|---|
-| jury_models |  | ○ | Studio-standard non-Qwen cloud family; refute-by-default framing. |
-| call_frequency |  | ○ | Submit a representative frame from the cycle; full cycle review on borderline cases. |
-| rubric_version |  | ○ | Version-control the rubric prompt; a prompt change invalidates prior baselines. |
-
-
-**Evaluation**
-
-| Kind | Metric | Result | Threshold | Pass | Harness |
-|---|---|---|---|---|---|
-| qualitative | 2-of-3 cross-family vision-LLM jury verdict (accept/reject) |  | 2-of-3 accept; gemini reject → manual escalation | — | _concept_vision_qa.py (studio harness) — repaint rubric extension |
-
-- **Verify:** cross-family jury [deepseek-v4-pro=unverified glm-5.2=unverified minimax-m3=unverified] -> unverified [only 0 of 3 juror(s) confirmed [unverified]]
-
-### Repaint accept/reject gate: assembling all sub-metrics into a single admission decision · `recommended` · · community
-**Each sub-metric (identity, weapon rigidity, style match, detail loss, palette adherence, temporal flicker, jury verdict) is a necessary but not sufficient gate. The combined repaint gate runs all six metric checks and the jury check; a frame/cycle passes only if all checks pass, and failures are tagged with which gate(s) triggered for actionable diagnosis.**
-A thin Python orchestrator runs the six quantitative metric recipes in sequence (identity-check → weapon-rigidity → style-match → detail-loss → palette-adherence → temporal-flicker) and then submits passing frames/cycles to the vision-LLM jury. Output is a per-frame/per-cycle structured record: {slug, frame_id, passed, failures: [{gate, metric, value, threshold}]}. A failed gate short-circuits downstream sprite-sheet assembly and routes the frame to the retry queue with the failure tag. All thresholds are externally configurable (YAML/JSON) to support per-character tuning without code changes. This gate is the admission checkpoint between the repaint pipeline and sprite-sheet assembly.
-- **For the pipeline:** Tag-based failure routing enables targeted re-renders: a 'palette' failure → retry with stronger palette conditioning; a 'temporal' failure → retry with seed pinning or coherence post-pass; a 'identity' failure → retry with higher face-preservation ControlNet weight. The gate design is an andon stop (ANDON_AUTHORITY, workflow standard) — bad output does not propagate downstream.
-- **Engine:** python · **Applies to:** verify · **Kind:** eval
-- **VRAM:** 0
-- **Output license:** commercial **yes** (license: Studio orchestrator code (no external weights)) — Orchestrator is pure studio Python; commercial-clean. Depends only on sub-metric licenses documented per recipe above.
-- **Fit:** rig 5/5 · studio 5/5
-
-**Hyperparameters**
-
-| Param | Value | Req | Note |
-|---|---|---|---|
-| thresholds_file |  | ○ | Per-character, per-action threshold overrides. Version-controlled alongside canon. |
-| short_circuit |  | ○ | Skip remaining metric gates after first failure to save compute. |
-| jury_gate_on_metric_pass_only |  | ○ | Vision-LLM jury runs only if all 6 metric gates pass; avoids API spend on clearly-failed frames. |
-
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Thresholds are to-be-tuned: ship with conservative (wide) defaults and tighten per character as golden approved-repaint sets accumulate. |  |  |  |
-| Do not lock thresholds into code — any hardcoded threshold that cannot be overridden per-character is a maintenance hazard. |  |  |  |
-
-
-**Evaluation**
-
-| Kind | Metric | Result | Threshold | Pass | Harness |
-|---|---|---|---|---|---|
-| gate | all-pass (6 metric gates AND jury pass) |  | all sub-gates pass (see individual recipes for per-metric thresholds) | — | repaint_gate.py (studio orchestrator) |
-
-- **Verify:** cross-family jury [deepseek-v4-pro=unverified glm-5.2=unverified minimax-m3=unverified] -> unverified [only 0 of 3 juror(s) confirmed [unverified]]
-- **Sources:** [The Unreasonable Effectiveness of Deep Features as a Perceptual Metric (LPIPS)](https://arxiv.org/abs/1801.03924) (Zhang, Isola, Efros, Shechtman, Wang, 2018) — LPIPS is used as a temporal-flicker sub-metric in the gate; cited here as the primary external metric paper underpinning the gate assembly.
-
-### Weapon-continuity check post-repaint (length + tip position, reuse wave-1 detector) · `recommended` · · community
-**The repaint step must not deform the weapon geometry. Reusing the wave-1 weapon-length and tip-position detector on the repainted frame versus the mesh-render source frame catches any repaint-induced weapon deformation (smearing, inpainting artifacts, style hallucination).**
-Run the wave-1 weapon geometry extractor (length in pixels, tip-point coordinates) on the mesh-render frame and the corresponding repainted output. Compare: length deviation must be under a pixel tolerance and tip displacement under a fixed threshold. Because the wave-1 detector already handles this, the repaint gate simply adds a 'repainted frame' input channel and reuses all existing logic. Failures indicate the diffusion/img2img step hallucinated or smeared the weapon.
-- **For the pipeline:** Repaint QA does not need a new weapon detector — extend the wave-1 harness to accept a (mesh_render, repainted) pair and report delta. Keeps the gate cheap and the harness unified.
-- **Engine:** python · **Applies to:** verify · **Kind:** eval
-- **VRAM:** 0
-- **Output license:** commercial **yes** (license: Pipeline logic (studio code); no external weight restriction) — Pure geometry measurement on pixel data; no licensed model weights involved.
-- **Fit:** rig 5/5 · studio 5/5
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| High-strength repaint (high denoising strength / low img2img strength) is the most common cause of weapon smear — pair threshold with strength hparam. |  |  |  |
-
-
-**Evaluation**
-
-| Kind | Metric | Result | Threshold | Pass | Harness |
-|---|---|---|---|---|---|
-| metric | weapon-length-delta (pixels, repaint vs. mesh-render source) |  | <=3 px (tune per sprite resolution) | — | wave-1 weapon detector, repaint extension |
-| metric | tip-displacement (pixels) |  | <=5 px | — | wave-1 weapon detector, repaint extension |
-
-- **Verify:** cross-family jury [deepseek-v4-pro=unverified glm-5.2=unverified minimax-m3=unverified] -> unverified [only 0 of 3 juror(s) confirmed [unverified]]
 

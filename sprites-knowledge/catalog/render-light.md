@@ -1,13 +1,12 @@
 # Render & lighting
 _Blender headless render: camera-parented rig, color-management/tonemap per character value, render passes, outline/toon._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-9 recipes · 7 recommended · 3 measured-on-rig.
+8 recipes · 6 recommended · 2 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
 | 1 | Blender 5.0.1 headless 8-direction camera-parented light rig | blender | game-sprite | ▣ measured | ✅ yes | 5 | 5 | ✓ |
 | 1 | Studio HDRI ambient fill (Studio Kontrast 04, CC0) | blender | game-sprite | ▣ measured | ✅ yes | 5 | 4 | ✓ |
-| 1 | Tonemap per character value: AgX for dark, Standard for bright | blender | game-sprite | ▣ measured | ✅ yes | 5 | 5 | · |
 | 2 | Blender headless multi-direction render rig (--background + --python) | blender | game-sprite | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Color-management discipline: Standard/Raw (not AgX) for sprite albedo | blender | both | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Inverse-hull (backface solidify) outline for toon sprites | blender | both | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
@@ -47,24 +46,6 @@ render_views.py loads an environment HDRI (Studio Kontrast 04, Poly Haven, CC0) 
 - **Fit:** rig 5/5 · studio 4/5
 - **Verify:** Poly Haven confirms Studio Kontrast 04 is CC0 (by Grzegorz Wronkowski). Local install path, strength values, and the looked-at comparison are rig-specific and uncontradicted.
 - **Sources:** [Poly Haven — Studio Kontrast 04 (CC0 HDRI)](https://polyhaven.com/a/studio_kontrast_04) — CC0-licensed studio HDRI used for ambient fill.
-
-### Tonemap per character value: AgX for dark, Standard for bright · `recommended` · ▣ measured
-**AgX + raised exposure washes out bright/light characters; Standard (or Filmic) + exposure 0 restores their saturation. Choose the view transform per character value.**
-render_views.py defaulted to AgX view transform + view-exposure 1.5 (chosen to lift dark back textures off black). On a bright silver-armored character that overshoots into a chalky, desaturated look. A 4-way A/B (AgX+1.5 / AgX+0 / Standard+0 / Filmic+0) on the same render showed the colors are fully present in the texture — AgX+exposure was the wash. Standard+0 restored real metallic contrast + warm accents, closest to the SDXL source. Added a --view-transform CLI flag.
-- **For the pipeline:** Expose view_transform as a per-character knob: dark-armored villains keep AgX+1.5 (rescues dark backs from black); bright/light characters use Standard or Filmic at exposure 0. A light saturation/levels pass is the final polish (TRELLIS bakes albedo a touch flatter than the input).
-- **Engine:** blender · **Applies to:** game-sprite · **Base:** n/a · **Kind:** technique
-- **Validated under:** 4-variant render compared + looked-at on the rig 2026-06-07.
-- **Output license:** commercial **yes** (license: n/a)
-- **Fit:** rig 5/5 · studio 5/5
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Sprites look washed-out / chalky / desaturated | AgX view transform + raised exposure desaturates highlights on a bright subject | --view-transform Standard --view-exposure 0 (Filmic for a middle ground) |  |
-
-- **Verify:** No page states this rig's specific 4-way AgX/Standard/Filmic A/B result for one character. Consistent with, not contradicted by, Blender's documented AgX highlight-rolloff/desaturation behavior.
-- **Sources:** [Blender AgX / Standard view transforms](https://docs.blender.org/manual/en/latest/render/color_management/index.html) — AgX is a filmic transform that desaturates toward white; Standard is linear-to-sRGB.
 
 ### Blender headless multi-direction render rig (--background + --python) · `recommended` · ▸ reproduced
 **Blender renders any number of fixed camera directions to PNG with zero GUI, driven entirely by a Python script over the CLI — the load-bearing automation layer of a sprite studio.**

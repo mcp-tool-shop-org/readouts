@@ -1,7 +1,7 @@
 # Advanced payments
 _Escrow, payment channels (micropayments), checks, partial & cross-currency payments, destination tags._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-57 capabilities · 53 mainnet-live · 51 cross-family verified.
+51 capabilities · 51 mainnet-live · 51 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -23,10 +23,6 @@ _Escrow, payment channels (micropayments), checks, partial & cross-currency paym
 | 4 | Invoice ID (InvoiceID field) | concept | ● live | xrpl-mainnet |  | 3 | situational | ✓ |
 | 4 | Partial payments (tfPartialPayment) & delivered_amount | concept | ● live | xrpl-mainnet |  | 4 | situational | ✓ |
 | 4 | Payment Channels (PaymentChannelCreate / Fund / Claim) | transaction | ● live | xrpl-mainnet |  | 4 | situational | ✓ |
-| 5 | EDISON-X energy trading on XRPL literature | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Hodge remittance network literature (Ikeda & Chakraborty 2022) | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Stochastic Dynamics of XRP settlement literature (Firouzi 2025) | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | x402 exact payment scheme for XRPL | standard | · n/a | xrpl-mainnet |  | 3 | situational | · |
 | 6 | PaymentChannelFund (extend funds & Expiration) | transaction | ● live | xrpl-mainnet |  | 4 | situational | ✓ |
 | 6 | Amount -> DeliverMax rename (rippled API v2) | concept | ● live | xrpl-mainnet |  | 4 | live | ✓ |
 | 6 | DeliverMin (floor on a partial delivery) | transaction | ● live | xrpl-mainnet |  | 4 | live | ✓ |
@@ -42,7 +38,6 @@ _Escrow, payment channels (micropayments), checks, partial & cross-currency paym
 | 8 | Deferred / installment payout via time-locked escrow (XRP & token) | pattern | ● live | xrpl-mainnet | XLS-85 | 3 | stable | ✓ |
 | 8 | delivered_amount (DeliverMax) — authoritative credited amount | concept | ● live | xrpl-mainnet |  | 5 | stable | ✓ |
 | 8 | delivered_amount safety rule (never trust Amount on a backend) | pattern | ● live | xrpl-mainnet |  | 5 | live | ✓ |
-| 8 | Deposit Authorization gate (DepositAuth + credential-based XLS-70) | concept | ● live | xrpl-mainnet | XLS-70 | 3 | stable | · |
 | 8 | Destination tags & InvoiceID for custodial sub-account crediting | pattern | ● live | xrpl-mainnet |  | 5 | stable | ✓ |
 | 8 | Destination tags for custodial player sub-accounts | concept | ● live | xrpl-mainnet |  | 5 | stable | ✓ |
 | 8 | Direct token Payment with trustline (player <-> game value transfer) | transaction | ● live | xrpl-mainnet |  | 5 | stable | ✓ |
@@ -61,7 +56,6 @@ _Escrow, payment channels (micropayments), checks, partial & cross-currency paym
 | 8 | Time-based escrow (FinishAfter / CancelAfter) | transaction | ● live | xrpl-mainnet |  | 5 | stable | ✓ |
 | 8 | TokenEscrow — escrow of IOUs and MPTs (XLS-85) | standard | ● live | xrpl-mainnet | XLS-85 | 5 | stable | ✓ |
 | 8 | Vesting / lockup schedule via escrow ladder | pattern | ● live | xrpl-mainnet | XLS-85 | 4 | stable | ✓ |
-| 9 | Batch reward distribution / mass payout (Batch — NOT on mainnet) | transaction | ● live | xrpl-mainnet | XLS-56 | 2 | obsolete-replaced | · |
 
 ## Detail
 
@@ -227,39 +221,6 @@ Payment Channels enable asynchronous, off-ledger XRP micropayments that settle o
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | PayChan amendment enables XRP-only payment channels for off-ledger claims and streaming micropayments.
 - **Sources:** [Payment Channels (xrpl.org)](https://xrpl.org/docs/concepts/payment-types/payment-channels) — Payment channels let a payer create off-ledger signed XRP claims that the payee verifies and later settles in a single PaymentChannelClaim; they support XRP only. ; [Use Payment Channels (xrpl.org tutorial)](https://xrpl.org/docs/tutorials/payments/use-payment-channels) — PaymentChannelCreate sets aside XRP with a SettleDelay and PublicKey, PaymentChannelFund adds XRP/extends expiration, and PaymentChannelClaim redeems or closes the channel. ; [Feeturre's Stream App Uses XRPL to Deliver Streaming Micropayments to Creators (Nat Law Review, 2026)](https://natlawreview.com/press-releases/feeturres-stream-app-uses-xrpl-deliver-streaming-micropayments-creators) — A 2026 streaming app pays creators in proportion to listening time using XRPL micropayments, illustrating the streaming use case for payment channels.
 
-### EDISON-X energy trading on XRPL literature · `concept` · · n/a
-Dormitory energy-rights token trading on XRPL — application-layer evidence
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** App-layer demo ≠ invent amendment enablement. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [EDISON-X](https://arxiv.org/abs/2212.02044) — Energy trading experiment using XRPL.
-
-### Hodge remittance network literature (Ikeda & Chakraborty 2022) · `concept` · · n/a
-Hodge loop-flow analysis of remittance paths on XRPL — payments-track literature
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Network-structure paper. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Hodge Decomposition remittance network](https://arxiv.org/abs/2212.02048) — Hodge analysis of XRPL remittance paths.
-
-### Stochastic Dynamics of XRP settlement literature (Firouzi 2025) · `concept` · · n/a
-Jump-diffusion / latency simulations for XRP cross-border settlement.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Simulation craft. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Stochastic Dynamics of Ripple XRP](https://arxiv.org/abs/2507.11553) — Stochastic settlement optimization simulations.
-
-### x402 exact payment scheme for XRPL · `standard` · · n/a
-The x402 Foundation's repository (x402-foundation/x402, Apache-2.0) holds an `exact` payment scheme for XRPL, added 2026-07-03: the payer signs an XRPL Payment and a facilitator submits it. x402 is the HTTP 402 "Payment Required" payment standard; the Linux Foundation announced on 2026-04-02 that it was launching the x402 Foundation and announced its operational launch on 2026-07-14.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** Spec file: specs/schemes/exact/scheme_exact_xrpl.md in x402-foundation/x402. Roles: payer (signs an XRPL Payment), facilitator (submits it).
-- **Gotchas:** The scheme cannot sponsor fees. The payer signs the Payment and a facilitator submits it, so a design that needs the server or facilitator to pay the network fee does not fit this scheme. Read the spec file in the repository for the current wording; the scheme was added 2026-07-03 and the standard is young.
-- **Build-focus tracks:** [payments](track-payments.md)
-- **Verify:** rnd entry claims verified at source by the Editor (2026-10-20) and R&D's research agent (2026-10-22); no cloud seat
-- **Sources:** [x402-foundation/x402 (Apache-2.0), specs/schemes/exact/scheme_exact_xrpl.md](https://github.com/x402-foundation/x402) — Holds an exact payment scheme for XRPL, added 2026-07-03: the payer signs an XRPL Payment, a facilitator submits it, and the scheme cannot sponsor fees. ; [Linux Foundation: launching the x402 Foundation (2026-04-02)](https://www.linuxfoundation.org/press/linux-foundation-is-launching-the-x402-foundation-and-welcoming-the-contribution-of-the-x402-protocol) — The Linux Foundation announced on 2026-04-02 that it was launching the x402 Foundation. ; [Linux Foundation: operational launch of the x402 Foundation (2026-07-14)](https://www.linuxfoundation.org/press/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications) — The Linux Foundation announced the operational launch of the x402 Foundation on 2026-07-14.
-
 ### PaymentChannelFund (extend funds & Expiration) · `transaction` · ● live ✓
 Source-only transaction to top up an existing channel with more XRP and/or extend its mutable Expiration, keeping a long-lived streaming channel alive and funded across many redemption cycles. It is how an open-ended stream avoids re-paying setup/reserve overhead — you keep one channel and refill it instead of churning new channels.
 - **Chain:** xrpl-mainnet · **Amendment:** PayChan · **Enabled:** 2017-03-30 · **Maturity:** battle-tested · **Use:** situational
@@ -394,15 +355,6 @@ The non-negotiable integration rule for crediting funds: when processing ANY inc
 - **Build-focus tracks:** [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | delivered_amount metadata field exists and is the correct way to determine actual payment amounts.
 - **Sources:** [Partial Payments — xrpl.org](https://xrpl.org/docs/concepts/payment-types/partial-payments) — When processing any Payment, use the delivered_amount metadata field, not the Amount field; delivered_amount is the amount a payment actually delivered, and is 'unavailable' only for partial payments validated before 2014-01-20. ; [Transaction Metadata — xrpl.org](https://xrpl.org/docs/references/protocol/transactions/metadata) — delivered_amount is a metadata field reporting the actual amount delivered by a Payment.
-
-### Deposit Authorization gate (DepositAuth + credential-based XLS-70) · `concept` · ● live
-A compliance-oriented inbound gate for a custodial wallet. Setting the asfDepositAuth account flag (lsfDepositAuth) blocks ALL incoming direct Payments — XRP and tokens — from senders who are not pre-approved; the account can then only receive value it pulls itself. Two pre-approval paths: (a) classic DepositPreauth transactions (Authorize / Unauthorize a specific sender address), each creating a DepositPreauth object that costs 0.2 XRP owner reserve; (b) NET-NEW for 2026 — the Credentials amendment (XLS-70, mainnet 2025-09-04) extends DepositAuth with credential-based preauthorization: authorize a CREDENTIAL TYPE from a trusted issuer via AuthorizeCredentials, and any sender presenting a matching credential in the CredentialIDs field (now accepted on Payment, EscrowFinish, PaymentChannelClaim, AccountDelete) may deposit — KYC/AML-aware deposits without enumerating every sender. Critically for game backends: pull-based delivery the RECEIVER initiates always bypasses DepositAuth — CheckCash, EscrowFinish where you are the destination, PaymentChannelClaim, and OfferCreate still work. So a DepositAuth wallet can take deposits via Checks/Escrows/Channels even while blocking random Payments.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-70 · **Amendment:** Credentials · **Enabled:** 2025-09-04 · **Maturity:** established · **Use:** stable
-- **Key fields / API:** Account flag asfDepositAuth (SetFlag value 9 / lsfDepositAuth, check Flags & 0x01000000); DepositPreauth tx fields Authorize / Unauthorize (-> DepositPreauth ledger object, 0.2 XRP reserve); XLS-70 AuthorizeCredentials / UnauthorizeCredentials; CredentialIDs field on Payment/EscrowFinish/PaymentChannelClaim/AccountDelete; bypassed by CheckCash, EscrowFinish (as destination), PaymentChannelClaim, OfferCreate.
-- **Gotchas:** DepositAuth blocks tokens too, not just XRP — turning it on can silently break expected inbound flows; whitelist before you flip it. Each per-sender DepositPreauth object costs 0.2 XRP reserve, so address-by-address preauth scales poorly — credential-based (XLS-70) is the answer for many senders. There's an exception: an account below its reserve can still receive up to a small amount of XRP to bootstrap. Credentials require a trusted ISSUER you've authorized and have their own expiration/validity — design issuer trust + revocation. This is heavier than DestinationTag-required for most game deposit flows; reach for it only when you need a compliance/whitelist gate, not for routine player deposits.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: XLS-70 Credentials not mainnet-live (proposed/development) | currency=stale | fix: XLS-70 Credentials amendment is not enabled on XRPL mainnet as of mid-2026, only basic DepositAuth exists | Claim incorrectly states XLS-70 Credentials is mainnet-live when it remains proposed/development status.
-- **Sources:** [Deposit Authorization / XRPL.org](https://xrpl.org/docs/concepts/accounts/depositauth) — asfDepositAuth blocks all transfers from strangers including XRP and tokens; preauthorized senders or receiver-initiated CheckCash/EscrowFinish/PaymentChannelClaim/OfferCreate still deliver; DepositPreauth Authorize/Unauthorize creates an object that increases owner reserve. ; [XLS-0070 Credentials — XRPLF/XRPL-Standards](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0070-credentials) — XLS-70 Credentials (mainnet 2025-09-04) extends DepositPreauth with credential-based preauthorization (AuthorizeCredentials) and adds a CredentialIDs field to Payment, EscrowFinish, PaymentChannelClaim and AccountDelete so senders present credentials to destinations enforcing compliance checks.
 
 ### Destination tags & InvoiceID for custodial sub-account crediting · `pattern` · ● live ✓
 The standard custodial/exchange pattern for a single shared hot wallet serving many players. A DestinationTag is a 32-bit unsigned integer carried on a Payment that tells your OFF-LEDGER system which player sub-account to credit — it has no on-ledger effect, it is pure routing metadata. You assign each player a tag, publish 'send to <address> with tag <N>', and on each validated incoming payment you look up the tag -> player and credit delivered_amount. Enable the account flag asfRequireDest (lsfRequireDestTag) so payments WITHOUT a tag are rejected (tecDST_TAG_NEEDED) — this prevents the classic 'untagged deposit, which player?' support nightmare. SourceTag identifies the origin for refunds/bounces. X-addresses bundle classic address + tag into one copy-paste-safe string (the tag acts as destination tag on receive, source tag on send), eliminating the #1 cause of lost deposits. InvoiceID is a separate optional 256-bit hash field you can stamp on a specific Payment/Check to tie it to one order/quest invoice for exact-match reconciliation.
@@ -565,13 +517,4 @@ Treasury and team-allocation lockups implemented as a LADDER of time-based escro
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed-with-fixes | net-check: mainnet-live (via XLS-85) | currency=current | fix: Pattern enabled by TokenEscrow amendment, not the amendment itself | Vesting patterns are implemented using time-based escrow ladders enabled by TokenEscrow functionality.
 - **Sources:** [EscrowFinish — XRPL.org](https://xrpl.org/docs/references/protocol/transactions/types/escrowfinish) — EscrowCreate is available to any account and is commonly used for vesting schedules, payment agreements, and token launch lockups; a time-based escrow becomes finishable after its FinishAfter passes. ; [RippleX: Token Escrow (XLS-85) is now live — bitcoinist](https://bitcoinist.com/xrp-ledger-activates-token-escrow/) — RippleX highlights secure vesting and grants — teams can schedule token releases or conditional distributions — as a primary XLS-85 use case, with assets including RLUSD and tokenized RWAs.
-
-### Batch reward distribution / mass payout (Batch — NOT on mainnet) · `transaction` · ● live
-XLS-56 Batch would wrap up to 8 inner transactions (min 2) into one atomic envelope with four execution modes — tfAllOrNothing (all succeed or none), tfOnlyOne (first success wins), tfUntilFailure (apply until first failure), tfIndependent (apply all regardless). The dream use case for a game economy is one mass-payout batch ('credit 50 tournament winners atomically') or an all-or-nothing multi-leg trade. STATUS WARNING (mid-2026): the original Batch and fixBatchInnerSigs amendments were DISABLED in rippled 3.1.1 (2026-02-23) after a Feb-19 disclosure that inner transactions could execute on arbitrary victim accounts without their keys. Both are marked Obsolete / unsupported and CANNOT be voted onto any production network. A corrected BatchV1_1 is under review with NO release date. DO NOT design a shipping payout pipeline that depends on Batch today — use per-payment loops with the partial-payment-safe credit pattern as the mainnet fallback.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-56 · **Amendment:** Batch · **Maturity:** experimental · **Use:** obsolete-replaced
-- **Key fields / API:** ["RawTransactions", "BatchSigners", "tfAllOrNothing", "tfOnlyOne", "tfUntilFailure", "tfIndependent", "tfInnerBatchTxn", "featureBatch"]
-- **Gotchas:** ["NOT enabled on mainnet — disabled in rippled 3.1.1; the spec is Final but the amendment is Obsolete pending BatchV1_1. Anything built on it runs only against historical testnet builds, not production.", "Max 8 inner transactions per batch even when it returns — not a bulk-airdrop primitive for thousands of accounts; large payouts still need chunking or a loop.", "Inner transactions must have Fee '0', empty SigningPubKey, the tfInnerBatchTxn flag, and no TxnSignature/Signers; multi-account batches authenticate via BatchSigners. The original bug was precisely in this inner-signature path — verify the BatchV1_1 model before reuse.", "Until BatchV1_1 ships there is NO atomic multi-account or all-or-nothing transaction primitive on XRPL mainnet — escrow with shared crypto-conditions is the nearest substitute, but it is not truly atomic across legs.", "Track release notes: only treat Batch as available once a rippled release re-enables a Batch-family amendment AND it reaches majority validator support on mainnet."]
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: blocked-not-on-mainnet | currency=stale | fix: Batch amendment was blocked due to security vulnerabilities and never reached mainnet | Batch (XLS-56) is not available on XRPL mainnet and was blocked before activation due to security issues.
-- **Sources:** [Vulnerability Disclosure Report: XRPL Batch Amendment — Unauthorized Inner Transaction Execution](https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026) — A Feb-2026 disclosure found inner transactions could execute on arbitrary victim accounts without their keys; rippled 3.1.1 (2026-02-23) marks Batch and fixBatchInnerSigs unsupported, blocking them from validator votes. ; [XLS-0056 Batch — XRPLF/XRPL-Standards](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0056-batch) — Batch wraps up to 8 inner transactions in four modes (tfAllOrNothing 0x00010000, tfOnlyOne 0x00020000, tfUntilFailure 0x00040000, tfIndependent 0x00080000); inner txns use tfInnerBatchTxn, Fee 0, empty SigningPubKey. ; [XRPL Blocks Critical Batch Amendment Bug Before Reaching Mainnet — CoinCentral](https://coincentral.com/xrpl-blocks-critical-batch-amendment-bug-before-reaching-mainnet-launch/) — Batch never reached mainnet; corrected replacement BatchV1_1 is under review with no confirmed release date.
 

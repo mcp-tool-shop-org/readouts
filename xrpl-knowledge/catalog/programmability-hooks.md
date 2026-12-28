@@ -1,7 +1,7 @@
 # Programmability — Hooks (Xahau)
 _Hooks on the Xahau network: the Hooks API, SetHook, Xahau vs XRPL mainnet, when to use it._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-45 capabilities · 30 mainnet-live · 35 cross-family verified.
+34 capabilities · 30 mainnet-live · 34 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -24,21 +24,10 @@ _Hooks on the Xahau network: the Hooks API, SetHook, Xahau vs XRPL mainnet, when
 | 3 | SetHook transaction (definitions, install/update/delete) | transaction | ● live | xahau |  | 5 | recommended | ✓ |
 | 3 | Transactional stakeholders — strong vs weak execution | concept | ● live | xahau |  | 4 | recommended | ✓ |
 | 4 | Hook fees & execution metering | concept | ● live | xahau |  | 3 | situational | ✓ |
-| 5 | Blockly2Hooks literature (WASM Hooks authoring) | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Compiling Hooks (single WASM hook/cbak/_g) | doc | ○ devnet | xahau |  | 3 | situational | · |
 | 5 | CronSet (scheduled hook callbacks) | transaction | ◐ pending | xahau |  | 3 | situational | ✓ |
-| 5 | DTVM — Deterministic VM / Wasm-era compatibility | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Hooks Introduction (L1 plugin≠sidechain hold) | analog | ○ devnet | xahau |  | 3 | situational | · |
-| 5 | Hooks overview (Xahau WASM + guards) | doc | ○ devnet | xahau |  | 3 | situational | · |
-| 5 | SetHook Transaction (Xahau account WASM install) | doc | ○ devnet | xahau |  | 3 | situational | · |
-| 5 | VM Matters — WASM VM vs EVM measurement | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Xahau Hooks / SetHook docs (Xahau L1 WASM) | concept | · n/a | xahau |  | 3 | situational | · |
-| 5 | Xahau Hooks vs EVM (Wasm≠EVM hold) | analog | ○ devnet | xahau |  | 3 | situational | · |
-| 5 | Xahau Whitepaper (smart-contract sidechain / Hooks) | doc | ○ devnet | xahau |  | 3 | situational | · |
 | 6 | Hook fees & resource limits (deterministic up-front pricing) | concept | ● live | xahau |  | 3 | situational | ✓ |
 | 7 | hooks-rs (Rust authoring) | library | ○ devnet | xahau |  | 2 | situational | ✓ |
 | 7 | JS Hooks (JSHooks — JavaScript authoring) | library | ○ devnet | xahau |  | 3 | situational | ✓ |
-| 13 | JSHooks (JavaScript/QuickJS hooks) — alpha, testnet-only | concept | ○ devnet | xahau |  | 2 | avoid | ✓ |
 | 8 | Auto-route marketplace fees / tax / burn on transfer via a Hook | pattern | ● live | xahau |  | 5 | live | ✓ |
 | 8 | Hook accept/rollback as a pre-transaction economy gate | concept | ● live | xahau |  | 5 | live | ✓ |
 | 8 | Hook-emitted reward distribution (autonomous payouts) | pattern | ● live | xahau |  | 4 | live | ✓ |
@@ -224,22 +213,6 @@ Hook execution is metered at roughly 1 drop of XAH per WebAssembly instruction i
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | Hook fee structure and execution metering are implemented on Xahau mainnet.
 - **Sources:** [Hook Fees / Xahau Network](https://docs.xahau.network/concepts/hook-fees) — Hook execution fees are 1 drop per WebAssembly instruction in the worst-case execution; strong hooks are paid by the transaction originator with up to 4 strong hooks each on sending and receiving accounts.
 
-### Blockly2Hooks literature (WASM Hooks authoring) · `concept` · · n/a
-Documents XRPL Hooks as non-Turing-complete WASM with Blockly authoring — literature deepen
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Amendment-pending stays ·. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Blockly2Hooks](https://arxiv.org/abs/2511.08403) — Hooks WASM + Blockly authoring literature.
-
-### Compiling Hooks (single WASM hook/cbak/_g) · `doc` · ○ devnet
-Single WASM; hook/cbak; must import _g; Hook Cleaner.
-- **Chain:** xahau · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Compiling Hooks](https://xahau.network/docs/hooks/concepts/compiling-hooks/) — Single WASM; hook/cbak; must import _g; Hook Cleaner.
-
 ### CronSet (scheduled hook callbacks) · `transaction` · ◐ pending ✓
 CronSet brings on-chain scheduled execution to Xahau — a blockchain alarm clock that wakes a hook and fires its callback at a set time and interval without any external trigger or off-chain service. Parameters include StartTime (Ripple epoch), RepeatCount (number of triggers) and DelaySeconds (interval). It is one of the major 2025 Xahau features moving through audit toward mainnet, and it complements emitted transactions for fully autonomous, time-driven on-ledger logic (e.g. auto-claiming Balance Rewards).
 - **Chain:** xahau · **Amendment:** Cron · **Maturity:** new · **Use:** situational
@@ -248,70 +221,6 @@ CronSet brings on-chain scheduled execution to Xahau — a blockchain alarm cloc
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: amendment-pending | currency=current | CronSet functionality is correctly identified as amendment-pending and not yet mainnet-live.
 - **Sources:** [Learning Xahau: Automating Hook Execution with Cron Transactions — DEV](https://dev.to/ekiserrepe/learning-xahau-automating-hook-execution-with-cron-transactions-14n1) — CronSet transactions schedule hook callbacks via StartTime, RepeatCount and DelaySeconds, acting as an on-chain alarm clock with no external trigger, and cannot currently be delegated to another account.
-
-### DTVM — Deterministic VM / Wasm-era compatibility · `concept` · · n/a
-Deterministic VM / Wasm-era compatibility craft. Invent Mainnet Hooks: 0.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [DTVM — Zhou et al., 2025 — arXiv:2504.16552](https://arxiv.org/abs/2504.16552) — Deterministic VM / Wasm-era compatibility craft.
-
-### Hooks Introduction (L1 plugin≠sidechain hold) · `analog` · ○ devnet
-L1 account code; not Turing-complete; testnet/future-amendment framing. Holds: L1 plugin≠sidechain.
-- **Chain:** xahau · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Hooks Introduction](https://xahau.network/docs/hooks/concepts/introduction/) — L1 account code; not Turing-complete; testnet/future-amendment framing. Holds: L1 plugin≠sidechain.
-
-### Hooks overview (Xahau WASM + guards) · `doc` · ○ devnet
-Available on Xahau; Builder on testnet; JSHooks upcoming; WASM+guards vs EVM; EVM sidechain = autonomous alternative.
-- **Chain:** xahau · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Hooks (overview)](https://xahau.network/docs/hooks/) — Available on Xahau; Builder on testnet; JSHooks upcoming; WASM+guards vs EVM; EVM sidechain = autonomous alternative.
-
-### SetHook Transaction (Xahau account WASM install) · `doc` · ○ devnet
-Install WASM on Xahau account (CreateCode/HookHash). Not XRPL Mainnet.
-- **Chain:** xahau · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [SetHook Transaction](https://xahau.network/docs/hooks/concepts/sethook-transaction/) — Install WASM on Xahau account (CreateCode/HookHash). Not XRPL Mainnet.
-
-### VM Matters — WASM VM vs EVM measurement · `concept` · · n/a
-WASM VM vs EVM measurement; Wasm≠EVM runtimes. Invent Mainnet Hooks: 0.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [VM Matters — Zheng et al., 2020 — arXiv:2012.01032](https://arxiv.org/abs/2012.01032) — WASM VM vs EVM measurement; Wasm≠EVM runtimes.
-
-### Xahau Hooks / SetHook docs (Xahau L1 WASM) · `concept` · · n/a
-WASM Hooks on Xahau L1 (SetHook install); deliberately not Turing-complete — distinguish from XRPL EVM sidechain
-- **Chain:** xahau · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Xahau craft ≠ invent XRPL mainnet Hooks enablement. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Hooks (Xahau Docs)](https://xahau.network/docs/hooks/) — WASM Hooks currently on Xahau network. ; [Hooks Introduction](https://xahau.network/docs/hooks/concepts/introduction/) — L1 custom code; not Turing-complete. ; [SetHook terminology](https://xahau.network/docs/hooks/concepts/terminology/) — SetHook installs WASM Hook on Xahau account.
-
-### Xahau Hooks vs EVM (Wasm≠EVM hold) · `analog` · ○ devnet
-WASM+guards vs EVM bytecode. Holds: Wasm≠EVM. Limit: ≠ invent Mainnet Hooks.
-- **Chain:** xahau · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Xahau Hooks vs EVM](https://xahau.network/docs/hooks/) — WASM+guards vs EVM bytecode. Holds: Wasm≠EVM. Limit: ≠ invent Mainnet Hooks.
-
-### Xahau Whitepaper (smart-contract sidechain / Hooks) · `doc` · ○ devnet
-Xahau = smart-contract sidechain / rippled fork; Hooks on Xahau; evaluate XRPL mainnet Hooks later. Xahau ≠ invent Mainnet Hooks.
-- **Chain:** xahau · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Xahau Whitepaper](https://xahau.network/docs/resources/whitepaper/) — Xahau = smart-contract sidechain / rippled fork; Hooks on Xahau; evaluate XRPL mainnet Hooks later. Xahau ≠ invent Mainnet Hooks.
 
 ### Hook fees & resource limits (deterministic up-front pricing) · `concept` · ● live ✓
 Because guards make a hook's worst-case instruction count statically computable, Xahau prices hook execution deterministically UP FRONT (the worst case, not the actual path taken). The originating transaction must carry a Fee large enough to cover every strong hook's computed worst case plus reserved emissions; under-fee transactions are rejected before execution. Resource ceilings are governance (validator-vote) tuned: HookInstructionCount and HookEmitCount appear in execution metadata, state values are bounded (~256 bytes), and emission generation is capped at 10. Strong-hook fees fall on the originator; weak hooks collect via asfTshCollect.
@@ -339,15 +248,6 @@ JSHooks lets developers write Hooks in JavaScript/TypeScript instead of C, drama
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [identity-compliance](track-identity-compliance.md), [nft-assets](track-nft-assets.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: testnet-devnet | currency=current | JS Hooks is correctly identified as testnet/devnet only and not production-ready.
 - **Sources:** [Xahau/jshooks-alpha — JS Hooks ALPHA TOOLKIT](https://github.com/Xahau/jshooks-alpha) — JSHooks is an early-stage alpha toolkit compiling .js/.mjs/.cjs/.ts contracts to SetHook-ready hook bytecode, explicitly warned as not production-ready. ; [XRPL-Labs/jshooks-quickjs-runtime](https://github.com/XRPL-Labs/jshooks-quickjs-runtime) — The QuickJS runtime is forked and modified for JS Hooks with WASI WASM compilation to serve as the JavaScript hook execution environment.
-
-### JSHooks (JavaScript/QuickJS hooks) — alpha, testnet-only · `concept` · ○ devnet ✓
-JSHooks lets hooks be written in JavaScript/TypeScript (compiled for an embedded engine) instead of C, aiming to open hook development to mainstream developers. As of mid-2026 it is explicitly ALPHA ('EARLY STAGE! Expect dragons') and runs only on a dedicated JSHooks testnet (its own explorer at xahau-jshooks-testnet.xrplwin.com) — it is NOT activated on Xahau mainnet. The roadmap gates mainnet rollout on completion of a security audit. Treat it as a forward-looking option to prototype against, not a foundation for shipping value.
-- **Chain:** xahau · **Amendment:** JSHooks · **Maturity:** experimental · **Use:** avoid
-- **Key fields / API:** ["JavaScript/TypeScript hooks", "@xahau jshooks-alpha toolkit", "dedicated JSHooks testnet + explorer", "audit-gated for mainnet", "alpha / pre-production"]
-- **Gotchas:** Do NOT architect a shipping game economy on JSHooks — it is testnet-only and audit-gated; mainnet timing is uncertain. The JS API surface and tooling are still moving; localhost-only RPC/WS endpoints in the alpha toolkit signal pre-production. For anything that must run on Xahau mainnet today, use the C/WASM path and revisit JSHooks once it activates on mainnet.
-- **Build-focus tracks:** [game-economies](track-game-economies.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: testnet-devnet | currency=current | JSHooks are correctly identified as alpha/testnet-only and not yet on mainnet.
-- **Sources:** [Xahau/jshooks-alpha (GitHub)](https://github.com/Xahau/jshooks-alpha) — The JS Hooks toolkit is labelled an ALPHA toolkit, 'EARLY STAGE! Expect dragons', with localhost-only RPC/WS/explorer endpoints — pre-production and not mainnet. ; [Xahau Roadmap (JSHooks audit gating)](https://xahau.network/roadmap/) — JavaScript-based Hooks and tooling are planned pending audit approval, with 2025-feature audits completed heading into 2026; JSHooks runs on a dedicated testnet ahead of mainnet activation.
 
 ### Auto-route marketplace fees / tax / burn on transfer via a Hook · `pattern` · ● live ✓
 The canonical game-economy Hook: when value flows through an account, the Hook computes a percentage and routes it elsewhere — a marketplace fee to the studio treasury, a sales tax to a sink, or a burn that removes supply. The Hook reads the originating Payment amount, computes the cut using XFL (the deterministic integer-encoded float type), and either emit()s a follow-on Payment to the treasury or, for a burn, emits a payment to a blackholed sink (true protocol burn of XAH happens via fees, so 'burn' for game tokens means routing to an unspendable account). The documented Auto-Savings Hook ('send 10% of outgoing payments to savings') is the same shape. This replaces off-chain fee accounting with an invariant the ledger itself enforces — players literally cannot transact around the fee.

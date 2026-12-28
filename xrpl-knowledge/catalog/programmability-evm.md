@@ -1,7 +1,7 @@
 # Programmability — XRPL EVM sidechain
 _The XRPL EVM sidechain: Solidity contracts, the Axelar bridge, EVM tooling, when to use it vs native XRPL._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-54 capabilities · 40 mainnet-live · 40 cross-family verified.
+40 capabilities · 39 mainnet-live · 40 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -14,22 +14,9 @@ _The XRPL EVM sidechain: Solidity contracts, the Axelar bridge, EVM tooling, whe
 | 2 | When to use EVM sidechain vs native XRPL vs Xahau | pattern | ● live | xrpl-evm-sidechain |  | 5 | recommended | ✓ |
 | 2 | XRPL EVM Sidechain (standalone Cosmos L1) | concept | ● live | xrpl-evm-sidechain |  | 5 | recommended | ✓ |
 | 4 | Remix + MetaMask quick path | pattern | ● live | xrpl-evm-sidechain |  | 4 | situational | ✓ |
-| 5 | Accountable Safety for Rollups — Tas et al. (Scholar #6 unverified) | concept | · n/a | off-ledger |  | 3 | situational | · |
 | 5 | Axelar Interchain Token Service (ITS) | service | ● live | xrpl-evm-sidechain |  | 4 | situational | ✓ |
-| 5 | Cosmos EVM overview (adjacent to xrpl-evm hold) | analog | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Deploy + Interact (RPC / Chain ID 1440000 / Testnet 1449000) | doc | ○ devnet | xrpl-evm-sidechain |  | 3 | situational | · |
-| 5 | Develop a Smart Contract (Solidity on XRPL EVM) | doc | ○ devnet | xrpl-evm-sidechain |  | 3 | situational | · |
-| 5 | DID on Ripple EVM sidechain literature (Konara et al. 2025) | concept | · n/a | xrpl-mainnet |  | 3 | situational | · |
 | 5 | Native Cosmos IBC interoperability | service | ● live | xrpl-evm-sidechain |  | 3 | situational | ✓ |
-| 5 | Optimism vs StarkNet — EVM-tooling vs custom-VM lane | concept | · n/a | off-ledger |  | 3 | situational | · |
 | 5 | Proof-of-Authority / CometBFT consensus | concept | ● live | xrpl-evm-sidechain |  | 3 | situational | ✓ |
-| 5 | Rollup Comparison Framework — Sovereign vs EVM-familiarity | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Sidechain bridge / Hooks≠EVM analogs (OP + Initia + Cosmos EVM) | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Weaving the Cosmos — CosmWasm vs Ethermint dual tracks | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | What is the XRPL EVM? (sovereign Cosmos L1) | doc | ○ devnet | xrpl-evm-sidechain |  | 3 | situational | · |
-| 5 | XRPL EVM Cosmos SDK sidechain (docs) | concept | ○ devnet | xrpl-mainnet |  | 3 | situational | · |
-| 5 | XRPL EVM Developers (Hardhat/Foundry/Solidity tooling hold) | analog | ○ devnet | xrpl-evm-sidechain |  | 3 | situational | · |
-| 5 | XRPL EVM separate network_id hold | analog | ○ devnet | xrpl-evm-sidechain |  | 3 | situational | · |
 | 8 | Account abstraction (ERC-4337) for gasless player UX | pattern | ● live | xrpl-evm-sidechain |  | 4 | stable | ✓ |
 | 8 | Axelar bridge (Amplifier integration) for XRPL ↔ EVM | service | ● live | all |  | 5 | live (canonical Ripple-blessed bridge; Amplifier path) | ✓ |
 | 8 | Axelar trust & security model (PoS committee, quadratic voting) | concept | ● live | all |  | 4 | live (external trust assumption — must be threat-modeled) | ✓ |
@@ -54,7 +41,6 @@ _The XRPL EVM sidechain: Solidity contracts, the Axelar bridge, EVM tooling, whe
 | 8 | Squid router (Axelar-powered transfer UX & routing) | service | ● live | all |  | 3 | live (official cross-chain UI for XRPL EVM) | ✓ |
 | 8 | Testnet, devnet & faucet developer sandbox | service | ○ devnet | xrpl-evm-sidechain |  | 5 | live | ✓ |
 | 8 | Upgradeable game contracts (UUPS proxy, OpenZeppelin 5.x) | pattern | ● live | xrpl-evm-sidechain |  | 3 | stable | ✓ |
-| 8 | Verifiable randomness for loot/gacha — VRF gap and commit-reveal | concept | ● live | xrpl-evm-sidechain |  | 4 | stable | · |
 | 8 | Wallet & RPC client config (MetaMask, ethers/viem/web3.js) | pattern | ● live | xrpl-evm-sidechain |  | 4 | live | ✓ |
 | 8 | XRP as native gas token (bridged via Axelar) | concept | ● live | xrpl-evm-sidechain |  | 5 | live | ✓ |
 | 8 | XRPL EVM Sidechain (execution layer) | concept | ● live | xrpl-evm-sidechain |  | 5 | live (mainnet since 2025-06-30) | ✓ |
@@ -143,14 +129,6 @@ The fastest on-ramp: configure MetaMask with the sidechain's network params, the
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | Remix IDE and MetaMask confirmed as supported tools for quick prototyping and interaction.
 - **Sources:** [Develop a Smart Contract — Remix & MetaMask (XRPL EVM Docs)](https://docs.xrplevm.org/pages/developers/interacting-with-evm/develop-a-smart-contract) — Remix is suitable for quick prototyping/testing and MetaMask is the specified wallet for interacting with the network. ; [Set Up MetaMask for XRPL EVM on Desktop (Squid Router)](https://www.squidrouter.com/squid-school/setup-metamask-for-xrpl-evm-desktop) — Step-by-step MetaMask network setup (RPC https://rpc.xrplevm.org, chain ID 1440000, symbol XRP) for the XRPL EVM sidechain.
 
-### Accountable Safety for Rollups — Tas et al. (Scholar #6 unverified) · `concept` · · n/a
-Cosmos zones + EVM rollups; zone≠parent Hooks. Verifier left Scholar #6 unverified (Accountable Safety for Rollups — Tas et al. arXiv:2210.15017). verified=0; no cloud_verify flip.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** Scholar #6 Accountable Safety unverified; verify_note flag; STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** Verifier left Scholar #6 unverified (arXiv:2210.15017). No mainnet. No funds.
-- **Verify:** Scholar #6 Accountable Safety for Rollups (Tas et al. arXiv:2210.15017) unverified; verified=0; invent Mainnet Hooks: 0
-- **Sources:** [Accountable Safety for Rollups — Tas et al., 2022 — arXiv:2210.15017](https://arxiv.org/abs/2210.15017) — Cosmos zones + EVM rollups; zone≠parent Hooks. Scholar #6 unverified.
-
 ### Axelar Interchain Token Service (ITS) · `service` · ● live ✓
 The Interchain Token Service is the Axelar primitive that lets a single token exist canonically across many chains with consistent supply accounting. On the XRPL EVM sidechain it is how XRP and other assets get a canonical cross-chain representation, and how a project can issue one token usable on XRPL, the EVM sidechain and other Axelar-connected chains. General Message Passing (GMP) is the companion primitive for arbitrary cross-chain contract calls.
 - **Chain:** xrpl-evm-sidechain · **Enabled:** 2025-06-30 · **Maturity:** new · **Use:** situational
@@ -159,38 +137,6 @@ The Interchain Token Service is the Axelar primitive that lets a single token ex
 - **Build-focus tracks:** [nft-assets](track-nft-assets.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | ITS confirmed as operational component of Axelar's cross-chain infrastructure.
 - **Sources:** [Bridge overview — Axelar ITS & GMP (XRPL EVM Docs)](https://docs.xrplevm.org/pages/bridge) — Axelar Interchain Token Service and General Message Passing are documented bridge sub-topics for the XRPL EVM sidechain. ; [Axelar XRPL bridge live (ITS/GMP available)](https://www.axelar.network/blog/xrpl-bridge-live) — Axelar's Interchain Token Service and General Message Passing are the developer products powering cross-chain assets and calls for the sidechain.
-
-### Cosmos EVM overview (adjacent to xrpl-evm hold) · `analog` · · n/a
-EVM-in-Cosmos SDK class. Holds adjacent to xrpl-evm.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Cosmos EVM overview](https://docs.cosmos.network/evm/latest/documentation/overview) — EVM-in-Cosmos SDK class. Holds adjacent to xrpl-evm.
-
-### Deploy + Interact (RPC / Chain ID 1440000 / Testnet 1449000) · `doc` · ○ devnet
-Remix/Hardhat/Foundry; RPC https://rpc.xrplevm.org; Chain ID 1440000; Testnet 1449000.
-- **Chain:** xrpl-evm-sidechain · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Deploy the smart contract](https://docs.xrplevm.org/pages/developers/interacting-with-evm/deploy-the-smart-contract) — Remix/Hardhat/Foundry deploy path on XRPL EVM. ; [Interact with the smart contract](https://docs.xrplevm.org/pages/developers/interacting-with-evm/interact-with-the-smart-contract) — RPC https://rpc.xrplevm.org; Chain ID 1440000; Testnet 1449000.
-
-### Develop a Smart Contract (Solidity on XRPL EVM) · `doc` · ○ devnet
-Solidity on XRPL EVM Sidechain; Remix/Hardhat. ≠ Hooks C/WASM.
-- **Chain:** xrpl-evm-sidechain · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Develop a Smart Contract](https://docs.xrplevm.org/pages/developers/interacting-with-evm/develop-a-smart-contract) — Solidity on XRPL EVM Sidechain; Remix/Hardhat. ≠ Hooks C/WASM.
-
-### DID on Ripple EVM sidechain literature (Konara et al. 2025) · `concept` · · n/a
-Conceptual ABABDIDM on EVM-compatible Ripple sidechain — programmability-evm framing
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Sidechain literature ≠ invent XRPL mainnet feature flag. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [DID Management on Ripple sidechain](https://arxiv.org/abs/2509.10545) — ABABDIDM on EVM-compatible Ripple sidechain.
 
 ### Native Cosmos IBC interoperability · `service` · ● live ✓
 Because the sidechain is built on the Cosmos SDK, it natively supports the Inter-Blockchain Communication (IBC) protocol, giving it trust-minimized connectivity to the wider Cosmos ecosystem in addition to the Axelar EVM-bridge path. This is a second, protocol-native interoperability lane distinct from Axelar.
@@ -201,14 +147,6 @@ Because the sidechain is built on the Cosmos SDK, it natively supports the Inter
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | IBC support confirmed as native feature of the Cosmos SDK-based chain architecture.
 - **Sources:** [Bridge overview — IBC (XRPL EVM Docs)](https://docs.xrplevm.org/pages/bridge) — As a Cosmos SDK-based chain it has native Inter-Blockchain Communication (IBC) support as a bridge option. ; [XRPL EVM — built with Cosmos SDK](https://www.xrplevm.org/) — Built with the Cosmos SDK and connected to the Cosmos ecosystem with access to dApps through the IBC interoperability protocol.
 
-### Optimism vs StarkNet — EVM-tooling vs custom-VM lane · `concept` · · n/a
-EVM-tooling lane vs custom-VM lane. Invent Mainnet Hooks: 0.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Optimism vs StarkNet — Donno, 2022 — arXiv:2210.16610](https://arxiv.org/abs/2210.16610) — EVM-tooling lane vs custom-VM lane.
-
 ### Proof-of-Authority / CometBFT consensus · `concept` · ● live ✓
 The sidechain reaches consensus via CometBFT (Tendermint-style BFT) under a Proof-of-Authority validator model, prioritizing speed and low cost over permissionless validation. This yields >1,000 TPS, 3-5 second block times and sub-cent fees — strong UX for high-frequency dApps, with the trade-off that the validator set is a curated authority set rather than fully open at launch.
 - **Chain:** xrpl-evm-sidechain · **Enabled:** 2025-06-30 · **Maturity:** new · **Use:** situational
@@ -217,62 +155,6 @@ The sidechain reaches consensus via CometBFT (Tendermint-style BFT) under a Proo
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | PoA consensus with CometBFT confirmed as the chain's consensus mechanism with documented performance metrics.
 - **Sources:** [XRPL EVM — consensus & performance](https://www.xrplevm.org/) — Uses a Proof-of-Authority consensus enabled by CometBFT, achieving >1,000 TPS, 3-5s blocks and <$0.01 transaction costs. ; [XRPL EVM Sidechain network (Polkachu)](https://www.polkachu.com/networks/xrp) — The XRPL EVM sidechain runs a CometBFT/Cosmos validator network with staking infrastructure documented by node operators.
-
-### Rollup Comparison Framework — Sovereign vs EVM-familiarity · `concept` · · n/a
-Sovereign vs EVM-familiarity lanes. Invent Mainnet Hooks: 0.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Rollup Comparison Framework — Gorzny & Derka, 2024 — arXiv:2404.16150](https://arxiv.org/abs/2404.16150) — Sovereign vs EVM-familiarity lanes.
-
-### Sidechain bridge / Hooks≠EVM analogs (OP + Initia + Cosmos EVM) · `concept` · · n/a
-OP Standard Bridge lock-and-mint; Initia Wasm IBC Hooks ≠ full EVM; Cosmos EVM overview — sidechain/EVM lane hold; no funds.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** No funds exercised. Sidechain ≠ invent XRPL mainnet-enabled.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Optimism Standard Bridge](https://docs.optimism.io/app-developers/guides/bridging/standard-bridge) — Lock L1 / mint L2 bridge pattern. ; [Initia WasmVM IBC Hooks](https://docs.initia.xyz/developers/developer-guides/vm-specific-tutorials/wasmvm/ibc-hooks) — Wasm hook middleware ≠ full EVM. ; [Cosmos EVM overview](https://docs.cosmos.network/evm/latest/documentation/overview) — Cosmos EVM lane documentation.
-
-### Weaving the Cosmos — CosmWasm vs Ethermint dual tracks · `concept` · · n/a
-CosmWasm vs Ethermint dual tracks. Invent Mainnet Hooks: 0.
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Weaving the Cosmos — Karanjai et al., 2025 — arXiv:2502.17604](https://arxiv.org/abs/2502.17604) — CosmWasm vs Ethermint dual tracks.
-
-### What is the XRPL EVM? (sovereign Cosmos L1) · `doc` · ○ devnet
-Sovereign Cosmos L1; independent of XRPL consensus; Paris/solc≤0.8.24. ≠ Mainnet Hooks.
-- **Chain:** xrpl-evm-sidechain · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [What is the XRPL EVM?](https://docs.xrplevm.org/pages/users/introduction/what-is-the-xrplevm) — Sovereign Cosmos L1; independent of XRPL consensus; Paris/solc≤0.8.24. ≠ Mainnet Hooks.
-
-### XRPL EVM Cosmos SDK sidechain (docs) · `concept` · ○ devnet
-Sovereign Cosmos SDK L1 (Peersyst/Ripple): XRP gas via Axelar; independent of XRPL consensus — sidechain ≠ XRPL Mainnet feature flag.
-- **Chain:** xrpl-mainnet · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [What is the XRPL EVM?](https://docs.xrplevm.org/pages/users/introduction/what-is-the-xrplevm) — Cosmos SDK L1 sidechain; independent consensus. ; [XRPL EVM Developers](https://docs.xrplevm.org/pages/developers) — Hardhat/Foundry/Remix; IBC + bridges.
-
-### XRPL EVM Developers (Hardhat/Foundry/Solidity tooling hold) · `analog` · ○ devnet
-Hardhat/Foundry/Solidity path. Holds: separate tooling vs Hooks C/WASM.
-- **Chain:** xrpl-evm-sidechain · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [XRPL EVM Developers](https://docs.xrplevm.org/pages/developers) — Hardhat/Foundry/Solidity path. Holds: separate tooling vs Hooks C/WASM.
-
-### XRPL EVM separate network_id hold · `analog` · ○ devnet
-Sovereign Cosmos L1; independent of XRPL consensus. Holds: separate network_id.
-- **Chain:** xrpl-evm-sidechain · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-057 deepen; invent-enabled: 0; invent Mainnet Hooks: 0; no mainnet; no funds
-- **Gotchas:** No mainnet. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [What is the XRPL EVM?](https://docs.xrplevm.org/pages/users/introduction/what-is-the-xrplevm) — Sovereign Cosmos L1; independent of XRPL consensus. Holds: separate network_id.
 
 ### Account abstraction (ERC-4337) for gasless player UX · `pattern` · ● live ✓
 ERC-4337 brings smart-contract wallets + sponsored gas WITHOUT any chain protocol change — it runs on any EVM chain via a singleton EntryPoint, off-chain bundlers, and paymasters. For games this is the onboarding unlock: players never need to acquire XRP for gas, can sign UserOperations with a session key, and the studio's paymaster covers the bill (free-to-play feel). Because it needs no first-party support, you can stand it up on XRPL EVM today — but note there is no bundled AA infra: you (or a third-party AA provider) must run an EntryPoint deployment, a bundler, and a paymaster. Pair with session keys so a player approves a play session once instead of signing every move.
@@ -482,15 +364,6 @@ Live games patch balance, fix bugs, and add seasons — upgradeable proxies let 
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [nft-assets](track-nft-assets.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | OpenZeppelin upgradeable patterns work on any EVM chain including XRPL EVM sidechain with proper compiler settings.
 - **Sources:** [Writing Upgradeable Contracts — OpenZeppelin Docs (5.x)](https://docs.openzeppelin.com/contracts/5.x/upgradeable) — OpenZeppelin 5.x upgradeable contracts replace constructors with initializer functions and use ERC-7201 namespaced storage (@custom:storage-location) to add state safely across upgrades. ; [How to choose an upgradeable proxy mode — OpenZeppelin Forum](https://forum.openzeppelin.com/t/how-to-choose-an-upgradable-proxy-mode/43418) — OpenZeppelin recommends UUPS proxies over Transparent for most use cases in 5.x: UUPS removes the ProxyAdmin, is cheaper to deploy, and keeps upgrade logic in the implementation.
-
-### Verifiable randomness for loot/gacha — VRF gap and commit-reveal · `concept` · ● live
-Honest mid-2026 state: there is NO first-party Chainlink-VRF-style verifiable randomness on XRPL EVM. Band Protocol is the integrated oracle, but only price feeds (XRP/BTC/ETH USD) are confirmed live; Band also publishes Band VRF on other chains and Pyth offers Pyth Entropy, but neither VRF is confirmed deployed/callable on XRPL EVM mainnet. Yet loot drops, gacha, crit rolls, and crafting-success need fairness players can audit. The deployable answers today: (1) commit-reveal — players/server commit a hashed seed, reveal later, combine; (2) an off-chain signed-RNG oracle the contract verifies via ECDSA; (3) self-host/port Pyth Entropy's commit-reveal or a Band VRF consumer if/when a coordinator is live. NEVER use block.timestamp/blockhash/prevrandao for valuable randomness — validators/sequencers can influence them.
-- **Chain:** xrpl-evm-sidechain · **Maturity:** emerging · **Use:** stable
-- **Key fields / API:** ["commit-reveal: commit(hash(seed)), reveal(seed), keccak256 mix", "signed-RNG: ecrecover(messageHash, signature) == trustedSigner", "Pyth Entropy: requestRandomness / commit-reveal two-party", "Band VRF: requestRandomData / consumer callback (if coordinator deployed)", "ANTI-PATTERN: block.timestamp, blockhash, block.prevrandao"]
-- **Gotchas:** ["Do NOT assume Chainlink VRF exists here — it does not as of mid-2026. Verify any VRF coordinator address is actually deployed on chain 1440000 before designing around it.", "Naive commit-reveal lets the last revealer abort to avoid a bad outcome ('last-revealer' grief). Add a deposit/penalty or a default-on-timeout outcome.", "Single signed-RNG oracle is a centralization/trust point — disclose it; a malicious or compromised signer can pick outcomes. Consider multi-sig or threshold signatures.", "Pyth Entropy/Band VRF have request fees and a callback latency (not same-block) — design loot UX for async resolution."]
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [nft-assets](track-nft-assets.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=unverified | net-check: not confirmed as mainnet-live | currency=unknown | No evidence confirms VRF services (Band or Chainlink) are live on XRPL EVM mainnet as of mid-2026.
-- **Sources:** [Band Protocol Launches on XRPL EVM Sidechain Testnet — Band Protocol](https://blog.bandprotocol.com/bandprotocol-on-xrpl-evm-sidechain-testnet/) — Band Protocol's XRPL EVM integration delivers price feeds (XRP/USD, BTC/USD, ETH/USD); the announcement does not confirm Band VRF as live on XRPL EVM. ; [Chainlink VRF — Chainlink Documentation](https://docs.chain.link/vrf) — Chainlink VRF provides verifiable on-chain randomness on supported networks; XRPL EVM is not listed among Chainlink VRF's supported chains as of mid-2026.
 
 ### Wallet & RPC client config (MetaMask, ethers/viem/web3.js) · `pattern` · ● live ✓
 Because the sidechain exposes a standard Ethereum JSON-RPC, any EVM wallet and client library works unchanged. MetaMask is the primary wallet (first time XRP is the native balance in MetaMask); Keplr, Leap, and Cosmostation cover the Cosmos side. App code connects with ethers.js, viem, or web3.js by pointing the provider at the XRPL EVM RPC URL.

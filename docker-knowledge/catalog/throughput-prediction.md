@@ -1,31 +1,13 @@
 # Throughput & memory prediction
 _KV/weight memory math (closed-form), roofline + measured calibration, prediction error bands, the receipt_ · wave 9 · 2026-09-07 · [‹ catalog index](README.md)
 
-3 findings · 1 load-bearing · 1 verified.
+1 findings · 1 load-bearing · 1 verified.
 
 | Kind | Finding | Claim | Metric | Applies to | Conf | ✓ |
 |------|---------|-------|--------|------------|------|---|
-| craft | Jarmusch — Blackwell CUDA 12.8 / PTX 8.7 | CUDA 12.8 / PTX 8.7 unlock Blackwell 5th-gen tensor ops — toolkit currency gates compute. |  | docker; nvidia-ctk; gpu-container | ●●● | · |
-| craft | Yadav — sm_100 ≠ sm_120 | B200/sm_100 and RTX PRO 6000/sm_120 stacks use CUDA 12.8+; sm_120 ≠ sm_100. |  | docker; nvidia-ctk; gpu-container | ●●● | · |
 | method | Memory is exact; throughput prediction splits by offload regime | KV/weight memory is closed-form; throughput is predictable to ~10% in-VRAM but only ~1.5-2x under heavy NVMe offload. | 3.33% P95 in-VRAM (Vidur); 80% target-hit (LLM-Pilot); roofline insufficient w/o calibration | all; nvme | ●●● | ✓ |
 
 ## Detail
-
-### Jarmusch — Blackwell CUDA 12.8 / PTX 8.7 · `directional` · craft
-**CUDA 12.8 / PTX 8.7 unlock Blackwell 5th-gen tensor ops — toolkit currency gates compute.**
-CUDA 12.8 / PTX 8.7 unlock Blackwell 5th-gen tensor ops — toolkit currency gates compute.
-- **Applies to:** docker; nvidia-ctk; gpu-container · **Confidence:** high · **Rig relevance:** 4/5
-- **Design implication:** Blackwell needs CUDA≥12.8.
-- **Verify:** STUDY-014 from STUDY-004 Verifier ✅; default verified=0
-- **Sources:** [Jarmusch — Blackwell CUDA 12.8 / PTX 8.7](https://arxiv.org/abs/2507.10789) — Jarmusch et al. 2025; SUPPORTED
-
-### Yadav — sm_100 ≠ sm_120 · `directional` · craft
-**B200/sm_100 and RTX PRO 6000/sm_120 stacks use CUDA 12.8+; sm_120 ≠ sm_100.**
-B200/sm_100 and RTX PRO 6000/sm_120 stacks use CUDA 12.8+; sm_120 ≠ sm_100.
-- **Applies to:** docker; nvidia-ctk; gpu-container · **Confidence:** high · **Rig relevance:** 4/5
-- **Design implication:** STUDY-004 Verifier-verified
-- **Verify:** STUDY-014 from STUDY-004 Verifier ✅; default verified=0
-- **Sources:** [Yadav — sm_100 ≠ sm_120](https://arxiv.org/abs/2604.23466) — Yadav et al. 2026; SUPPORTED
 
 ### Memory is exact; throughput prediction splits by offload regime · `load-bearing` · method
 **KV/weight memory is closed-form; throughput is predictable to ~10% in-VRAM but only ~1.5-2x under heavy NVMe offload.**

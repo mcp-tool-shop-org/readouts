@@ -1,6 +1,6 @@
 # readouts — model-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 23 waves · generated 2026-12-18.
+> The research log: how this KB was built, wave by wave. 23 waves · generated 2026-12-28.
 
 ## Wave 0 — Local downloaded workflows (2026-06-02)
 
@@ -10,13 +10,13 @@ Starter workflow .json files fetched from Comfy-Org/workflow_templates
 
 ## Wave 1 — Foundation — best current models per domain (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +52 models · +179 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +51 models · +177 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 2 — Wave 2 (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +35 models · +96 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +32 models · +89 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
@@ -58,13 +58,13 @@ _caption + comfy — EMPIRICAL provenance class: measured on this account (billi
 
 ## Wave 9 — Local TTS append from DR-001 (Qwen3-TTS/Kokoro/Chatterbox already present — five new audio rows, all unverified) (2026-08-30)
 
-_audio — local TTS models from the 2026-08-30 DR-001 pack; no duplicate of Chatterbox, Qwen3-TTS, or Kokoro-82M · 1 agents · synthesized · +5 models · +9 sources_
+_audio — local TTS models from the 2026-08-30 DR-001 pack; no duplicate of Chatterbox, Qwen3-TTS, or Kokoro-82M · 1 agents · synthesized · +4 models · +8 sources_
 
 **Verifier:** JOB-R-014 retrieval-check. verified=1 only where overall=confirmed: Fun-CosyVoice 3.0 0.5B, IndexTTS-2.5, F5-TTS (official ckpt), piper1-gpl. Pocket TTS stays unverified (weight SPDX unconfirmed). saghul/local-tts stays extra. Remainder 🛑 operator prism.
 
 ## Wave 10 — Wave 10 — STUDY-005 reopen: Alice distill + FLUX.1-dev NC contrast (shortlist mostly already present) (2026-09-06)
 
-_image-base, video — commercial-first reopen; Pocket TTS 127 untouched · 3 agents · synthesized · +2 models · +2 sources_
+_image-base, video — commercial-first reopen; Pocket TTS 127 untouched · 3 agents · synthesized · +0 models · +0 sources_
 
 **Verifier:** STUDY-015 from STUDY-005 Verifier ✅. Omitted already-in-DB shortlist (Z-Image, Qwen-Image/-Edit, ControlNet Union, FLUX.2-klein, Wan2.2, TRELLIS.2, TripoSG, Qwen3, FLUX.1-Kontext). A2 LoRA-via-LF + A8 elastic-GPU omitted (unverified). Pocket 127 stays verified=0. New rows default unverified (empty verdicts).
 
