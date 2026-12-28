@@ -2,7 +2,7 @@
 
 > A monorepo of verified, ai-loadout-routed SQLite knowledge bases for the studio. Each KB grows in waves of parallel research cross-checked by an adversarial retrieval verifier — full per-wave provenance, every fact flagged verified, two-level progressive-disclosure routing so an agent reads only the slice it needs, never the whole corpus.
 >
-> **12 knowledge bases · 2713 entries · 1940 verified · 143 domains · 147 waves · generated 2026-12-24.**
+> **12 knowledge bases · 2713 entries · 1940 verified · 143 domains · 147 waves · generated 2026-12-28.**
 
 ## Knowledge bases
 

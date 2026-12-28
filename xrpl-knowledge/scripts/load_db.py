@@ -245,8 +245,7 @@ def main(path):
                             (cap_id, pid, fit, None))
                 n_links += 1
 
-            # sources — sources.verified = does it RESOLVE (retrieval oracle / seat 1)
-            src_resolves = 1 if cloud_overall in CONFIRMED else 0  # tie source trust to the authoritative cross-family seat
+            # sources — NULL unless a per-source check exists
             for s in (m.get("sources") or []):
                 if not isinstance(s, dict) or not s.get("url"):
                     continue

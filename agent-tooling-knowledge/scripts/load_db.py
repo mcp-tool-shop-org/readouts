@@ -122,13 +122,20 @@ def main(path):
             for s in (fnd.get("sources") or []):
                 if not s.get("url"):
                     continue
+                src_note = (s.get("verifier_note") or "").strip()
+                src_ev = s.get("exists_verified")
+                exists_verified = (
+                    (1 if src_ev else 0)
+                    if (src_note and src_ev is not None)
+                    else None
+                )
                 cur.execute(
                     """INSERT INTO finding_sources(finding_id,kind,title,authors,year,identifier,url,claim,quant,
                        retrieved_date,exists_verified,finding_supported,verifier_note,wave_id)
                        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (finding_id, s.get("kind"), s.get("title"), s.get("authors"), s.get("year"),
                      s.get("identifier"), s.get("url"), s.get("claim"), s.get("quant"), date,
-                     1 if s.get("exists_verified") else 0, s.get("finding_supported"),
+                     exists_verified, s.get("finding_supported"),
                      s.get("verifier_note"), wave_id))
                 n_src += 1
 

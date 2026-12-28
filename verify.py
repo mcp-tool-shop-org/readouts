@@ -409,7 +409,8 @@ def check_source_flag_independent() -> None:
 
     Stamping the entity's verdict onto every source gave 100.0%% agreement across
     934 rows in two KBs and read as a second, independent seat. NULL now means
-    unchecked, and a perfect correlation is treated as evidence of a copy.
+    unchecked; near-100%% parent mirroring with zero 0/1 mismatches or
+    unannotated finding_sources.exists_verified rows fail the check.
     """
     bad = []
     for kb in kb_dirs():
@@ -429,14 +430,33 @@ def check_source_flag_independent() -> None:
         if not flag or not fk:
             con.close()
             continue
+        check_notes = src == "finding_sources" and flag == "exists_verified" and "verifier_note" in scols
+        note_expr = (
+            ", SUM(CASE WHEN TRIM(COALESCE(s.verifier_note, '')) != '' THEN 1 ELSE 0 END)"
+            if check_notes else ", NULL"
+        )
         rows = con.execute(
-            f"SELECT COUNT(*), SUM(CASE WHEN s.{flag}=e.verified THEN 1 ELSE 0 END) "
+            f"SELECT COUNT(*), "
+            f"SUM(CASE WHEN s.{flag}=e.verified THEN 1 ELSE 0 END), "
+            f"SUM(CASE WHEN s.{flag}=0 AND e.verified=1 THEN 1 ELSE 0 END)"
+            f"{note_expr} "
             f"FROM {src} s JOIN {ent} e ON e.id=s.{fk} WHERE s.{flag} IS NOT NULL").fetchone()
         con.close()
-        n, same = rows[0] or 0, rows[1] or 0
-        if n >= 50 and same == n:
-            bad.append(f"{os.path.basename(kb)}: {n}/{n} match the parent exactly")
-    warn("source flag is independent", "; ".join(bad)) if bad else         ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
+        n = rows[0] or 0
+        same = rows[1] or 0
+        s0e1 = rows[2] or 0
+        noted = rows[3] or 0
+        if n < 10:
+            continue
+        reasons = []
+        if s0e1 == 0 and same * 100 >= n * 99:
+            reasons.append(f"{same}/{n} match parent with 0 0/1 mismatches")
+        if check_notes and noted == 0:
+            reasons.append(f"{n}/{n} non-null {flag} rows have empty/null verifier_note")
+        if reasons:
+            bad.append(f"{os.path.basename(kb)}: {'; '.join(reasons)}")
+    fail("source flag is independent", "; ".join(bad)) if bad else \
+        ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
 
 
 CHECKS = [
@@ -468,7 +488,7 @@ CODES = {
     "verified is external": ("STATE_VERIFIED_NOT_EXTERNAL",
                              "verified=1 needs an external verdict in the KB's verification/verdicts.json."),
     "source flag is independent": ("STATE_SOURCE_FLAG_COPIED",
-                                   "Known and recorded: these source flags copy the entry's verdict."),
+                                   "Fix the KB's loader to write NULL for unchecked sources (or record an independent per-source check with verifier_note), then rebuild the KB database and run `python regen.py`."),
     "meta.latest_wave current": ("STATE_META_STALE",
                                  "Rebuild the KB (its scripts/regen.py, where it has one)."),
     "front door matches DBs": ("STATE_FRONT_DOOR_STALE",

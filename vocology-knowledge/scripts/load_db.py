@@ -181,16 +181,18 @@ def main(path):
 
             url = fnd.get("url")
             if url:
+                src_ev = fnd.get("exists_verified")
+                exists_verified = (1 if src_ev else 0) if src_ev is not None else None
                 cur.execute(
                     """INSERT INTO finding_sources(finding_id,title,authors,year,identifier,url,claim,
                        exists_verified,finding_supported,verifier_note,wave_id)
                        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
                     (finding_id, fnd.get("title"), authors,
                      year, cid, url, claim,
-                     # "retrieved" and "supported" are different facts. A refuted
-                     # claim WAS reached and was NOT supported; writing 0/NULL made
-                     # it indistinguishable from a source nobody could open.
-                     1 if verdict_word in ("confirmed", "corrected", "refuted") else 0,
+                     # NULL unless an explicit per-source verification field is present;
+                     # deriving exists_verified from the parent finding's verdict_word
+                     # mirrored findings.verified instead of recording an independent check.
+                     exists_verified,
                      {"confirmed": "SUPPORTED", "corrected": "SUPPORTED",
                       "refuted": "NOT_SUPPORTED",
                       "unfindable": "CANT_TELL"}.get(verdict_word),
