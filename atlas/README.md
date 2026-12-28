@@ -1,14 +1,22 @@
 # readouts: how it works
 
-Mapped at 2026-12-25 from commit 4530d64 by Atlas 1.28.0.
+Mapped at 2026-12-28 from commit ddfcde4 by Atlas 1.28.0.
 
 ## What this is
 
-22 parts, mostly Python (173 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
+22 parts, mostly Python (174 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since the last map
+## What changed since 2026-12-25 (4530d64)
 
-This is the first map.
+- docker-knowledge now imports shared.
+- model-knowledge now imports shared.
+- tensor-engine-knowledge now imports shared.
+- And 4 more new imports between parts.
+- rust-knowledge/verification/ is now also read by verify.py.
+- rust-knowledge/verification/verdicts.json is now also read by verify.py.
+- tensor-engine-knowledge/scripts/load_db.py is now read by tests/test_verdicts_and_verify.py.
+- And 1 more new writer or reader of a place.
+- 1 file added and 24 changed content, across 10 parts.
 
 ## What comes in
 
@@ -33,7 +41,7 @@ verify writes nothing this map can see.
 
 ## What breaks what
 
-- **shared** is imported by 6 parts (blender-knowledge, godot-knowledge, the repository root, rust-knowledge, sprite-motion-knowledge, sprites-knowledge) and sits on the path of 1 door.
+- **shared** is imported by 12 parts (blender-knowledge, docker-knowledge, godot-knowledge, model-knowledge, the repository root, rust-knowledge, sprite-motion-knowledge, sprites-knowledge, tensor-engine-knowledge, training-knowledge, vocology-knowledge, xrpl-knowledge), and by 1 more only from tests; it sits on the path of 1 door.
 - **the repository root** is imported by 2 parts (fuzz, the site), and by 1 more only from tests; it sits on the path of 2 doors.
 - **index.html** is written by shared and read by model-knowledge, tensor-engine-knowledge, training-knowledge and xrpl-knowledge; a hand edit reaches every reader.
 - **.claude/loadout/index.json** is written by shared and read by blender-knowledge, godot-knowledge, model-knowledge, the repository root, rust-knowledge, shared, sprite-motion-knowledge, sprites-knowledge, tensor-engine-knowledge, training-knowledge and xrpl-knowledge; a hand edit reaches every reader.
@@ -165,7 +173,7 @@ And 15 more candidates.
 
 ## Hand-authored
 
-People write .github/ and docs/; 31 writes with paths built at run time may land here.
+People write .github/ and docs/; 32 writes with paths built at run time may land here.
 
 - **docker-knowledge/waves/wave-02-measurement/research-raw.json** is written by docker-knowledge/waves/wave-02-measurement/_build_raw.py from inputs this repository does not keep, and by people.
 - **rust-knowledge/waves/wave-04-si-jam-sessions/** holds files written by rust-knowledge/scripts/openrouter_lane.py from inputs this repository does not keep, and by people.
@@ -178,15 +186,15 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 28 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `publish_public`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; and 25 more.
+- 29 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `publish_public`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; and 26 more.
 - 1 import site names a path outside this repository, so what it loads is not followed.
-- 31 writes and 22 reads use paths built at run time and are not named here.
+- 32 writes and 22 reads use paths built at run time and are not named here.
 - 10 writes go to places this repository does not track, so they are not listed as generated.
-- 23 writes and 63 reads go to a path their caller passes, not to this repository.
+- 23 writes and 61 reads go to a path their caller passes, not to this repository.
 - 6 writes and 2 reads go to a temporary directory, not to this repository.
 - 5 reads go to the home directory (.cargo/), not to this repository.
 - 3 reads go to the directory the command is run in, not to this repository.
 - 17 files belong to no part: agent-tooling-knowledge/.claude/loadout/index.json, agent-tooling-knowledge/README.md, agent-tooling-knowledge/catalog/README.md and 14 more.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
