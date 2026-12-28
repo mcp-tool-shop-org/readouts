@@ -501,6 +501,7 @@ def main() -> int:
             print(f"  {name:<30} {doc}")
         return 0
 
+    results.clear()
     for _, fn in CHECKS:
         try:
             fn()

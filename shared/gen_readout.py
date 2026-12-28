@@ -31,6 +31,7 @@ def build_one(domain, db_path, prof):
     db = sqlite3.connect(db_path); db.row_factory = sqlite3.Row; c = db.cursor()
     cat = c.execute("SELECT * FROM categories WHERE slug=?", (domain,)).fetchone()
     if not cat:
+        db.close()
         sys.exit(f"unknown domain '{domain}' in {prof['kb']}")
     waves = c.execute("SELECT count(*) FROM waves").fetchone()[0]
     tot = c.execute(f"SELECT count(*) FROM {T}").fetchone()[0]
@@ -57,14 +58,16 @@ def build_one(domain, db_path, prof):
                 totals=dict(items=tot, verified=totv), columns=prof["columns"], detail_spec=prof["detail_spec"],
                 items=items)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = open(TEMPLATE, encoding="utf-8").read()
+    with open(TEMPLATE, encoding="utf-8") as fh:
+        html = fh.read()
     for k, v in {"__DOMAIN_NAME__": cat["name"], "__DOMAIN_DESC__": cat["description"] or "",
                  "__KB_NAME__": prof["kb"], "__KB_WAVES__": str(waves), "__GENERATED__": gen,
                  "__LOGO_URI__": logo_data_uri(), "__READOUT_DATA__": payload}.items():
         html = html.replace(k, v)
     os.makedirs("readout", exist_ok=True)
     out = f"readout/readout-{domain}.html"
-    open(out, "w", encoding="utf-8").write(html)
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(html)
     print(f"  {out}  ({round(len(html.encode())/1024,1)} KB, {len(items)} {prof['noun']}, "
           f"{sum(1 for x in items if x['verified'])} verified, {sum(len(x['sources']) for x in items)} sources)")
     db.close()

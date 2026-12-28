@@ -113,7 +113,8 @@ def kb_stats(name, kb_dir):
     sidecar = os.path.join(kb_dir, "readout", "index.json")  # the KB's own front-door json (DB-derived by gen_index.py)
     if os.path.exists(sidecar):
         try:
-            side = json.load(open(sidecar, encoding="utf-8"))
+            with open(sidecar, encoding="utf-8") as fh:
+                side = json.load(fh)
         except Exception:
             side = {}
     noun = prof.get("noun") or side.get("noun") or "entries"
@@ -184,7 +185,8 @@ def main():
                             per_kb="<kb>/readout/index.{html,md,json}"))
 
     # ---- index.json (programmatic monorepo map) ----
-    open(os.path.join(ROOT, "index.json"), "w", encoding="utf-8").write(json.dumps(index, ensure_ascii=False, indent=2))
+    with open(os.path.join(ROOT, "index.json"), "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(index, ensure_ascii=False, indent=2))
 
     # ---- index.md (agent-first text map) ----
     md = ["# readouts\n",
@@ -218,7 +220,8 @@ def main():
               f"planned upgrade, not the current state. {totals['waves']} research waves "
               f"across {totals['knowledge_bases']} knowledge bases; {totals['verified']}/{totals['entries']} entries "
               f"verified.\n")
-    open(os.path.join(ROOT, "index.md"), "w", encoding="utf-8").write("\n".join(md))
+    with open(os.path.join(ROOT, "index.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(md))
 
     # ---- index.html (branded landing — same navy+blue brand as the per-KB index, single logo) ----
     rows = "".join(
@@ -238,7 +241,8 @@ def main():
                      "__WAVES__": str(totals["waves"]), "__ROWS__": rows, "__AXES__": axes,
                      "__DATA__": payload}.items():
         html = html.replace(key, val)
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(html)
+    with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(html)
 
     print(f"root index: {len(kbs)} KB(s), {totals['entries']} entries ({totals['verified']} verified), "
           f"{totals['domains']} domains, {totals['waves']} waves -> index.{{html,md,json}}")

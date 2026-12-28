@@ -89,7 +89,8 @@ def subjects_since(since, head):
 def atlas_pin(clone):
     path = os.path.join(clone, ".github", "workflows", "verify.yml")
     try:
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
     except OSError:
         raise Halt("the public verify workflow is missing, so there is no Atlas pin")
     found = re.search(r"@dogfood-lab/atlas@(\d+\.\d+\.\d+)", text)
@@ -141,7 +142,7 @@ def take_lock(clone):
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
         raise Halt(f"another publish holds {path}; if no publish is running, remove it and re-run")
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(str(os.getpid()))
     return path
 

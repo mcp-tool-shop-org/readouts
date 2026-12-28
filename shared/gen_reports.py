@@ -99,8 +99,10 @@ def main():
         if w["verifier_note"]: mdw.append(f"**Verifier:** {w['verifier_note']}\n")
         if w["notes"]: mdw.append(f"{w['notes']}\n")
     body = f'<p class="lead">The research log — each wave\'s scope, what it added, how it was verified, and the synthesis.</p>' + "".join(cards)
-    open("readout/waves.html", "w", encoding="utf-8").write(doc("Wave dispatches", "research log", body, logo, kb, nwaves, gen))
-    open("readout/waves.md", "w", encoding="utf-8").write("\n".join(mdw))
+    with open("readout/waves.html", "w", encoding="utf-8") as fh:
+        fh.write(doc("Wave dispatches", "research log", body, logo, kb, nwaves, gen))
+    with open("readout/waves.md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(mdw))
 
     # ---------- RECEIPT (verification) ----------
     tot = c.execute(f"SELECT count(*) FROM {T}").fetchone()[0]
@@ -141,6 +143,7 @@ def main():
 
     nonres_n = c.execute("SELECT count(*) FROM sources WHERE verified=0").fetchone()[0]
     if src_ok + nonres_n + src_unchecked != nsrc:
+        db.close()
         raise SystemExit(f"::error:: source buckets do not sum: {src_ok}+{nonres_n}+"
                          f"{src_unchecked} != {nsrc} — a verdict value is unaccounted for")
     nrz = ("".join(f"<li>{_src_ref(s)}</li>" for s in nonresolve) or "<li>None.</li>")
@@ -151,7 +154,8 @@ def main():
         f'<h2>Corrections — confirmed with fixes ({len(fixed)})</h2>{corr}'
         f'<h2>Unverified ({len(unver)})</h2><ul class="plain">{unv}</ul>'
         f'<h2>Sources that don\'t resolve ({len(nonresolve)})</h2><ul class="plain">{nrz}</ul>')
-    open("readout/verification.html", "w", encoding="utf-8").write(doc("Verification receipt", "trust trail", body, logo, kb, nwaves, gen))
+    with open("readout/verification.html", "w", encoding="utf-8") as fh:
+        fh.write(doc("Verification receipt", "trust trail", body, logo, kb, nwaves, gen))
     mdv = [f"# readouts — {kb} · verification receipt\n",
         f"> **{ver}/{tot} {noun} verified · {nsrc} sources ({src_ok} resolve) · {nwaves} waves · generated {gen}.**  ",
         f"> Verdicts: {clean} confirmed clean · {len(fixed)} confirmed-with-fixes · {len(unver)} unverified.\n",
@@ -160,7 +164,9 @@ def main():
     mdv.append(f"\n## Corrections — confirmed with fixes ({len(fixed)})\n")
     mdv += [f"- **{n}** — {fx}" for n, fx in fixed] or ["- None."]
     mdv.append(f"\n## Unverified ({len(unver)})\n"); mdv += [f"- {n}" for n in unver] or ["- None."]
-    open("readout/verification.md", "w", encoding="utf-8").write("\n".join(mdv))
+    with open("readout/verification.md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(mdv))
+    db.close()
 
     print(f"  reports [{kb}]: waves.{{html,md}} ({nwaves} waves), verification.{{html,md}} ({ver}/{tot} verified, {len(fixed)} fixes, {len(unver)} unverified)")
 

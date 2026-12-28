@@ -55,7 +55,8 @@ def main():
         reports=dict(dispatches="waves.html", receipt="verification.html"),
         domains=domains, install_first=shortlist)
     os.makedirs("readout", exist_ok=True)
-    open("readout/index.json", "w", encoding="utf-8").write(json.dumps(index, ensure_ascii=False, indent=2))
+    with open("readout/index.json", "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(index, ensure_ascii=False, indent=2))
 
     # ---- index.md ----
     md = [f"# readouts — {kb}\n",
@@ -77,7 +78,8 @@ def main():
               f"- **Programmatic map:** `index.json`\n")
     md.append(f"## Provenance\n\nEvery fact carries a **wave id** and a **verified** flag; sources are retrieval-checked "
               f"by a different-family verifier. {waves} waves; {tot_ver}/{tot} {noun} verified.\n")
-    open("readout/index.md", "w", encoding="utf-8").write("\n".join(md))
+    with open("readout/index.md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(md))
 
     # ---- index.html ----
     rows = "".join(
@@ -93,7 +95,9 @@ def main():
                  "__WHAT__": esc(index["what"]), "__AXIS__": esc(index["decisive_axis"]),
                  "__DBREF__": esc(f"{T}_fts"), "__ROWS__": rows, "__SHORTLIST__": sl, "__DATA__": payload}.items():
         html = html.replace(k, v)
-    open("readout/index.html", "w", encoding="utf-8").write(html)
+    with open("readout/index.html", "w", encoding="utf-8") as fh:
+        fh.write(html)
+    db.close()
     print(f"  index.{{md,json,html}}  [{kb}]  {len(domains)} domains, {tot} {noun}, install-first {len(shortlist)}")
 
 INDEX_HTML = """<!doctype html><html lang="en" data-theme="dark"><head>

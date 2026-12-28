@@ -77,7 +77,8 @@ def alignment(db: str) -> tuple[str, str, int, int, int] | None:
 
 def rebuild(kb: str, db: str) -> str:
     """Re-execute the loader's own DELETE + INSERT for its FTS table."""
-    src = open(os.path.join(kb, "scripts", "load_db.py"), encoding="utf-8").read()
+    with open(os.path.join(kb, "scripts", "load_db.py"), encoding="utf-8") as fh:
+        src = fh.read()
     dm, im = DELETE_RE.search(src), INSERT_RE.search(src)
     if not dm or not im:
         return "loader FTS statements not found — not rebuilt"
