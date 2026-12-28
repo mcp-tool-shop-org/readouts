@@ -117,6 +117,12 @@ def main(path):
     VERD = Verdicts(ROOT)
 
     # wave row (insert or refresh) ------------------------------------------------
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
         wave_id = row[0]
@@ -127,8 +133,8 @@ def main(path):
         cur.execute("DELETE FROM sources WHERE wave_id=?", (wave_id,))
         cur.execute(
             "UPDATE waves SET title=?, dispatched_date=?, domain_scope=?, agent_count=?, verifier_note=?, "
-            "status='synthesized' WHERE id=?",
-            (title, date, domain_scope, agent_count, verifier_note, wave_id))
+            "status='synthesized', dispatch_path=? WHERE id=?",
+            (title, date, domain_scope, agent_count, verifier_note, dispatch_path, wave_id))
     else:
         cur.execute(
             """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
@@ -136,7 +142,7 @@ def main(path):
             (wave_no, title, date, domain_scope, agent_count if agent_count is not None else len(lanes),
              verifier_note or "Reasoning-stripped adversarial verifier + retrieval oracle per lane (existence / "
              "license / specs / currency). Default verdict unverified on non-confirmation.",
-             "synthesized", f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"))
+             "synthesized", dispatch_path))
         wave_id = cur.lastrowid
 
     cat = {s: i_ for s, i_ in cur.execute("SELECT slug,id FROM categories")}

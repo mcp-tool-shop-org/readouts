@@ -93,7 +93,12 @@ def main(path):
     verd = Verdicts(ROOT)
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
-    dispatch_path = f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
     if row:
         wave_id = row[0]
         cur.execute("DELETE FROM checks WHERE wave_id=?", (wave_id,))

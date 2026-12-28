@@ -133,10 +133,36 @@ def main(path):
     lanes = data.get("lanes", [])
     # the wave file's own verification record and scope win over the generic defaults;
     # both are refreshed on reload so a re-ingest produces the same row as a first ingest
-    verifier_note = data.get("verifier_note") or DEFAULT_VERIFIER_NOTE
-    domain_scope = data.get("domain_scope") or DEFAULT_DOMAIN_SCOPE
-    # curated titles win; otherwise use the wave file's own, minus the "Wave N —" it repeats
-    title = WAVE_TITLES.get(wave_no) or wave_file_title(data.get("title"), wave_no) or f"Wave {wave_no}"
+    verification = data.get("verification")
+    if data.get("verifier_note"):
+        verifier_note = data["verifier_note"]
+    elif isinstance(verification, dict) and verification:
+        verifier_note = " | ".join(f"{k}: {v}" for k, v in verification.items() if v)
+    else:
+        verifier_note = DEFAULT_VERIFIER_NOTE
+
+    if data.get("domain_scope"):
+        domain_scope = data["domain_scope"]
+    elif data.get("doctrine_url"):
+        label = data.get("swarm_id") or data.get("name") or f"wave-{wave_no}"
+        domain_scope = f"doctrine wave ({label}): {data['doctrine_url']}"
+    else:
+        domain_scope = DEFAULT_DOMAIN_SCOPE
+
+    # curated titles win; otherwise use the wave file's own title or doctrine wave name
+    title = (WAVE_TITLES.get(wave_no)
+             or wave_file_title(data.get("title") or data.get("name"), wave_no)
+             or f"Wave {wave_no}")
+    agent_count = data.get("agent_count")
+    if agent_count is None:
+        agent_count = len(data.get("agents") or []) if not lanes else len(lanes)
+
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
 
     con = sqlite3.connect(DB)
     con.execute("PRAGMA foreign_keys=ON")
@@ -153,14 +179,15 @@ def main(path):
         cur.execute("DELETE FROM technique_failures WHERE wave_id=?", (wave_id,))
         cur.execute("DELETE FROM sources WHERE wave_id=?", (wave_id,))
         cur.execute("UPDATE waves SET title=?, dispatched_date=?, status='synthesized', domain_scope=?, "
-                    "verifier_note=? WHERE id=?", (title, date, domain_scope, verifier_note, wave_id))
+                    "agent_count=?, verifier_note=?, dispatch_path=? WHERE id=?",
+                    (title, date, domain_scope, agent_count, verifier_note, dispatch_path, wave_id))
     else:
         cur.execute(
             """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
                VALUES(?,?,?,?,?,?,?,?)""",
             (wave_no, title, date,
-             domain_scope, len(lanes), verifier_note,
-             "synthesized", f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"))
+             domain_scope, agent_count, verifier_note,
+             "synthesized", dispatch_path))
         wave_id = cur.lastrowid
 
     cat = {s: i_ for s, i_ in cur.execute("SELECT slug,id FROM categories")}

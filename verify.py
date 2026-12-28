@@ -439,6 +439,166 @@ def check_source_flag_independent() -> None:
     warn("source flag is independent", "; ".join(bad)) if bad else         ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
 
 
+WAVE_REQUIRED_FILES = ("dispatch.md", "research-raw.json", "verification.md")
+
+
+def _load_provenance_manifest() -> dict:
+    manifest_path = os.path.join(ROOT, "wave-provenance-manifest.json")
+    if not os.path.isfile(manifest_path):
+        return {"incomplete_waves": {}, "db_only_waves": {}}
+    with open(manifest_path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def check_dispatch_paths() -> None:
+    """Every non-null waves.dispatch_path must resolve to an existing file in its wave directory."""
+    bad = []
+    checked = 0
+    for kb in kb_dirs():
+        name = os.path.basename(kb)
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "waves" not in tabs:
+            con.close()
+            continue
+        cols = {r[1] for r in con.execute("PRAGMA table_info(waves)")}
+        if "dispatch_path" not in cols:
+            con.close()
+            continue
+        rows = con.execute("SELECT wave_number, dispatch_path FROM waves ORDER BY wave_number").fetchall()
+        con.close()
+        for wn, dp in rows:
+            if dp is None:
+                continue
+            checked += 1
+            full = os.path.normpath(os.path.join(kb, dp))
+            if not os.path.isfile(full):
+                bad.append(f"{name} wave {wn}: missing {dp}")
+                continue
+            m = re.match(r"^waves/wave-(\d+)(?:-|/|$)", dp.replace("\\", "/"))
+            if m and int(m.group(1)) != wn:
+                bad.append(f"{name} wave {wn}: points to wave {int(m.group(1))} ({dp})")
+    if bad:
+        shown = "; ".join(bad[:6]) + (f"; +{len(bad) - 6} more" if len(bad) > 6 else "")
+        fail("dispatch paths resolve", f"{len(bad)}: {shown}")
+    else:
+        ok("dispatch paths resolve", f"{checked} non-null dispatch paths resolve on disk")
+
+
+def check_wave_reconciliation() -> None:
+    """Every waves/wave-* directory must map to a waves row, and every DB wave must map to a directory (unless grandfathered)."""
+    manifest = _load_provenance_manifest()
+    db_only_allowed = {
+        kb_name: {int(entry["wave_number"]) for entry in entries}
+        for kb_name, entries in (manifest.get("db_only_waves") or {}).items()
+    }
+    bad = []
+    total_dirs = 0
+    grandfathered_db_only = 0
+    for kb in kb_dirs():
+        name = os.path.basename(kb)
+        db = pick_db(kb)
+        if not db:
+            continue
+        waves_root = os.path.join(kb, "waves")
+        fs_nums: set[int] = set()
+        if os.path.isdir(waves_root):
+            for d in sorted(glob.glob(os.path.join(waves_root, "wave-*"))):
+                if not os.path.isdir(d):
+                    continue
+                total_dirs += 1
+                dname = os.path.basename(d)
+                m = re.match(r"^wave-(\d+)(?:-|$)", dname)
+                if m:
+                    fs_nums.add(int(m.group(1)))
+                else:
+                    bad.append(f"{name}: unparseable wave dir {dname}")
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        db_nums = (
+            {int(r[0]) for r in con.execute("SELECT wave_number FROM waves")}
+            if "waves" in tabs else set()
+        )
+        con.close()
+        for wn in sorted(fs_nums - db_nums):
+            bad.append(f"{name}: wave {wn} dir on disk has no DB row")
+        allowed = db_only_allowed.get(name, set())
+        for wn in sorted(db_nums - fs_nums):
+            if wn in allowed:
+                grandfathered_db_only += 1
+            else:
+                bad.append(f"{name}: DB wave {wn} has no wave-* dir and is not in manifest")
+    if bad:
+        shown = "; ".join(bad[:6]) + (f"; +{len(bad) - 6} more" if len(bad) > 6 else "")
+        fail("waves match filesystem", f"{len(bad)}: {shown}")
+    else:
+        ok("waves match filesystem",
+           f"{total_dirs} wave dirs match DB rows ({grandfathered_db_only} grandfathered DB-only)")
+
+
+def check_wave_provenance() -> None:
+    """Every wave must carry dispatch.md, research-raw.json, and verification.md (legacy gaps grandfathered in manifest)."""
+    manifest = _load_provenance_manifest()
+    allowed_incomplete = {
+        k: set(v) for k, v in (manifest.get("incomplete_waves") or {}).items()
+    }
+    db_only_allowed = {
+        kb_name: {int(entry["wave_number"]) for entry in entries}
+        for kb_name, entries in (manifest.get("db_only_waves") or {}).items()
+    }
+    ungrandfathered = []
+    legacy_incomplete = 0
+    legacy_db_only = 0
+    for kb in kb_dirs():
+        name = os.path.basename(kb)
+        waves_root = os.path.join(kb, "waves")
+        fs_nums: set[int] = set()
+        if os.path.isdir(waves_root):
+            for d in sorted(glob.glob(os.path.join(waves_root, "wave-*"))):
+                if not os.path.isdir(d):
+                    continue
+                dname = os.path.basename(d)
+                m = re.match(r"^wave-(\d+)(?:-|$)", dname)
+                if m:
+                    fs_nums.add(int(m.group(1)))
+                missing = [f for f in WAVE_REQUIRED_FILES if not os.path.isfile(os.path.join(d, f))]
+                if not missing:
+                    continue
+                key = f"{name}/{dname}"
+                allowed_missing = allowed_incomplete.get(key)
+                if allowed_missing is not None and set(missing) <= allowed_missing:
+                    legacy_incomplete += 1
+                else:
+                    extra = sorted(set(missing) - (allowed_missing or set()))
+                    ungrandfathered.append(f"{key} missing {', '.join(extra)}")
+        db = pick_db(kb)
+        if db:
+            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            db_nums = (
+                {int(r[0]) for r in con.execute("SELECT wave_number FROM waves")}
+                if "waves" in tabs else set()
+            )
+            con.close()
+            for wn in sorted(db_nums - fs_nums):
+                if wn in db_only_allowed.get(name, set()):
+                    legacy_db_only += 1
+    if ungrandfathered:
+        shown = "; ".join(ungrandfathered[:6]) + (
+            f"; +{len(ungrandfathered) - 6} more" if len(ungrandfathered) > 6 else ""
+        )
+        fail("wave provenance receipts", f"{len(ungrandfathered)} ungrandfathered: {shown}")
+    elif legacy_incomplete or legacy_db_only:
+        warn("wave provenance receipts",
+             f"{legacy_incomplete} grandfathered incomplete wave dirs, "
+             f"{legacy_db_only} grandfathered DB-only non-swarm waves (see wave-provenance-manifest.json)")
+    else:
+        ok("wave provenance receipts", "every wave has a complete 3-file provenance receipt")
+
+
 CHECKS = [
     ("no shadow DB", check_no_shadow_db),
     ("sqlite integrity", check_sqlite_integrity),
@@ -447,6 +607,9 @@ CHECKS = [
     ("verified is external", check_verified_is_external),
     ("source flag is independent", check_source_flag_independent),
     ("meta.latest_wave current", check_meta_wave),
+    ("dispatch paths resolve", check_dispatch_paths),
+    ("waves match filesystem", check_wave_reconciliation),
+    ("wave provenance receipts", check_wave_provenance),
     ("front door matches DBs", check_front_door_counts),
     ("README table current", check_readme_table),
     ("no dead relative links", check_dead_links),
@@ -471,6 +634,13 @@ CODES = {
                                    "Known and recorded: these source flags copy the entry's verdict."),
     "meta.latest_wave current": ("STATE_META_STALE",
                                  "Rebuild the KB (its scripts/regen.py, where it has one)."),
+    "dispatch paths resolve": ("IO_DISPATCH_PATH_MISSING",
+                               "Re-ingest the wave with its scripts/load_db.py, or set dispatch_path to NULL if no dispatch.md exists."),
+    "waves match filesystem": ("STATE_WAVE_UNRECONCILED",
+                               "Ingest the un-ingested wave directory with scripts/load_db.py, or reconcile the waves table with waves/wave-*."),
+    "wave provenance receipts": ("STATE_WAVE_PROVENANCE_INCOMPLETE",
+                                 "Add the missing dispatch.md, research-raw.json, or verification.md receipt files; "
+                                 "legacy waves are tracked in wave-provenance-manifest.json."),
     "front door matches DBs": ("STATE_FRONT_DOOR_STALE",
                                "Run `python shared/gen_root_index.py`."),
     "README table current": ("STATE_README_TABLE_STALE",

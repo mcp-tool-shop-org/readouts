@@ -92,12 +92,19 @@ def main(path):
             con.executescript(f.read())
     cur = con.cursor()
 
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
         wave_id = row[0]
         for t in ("engines", "sources", "config_recipes"):
             cur.execute(f"DELETE FROM {t} WHERE wave_id=?", (wave_id,))
-        cur.execute("UPDATE waves SET dispatched_date=?, status='synthesized' WHERE id=?", (date, wave_id))
+        cur.execute("UPDATE waves SET dispatched_date=?, status='synthesized', dispatch_path=? WHERE id=?",
+                    (date, dispatch_path, wave_id))
     else:
         cur.execute(
             """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
@@ -110,7 +117,7 @@ def main(path):
              data.get("verifier_note") or
              "Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch as retrieval oracle "
              "(existence/license/specs/currency). Family-different prism/roleos path deferred to a later wave.",
-             "synthesized", f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"))
+             "synthesized", dispatch_path))
         wave_id = cur.lastrowid
 
     cat = {s: i for s, i in cur.execute("SELECT slug,id FROM categories")}

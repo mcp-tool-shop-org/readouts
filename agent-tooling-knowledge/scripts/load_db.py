@@ -58,6 +58,12 @@ def main(path):
         con.executescript(f.read())
     cur = con.cursor()
 
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
         wave_id = row[0]
@@ -65,16 +71,15 @@ def main(path):
         cur.execute("DELETE FROM finding_sources WHERE wave_id=?", (wave_id,))
         cur.execute("DELETE FROM findings WHERE wave_id=?", (wave_id,))
         cur.execute("DELETE FROM measurements WHERE wave_id=?", (wave_id,))
-        cur.execute("UPDATE waves SET dispatched_date=?, status='synthesized' WHERE id=?", (date, wave_id))
+        cur.execute("UPDATE waves SET dispatched_date=?, status='synthesized', dispatch_path=? WHERE id=?",
+                    (date, dispatch_path, wave_id))
     else:
         cur.execute(
             """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path,notes)
                VALUES(?,?,?,?,?,?,?,?,?)""",
             (wave_no, data.get("title") or WAVE_TITLES.get(wave_no, f"Wave {wave_no}"), date,
              data.get("domain_scope"), data.get("agent_count"), data.get("verifier_note"),
-             "synthesized",
-             f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md",
-             data.get("notes")))
+             "synthesized", dispatch_path, data.get("notes")))
         wave_id = cur.lastrowid
 
     cat = {s: i for s, i in cur.execute("SELECT slug,id FROM categories")}

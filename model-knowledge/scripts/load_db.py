@@ -76,7 +76,12 @@ def main(path):
     w_vnote = data.get("verifier_note") or (
         "Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle "
         "(existence/license/specs). Family-different prism/roleos path deferred to a later wave.")
-    w_dpath = data.get("dispatch_path") or "waves/wave-01-foundation/dispatch.md"
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    w_dpath = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:

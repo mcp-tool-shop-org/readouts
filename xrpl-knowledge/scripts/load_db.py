@@ -128,20 +128,26 @@ def main(path):
              f"seat 2 = cross-family Ollama Cloud {cloud_model or 'large model'} (AUTHORITATIVE, refute-by-default, "
              "no Claude-judges-Claude). verified flag set by the cross-family seat.")
 
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
         wave_id = row[0]
         for t in ("capabilities", "sources"):
             cur.execute(f"DELETE FROM {t} WHERE wave_id=?", (wave_id,))  # capability_purposes cascade off capabilities
-        cur.execute("UPDATE waves SET dispatched_date=?, status='synthesized', verifier_note=? WHERE id=?",
-                    (date, vnote, wave_id))
+        cur.execute("UPDATE waves SET dispatched_date=?, status='synthesized', verifier_note=?, dispatch_path=? WHERE id=?",
+                    (date, vnote, dispatch_path, wave_id))
     else:
         cur.execute(
             """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
                VALUES(?,?,?,?,?,?,?,?)""",
             (wave_no, WAVE_TITLES.get(wave_no, f"Wave {wave_no}"), date,
              "whole XRPL ecosystem (protocol, tx, tokens, dex/amm, nfts, programmability, payments, identity, libs, infra)",
-             len(lanes) * 2, vnote, "synthesized", f"waves/wave-{wave_no:02d}-foundation/dispatch.md"))
+             len(lanes) * 2, vnote, "synthesized", dispatch_path))
         wave_id = cur.lastrowid
 
     cat = {s: i for s, i in cur.execute("SELECT slug,id FROM categories")}
