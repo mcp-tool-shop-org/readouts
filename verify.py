@@ -313,8 +313,64 @@ def check_dead_links() -> None:
         ok("no dead relative links", "every relative markdown link resolves")
 
 
+FORK_SUFFIX_RE = re.compile(r"-(?:[2-9]|\d{3})$")
+
+
+def find_duplicate_slugs(
+    con: sqlite3.Connection,
+    ent: str,
+    ledger: dict[str, dict] | None = None,
+) -> dict[str, list[str]]:
+    """Inspect one KB's entity table and optional verdict ledger for slug collisions.
+
+    Flags numeric fork suffixes (`-[2-9]$`) and 3-digit study suffixes (`-\\d{3}$`)
+    when the base slug also exists, plus contradictory `verified` flags and
+    divergent or duplicated ledger verdicts in `verification/verdicts.json`.
+    """
+    cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")}
+    has_ver = "verified" in cols
+    if has_ver:
+        rows = {r[0]: r[1] for r in con.execute(f"SELECT slug, verified FROM {ent}")}
+    else:
+        rows = {r[0]: None for r in con.execute(f"SELECT slug FROM {ent}")}
+    slugs = set(rows)
+    forked = sorted(
+        s for s in slugs
+        if FORK_SUFFIX_RE.search(s) and FORK_SUFFIX_RE.sub("", s) in slugs
+    )
+    verified_mismatch = []
+    if has_ver:
+        for s in forked:
+            base = FORK_SUFFIX_RE.sub("", s)
+            if rows[base] != rows[s]:
+                verified_mismatch.append(f"{base}({rows[base]}) vs {s}({rows[s]})")
+
+    ledger_divergent = []
+    if ledger:
+        lkeys = set(ledger)
+        for k in sorted(lkeys):
+            if FORK_SUFFIX_RE.search(k):
+                base = FORK_SUFFIX_RE.sub("", k)
+                if base in lkeys:
+                    vb, vk = ledger[base], ledger[k]
+                    b_word = (vb.get("verdict") or "").strip().lower()
+                    k_word = (vk.get("verdict") or "").strip().lower()
+                    b_ver = int(vb.get("verified", 0))
+                    k_ver = int(vk.get("verified", 0))
+                    if b_word != k_word or b_ver != k_ver:
+                        ledger_divergent.append(f"{base}({b_word}/{b_ver}) vs {k}({k_word}/{k_ver})")
+                    else:
+                        ledger_divergent.append(f"{base} vs {k} (duplicate ledger key)")
+
+    return {
+        "forked": forked,
+        "verified_mismatch": verified_mismatch,
+        "ledger_divergent": ledger_divergent,
+    }
+
+
 def check_duplicate_slugs() -> None:
-    """`uniq_slug` appends -2 on collision, so a re-ingest silently forks an entry."""
+    """Flag numeric-fork (`-[2-9]$`) and study-suffixed (`-\\d{3}$`) duplicates and verdict conflicts."""
     bad = []
     for kb in kb_dirs():
         db = pick_db(kb)
@@ -324,13 +380,24 @@ def check_duplicate_slugs() -> None:
         con.text_factory = lambda b: b.decode("utf-8", "replace")
         ent = entity_of(con)
         if ent:
-            slugs = {r[0] for r in con.execute(f"SELECT slug FROM {ent}")}
-            forked = [s for s in slugs if re.search(r"-[2-9]$", s) and re.sub(r"-[2-9]$", "", s) in slugs]
-            if forked:
-                bad.append(f"{os.path.basename(kb)}: {len(forked)}")
+            ledger = None
+            vpath = os.path.join(kb, "verification", "verdicts.json")
+            if os.path.isfile(vpath):
+                with open(vpath, encoding="utf-8") as fh:
+                    ledger = json.load(fh).get("verdicts", {})
+            res = find_duplicate_slugs(con, ent, ledger)
+            parts = []
+            if res["forked"]:
+                parts.append(f"{len(res['forked'])} forked")
+            if res["verified_mismatch"]:
+                parts.append(f"{len(res['verified_mismatch'])} verified-mismatch")
+            if res["ledger_divergent"]:
+                parts.append(f"{len(res['ledger_divergent'])} ledger-conflict")
+            if parts:
+                bad.append(f"{os.path.basename(kb)}: {', '.join(parts)}")
         con.close()
-    warn("no collision-forked slugs", "; ".join(bad)) if bad else \
-        ok("no collision-forked slugs", "no entry forked by a uniq_slug suffix")
+    fail("no collision-forked slugs", "; ".join(bad)) if bad else \
+        ok("no collision-forked slugs", "no numeric-fork or study-suffixed duplicate slugs")
 
 
 
@@ -480,8 +547,8 @@ CODES = {
     "every entry has a source": ("STATE_ENTRY_UNSOURCED",
                                  "Known and recorded: the next wave for that KB adds sources."),
     "no collision-forked slugs": ("STATE_SLUG_FORKED",
-                                  "Known and recorded: a colliding slug gets a -2 suffix on load, "
-                                  "so review the pairs before re-ingesting a wave."),
+                                  "Remove or merge the duplicate/study-suffixed slug in the wave JSON and "
+                                  "reconcile verification/verdicts.json, then rebuild the KB DB and FTS index."),
 }
 HARNESS = ("RUNTIME_CHECK_CRASHED", "A check raised instead of reporting; this is a bug in verify.py.")
 

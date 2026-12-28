@@ -36,6 +36,7 @@ SCHEMA = os.path.join(ROOT, "schema.sql")
 # One definition of `verified`, shared by every KB — see shared/verdicts.py.
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
 from verdicts import Verdicts, note_with_corrections  # noqa: E402
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
 
 
 VERIFIED_VERDICTS = {"solid", "plausible"}
@@ -47,13 +48,6 @@ def slugify(s):
     s = (s or "").strip().lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     return s or "x"
-
-
-def uniq_slug(cur, base):
-    s, k = base, 2
-    while cur.execute("SELECT 1 FROM recipes WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
 
 
 def b(v):
@@ -111,6 +105,7 @@ def main(path):
 
     cat = {s: i_ for s, i_ in cur.execute("SELECT slug,id FROM categories")}
     n_rec = n_src = 0
+    slugs = WaveSlugTracker(wave_no)
 
     for lane in lanes:
         lslug = lane.get("laneSlug") or lane.get("slug")
@@ -124,12 +119,14 @@ def main(path):
         VERD.use_lane(lane)
         for t in (lane.get("recipes") or []):
             name = t.get("name") or t.get("title")
-            rslug = uniq_slug(cur, slugify(t.get("slug") or name))
+            rslug = slugify(t.get("slug") or name)
+            existing = slugs.resolve(cur, "recipes", rslug)
             currency = ((t.get("currency") or "").strip().lower()) or None
             # `verified` is external-only now. "plausible" is the adversarial
             # verdict for "could not falsify", never "checked out", and the old
             # else-branch read the research agent's own field.
             verified, vstatus, vnote, corr = VERD.for_entry(rslug, name)
+            has_ext_verdict = (rslug in VERD.ledger) or (vnote != "no external verdict — not checked")
             # Keep the entry's own evidence note AND who decided the flag —
             # the note says what was checked, the tally says by whom.
             own = txt(t.get("verify_note"))
@@ -140,17 +137,32 @@ def main(path):
                 vnote = f"{own} [{vnote}]" if own else vnote
             status = ("avoid" if vstatus == "avoid"
                       else t.get("status") or STATUS_BY_CURRENCY.get(currency or ""))
-            cur.execute(
-                """INSERT INTO recipes(slug,name,category_id,what,how,blender_version,gotchas,studio_use,
-                   currency,verify_note,verified,status,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (rslug, name, category_id, txt(t.get("what")), txt(t.get("how")), txt(t.get("blender_version")),
-                 txt(t.get("gotchas")), txt(t.get("studio_use")), currency, vnote,
-                 verified, status, wave_id, date))
-            rid = cur.lastrowid
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=has_ext_verdict
+            )
+            if existing is not None:
+                rid = existing["id"]
+                cur.execute(
+                    """UPDATE recipes SET name=?, category_id=?, what=?, how=?, blender_version=?, gotchas=?,
+                       studio_use=?, currency=?, verify_note=?, verified=?, status=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, txt(t.get("what")), txt(t.get("how")), txt(t.get("blender_version")),
+                     txt(t.get("gotchas")), txt(t.get("studio_use")), currency, vnote,
+                     verified, status, date, rid))
+            else:
+                cur.execute(
+                    """INSERT INTO recipes(slug,name,category_id,what,how,blender_version,gotchas,studio_use,
+                       currency,verify_note,verified,status,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (rslug, name, category_id, txt(t.get("what")), txt(t.get("how")), txt(t.get("blender_version")),
+                     txt(t.get("gotchas")), txt(t.get("studio_use")), currency, vnote,
+                     verified, status, wave_id, date))
+                rid = cur.lastrowid
             n_rec += 1
             for s in (t.get("sources") or []):
                 if not s.get("url"):
+                    continue
+                if existing is not None and source_exists(cur, "sources", "recipe_id", rid, s.get("url")):
                     continue
                 cur.execute("INSERT INTO sources(recipe_id,title,url,claim,verified,wave_id) VALUES(?,?,?,?,?,?)",
                             (rid, s.get("title"), s.get("url"), s.get("claim"), b(s.get("verified")), wave_id))

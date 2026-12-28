@@ -49,6 +49,9 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "training.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+
 WAVE_TITLES = {
     1: "Foundation — the SDXL spine + cross-cutting method/dataset/eval/debug craft (thin pass, prove the partition)",
     2: "Migration — rig-measured training-craft recipes re-homed from tensor-engine",
@@ -91,13 +94,6 @@ def slugify(s):
 
 def priority(status, evidence):
     return 1 + STATUS_RANK.get(status, 5) + EV_RANK.get(evidence, 4)
-
-
-def uniq_slug(cur, table, base):
-    s, k = base, 2
-    while cur.execute(f"SELECT 1 FROM {table} WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
 
 
 def i(v):
@@ -173,10 +169,12 @@ def main(path):
         cur.execute("INSERT INTO purposes(slug,name,category_id) VALUES(?,?,?)", (sl, name, category_id))
         return cur.lastrowid
 
-    def add_sources(rows, technique_id, subject=None, target_table=None, target_id=None):
+    def add_sources(rows, technique_id, subject=None, target_table=None, target_id=None, dedup=False):
         n = 0
         for s in (rows or []):
             if not s.get("url"):
+                continue
+            if dedup and technique_id is not None and source_exists(cur, "sources", "technique_id", technique_id, s.get("url")):
                 continue
             cur.execute(
                 """INSERT INTO sources(technique_id,subject,kind,title,authors,year,identifier,url,claim,
@@ -194,6 +192,7 @@ def main(path):
     pending_pred = []       # (technique_id, predecessor_slug) resolved after all techniques exist
     pending_supersede = []  # (new_technique_id, superseded_slug) — measurement waves retire research versions
     tech_ids = {}      # slug -> id
+    slugs = WaveSlugTracker(wave_no)
 
     for lane in lanes:
         lslug = lane.get("slug")
@@ -214,22 +213,40 @@ def main(path):
         # datasets first (so technique_datasets can resolve slug -> id) -----------
         ds_ids = {}
         for d in (research.get("datasets") or []):
-            dslug = uniq_slug(cur, "datasets", slugify(d.get("slug") or d.get("name")))
-            cur.execute(
-                """INSERT INTO datasets(slug,name,base_model_target,modality,image_count,caption_format,caption_strategy,
-                   pruning_rule,dedup_method,dedup_threshold,reg_image_count,reg_source,real_synthetic_ratio,motivation,
-                   collection_process,preprocessing,intended_uses,license,redistribution,maintained,
-                   train_eval_overlap_checked,verified,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (dslug, d.get("name"), d.get("base_model_target"), d.get("modality"), i(d.get("image_count")),
-                 d.get("caption_format"), d.get("caption_strategy"), d.get("pruning_rule"), d.get("dedup_method"),
-                 d.get("dedup_threshold"), i(d.get("reg_image_count")), d.get("reg_source"), d.get("real_synthetic_ratio"),
-                 d.get("motivation"), d.get("collection_process"), d.get("preprocessing"), d.get("intended_uses"),
-                 d.get("license"), d.get("redistribution"), d.get("maintained"), b(d.get("train_eval_overlap_checked")),
-                 # A licence string is a field, not a check. Verified only when a
-                 # verifier says so; presence of a licence is recorded separately.
-                 0, wave_id, date))
-            did = cur.lastrowid
+            dslug = slugify(d.get("slug") or d.get("name"))
+            ds_existing = slugs.resolve(cur, "datasets", dslug)
+            if ds_existing is not None:
+                did = ds_existing["id"]
+                cur.execute(
+                    """UPDATE datasets SET name=?, base_model_target=?, modality=?, image_count=?,
+                       caption_format=?, caption_strategy=?, pruning_rule=?, dedup_method=?,
+                       dedup_threshold=?, reg_image_count=?, reg_source=?, real_synthetic_ratio=?,
+                       motivation=?, collection_process=?, preprocessing=?, intended_uses=?,
+                       license=?, redistribution=?, maintained=?, train_eval_overlap_checked=?,
+                       created_date=?
+                       WHERE id=?""",
+                    (d.get("name"), d.get("base_model_target"), d.get("modality"), i(d.get("image_count")),
+                     d.get("caption_format"), d.get("caption_strategy"), d.get("pruning_rule"), d.get("dedup_method"),
+                     d.get("dedup_threshold"), i(d.get("reg_image_count")), d.get("reg_source"), d.get("real_synthetic_ratio"),
+                     d.get("motivation"), d.get("collection_process"), d.get("preprocessing"), d.get("intended_uses"),
+                     d.get("license"), d.get("redistribution"), d.get("maintained"), b(d.get("train_eval_overlap_checked")),
+                     date, did))
+            else:
+                cur.execute(
+                    """INSERT INTO datasets(slug,name,base_model_target,modality,image_count,caption_format,caption_strategy,
+                       pruning_rule,dedup_method,dedup_threshold,reg_image_count,reg_source,real_synthetic_ratio,motivation,
+                       collection_process,preprocessing,intended_uses,license,redistribution,maintained,
+                       train_eval_overlap_checked,verified,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (dslug, d.get("name"), d.get("base_model_target"), d.get("modality"), i(d.get("image_count")),
+                     d.get("caption_format"), d.get("caption_strategy"), d.get("pruning_rule"), d.get("dedup_method"),
+                     d.get("dedup_threshold"), i(d.get("reg_image_count")), d.get("reg_source"), d.get("real_synthetic_ratio"),
+                     d.get("motivation"), d.get("collection_process"), d.get("preprocessing"), d.get("intended_uses"),
+                     d.get("license"), d.get("redistribution"), d.get("maintained"), b(d.get("train_eval_overlap_checked")),
+                     # A licence string is a field, not a check. Verified only when a
+                     # verifier says so; presence of a licence is recorded separately.
+                     0, wave_id, date))
+                did = cur.lastrowid
             ds_ids[d.get("slug") or dslug] = did
             n_ds += 1
             n_src += add_sources(d.get("sources"), None, subject=d.get("name"), target_table="datasets", target_id=did)
@@ -237,7 +254,8 @@ def main(path):
         # techniques -------------------------------------------------------------
         for t in (research.get("techniques") or []):
             name = t.get("name")
-            tslug = uniq_slug(cur, "techniques", slugify(t.get("slug") or name))
+            tslug = slugify(t.get("slug") or name)
+            existing = slugs.resolve(cur, "techniques", tslug)
             status = t.get("status")
             ev = t.get("evidence_strength")
             v = verdicts.get((t.get("slug") or name or "").strip().lower(), {})
@@ -255,20 +273,40 @@ def main(path):
             if v.get("note"):
                 parts.append(v["note"])
             vnote = " | ".join(parts) or None
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=bool(overall)
+            )
 
-            cur.execute(
-                """INSERT INTO techniques(slug,name,category_id,kind,method_family,applicable_to,base_model_family,
-                   claim,summary,design_implication,evidence_strength,seed,num_runs,variance_note,tuning_budget,
-                   search_method,measured_conditions,engine_recipe_ref,base_model_slug,stage_order,commercial_use,
-                   commercial_notes,rig_fit,studio_fit,download_priority,status,verified,verify_note,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (tslug, name, category_id, t.get("kind"), t.get("method_family"), t.get("applicable_to"),
-                 t.get("base_model_family"), t.get("claim"), t.get("summary"), t.get("design_implication"), ev,
-                 t.get("seed"), i(t.get("num_runs")), t.get("variance_note"), t.get("tuning_budget"),
-                 t.get("search_method"), t.get("measured_conditions"), t.get("engine_recipe_ref"), t.get("base_model_slug"),
-                 i(t.get("stage_order")), t.get("commercial_use"), t.get("commercial_notes"), i(t.get("rig_fit")),
-                 i(t.get("studio_fit")), priority(status, ev), status, verified, vnote, wave_id, date))
-            tid = cur.lastrowid
+            if existing is not None:
+                tid = existing["id"]
+                cur.execute(
+                    """UPDATE techniques SET name=?, category_id=?, kind=?, method_family=?, applicable_to=?,
+                       base_model_family=?, claim=?, summary=?, design_implication=?, evidence_strength=?,
+                       seed=?, num_runs=?, variance_note=?, tuning_budget=?, search_method=?,
+                       measured_conditions=?, engine_recipe_ref=?, base_model_slug=?, stage_order=?,
+                       commercial_use=?, commercial_notes=?, rig_fit=?, studio_fit=?, download_priority=?,
+                       status=?, verified=?, verify_note=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, t.get("kind"), t.get("method_family"), t.get("applicable_to"),
+                     t.get("base_model_family"), t.get("claim"), t.get("summary"), t.get("design_implication"), ev,
+                     t.get("seed"), i(t.get("num_runs")), t.get("variance_note"), t.get("tuning_budget"),
+                     t.get("search_method"), t.get("measured_conditions"), t.get("engine_recipe_ref"), t.get("base_model_slug"),
+                     i(t.get("stage_order")), t.get("commercial_use"), t.get("commercial_notes"), i(t.get("rig_fit")),
+                     i(t.get("studio_fit")), priority(status, ev), status, verified, vnote, date, tid))
+            else:
+                cur.execute(
+                    """INSERT INTO techniques(slug,name,category_id,kind,method_family,applicable_to,base_model_family,
+                       claim,summary,design_implication,evidence_strength,seed,num_runs,variance_note,tuning_budget,
+                       search_method,measured_conditions,engine_recipe_ref,base_model_slug,stage_order,commercial_use,
+                       commercial_notes,rig_fit,studio_fit,download_priority,status,verified,verify_note,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (tslug, name, category_id, t.get("kind"), t.get("method_family"), t.get("applicable_to"),
+                     t.get("base_model_family"), t.get("claim"), t.get("summary"), t.get("design_implication"), ev,
+                     t.get("seed"), i(t.get("num_runs")), t.get("variance_note"), t.get("tuning_budget"),
+                     t.get("search_method"), t.get("measured_conditions"), t.get("engine_recipe_ref"), t.get("base_model_slug"),
+                     i(t.get("stage_order")), t.get("commercial_use"), t.get("commercial_notes"), i(t.get("rig_fit")),
+                     i(t.get("studio_fit")), priority(status, ev), status, verified, vnote, wave_id, date))
+                tid = cur.lastrowid
             tech_ids[t.get("slug") or tslug] = tid
             n_tech += 1
             if t.get("predecessor_slug"):
@@ -315,7 +353,7 @@ def main(path):
                     "VALUES(?,?,?,?,?,?)",
                     (tid, purpose_id(pn, category_id), i(bf.get("fitness")), i(bf.get("rank")), bf.get("use_tag"),
                      bf.get("note")))
-            n_src += add_sources(t.get("sources"), tid)
+            n_src += add_sources(t.get("sources"), tid, dedup=(existing is not None))
 
         # lane-level cross-cutting failures (technique_id NULL) ------------------
         for fa in (research.get("failures") or []):

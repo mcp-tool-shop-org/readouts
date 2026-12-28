@@ -24,6 +24,9 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "findings.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+
 WAVE_TITLES = {
     1: "Feasibility — research-grounded study-swarm verdict (seeded from wf_965f110f-e24)",
     2: "Container & measurement — measuring truth inside a WSL2 GPU container",
@@ -34,13 +37,6 @@ def slugify(s):
     s = (s or "").strip().lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     return s or "x"
-
-
-def uniq_slug(cur, table, base):
-    s, k = base, 2
-    while cur.execute(f"SELECT 1 FROM {table} WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
 
 
 def main(path):
@@ -81,6 +77,7 @@ def main(path):
     cat = {s: i for s, i in cur.execute("SELECT slug,id FROM categories")}
 
     n_find = n_src = n_meas = 0
+    slugs = WaveSlugTracker(wave_no)
     for lane in lanes:
         lslug = lane.get("slug")
         category_id = cat.get(lslug)
@@ -95,7 +92,8 @@ def main(path):
 
         for fnd in (research.get("findings") or []):
             name = fnd.get("name")
-            fslug = uniq_slug(cur, "findings", slugify(fnd.get("slug") or name))
+            fslug = slugify(fnd.get("slug") or name)
+            existing = slugs.resolve(cur, "findings", fslug)
             v = verdicts.get((name or "").strip().lower(), {})
             overall = (v.get("overall") or "").strip().lower()
             if overall:
@@ -108,20 +106,38 @@ def main(path):
             if v.get("note"):
                 vparts.append(v["note"])
             vnote = " | ".join(vparts) or fnd.get("verify_note")
+            status = fnd.get("status")
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=bool(overall)
+            )
 
-            cur.execute(
-                """INSERT INTO findings(slug,name,category_id,kind,claim,detail,applies_to,design_implication,
-                   metric,confidence,rig_relevance,status,verified,verify_note,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (fslug, name, category_id, fnd.get("kind"), fnd.get("claim"), fnd.get("detail"),
-                 fnd.get("applies_to"), fnd.get("design_implication"), fnd.get("metric"),
-                 fnd.get("confidence"), fnd.get("rig_relevance"), fnd.get("status"),
-                 verified, vnote, wave_id, date))
-            finding_id = cur.lastrowid
+            if existing is not None:
+                finding_id = existing["id"]
+                cur.execute(
+                    """UPDATE findings SET name=?, category_id=?, kind=?, claim=?, detail=?, applies_to=?,
+                       design_implication=?, metric=?, confidence=?, rig_relevance=?, status=?, verified=?,
+                       verify_note=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, fnd.get("kind"), fnd.get("claim"), fnd.get("detail"),
+                     fnd.get("applies_to"), fnd.get("design_implication"), fnd.get("metric"),
+                     fnd.get("confidence"), fnd.get("rig_relevance"), status,
+                     verified, vnote, date, finding_id))
+            else:
+                cur.execute(
+                    """INSERT INTO findings(slug,name,category_id,kind,claim,detail,applies_to,design_implication,
+                       metric,confidence,rig_relevance,status,verified,verify_note,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (fslug, name, category_id, fnd.get("kind"), fnd.get("claim"), fnd.get("detail"),
+                     fnd.get("applies_to"), fnd.get("design_implication"), fnd.get("metric"),
+                     fnd.get("confidence"), fnd.get("rig_relevance"), status,
+                     verified, vnote, wave_id, date))
+                finding_id = cur.lastrowid
             n_find += 1
 
             for s in (fnd.get("sources") or []):
                 if not s.get("url"):
+                    continue
+                if existing is not None and source_exists(cur, "finding_sources", "finding_id", finding_id, s.get("url")):
                     continue
                 cur.execute(
                     """INSERT INTO finding_sources(finding_id,kind,title,authors,year,identifier,url,claim,quant,

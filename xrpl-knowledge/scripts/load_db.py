@@ -28,6 +28,9 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "xrpl.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+
 WAVE_TITLES = {1: "Foundation — the XRPL ecosystem, with current mainnet/amendment status"}
 STATUS_RANK = {"recommended": 0, "situational": 3, "legacy": 7, "avoid": 9}
 MATURITY_RANK = {"stable": 0, "new": 1, "experimental": 3, "deprecated": 7}
@@ -99,13 +102,6 @@ def priority(status, maturity):
     return 1 + STATUS_RANK.get(status, 5) + MATURITY_RANK.get(maturity, 2)
 
 
-def uniq_slug(cur, table, base):
-    s, k = base, 2
-    while cur.execute(f"SELECT 1 FROM {table} WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
-
-
 def verdict_map(verify):
     return {(v.get("capability") or "").strip().lower(): v for v in ((verify or {}).get("verdicts") or [])}
 
@@ -118,6 +114,16 @@ def main(path):
     lanes = data.get("lanes", [])
 
     con = sqlite3.connect(DB)
+    try:
+        _load_into(con, data, wave_no, date, lanes)
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+
+
+def _load_into(con, data, wave_no, date, lanes):
     con.execute("PRAGMA foreign_keys=ON")
     with open(SCHEMA, "r", encoding="utf-8") as f:
         con.executescript(f.read())
@@ -156,6 +162,7 @@ def main(path):
         return cur.lastrowid
 
     n_caps = n_src = n_links = 0
+    slugs = WaveSlugTracker(wave_no)
     for lane in lanes:
         lslug = lane.get("slug")
         category_id = cat.get(lslug)
@@ -172,7 +179,8 @@ def main(path):
         for m in (research.get("capabilities") or []):
             name = txt(m.get("name"))
             key = (name or "").strip().lower()
-            cslug = uniq_slug(cur, "capabilities", slugify(m.get("slug") or name))
+            cslug = slugify(m.get("slug") or name)
+            existing = slugs.resolve(cur, "capabilities", cslug)
             cv = cloud.get(key, {})
             rv = retrieval.get(key, {})
             cloud_overall = (cv.get("overall") or "").strip()
@@ -201,18 +209,35 @@ def main(path):
             verify_note = " | ".join(p for p in parts if p) or None
 
             status, maturity = txt(m.get("status")), txt(m.get("maturity_tier"))
+            has_ext_verdict = bool(cloud_overall and cloud_overall.lower() != "unverified")
+            verified, status, verify_note = merge_verification(
+                existing, verified, status, verify_note, has_ext_verdict
+            )
             bf = m.get("builder_fit")
             bf = int(bf) if isinstance(bf, (int, float)) else None
-            cur.execute(
-                """INSERT INTO capabilities(slug,name,category_id,kind,network_status,chain,xls_standard,amendment_name,
-                   enabled_date,maturity_tier,status,builder_fit,commercial_use,summary,key_fields,gotchas,
-                   download_priority,verified,verify_note,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (cslug, name, category_id, txt(m.get("kind")), norm_network(m.get("network_status")), norm_chain(m.get("chain")),
-                 txt(m.get("xls_standard")), txt(m.get("amendment_name")), txt(m.get("enabled_date")), maturity, status, bf,
-                 txt(m.get("commercial_use")), txt(m.get("summary")), txt(m.get("key_fields")), txt(m.get("gotchas")),
-                 priority(status, maturity), verified, verify_note, wave_id, date))
-            cap_id = cur.lastrowid
+            if existing is not None:
+                cap_id = existing["id"]
+                cur.execute(
+                    """UPDATE capabilities SET name=?, category_id=?, kind=?, network_status=?, chain=?,
+                       xls_standard=?, amendment_name=?, enabled_date=?, maturity_tier=?, status=?,
+                       builder_fit=?, commercial_use=?, summary=?, key_fields=?, gotchas=?,
+                       download_priority=?, verified=?, verify_note=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, txt(m.get("kind")), norm_network(m.get("network_status")), norm_chain(m.get("chain")),
+                     txt(m.get("xls_standard")), txt(m.get("amendment_name")), txt(m.get("enabled_date")), maturity, status, bf,
+                     txt(m.get("commercial_use")), txt(m.get("summary")), txt(m.get("key_fields")), txt(m.get("gotchas")),
+                     priority(status, maturity), verified, verify_note, date, cap_id))
+            else:
+                cur.execute(
+                    """INSERT INTO capabilities(slug,name,category_id,kind,network_status,chain,xls_standard,amendment_name,
+                       enabled_date,maturity_tier,status,builder_fit,commercial_use,summary,key_fields,gotchas,
+                       download_priority,verified,verify_note,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (cslug, name, category_id, txt(m.get("kind")), norm_network(m.get("network_status")), norm_chain(m.get("chain")),
+                     txt(m.get("xls_standard")), txt(m.get("amendment_name")), txt(m.get("enabled_date")), maturity, status, bf,
+                     txt(m.get("commercial_use")), txt(m.get("summary")), txt(m.get("key_fields")), txt(m.get("gotchas")),
+                     priority(status, maturity), verified, verify_note, wave_id, date))
+                cap_id = cur.lastrowid
             n_caps += 1
 
             # build-focus tracks (coarse) -> link the seeded track-anchor purpose
@@ -250,10 +275,13 @@ def main(path):
             for s in (m.get("sources") or []):
                 if not isinstance(s, dict) or not s.get("url"):
                     continue
+                surl = txt(s.get("url"))
+                if existing is not None and source_exists(cur, "sources", "capability_id", cap_id, surl):
+                    continue
                 cur.execute(
                     """INSERT INTO sources(capability_id,kind,title,url,claim,retrieved_date,verified,wave_id)
                        VALUES(?,?,?,?,?,?,?,?)""",
-                    (cap_id, txt(s.get("kind")), txt(s.get("title")), txt(s.get("url")), txt(s.get("claim")),
+                    (cap_id, txt(s.get("kind")), txt(s.get("title")), surl, txt(s.get("claim")),
                     # NULL, not a copy of the parent's verdict. These wave files carry no
                     # per-source check at all, and stamping the entity's verdict onto every
                     # source produced 100.0% correlation across 934 rows — a copy presented

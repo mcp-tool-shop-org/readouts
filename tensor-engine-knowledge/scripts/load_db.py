@@ -24,6 +24,9 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "engines.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+
 WAVE_TITLES = {
     1: "Foundation — best tensor / inference / training engines per lane",
     2: "Deep — close the verifier queue + version-pinned config recipes",
@@ -46,13 +49,6 @@ def slugify(s):
 
 def priority(status, tier):
     return 1 + STATUS_RANK.get(status, 5) + TIER_RANK.get(tier, 5)
-
-
-def uniq_slug(cur, table, base):
-    s, k = base, 2
-    while cur.execute(f"SELECT 1 FROM {table} WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
 
 
 def tri(v):
@@ -124,6 +120,7 @@ def main(path):
         return cur.lastrowid
 
     n_eng = n_src = n_rec = 0
+    slugs = WaveSlugTracker(wave_no)
     for lane in lanes:
         lslug = lane.get("slug")
         category_id = cat.get(lslug)
@@ -138,7 +135,8 @@ def main(path):
 
         for m in (research.get("engines") or []):
             name = m.get("name")
-            eslug = uniq_slug(cur, "engines", slugify(m.get("slug") or name))
+            eslug = slugify(m.get("slug") or name)
+            existing = slugs.resolve(cur, "engines", eslug)
             v = verdicts.get((name or "").strip().lower(), {})
             overall = v.get("overall")
             verified = 1 if overall in ("confirmed", "confirmed-with-fixes") else 0
@@ -156,19 +154,38 @@ def main(path):
             vnote = " | ".join(parts) or None
 
             status, tier = m.get("status"), m.get("maturity_tier")
-            cur.execute(
-                """INSERT INTO engines(slug,name,category_id,engine_type,developer,language,latest_version,release_date,
-                   license,commercial_use,commercial_notes,maturity_tier,platforms,accelerators,model_formats,
-                   blackwell_ready,optimization_for,multi_gpu,speed_note,repo_url,status,rig_fit,studio_fit,
-                   download_priority,summary,verified,verify_note,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (eslug, name, category_id, m.get("engine_type"), m.get("developer"), m.get("language"),
-                 m.get("latest_version"), m.get("release_date"), m.get("license"), m.get("commercial_use"),
-                 m.get("commercial_notes"), tier, m.get("platforms"), m.get("accelerators"), m.get("model_formats"),
-                 tri(m.get("blackwell_ready")), m.get("optimization_for"), m.get("multi_gpu"), m.get("speed_note"),
-                 m.get("repo_url"), status, m.get("rig_fit"), m.get("studio_fit"), priority(status, tier),
-                 m.get("summary"), verified, vnote, wave_id, date))
-            engine_id = cur.lastrowid
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=bool(overall)
+            )
+            if existing is not None:
+                engine_id = existing["id"]
+                cur.execute(
+                    """UPDATE engines SET name=?, category_id=?, engine_type=?, developer=?, language=?,
+                       latest_version=?, release_date=?, license=?, commercial_use=?, commercial_notes=?,
+                       maturity_tier=?, platforms=?, accelerators=?, model_formats=?, blackwell_ready=?,
+                       optimization_for=?, multi_gpu=?, speed_note=?, repo_url=?, status=?, rig_fit=?,
+                       studio_fit=?, download_priority=?, summary=?, verified=?, verify_note=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, m.get("engine_type"), m.get("developer"), m.get("language"),
+                     m.get("latest_version"), m.get("release_date"), m.get("license"), m.get("commercial_use"),
+                     m.get("commercial_notes"), tier, m.get("platforms"), m.get("accelerators"), m.get("model_formats"),
+                     tri(m.get("blackwell_ready")), m.get("optimization_for"), m.get("multi_gpu"), m.get("speed_note"),
+                     m.get("repo_url"), status, m.get("rig_fit"), m.get("studio_fit"), priority(status, tier),
+                     m.get("summary"), verified, vnote, date, engine_id))
+            else:
+                cur.execute(
+                    """INSERT INTO engines(slug,name,category_id,engine_type,developer,language,latest_version,release_date,
+                       license,commercial_use,commercial_notes,maturity_tier,platforms,accelerators,model_formats,
+                       blackwell_ready,optimization_for,multi_gpu,speed_note,repo_url,status,rig_fit,studio_fit,
+                       download_priority,summary,verified,verify_note,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (eslug, name, category_id, m.get("engine_type"), m.get("developer"), m.get("language"),
+                     m.get("latest_version"), m.get("release_date"), m.get("license"), m.get("commercial_use"),
+                     m.get("commercial_notes"), tier, m.get("platforms"), m.get("accelerators"), m.get("model_formats"),
+                     tri(m.get("blackwell_ready")), m.get("optimization_for"), m.get("multi_gpu"), m.get("speed_note"),
+                     m.get("repo_url"), status, m.get("rig_fit"), m.get("studio_fit"), priority(status, tier),
+                     m.get("summary"), verified, vnote, wave_id, date))
+                engine_id = cur.lastrowid
             n_eng += 1
 
             for bf in (m.get("best_for") or []):
@@ -181,6 +198,8 @@ def main(path):
 
             for s in (m.get("sources") or []):
                 if not s.get("url"):
+                    continue
+                if existing is not None and source_exists(cur, "sources", "engine_id", engine_id, s.get("url")):
                     continue
                 cur.execute(
                     "INSERT INTO sources(engine_id,kind,title,url,claim,retrieved_date,verified,wave_id) VALUES(?,?,?,?,?,?,?,?)",
@@ -195,10 +214,16 @@ def main(path):
             kind = (e.get("kind") or "").lower()
             name, url, note = e.get("name"), e.get("url"), e.get("note")
             if "recipe" in kind or "baseline" in kind:
-                rslug = uniq_slug(cur, "config_recipes", slugify(f"{lslug}-{name}"))
-                cur.execute(
-                    "INSERT INTO config_recipes(slug,name,category_id,kind,url,body,wave_id) VALUES(?,?,?,?,?,?,?)",
-                    (rslug, name, category_id, "baseline" if "baseline" in kind else "recipe", url, note, wave_id))
+                rslug = slugify(f"{lslug}-{name}")
+                rec_existing = slugs.resolve(cur, "config_recipes", rslug)
+                if rec_existing is not None:
+                    cur.execute(
+                        "UPDATE config_recipes SET name=?, category_id=?, kind=?, url=?, body=? WHERE id=?",
+                        (name, category_id, "baseline" if "baseline" in kind else "recipe", url, note, rec_existing["id"]))
+                else:
+                    cur.execute(
+                        "INSERT INTO config_recipes(slug,name,category_id,kind,url,body,wave_id) VALUES(?,?,?,?,?,?,?)",
+                        (rslug, name, category_id, "baseline" if "baseline" in kind else "recipe", url, note, wave_id))
                 n_rec += 1
             elif url:  # tool | resource -> evidence trail
                 cur.execute("INSERT INTO sources(subject,kind,title,url,claim,retrieved_date,wave_id) VALUES(?,?,?,?,?,?,?)",

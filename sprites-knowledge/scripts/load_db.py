@@ -48,6 +48,7 @@ SCHEMA = os.path.join(ROOT, "schema.sql")
 # One definition of `verified`, shared by every KB — see shared/verdicts.py.
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
 from verdicts import Verdicts, note_with_corrections  # noqa: E402
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
 
 
 # status + evidence ordinals -> try-first ordering (lower = try first)
@@ -64,13 +65,6 @@ def slugify(s):
 
 def priority(status, evidence):
     return 1 + STATUS_RANK.get(status, 5) + EV_RANK.get(evidence, 4)
-
-
-def uniq_slug(cur, table, base):
-    s, k = base, 2
-    while cur.execute(f"SELECT 1 FROM {table} WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
 
 
 def i(v):
@@ -150,10 +144,12 @@ def main(path):
                     (sl, name or sl.replace("-", " ").title(), category_id))
         return cur.lastrowid
 
-    def add_sources(rows, recipe_id, subject=None, target_table=None, target_id=None):
+    def add_sources(rows, recipe_id, subject=None, target_table=None, target_id=None, dedup=False):
         n = 0
         for s in (rows or []):
             if not s.get("url"):
+                continue
+            if dedup and recipe_id is not None and source_exists(cur, "sources", "recipe_id", recipe_id, s.get("url")):
                 continue
             fs = s.get("finding_supported")
             # an explicit per-source `verified` wins; else infer from finding_supported
@@ -173,6 +169,7 @@ def main(path):
     n_rec = n_hp = n_fail = n_eval = n_src = 0
     pending_pred = []   # (recipe_id, predecessor_slug) resolved after all recipes exist
     rec_ids = {}        # source slug -> id
+    slugs = WaveSlugTracker(wave_no)
 
     for lane in lanes:
         lslug = lane.get("laneSlug") or lane.get("slug")
@@ -186,8 +183,10 @@ def main(path):
         VERD.use_lane(lane)
         for t in (lane.get("recipes") or []):
             name = t.get("name")
-            rslug = uniq_slug(cur, "recipes", slugify(t.get("slug") or name))
+            rslug = slugify(t.get("slug") or name)
+            existing = slugs.resolve(cur, "recipes", rslug)
             verified, vstatus, vnote, corr = VERD.for_entry(rslug, name)
+            has_ext_verdict = (rslug in VERD.ledger) or (vnote != "no external verdict — not checked")
             own = t.get("verify_note")
             if corr:
                 # A corrected verdict leads: the research seat's own note is what was corrected.
@@ -196,24 +195,48 @@ def main(path):
                 vnote = f"{own} [{vnote}]" if own else vnote
             status = "avoid" if vstatus == "avoid" else t.get("status")
             ev = t.get("evidence_strength")
-            cur.execute(
-                """INSERT INTO recipes(slug,name,category_id,kind,engine_family,applicable_to,base_model_family,
-                   claim,summary,design_implication,evidence_strength,seed,num_runs,variance_note,tuning_budget,
-                   measured_conditions,engine_recipe_ref,base_model_slug,stage_order,license,commercial_use,
-                   commercial_notes,vram_gb,rig_fit,studio_fit,download_priority,status,verified,verify_note,
-                   license_correction,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (rslug, name, category_id, t.get("kind"), t.get("engine_family"), t.get("applicable_to"),
-                 t.get("base_model_family"), t.get("claim"), t.get("summary"), t.get("design_implication"), ev,
-                 t.get("seed"), i(t.get("num_runs")), t.get("variance_note"), t.get("tuning_budget"),
-                 t.get("measured_conditions"), t.get("engine_recipe_ref"), t.get("base_model_slug"),
-                 i(t.get("stage_order")), t.get("license"), t.get("commercial_use"), t.get("commercial_notes"),
-                 t.get("vram_gb"), i(t.get("rig_fit")), i(t.get("studio_fit")),
-                 i(t.get("download_priority")) if t.get("download_priority") is not None
-                 else priority(status, ev),
-                 status, verified, vnote, t.get("license_correction"),
-                 wave_id, date))
-            rid = cur.lastrowid
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=has_ext_verdict
+            )
+            if existing is not None:
+                rid = existing["id"]
+                cur.execute(
+                    """UPDATE recipes SET name=?, category_id=?, kind=?, engine_family=?, applicable_to=?,
+                       base_model_family=?, claim=?, summary=?, design_implication=?, evidence_strength=?,
+                       seed=?, num_runs=?, variance_note=?, tuning_budget=?, measured_conditions=?,
+                       engine_recipe_ref=?, base_model_slug=?, stage_order=?, license=?, commercial_use=?,
+                       commercial_notes=?, vram_gb=?, rig_fit=?, studio_fit=?, download_priority=?, status=?,
+                       verified=?, verify_note=?, license_correction=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, t.get("kind"), t.get("engine_family"), t.get("applicable_to"),
+                     t.get("base_model_family"), t.get("claim"), t.get("summary"), t.get("design_implication"), ev,
+                     t.get("seed"), i(t.get("num_runs")), t.get("variance_note"), t.get("tuning_budget"),
+                     t.get("measured_conditions"), t.get("engine_recipe_ref"), t.get("base_model_slug"),
+                     i(t.get("stage_order")), t.get("license"), t.get("commercial_use"), t.get("commercial_notes"),
+                     t.get("vram_gb"), i(t.get("rig_fit")), i(t.get("studio_fit")),
+                     i(t.get("download_priority")) if t.get("download_priority") is not None
+                     else priority(status, ev),
+                     status, verified, vnote, t.get("license_correction"),
+                     date, rid))
+            else:
+                cur.execute(
+                    """INSERT INTO recipes(slug,name,category_id,kind,engine_family,applicable_to,base_model_family,
+                       claim,summary,design_implication,evidence_strength,seed,num_runs,variance_note,tuning_budget,
+                       measured_conditions,engine_recipe_ref,base_model_slug,stage_order,license,commercial_use,
+                       commercial_notes,vram_gb,rig_fit,studio_fit,download_priority,status,verified,verify_note,
+                       license_correction,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (rslug, name, category_id, t.get("kind"), t.get("engine_family"), t.get("applicable_to"),
+                     t.get("base_model_family"), t.get("claim"), t.get("summary"), t.get("design_implication"), ev,
+                     t.get("seed"), i(t.get("num_runs")), t.get("variance_note"), t.get("tuning_budget"),
+                     t.get("measured_conditions"), t.get("engine_recipe_ref"), t.get("base_model_slug"),
+                     i(t.get("stage_order")), t.get("license"), t.get("commercial_use"), t.get("commercial_notes"),
+                     t.get("vram_gb"), i(t.get("rig_fit")), i(t.get("studio_fit")),
+                     i(t.get("download_priority")) if t.get("download_priority") is not None
+                     else priority(status, ev),
+                     status, verified, vnote, t.get("license_correction"),
+                     wave_id, date))
+                rid = cur.lastrowid
             rec_ids[t.get("slug") or rslug] = rid
             n_rec += 1
             if t.get("predecessor_slug"):
@@ -248,7 +271,7 @@ def main(path):
                     "VALUES(?,?,?,?,?,?)",
                     (rid, purpose_id(psl, pn, category_id), i(pu.get("fitness")), i(pu.get("rank")),
                      pu.get("use_tag"), pu.get("note")))
-            n_src += add_sources(t.get("sources"), rid)
+            n_src += add_sources(t.get("sources"), rid, dedup=(existing is not None))
 
     # resolve predecessor links now that every recipe exists ----------------------
     for rid, pred_slug in pending_pred:

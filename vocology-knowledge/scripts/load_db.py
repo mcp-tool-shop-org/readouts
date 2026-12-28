@@ -31,6 +31,9 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "findings.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+
 # Abstract-supported accepts from wave-01 verification.md — do not invent extras.
 ACCEPT_IDS = {
     "10.1121/1.1914609",   # Sundberg 1974
@@ -49,13 +52,6 @@ def slugify(s):
     s = (s or "").strip().lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     return s or "x"
-
-
-def uniq_slug(cur, base):
-    s, k = base, 2
-    while cur.execute("SELECT 1 FROM findings WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
 
 
 def load_verdicts():
@@ -121,6 +117,8 @@ def main(path):
 
     cat = {s: i for s, i in cur.execute("SELECT slug,id FROM categories")}
     n_find = n_src = n_ver = 0
+    slugs = WaveSlugTracker(wave_no)
+    verdicts_ledger = load_verdicts()
 
     for lane in lanes:
         lslug = lane.get("laneSlug") or lane.get("slug")
@@ -136,8 +134,8 @@ def main(path):
 
         for fnd in (lane.get("findings") or []):
             name = fnd.get("title") or f"finding-{fnd.get('n')}"
-            base = slugify(f"{fnd.get('n')}-{name}")[:80]
-            fslug = uniq_slug(cur, base)
+            fslug = slugify(fnd.get("slug")) if fnd.get("slug") else slugify(f"{fnd.get('n')}-{name}")[:80]
+            existing = slugs.resolve(cur, "findings", fslug)
             cid = fnd.get("id") or ""
             claim = fnd.get("finding")
             authors = fnd.get("authors")
@@ -145,10 +143,8 @@ def main(path):
 
             # The verdict ledger (verification/verdicts.json) is the source of truth
             # for `verified`, written by a retrieval sweep and merged by
-            # merge_verdicts.py. ACCEPT_IDS remains only as the wave-01 fallback for
-            # findings no sweep has reached yet. Without the ledger a sweep would be
-            # undone by the next reload, because the DB is derived, not authored.
-            vd = VERDICTS.get(fslug)
+            # merge_verdicts.py. Lookup happens on the canonical slug (never forked).
+            vd = verdicts_ledger.get(fslug)
             verdict_word = (vd or {}).get("verdict")
             evidence_url = (vd or {}).get("evidence_url")
             if vd:
@@ -168,19 +164,33 @@ def main(path):
                 vnote = "no external verdict — not yet swept"
                 status = "directional"
 
-            cur.execute(
-                """INSERT INTO findings(slug,name,category_id,kind,claim,detail,design_implication,
-                   citation_id,authors,year,status,verified,verify_note,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (fslug, name, category_id, "paper", claim, None,
-                 fnd.get("implication"), cid, authors,
-                 year, status, verified, vnote, wave_id, date))
-            finding_id = cur.lastrowid
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=bool(vd)
+            )
+            if existing is not None:
+                finding_id = existing["id"]
+                cur.execute(
+                    """UPDATE findings SET name=?, category_id=?, kind=?, claim=?, detail=?,
+                       design_implication=?, citation_id=?, authors=?, year=?, status=?,
+                       verified=?, verify_note=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, "paper", claim, None,
+                     fnd.get("implication"), cid, authors,
+                     year, status, verified, vnote, date, finding_id))
+            else:
+                cur.execute(
+                    """INSERT INTO findings(slug,name,category_id,kind,claim,detail,design_implication,
+                       citation_id,authors,year,status,verified,verify_note,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (fslug, name, category_id, "paper", claim, None,
+                     fnd.get("implication"), cid, authors,
+                     year, status, verified, vnote, wave_id, date))
+                finding_id = cur.lastrowid
             n_find += 1
             n_ver += verified
 
             url = fnd.get("url")
-            if url:
+            if url and not (existing is not None and source_exists(cur, "finding_sources", "finding_id", finding_id, url)):
                 cur.execute(
                     """INSERT INTO finding_sources(finding_id,title,authors,year,identifier,url,claim,
                        exists_verified,finding_supported,verifier_note,wave_id)

@@ -1838,68 +1838,6 @@
             ]
           },
           {
-            "name": "torchao",
-            "slug": "torchao",
-            "developer": "PyTorch team (Meta / PyTorch Foundation)",
-            "engine_type": "kernel-lib / quant-format (PyTorch-native quantization + low-bit kernels)",
-            "language": "Python + CUDA/Triton",
-            "license": "BSD-3-Clause",
-            "commercial_use": "yes",
-            "commercial_notes": "BSD-3-Clause — permissive, commercial-friendly, same family as PyTorch itself. No copyleft.",
-            "latest_version": "0.17.0.dev (nightly cu130, 2026-03 snapshot); stable 0.x line tracking PyTorch releases",
-            "release_date": "2026-03-16",
-            "repo_url": "https://github.com/pytorch/ao",
-            "platforms": "Windows (native, via Torch cu130 nightly), Linux; WSL2 also fine",
-            "accelerators": "CUDA (Blackwell sm_120 5th-gen tensor cores for NVFP4/MXFP8); also Hopper/Ada for FP8",
-            "model_formats": "Operates on live PyTorch nn.Module weights in Diffusers/ComfyUI — quantizes in-place (NVFP4, MXFP8, FP8, INT4/INT8); not a file format",
-            "blackwell_ready": true,
-            "optimization_for": "Hardware-accelerated low-precision inference (NVFP4 4-bit, MXFP8) on Blackwell; the upstream engine behind Diffusers/ComfyUI/xDiT Blackwell quant",
-            "multi_gpu": "Inherits from the host framework (Diffusers/xDiT/FSDP); torchao itself is per-module quantization, composes with xDiT multi-GPU",
-            "rig_fit": 5,
-            "studio_fit": 4,
-            "maturity_tier": "stable",
-            "status": "recommended",
-            "speed_note": "On Blackwell: NVFP4 ~1.5–1.7x end-to-end faster than BF16 (FLUX.1-dev 1.59x, LTX-2 1.68x, QwenImage 1.49x @ bs8 on B200); MXFP8 ~1.26x. NVFP4 requires CUDA compute capability >=10.0 (Blackwell qualifies) AND the cu130 nightly — cu128 nightly runs on sm_120 but lacks the NVFP4 kernels.",
-            "summary": "The upstream PyTorch quantization library that makes NVFP4/MXFP8 real on Blackwell — it is the mechanism Diffusers, ComfyUI, and xDiT call under the hood. Exposes NVFP4DynamicActivationNVFP4WeightConfig and MXDynamicActivationMXWeightConfig (torchao.prototype.mx_formats.inference_workflow); applied via Diffusers' PipelineQuantizationConfig + TorchAoConfig, then torch.compile (compile_repeated_blocks(fullgraph=True)). NVFP4 is Blackwell's headline format — ~4-bit with hardware-accelerated 5th-gen-tensor-core matmul — cutting FLUX.1-dev/QwenImage memory ~60% while running 1.5–1.7x faster than BF16. Critical Blackwell gotcha: NVFP4 kernels ship only in the cu130 nightly (torch >=2.12.dev, torchao >=0.17.dev); the cu128 nightly executes on sm_120 but silently omits NVFP4. Not a standalone server — a library you compose into Diffusers/ComfyUI — but it is the single most important Blackwell-enablement primitive in this lane.",
-            "best_for": [
-              {
-                "purpose": "NVFP4 quantize FLUX.1-dev / Qwen-Image in Diffusers for ~1.5x speed + 60% VRAM cut on the 5090",
-                "fitness": 5,
-                "use_tag": "nvfp4"
-              },
-              {
-                "purpose": "MXFP8 path when NVFP4 accuracy (LPIPS) is too lossy for a given model",
-                "fitness": 4,
-                "use_tag": "mxfp8"
-              },
-              {
-                "purpose": "Understanding/driving the quant layer that ComfyUI comfy-kitchen + xDiT use on Blackwell",
-                "fitness": 5,
-                "use_tag": "blackwell-enable"
-              }
-            ],
-            "sources": [
-              {
-                "url": "https://pytorch.org/blog/faster-diffusion-on-blackwell-mxfp8-and-nvfp4-with-diffusers-and-torchao/",
-                "kind": "official-blog",
-                "title": "Faster Diffusion on Blackwell: MXFP8 and NVFP4 with Diffusers and TorchAO",
-                "claim": "Exact recipe: torch 2.12.0.dev+cu130, torchao 0.17.0.dev+cu130; NVFP4DynamicActivationNVFP4WeightConfig + TorchAoConfig; FLUX.1-dev NVFP4 1.59x, LTX-2 1.68x, QwenImage 1.49x; NVFP4 needs CUDA capability >=10.0"
-              },
-              {
-                "url": "https://github.com/sayakpaul/diffusers-blackwell-quants",
-                "kind": "official-repo",
-                "title": "diffusers-blackwell-quants",
-                "claim": "Reproducible recipes/benchmarks for NVFP4 + MXFP8 on Flux, QwenImage, LTX-2"
-              },
-              {
-                "url": "https://github.com/pytorch/ao",
-                "kind": "official-repo",
-                "title": "pytorch/ao (torchao)",
-                "claim": "BSD-3 PyTorch-native quantization library; NVFP4/MXFP8/FP8/INT4 configs in prototype.mx_formats"
-              }
-            ]
-          },
-          {
             "name": "InvokeAI",
             "slug": "invokeai",
             "developer": "Invoke (invoke-ai)",
