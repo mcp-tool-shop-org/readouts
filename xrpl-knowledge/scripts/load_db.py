@@ -28,6 +28,10 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "xrpl.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
+
 WAVE_TITLES = {1: "Foundation — the XRPL ecosystem, with current mainnet/amendment status"}
 STATUS_RANK = {"recommended": 0, "situational": 3, "legacy": 7, "avoid": 9}
 MATURITY_RANK = {"stable": 0, "new": 1, "experimental": 3, "deprecated": 7}
@@ -122,6 +126,8 @@ def main(path):
     with open(SCHEMA, "r", encoding="utf-8") as f:
         con.executescript(f.read())
     cur = con.cursor()
+    # Keep cloud_verify (cross-family seat) authoritative; never promote single-family `verify`.
+    VERD = Verdicts(ROOT, blocks=("cloud_verify",))
 
     cloud_model = next((l.get("cloud_verify", {}).get("model") for l in lanes if l.get("cloud_verify", {}).get("model")), None)
     vnote = ("Two-seat EXTERNAL_VERIFIER: seat 1 = Claude+WebFetch retrieval oracle (live xrpl.org / XLS docs); "
@@ -168,39 +174,44 @@ def main(path):
         research = lane.get("research") or {}
         retrieval = verdict_map(lane.get("verify"))          # seat 1 (Claude)
         cloud = verdict_map(lane.get("cloud_verify"))        # seat 2 (cross-family — AUTHORITATIVE)
+        VERD.use_lane(lane)
 
         for m in (research.get("capabilities") or []):
             name = txt(m.get("name"))
             key = (name or "").strip().lower()
             cslug = uniq_slug(cur, "capabilities", slugify(m.get("slug") or name))
+            verified, vstatus, vnote_ext, corr = VERD.for_entry(cslug, name)
             cv = cloud.get(key, {})
             rv = retrieval.get(key, {})
             cloud_overall = (cv.get("overall") or "").strip()
-            verified = 1 if cloud_overall in CONFIRMED else 0
 
-            parts = []
-            if cv:
-                parts.append(f"cross-family({cloud_model or 'cloud'})={cloud_overall or 'unverified'}")
-                if cv.get("network_status_check"):
-                    parts.append(f"net-check: {cv['network_status_check']}")
-                if cv.get("currency"):
-                    parts.append(f"currency={cv['currency']}")
-                if cv.get("fixes"):
-                    parts.append(f"fix: {cv['fixes']}")
-                if cv.get("note"):
-                    parts.append(cv["note"])
+            if cslug in VERD.ledger:
+                verify_note = note_with_corrections(vnote_ext, corr)
             else:
-                parts.append("cross-family seat: pending")
-            if rv:
-                rparts = [f"retrieval(claude)={(rv.get('overall') or '?')}"]
-                if rv.get("fixes"):
-                    rparts.append(f"fix: {rv['fixes']}")
-                if rv.get("note"):
-                    rparts.append(rv["note"])
-                parts.append(" ".join(rparts))
-            verify_note = " | ".join(p for p in parts if p) or None
+                parts = []
+                if cv:
+                    parts.append(f"cross-family({cloud_model or 'cloud'})={cloud_overall or 'unverified'}")
+                    if cv.get("network_status_check"):
+                        parts.append(f"net-check: {cv['network_status_check']}")
+                    if cv.get("currency"):
+                        parts.append(f"currency={cv['currency']}")
+                    if cv.get("fixes"):
+                        parts.append(f"fix: {cv['fixes']}")
+                    if cv.get("note"):
+                        parts.append(cv["note"])
+                else:
+                    parts.append("cross-family seat: pending")
+                if rv:
+                    rparts = [f"retrieval(claude)={(rv.get('overall') or '?')}"]
+                    if rv.get("fixes"):
+                        rparts.append(f"fix: {rv['fixes']}")
+                    if rv.get("note"):
+                        rparts.append(rv["note"])
+                    parts.append(" ".join(rparts))
+                verify_note = note_with_corrections(" | ".join(p for p in parts if p) or vnote_ext, corr)
 
-            status, maturity = txt(m.get("status")), txt(m.get("maturity_tier"))
+            status = "avoid" if vstatus == "avoid" else txt(m.get("status"))
+            maturity = txt(m.get("maturity_tier"))
             bf = m.get("builder_fit")
             bf = int(bf) if isinstance(bf, (int, float)) else None
             cur.execute(
@@ -245,8 +256,7 @@ def main(path):
                             (cap_id, pid, fit, None))
                 n_links += 1
 
-            # sources — sources.verified = does it RESOLVE (retrieval oracle / seat 1)
-            src_resolves = 1 if cloud_overall in CONFIRMED else 0  # tie source trust to the authoritative cross-family seat
+            # sources — NULL, not a copy of the parent's verdict.
             for s in (m.get("sources") or []):
                 if not isinstance(s, dict) or not s.get("url"):
                     continue

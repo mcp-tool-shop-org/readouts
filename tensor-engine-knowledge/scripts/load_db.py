@@ -24,6 +24,10 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "engines.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
+
 WAVE_TITLES = {
     1: "Foundation — best tensor / inference / training engines per lane",
     2: "Deep — close the verifier queue + version-pinned config recipes",
@@ -91,6 +95,7 @@ def main(path):
         with open(_rec, "r", encoding="utf-8") as f:
             con.executescript(f.read())
     cur = con.cursor()
+    VERD = Verdicts(ROOT)
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
@@ -135,27 +140,32 @@ def main(path):
         research = lane.get("research") or {}
         verify = lane.get("verify") or {}
         verdicts = {(v.get("model") or "").strip().lower(): v for v in (verify.get("verdicts") or [])}
+        VERD.use_lane(lane)
 
         for m in (research.get("engines") or []):
             name = m.get("name")
             eslug = uniq_slug(cur, "engines", slugify(m.get("slug") or name))
+            verified, vstatus, vnote_ext, corr = VERD.for_entry(eslug, name)
             v = verdicts.get((name or "").strip().lower(), {})
             overall = v.get("overall")
-            verified = 1 if overall in ("confirmed", "confirmed-with-fixes") else 0
-            parts = []
-            if overall:
-                parts.append(f"verdict={overall}")
-            if v.get("currency"):
-                parts.append(f"currency={v['currency']}")
-            if v.get("license_status") == "corrected" and v.get("license_correction"):
-                parts.append(f"license-correction: {v['license_correction']}")
-            if v.get("fixes"):
-                parts.append(f"fixes: {v['fixes']}")
-            if v.get("note"):
-                parts.append(v["note"])
-            vnote = " | ".join(parts) or None
+            if eslug in VERD.ledger:
+                vnote = note_with_corrections(vnote_ext, corr)
+            else:
+                parts = []
+                if overall:
+                    parts.append(f"verdict={overall}")
+                if v.get("currency"):
+                    parts.append(f"currency={v['currency']}")
+                if v.get("license_status") == "corrected" and v.get("license_correction"):
+                    parts.append(f"license-correction: {v['license_correction']}")
+                if v.get("fixes"):
+                    parts.append(f"fixes: {v['fixes']}")
+                if v.get("note"):
+                    parts.append(v["note"])
+                vnote = note_with_corrections(" | ".join(parts) or vnote_ext, corr)
 
-            status, tier = m.get("status"), m.get("maturity_tier")
+            status = "avoid" if vstatus == "avoid" else (m.get("status") or vstatus)
+            tier = m.get("maturity_tier")
             cur.execute(
                 """INSERT INTO engines(slug,name,category_id,engine_type,developer,language,latest_version,release_date,
                    license,commercial_use,commercial_notes,maturity_tier,platforms,accelerators,model_formats,

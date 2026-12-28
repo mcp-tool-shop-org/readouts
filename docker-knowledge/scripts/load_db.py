@@ -24,6 +24,10 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "findings.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
+
 WAVE_TITLES = {
     1: "Feasibility — research-grounded study-swarm verdict (seeded from wf_965f110f-e24)",
     2: "Container & measurement — measuring truth inside a WSL2 GPU container",
@@ -58,6 +62,7 @@ def main(path):
     with open(SCHEMA, "r", encoding="utf-8") as f:
         con.executescript(f.read())
     cur = con.cursor()
+    VERD = Verdicts(ROOT)
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
@@ -92,22 +97,24 @@ def main(path):
         research = lane.get("research") or {}
         verify = lane.get("verify") or {}
         verdicts = {(v.get("name") or "").strip().lower(): v for v in (verify.get("verdicts") or [])}
+        VERD.use_lane(lane)
 
         for fnd in (research.get("findings") or []):
             name = fnd.get("name")
             fslug = uniq_slug(cur, "findings", slugify(fnd.get("slug") or name))
+            verified, vstatus, vnote_ext, corr = VERD.for_entry(fslug, name)
             v = verdicts.get((name or "").strip().lower(), {})
             overall = (v.get("overall") or "").strip().lower()
-            if overall:
-                verified = 1 if overall in ("confirmed", "confirmed-with-fixes", "supported") else 0
+            if fslug in VERD.ledger:
+                vnote = note_with_corrections(vnote_ext, corr)
             else:
-                verified = 1 if fnd.get("verified") else 0
-            vparts = []
-            if overall:
-                vparts.append(f"verdict={overall}")
-            if v.get("note"):
-                vparts.append(v["note"])
-            vnote = " | ".join(vparts) or fnd.get("verify_note")
+                vparts = []
+                if overall:
+                    vparts.append(f"verdict={overall}")
+                if v.get("note"):
+                    vparts.append(v["note"])
+                vnote = note_with_corrections(" | ".join(vparts) or vnote_ext, corr)
+            status = "avoid" if vstatus == "avoid" else ("directional" if not verified else (fnd.get("status") or vstatus))
 
             cur.execute(
                 """INSERT INTO findings(slug,name,category_id,kind,claim,detail,applies_to,design_implication,
@@ -115,7 +122,7 @@ def main(path):
                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (fslug, name, category_id, fnd.get("kind"), fnd.get("claim"), fnd.get("detail"),
                  fnd.get("applies_to"), fnd.get("design_implication"), fnd.get("metric"),
-                 fnd.get("confidence"), fnd.get("rig_relevance"), fnd.get("status"),
+                 fnd.get("confidence"), fnd.get("rig_relevance"), status,
                  verified, vnote, wave_id, date))
             finding_id = cur.lastrowid
             n_find += 1

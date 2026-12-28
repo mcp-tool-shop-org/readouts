@@ -31,18 +31,9 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "findings.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
-# Abstract-supported accepts from wave-01 verification.md — do not invent extras.
-ACCEPT_IDS = {
-    "10.1121/1.1914609",   # Sundberg 1974
-    "10.1121/1.1791717",   # Joliveau 2004
-    "10.1121/1.2832337",   # Titze 2008
-    "10.1121/1.410141",    # Prame 1994
-    "10.1121/1.398894",    # Klatt 1990
-    "2110.08813",          # VISinger 2022
-    "2106.10045",          # Zhang & Zhu 2021
-    "2510.01812",          # SingMOS-Pro 2026
-    "10.2307/3345186",     # Green 1990
-}
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
 
 
 def slugify(s):
@@ -56,30 +47,6 @@ def uniq_slug(cur, base):
     while cur.execute("SELECT 1 FROM findings WHERE slug=?", (s,)).fetchone():
         s, k = f"{base}-{k}", k + 1
     return s
-
-
-def load_verdicts():
-    """The retrieval sweep's durable verdicts, keyed by finding slug.
-
-    Absent on a fresh checkout of a KB that has had no sweep; that is not an error,
-    it just means every finding falls back to the ACCEPT_IDS default.
-    """
-    path = os.path.join(ROOT, "verification", "verdicts.json")
-    if not os.path.isfile(path):
-        return {}
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh).get("verdicts", {})
-
-
-VERDICTS = load_verdicts()
-
-
-def is_accept(identifier):
-    ident = (identifier or "").strip()
-    for needle in ACCEPT_IDS:
-        if needle in ident:
-            return True
-    return False
 
 
 def main(path):
@@ -97,6 +64,7 @@ def main(path):
     with open(SCHEMA, "r", encoding="utf-8") as f:
         con.executescript(f.read())
     cur = con.cursor()
+    VERD = Verdicts(ROOT)
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
@@ -134,6 +102,7 @@ def main(path):
                 "SELECT id FROM categories WHERE slug=?", (lslug,)).fetchone()[0]
             cat[lslug] = category_id
 
+        VERD.use_lane(lane)
         for fnd in (lane.get("findings") or []):
             name = fnd.get("title") or f"finding-{fnd.get('n')}"
             base = slugify(f"{fnd.get('n')}-{name}")[:80]
@@ -144,29 +113,18 @@ def main(path):
             year = str(fnd.get("year") or "")
 
             # The verdict ledger (verification/verdicts.json) is the source of truth
-            # for `verified`, written by a retrieval sweep and merged by
-            # merge_verdicts.py. ACCEPT_IDS remains only as the wave-01 fallback for
-            # findings no sweep has reached yet. Without the ledger a sweep would be
-            # undone by the next reload, because the DB is derived, not authored.
-            vd = VERDICTS.get(fslug)
+            # for `verified`, resolved through shared/verdicts.py. Corrections update
+            # the structured columns in place AND lead verify_note with CORRECTED:.
+            verified, status, vnote, corr = VERD.for_entry(fslug, name)
+            vd = VERD.ledger.get(fslug)
             verdict_word = (vd or {}).get("verdict")
             evidence_url = (vd or {}).get("evidence_url")
-            if vd:
-                verified = int(vd["verified"])
-                status = vd["status"]
-                vnote = vd.get("verify_note") or vd["verdict"]
-                corr = vd.get("corrections") or {}
+            if corr:
                 authors = corr.get("authors", authors)
                 year = str(corr.get("year", year) or "")
                 cid = corr.get("citation_id", cid)
                 claim = corr.get("claim", claim)
-            else:
-                # No ledger entry means no sweep has reached this finding. That is
-                # `directional`, never a pass. ACCEPT_IDS — nine citation ids matched
-                # by SUBSTRING — was retired once the sweeps covered every finding.
-                verified = 0
-                vnote = "no external verdict — not yet swept"
-                status = "directional"
+            vnote = note_with_corrections(vnote, corr)
 
             cur.execute(
                 """INSERT INTO findings(slug,name,category_id,kind,claim,detail,design_implication,

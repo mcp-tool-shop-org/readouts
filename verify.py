@@ -343,7 +343,7 @@ def check_verified_is_external() -> None:
     """
     sys.path.insert(0, os.path.join(ROOT, "shared"))
     try:
-        from verdicts import Verdicts, lane_items  # noqa: PLC0415
+        from verdicts import REFUTING, Verdicts, lane_items  # noqa: PLC0415
     except Exception as exc:
         fail("verified is external", f"shared/verdicts.py unusable: {exc}")
         return
@@ -352,9 +352,9 @@ def check_verified_is_external() -> None:
     for kb in kb_dirs():
         name = os.path.basename(kb)
         db = pick_db(kb)
-        waves = sorted(glob.glob(os.path.join(kb, "waves", "*", "research-raw.json")))
-        if not db or not waves:
+        if not db:
             continue
+        waves = sorted(glob.glob(os.path.join(kb, "waves", "*", "research-raw.json")))
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         ent = entity_of(con)
         cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")} if ent else set()
@@ -366,42 +366,96 @@ def check_verified_is_external() -> None:
         db_rows = list(con.execute(sel))
         con.close()
 
-        # Every slug/name an EXTERNAL verdict grants verified=1 — the durable ledger
-        # plus each wave lane's own verifier block.
-        res = Verdicts(kb)
-        granted_slugs = {s for s, v in (res.ledger or {}).items() if int(v.get("verified", 0))}
-        granted_names = set()
+        # Every exact slug an EXTERNAL verdict grants verified=1 or denies — the
+        # durable ledger plus each wave lane's own verifier block.
+        blocks = ("cloud_verify",) if name == "xrpl-knowledge" else ("cloud_verify", "verify")
+        res = Verdicts(kb, blocks=blocks)
+        granted_slugs: set[str] = set()
+        denied_slugs: set[str] = set()
+        for s, v in (res.ledger or {}).items():
+            if int(v.get("verified", 0)):
+                granted_slugs.add(s)
+            else:
+                denied_slugs.add(s)
         for w in waves:
             try:
                 with open(w, encoding="utf-8") as fh:
                     data = json.load(fh)
             except Exception:
                 continue
+            if "lanes" not in data and isinstance(data.get("result"), dict):
+                data = data["result"]
             for lane in data.get("lanes", []):
                 res.use_lane(lane)
+                for bslug, overalls in res._by_slug.items():
+                    if bslug in res.ledger and int(res.ledger[bslug].get("verified", 0)):
+                        continue
+                    if any(o in REFUTING for o in overalls):
+                        denied_slugs.add(bslug)
                 for idx, item in enumerate(lane_items(lane), 1):
                     nm = item.get("name") or item.get("title") or ""
-                    slug = item.get("slug") or ""
-                    if not slug:
-                        base = f"{item.get('n', idx)}-{nm}" if item.get("n") else nm
+                    raw_slug = item.get("slug") or ""
+                    if raw_slug:
+                        slug = _re.sub(r"[^a-z0-9]+", "-", str(raw_slug).strip().lower()).strip("-") or "x"
+                    elif item.get("n"):
+                        base = f"{item.get('n')}-{nm}"
                         slug = _re.sub(r"[^a-z0-9]+", "-", base.strip().lower()).strip("-")[:80]
-                    if res.for_entry(slug, nm)[0]:
+                    else:
+                        slug = _re.sub(r"[^a-z0-9]+", "-", nm.strip().lower()).strip("-") or "x"
+                    v_ok, v_status, _, _ = res.for_entry(slug, nm)
+                    if v_ok:
                         granted_slugs.add(slug)
-                        if nm:
-                            granted_names.add(nm.strip().lower())
+                    elif v_status == "avoid":
+                        denied_slugs.add(slug)
 
-        # A loader may fork a colliding slug to `<base>-2`; de-fork before judging.
         orphans = []
         for slug, nm in db_rows:
-            base = _re.sub(r"-\d+$", "", slug or "")
-            if (slug in granted_slugs or base in granted_slugs
-                    or (nm or "").strip().lower() in granted_names):
-                continue
-            orphans.append(slug or nm)
+            if slug in denied_slugs or slug not in granted_slugs:
+                orphans.append(slug or nm)
         if orphans:
             shown = "; ".join(orphans[:3]) + (f"; +{len(orphans) - 3} more" if len(orphans) > 3 else "")
             bad.append(f"{name}: {len(orphans)} verified row(s) with no external verdict ({shown})")
     fail("verified is external", "; ".join(bad)) if bad else         ok("verified is external", "every verified row traces to an external verdict")
+
+
+def check_corrected_prefix() -> None:
+    """Every ledger entry with non-empty corrections must carry a CORRECTED: prefix in verify_note."""
+    bad = []
+    total = 0
+    for kb in kb_dirs():
+        vp = os.path.join(kb, "verification", "verdicts.json")
+        if not os.path.isfile(vp):
+            continue
+        with open(vp, encoding="utf-8") as fh:
+            verdicts = json.load(fh).get("verdicts", {})
+        corrected_slugs = [
+            s for s, v in verdicts.items()
+            if isinstance(v, dict) and isinstance(v.get("corrections"), dict)
+            and any(v["corrections"].get(k) for k in ("claim", "authors", "year", "citation_id"))
+        ]
+        if not corrected_slugs:
+            continue
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        ent = entity_of(con)
+        cols = {r[1] for r in con.execute(f"PRAGMA table_info({ent})")} if ent else set()
+        if not ent or "verify_note" not in cols:
+            con.close()
+            continue
+        notes = {r[0]: r[1] for r in con.execute(f"SELECT slug, verify_note FROM {ent}")}
+        con.close()
+        missing = []
+        for s in corrected_slugs:
+            total += 1
+            if s in notes and not (notes[s] or "").startswith("CORRECTED:"):
+                missing.append(s)
+        if missing:
+            shown = "; ".join(missing[:3]) + (f"; +{len(missing) - 3} more" if len(missing) > 3 else "")
+            bad.append(f"{os.path.basename(kb)}: {len(missing)}/{len(corrected_slugs)} missing CORRECTED: ({shown})")
+    fail("corrected entries marked", "; ".join(bad)) if bad else \
+        ok("corrected entries marked", f"{total} corrected entries carry CORRECTED: prefix")
 
 
 def check_source_flag_independent() -> None:
@@ -445,6 +499,7 @@ CHECKS = [
     ("FTS rowid alignment", check_fts_alignment),
     ("verified implies a source", check_verified_has_source),
     ("verified is external", check_verified_is_external),
+    ("corrected entries marked", check_corrected_prefix),
     ("source flag is independent", check_source_flag_independent),
     ("meta.latest_wave current", check_meta_wave),
     ("front door matches DBs", check_front_door_counts),
@@ -467,6 +522,8 @@ CODES = {
                                   "Add the entry's sources, or clear verified, then rebuild the KB."),
     "verified is external": ("STATE_VERIFIED_NOT_EXTERNAL",
                              "verified=1 needs an external verdict in the KB's verification/verdicts.json."),
+    "corrected entries marked": ("STATE_CORRECTION_UNMARKED",
+                                 "Rebuild the KB with its load_db.py using shared/verdicts.py note_with_corrections."),
     "source flag is independent": ("STATE_SOURCE_FLAG_COPIED",
                                    "Known and recorded: these source flags copy the entry's verdict."),
     "meta.latest_wave current": ("STATE_META_STALE",

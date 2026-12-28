@@ -49,6 +49,10 @@ ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "training.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
+
 WAVE_TITLES = {
     1: "Foundation — the SDXL spine + cross-cutting method/dataset/eval/debug craft (thin pass, prove the partition)",
     2: "Migration — rig-measured training-craft recipes re-homed from tensor-engine",
@@ -142,6 +146,7 @@ def main(path):
     con.execute("PRAGMA foreign_keys=ON")
     migrate_s6(con)  # schema.sql + S6 column ALTERs (idempotent); supersedes a bare executescript
     cur = con.cursor()
+    VERD = Verdicts(ROOT)
 
     # wave row (insert or refresh) ------------------------------------------------
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
@@ -210,6 +215,7 @@ def main(path):
             key = (v.get("slug") or v.get("name") or "").strip().lower()
             if key:
                 verdicts[key] = v
+        VERD.use_lane(lane)
 
         # datasets first (so technique_datasets can resolve slug -> id) -----------
         ds_ids = {}
@@ -240,21 +246,24 @@ def main(path):
             tslug = uniq_slug(cur, "techniques", slugify(t.get("slug") or name))
             status = t.get("status")
             ev = t.get("evidence_strength")
+            verified, vstatus, vnote_ext, corr = VERD.for_entry(tslug, name)
             v = verdicts.get((t.get("slug") or name or "").strip().lower(), {})
             overall = v.get("overall")
-            if overall == "refuted":  # ANDON: external verifier contradicted a core claim — halt it at the gate
+            if vstatus == "avoid":  # ANDON: external verifier contradicted a core claim — halt it at the gate
                 n_refuted += 1
-                refuted.append((t.get("slug") or name, v.get("note")))
+                refuted.append((t.get("slug") or name, v.get("note") or vnote_ext))
                 continue
-            verified = 1 if overall in ("confirmed", "confirmed-with-fixes") else 0
-            parts = []
-            if overall:
-                parts.append(f"verdict={overall}")
-            if v.get("currency"):
-                parts.append(f"currency={v['currency']}")
-            if v.get("note"):
-                parts.append(v["note"])
-            vnote = " | ".join(parts) or None
+            if tslug in VERD.ledger:
+                vnote = note_with_corrections(vnote_ext, corr)
+            else:
+                parts = []
+                if overall:
+                    parts.append(f"verdict={overall}")
+                if v.get("currency"):
+                    parts.append(f"currency={v['currency']}")
+                if v.get("note"):
+                    parts.append(v["note"])
+                vnote = note_with_corrections(" | ".join(parts) or vnote_ext, corr)
 
             cur.execute(
                 """INSERT INTO techniques(slug,name,category_id,kind,method_family,applicable_to,base_model_family,
