@@ -1,10 +1,11 @@
 # Combat animation craft
-_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-19 recipes · 10 recommended · 0 measured-on-rig.
+20 recipes · 11 recommended · 1 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
+| 1 | Scope Tick-Authoritative JRPG C2 to Round Timeline + Telegraphed Locks + Shield/Break, & Unify Seed-58 District Hysteresis Inside district-core | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
 | 2 | Attack structure: anticipation → active/hit frame → follow-through → recovery | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Author the 6 battle key-poses to biomechanical targets (hand-author, don't retarget, don't guess) | blender | all-motion | ▸ reproduced | ✅ yes | 5 | 5 | · |
 | 2 | Exaggeration for small sprites: push poses 30–50% beyond naturalistic to survive the pixel grid | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
@@ -26,6 +27,42 @@ _The designed-not-generated principles: anticipation -> active/hit frame -> foll
 | 9 | Unity Transform — child inherits parent weapon-chain peer | docs | all-motion | docs | check | 4 | 4 | · |
 
 ## Detail
+
+### Scope Tick-Authoritative JRPG C2 to Round Timeline + Telegraphed Locks + Shield/Break, & Unify Seed-58 District Hysteresis Inside district-core · `recommended` · ▣ measured
+**Tick-authoritative RPG simulations should store q1e6-quantized rational two-timescale pressure/wear and Schmitt-trigger dwellRounds inside district-core's existing persistence slice (unifying world-tick safety writes with zone-state readers) and deliver C2 JRPG combat as an opt-in round-timeline + telegraphed-intent + shield/break slice without treating client-submitted timing grades as server timing authority.**
+Live source inspection of ai-rpg-engine v4.1.1 (0f59a9b) refuted two external modeling assumptions: (1) seed 58 Damaged (-20) and Ruined (-40) zone states fail not because of a single leaky-integrator morale drift (district-tick has zero production callers at district-core.ts:249), but because DEFAULT_METRICS.stability is 5 (0-100 clamp) and world-tick.ts:717-730 writes gameplay stability deltas only to world.globals['district_<id>_safety'] while zone-state.ts:113-165 reads district.stability (alongside an inverted stability-drift sign and universal blackMarketActive: true at economy-core.ts:252-353); and (2) in combat, engagement-core.ts:461 reads undefined event.payload.entityId instead of event.actorId on world.zone.entered while safeApply/safeRemove (:276-286) discard status.applied/status.removed events without emitting them. After repairing those live dead-wires, v4.2.0 stores q1e6 rational pressure/wear/dwellRounds inside district-core persistence (zero duplicate root WorldState.districts fields) and adds one focused opt-in C2 slice on buildCombatStack (q1e6 round queue + pure previewCombatTimeline + TelegraphedIntent countdowns + shield/Break turn-slot stun), deferring Overdrive gauges, joint abilities, and client-graded two-phase timing windows.
+- **For the pipeline:** Use strictly rational (+, -, *, /) q1e6-quantized arithmetic with UTF-16 entityId tie-breakers for cross-language digest_spec_version: 2 parity (Factorio FFF-52), integrate scarcity pricing through existing trade-value.ts/trade-core.ts spread checks, and treat any future client TimingGrade strictly as recorded player input rather than cheat-resistant timing authority.
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** Deterministic source verification across packages/modules/src/*.ts at tag v4.1.1 (0f59a9b).
+- **Validated under:** ai-rpg-engine v4.1.1 (0f59a9b) digest_spec_version: 2 (1e6 symmetric half-away-from-zero).
+- **Output license:** commercial **yes** (license: MIT) — MIT-licensed simulation core.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| q1e6_rational_hysteresis_store | persist pressure, wear, candidateState, and dwellRounds inside district-core module namespace using q1e6 rational math only (0 Math.exp/log/pow) invariant | ● | Guarantees byte-identical digest_spec_version: 2 hashes across V8, SpiderMonkey, JavaScriptCore, and GDScript Godot 4.7. |
+| c2_v420_slice_boundary | opt-in round timeline + previewCombatTimeline + TelegraphedIntent locks + shield/Break stun; defer battleGauge, joint-ability, and two-phase timing windows scope | ● | Avoids save/load/disconnect pending-window bloat and false timing-authority claims. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Zone states Damaged and Ruined never fire in ordinary play without --shock, and chokepoint ambush/engagement narration never triggers. | world-tick writes globals['district_<id>_safety'] while zone-state reads district.stability (clamped >= 0 from baseline 5), and engagement-core reads undefined payload.entityId while dropping returned status events. | Unify district safety/pressure writes into district-core's hysteretic accumulator, register zoneStateCore in buildWorldStack, read event.actorId on world.zone.entered, and emit returned status.applied/status.removed events. | q1e6_rational_hysteresis_store |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | paired-multi-seed-district-reachability-and-zero-flap-hysteresis | Baseline v4.1.1 confirmed 0% Damaged/Ruined reachability without --shock due to split-brain writer/reader | Monotonic paired policy separation + 0 single-round state flaps + red uncoupled control === 0 wear in <2.0s CI | ✓ | Vitest multi-seed paired policy runs (defend vs idle vs aggressive + positive occupation + red uncoupled control) |
+
+- **Best for:** Reachable non-oscillating Damaged/Ruined/Occupied world states and crisp 2.5D JRPG turn-order telegraphing without client physics (production, fit 5)
+- **Verify:** Verified on ai-rpg-engine v4.1.1 (0f59a9b) and Factorio FFF-52/147 primary determinism postmortems. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/ai-rpg-engine packages/modules/src/{district-core,world-tick,zone-state,engagement-core}.ts (v4.1.1, 0f59a9b)](https://github.com/mcp-tool-shop-org/ai-rpg-engine/releases/tag/v4.1.1) — Confirms split-brain stability writer/reader, uncalled *-tick verbs, and dead engagement-core listener/narration.
 
 ### Attack structure: anticipation → active/hit frame → follow-through → recovery · `recommended` · ▸ reproduced
 **A readable attack is authored in four beats — anticipation, active/hit frame, follow-through, recovery — not generated as uniform motion.**

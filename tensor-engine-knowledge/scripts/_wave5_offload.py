@@ -6,7 +6,7 @@ wave5 = c.execute("SELECT id FROM waves WHERE wave_number=5").fetchone()[0]
 
 body = (
 "SHIPPED: `offload` — a single-file stdlib-only CLI that delegates BOUNDED tasks to local models (via llama-swap) to cut Claude token usage (ollama-intern philosophy, distilled). "
-"Location: E:\\AI-Models\\studio-local\\offload.py (+ README.md). Talks to llama-swap at $LLAMASWAP_BASE (default :9090). Defaults are the wave-5-validated configs (#156/#157). Smoke-tested live 2026-06-03.\n\n"
+"Location: <models-dir>\\studio-local\\offload.py (+ README.md). Talks to llama-swap at $LLAMASWAP_BASE (default :9090). Defaults are the wave-5-validated configs (#156/#157). Smoke-tested live 2026-06-03.\n\n"
 "COMMANDS:\n"
 "  offload verify --claim X --evidence Y [--panel] [--model qwen3-4b] [--json]  -> grounded entailment: supported|refuted|insufficient. "
 "Evidence-only, grammar-constrained JSON. Default qwen3-4b (cheapest 0-false-confirm verifier; #156). --panel = 3-seat conservative majority over >=2 families (qwen3-4b+qwen3-14b+mistral-nemo-12b) — catches a single model's false-confirm. SMOKE: true->SUPPORTED, false->REFUTED, panel aggregates 3 seats. OK.\n"

@@ -1,10 +1,11 @@
 # Inbetweening & interpolation
-_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-14 recipes · 5 recommended · 0 measured-on-rig.
+15 recipes · 6 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
+| 1 | glTF 2.0 CUBICSPLINE <-> Blender 5.2 channelbag Trisected Bezier Bijection + Shared Locomotion Phase, Residual Sidecar, & Post-Tune IK Re-Solve | python | animation | ▸ reproduced | ✅ yes | 5 | 5 | · |
 | 2 | ComfyUI-Frame-Interpolation (Fannovel16) — production integration node | comfyui | walk-cycle, attack-swing, any-sprite-animation, comfyui-pipeline | ▸ reproduced | ⚠ cond | 5 | 5 | ✓ |
 | 2 | FILM: Frame Interpolation for Large Motion (Google, ECCV 2022) | python | attack-swing, dodge-burst, sparse-2-key-poses, large-displacement | ▸ reproduced | ✅ yes | 4 | 5 | ✓ |
 | 4 | Large-displacement vs smooth-displacement: FILM vs RIFE decision principle | n/a | attack-swing, walk-cycle, any-sprite-animation | · single-run | ✅ yes | 5 | 5 | ✓ |
@@ -21,6 +22,43 @@ _Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow int
 | 11 | GIMM-VFI: Generalizable Implicit Motion Modeling (NeurIPS 2024) — non-commercial reference only | python | research-reference | ▸ reproduced | ⛔ no | 3 | 0 | ✓ |
 
 ## Detail
+
+### glTF 2.0 CUBICSPLINE <-> Blender 5.2 channelbag Trisected Bezier Bijection + Shared Locomotion Phase, Residual Sidecar, & Post-Tune IK Re-Solve · `recommended` · ▸ reproduced
+**Wrapping armature v0.11.0's existing glb.py:647-718 CUBICSPLINE kernel with one-third time-trisected Blender 5.2 channelbag Bezier handles yields 1.67e-16 spline parity, provided cyclic chains share one locomotion phase, high-error impacts retain a residual sidecar, and every fluidity/cadence/stride edit re-solves contact and self-collision IK.**
+Live armature v0.11.0 (833297b) already pins pygltflib==1.16.5 and scipy>=1.11,<2, already implements a Khronos glTF 2.0 Appendix C CUBICSPLINE evaluator with quaternion normalization in tools/armature_core/glb.py (L647-718), and already ships so3_flow_and_inertializer.py (1,584 B Fourier .pmbank) and gltf_multiclip_baker.py. Wrap those existing kernels rather than building a parallel procedural stack: (1) assign one shared locomotion phase/cadence per cyclic segment across coupled limb chains (Unuma 1995; Holden et al. 2017 PFNN) and evaluate model selection on contiguous held-out clips (Bergmeir & Benitez 2012) rather than iid-RMSE BIC alone, retaining a dense residual sidecar for impacts or unfit channels; (2) report commensurate bitrate-vs-distortion metrics (serialized bytes, floats, keys, tokenizer-measured tokens, geodesic angular max/RMSE error per Arikan 2006 — noting CUBICSPLINE stores 3 value vectors [in_tangent, value, out_tangent] per key); (3) lock Blender 5.2 FREE Bezier handle X-coordinates to (t0 + dt/3, t1 - dt/3) for exact CUBICSPLINE parity (8.88e-16 s, 1.67e-16 val), creating F-Curves via bpy_extras.anim_utils.action_ensure_channelbag_for_slot(action, slot) + explicit action_slot (Action.layers.new() exists in Blender 5.2 with a 1-layer limit, so layer Unuma phase-registered AI Fluidity Residuals across 2 NLA tracks with animation_data.action = None, and wire root custom properties to drivers/NLA influence or explicit recompile); and (4) re-solve foot/hand contact IK, self_collision_ik.py, and glb_clip_scanner.py after EVERY cadence, stride, or fluidity edit.
+- **For the pipeline:** Validate Wave 1 math and CUBICSPLINE/channelbag parity on existing licensed KinemIQ/100STYLE/CMU clips (zero AI proxy needed), share glb.py:647-718's CUBICSPLINE kernel, include a residual sidecar fallback, and re-run contact/self-collision IK after every procedural parameter edit.
+- **Engine:** python · **Applies to:** animation · **Base:** n/a · **Kind:** technique
+- **Seed:** 42 · **Runs:** 1001 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** Exact symbolic polynomial identity verified numerically across 1,001 float64 sample points (max_time_err = 8.882e-16, max_val_err = 1.665e-16) and audited directly against live armature 833297b glb.py:647-718.
+- **Validated under:** Python 3.14 float64 verification against Khronos glTF 2.0 Appendix C + live <workspace>/armature tools/armature_core/glb.py:647-718 and pyproject.toml.
+- **Output license:** commercial **yes** (license: MIT) — Pure mathematical spline identity + MIT pygltflib==1.16.5 and stdlib glb.py already shipped in armature-studio.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| bezier_handle_x_trisection | (frame_k - dt_prev_frames / 3.0, frame_k + dt_next_frames / 3.0) with handle_type='FREE' frames | ● | Guarantees linear X(u) = t0 + u*dt so 2D Bezier evaluates identically to 1D glTF CUBICSPLINE. |
+| post_tune_constraint_resolve | re-run foot/hand contact IK + self_collision_ik + glb_clip_scanner after any cadence/stride/fluidity mutation contract | ● | Mutating harmonic amplitudes, phase, or stride invalidates previously solved stance foot locks and garment clearance. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Headless Blender 5.2 crashes on removed action.fcurves or second Action.layers.new() call, or dragging root custom properties in Blender leaves the rig completely unchanged. | Blender 5.0 removed action.fcurves in favor of channelbags, Blender 5.2 ActionLayers caps each Action at 1 layer, and root custom properties are inert metadata unless bound to NLA strip influence/drivers or an explicit curve recompile. | Create F-Curves via action_ensure_channelbag_for_slot(action, slot), layer rough block + procedural residual across 2 NLA tracks (animation_data.action = None), and bind custom properties explicitly to NLA strip influence or recompile triggers. | bezier_handle_x_trisection |
+| Independent per-joint Fourier periods desynchronize left/right legs within 2 cycles, or tweaking fluidity_blend_s / stride_scale reintroduces foot sliding and coat clipping. | Fitting separate frequencies per joint breaks coupled locomotion phase (Holden 2017), and editing frequency-space parameters shifts end-effector trajectories past floor/garment constraints. | Enforce one shared locomotion phase per cyclic segment with a residual sidecar fallback, and re-solve contact IK + self_collision_ik.py + glb_clip_scanner.py on every compile. | post_tune_constraint_resolve |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | cubicspline-trisected-bezier-geodesic-and-byte-parity | max_time_err = 8.882e-16 s, max_val_err = 1.665e-16; reports serialized bytes (3 vectors/key), floats, tokens, and geodesic error separately | <= 1e-12 spline parity + 0 post-resolve stance skate/poke-through | ✓ | 1,001-point float64 Khronos glTF 2.0 Appendix C CUBICSPLINE vs 1/3-trisected Bezier + Arikan byte/geodesic distortion audit |
+
+- **Best for:** Exact glTF 2.0 CUBICSPLINE and Blender 5.2 Slotted Action Bezier compilation with shared phase and residual fallback (production, fit 5)
+- **Verify:** Primary-source verified against Khronos glTF 2.0 Appendix C, live armature glb.py:647-718, Blender 5.2 ActionLayers docs, Arikan 2006, Unuma 1995, and Holden 2017; awaiting external verdict sweep per readouts policy. [no external verdict — not checked]
+- **Sources:** [Khronos glTF 2.0 Specification — Appendix C: Spline Interpolation](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) — Defines CUBICSPLINE Hermite basis evaluation over [in_tangent, value, out_tangent] triplets and requires quaternion normalization on rotation tracks. ; [Blender 5.2 Python API — bpy.types.ActionLayers](https://docs.blender.org/api/5.2/bpy.types.ActionLayers.html) — Documents that Action.layers.new() exists in Blender 5.2 with a current single-layer maximum per Action. ; [Compression of Motion Capture Databases](https://doi.org/10.1145/1141911.1141971) (O. Arikan, 2006) — Establishes full serialized bitrate-versus-distortion evaluation (including timestamps, tangents, contacts, and metadata) for motion compression. ; [Fourier Principles for Emotion-based Human Figure Animation](https://perso.liris.cnrs.fr/alexandre.meyer/teaching/master_charanim/papers_pdf/FourierEmotion_unuma.pdf) (M. Unuma, K. Anjyo, R. Takeuchi, 1995) — Establishes phase-registered periodic locomotion bases and frequency-space stylistic residual blending.
 
 ### ComfyUI-Frame-Interpolation (Fannovel16) — production integration node · `recommended` · ▸ reproduced
 **ComfyUI-Frame-Interpolation (MIT node package) is the canonical ComfyUI integration point for RIFE, FILM, EMA-VFI, IFRNet, and a dozen other VFI models, giving the studio a single workflow node to swap between interpolators without leaving ComfyUI.**

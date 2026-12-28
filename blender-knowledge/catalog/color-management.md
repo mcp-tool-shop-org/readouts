@@ -80,7 +80,7 @@ bpy.ops.render.render(write_still=True)
 # Method 1: env var (affects ALL OCIO-aware software on the system)
 export OCIO=/path/to/custom/config.ocio
 blender --background --python render.py # Method 2: bat file (Windows — Blender-specific, safer)
-SET OCIO=E:\AI\ocio\config.ocio
+SET OCIO=<workspace>\ocio\config.ocio
 "C:\Program Files\Blender Foundation\Blender 4.4\blender.exe" --background --python render.py
 ```
 In bpy, set display device:

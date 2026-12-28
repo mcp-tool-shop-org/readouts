@@ -7,7 +7,7 @@ wave5 = c.execute("SELECT id FROM waves WHERE wave_number=5").fetchone()[0]
 body = (
 "Unsloth LLM-QLoRA STOOD UP + VALIDATED end-to-end, NATIVE WINDOWS (no WSL2), RTX 5090 sm_120, 2026-06-03. "
 "Completes the studio training PAIR: kohya = visual SDXL LoRA (#150/#151); Unsloth = LLM QLoRA (this). Both native-Win; commercial-safe bases (a LoRA inherits the base license).\n\n"
-"ENV (fresh uv venv E:\\AI\\training\\unsloth-env, py3.11): the proven sm_120 stack -- torch 2.12.0+cu130, torchvision 0.27.0+cu130, bitsandbytes 0.49.2 (4-bit NF4 verified on sm_120), triton-windows 3.7.0.post26, unsloth 2026.5.10, unsloth_zoo 2026.5.5, transformers 5.5.0, trl 0.24.0, peft 0.19.1, accelerate 1.13.0.\n\n"
+"ENV (fresh uv venv <workspace>\\training\\unsloth-env, py3.11): the proven sm_120 stack -- torch 2.12.0+cu130, torchvision 0.27.0+cu130, bitsandbytes 0.49.2 (4-bit NF4 verified on sm_120), triton-windows 3.7.0.post26, unsloth 2026.5.10, unsloth_zoo 2026.5.5, transformers 5.5.0, trl 0.24.0, peft 0.19.1, accelerate 1.13.0.\n\n"
 "INSTALL GOTCHAS (high-value, earned):\n"
 "  1) `pip install unsloth unsloth_zoo` TRANSITIVELY pulls xformers 0.0.35, which SILENTLY DOWNGRADES torch to 2.10.0+CPU (a CPU build -> no CUDA). This is the KB's 'NEVER pip xformers on Blackwell' trap, sprung via unsloth's dep tree. FIX: `pip uninstall -y xformers` then reinstall `torch==2.12.0 --index-url https://download.pytorch.org/whl/cu130`. Unsloth does NOT need xformers on Blackwell.\n"
 "  2) After restoring torch 2.12, unsloth's import-time check fails: 'torch==2.12.0+cu130 requires torchvision>=0.27.0' (xformers had pulled 0.25.0). FIX: `pip install torchvision==0.27.0 --index-url .../cu130` (MUST be the cu130 wheel, not the CPU default, or torch mismatches again).\n"
@@ -17,7 +17,7 @@ body = (
 "  - throughput ~2.28 s / optimizer-step (0.438 steps/s, 3.506 samples/s) for the 4B; cold model load ~ a few s after the one-time ~2.5GB 4-bit download.\n"
 "  - PEAK VRAM ~6.1 GB total process (nvidia-smi 6271 MiB; torch-alloc 3.19 GB) -- matches recipe #75's QLoRA budget (4-8B ~5-6 GB) => a 4B leaves ~26 GB for longer context / bigger ranks; per the budget a 14B fits ~8.5 GB and a 32B ~26 GB just fits.\n"
 "  - LEARNS: train loss 7.01 -> 2.90 monotonic over 15 steps. Full pipeline proven: load 4-bit base -> attach LoRA -> train -> save 143.6 MB adapter (reloadable). 169 W / 37 C (tiny-scale, not power-bound; real runs push higher).\n"
-"Repo/venv E:\\AI\\training\\unsloth-env; smoke script E:\\AI\\training\\unsloth_qlora_smoke.py; result E:\\AI\\training\\unsloth_qlora_result.json; telem baselines/unsloth-dmon.log. "
+"Repo/venv <workspace>\\training\\unsloth-env; smoke script <workspace>\\training\\unsloth_qlora_smoke.py; result <workspace>\\training\\unsloth_qlora_result.json; telem baselines/unsloth-dmon.log. "
 "This is the native-Win answer to recipe #75 (which proposed a cu128 base); on torch 2.12 the base is cu130, and the xformers/torchvision churn above is the real install path."
 )
 c.execute("DELETE FROM config_recipes WHERE id=155")

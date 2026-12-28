@@ -255,7 +255,7 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 **Additive + spectral envelope + noise; cockpit/API exposes per-note breathiness, timbre, vibrato, portamento and XY timbre×breathiness — no documented singer-formant or falsetto/register field on VocalScore.**
 - **Implication:** Generators/cockpit off register ACCEPT knobs.
 - **Identifier:** `vocal-synth-engine`
-- **Verify:** E:/AI/vocal-synth-engine clone: VocalNote has velocity/timbre/vibrato/portamentoSec; lanes dynamics/breathiness/timbreMorph; README XY pad = timbre x breathiness. grep falsetto|singer-formant|register over src/types, src/preset: 0 hits.
+- **Verify:** <workspace>/vocal-synth-engine clone: VocalNote has velocity/timbre/vibrato/portamentoSec; lanes dynamics/breathiness/timbreMorph; README XY pad = timbre x breathiness. grep falsetto|singer-formant|register over src/types, src/preset: 0 hits.
 - **Sources:** [vocal-synth-engine README](https://github.com/mcp-tool-shop-org/vocal-synth-engine)
 
 ### ACE-Step 1.5 Inference API · `directional`

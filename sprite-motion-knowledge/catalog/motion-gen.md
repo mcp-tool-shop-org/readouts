@@ -1,10 +1,11 @@
 # Text-to-motion & motion synthesis
-_Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Generative motion models (text->motion / motion synthesis): MDM, MoMask, MotionGPT, T2M-GPT, OmniControl — existence + license-decisive (many TRAIN on AMASS and inherit its non-commercial terms in the output)._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-10 recipes · 0 recommended · 0 measured-on-rig.
+11 recipes · 1 recommended · 1 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
+| 1 | Distill Reference Clips into Geodesic SO(3) Symbolic Motion Specs and Compile to glTF 2.0 CUBICSPLINE & 1,584 B .pmbank | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
 | 6 | MDM — Human Motion Diffusion Model (Tevet et al. 2022) | python | text-to-motion | ▸ reproduced | ⛔ no | 4 | 1 | ✓ |
 | 6 | MLD — Motion Latent Diffusion (Chen et al. 2023) | python | text-to-motion | ▸ reproduced | ⛔ no | 4 | 1 | ✓ |
 | 6 | MoMask — Generative Masked Modeling of 3D Human Motions (Guo et al. 2024) | python | text-to-motion | ▸ reproduced | ⛔ no | 4 | 2 | ✓ |
@@ -17,6 +18,42 @@ _Generative motion models (text->motion / motion synthesis): MDM, MoMask, Motion
 | 11 | FlowMDM — Seamless Human Motion Composition (Barquero et al. 2024) | python | text-to-motion | ▸ reproduced | ⛔ no | 3 | 1 | ✓ |
 
 ## Detail
+
+### Distill Reference Clips into Geodesic SO(3) Symbolic Motion Specs and Compile to glTF 2.0 CUBICSPLINE & 1,584 B .pmbank · `recommended` · ▣ measured
+**Geodesic SO(3) Frechet-mean + shared-phase Fourier, adaptive cubic Hermite, and spring-damper distillation converts dense reference mocap into compact, immutably tunable symbolic motion specs that compile directly to glTF 2.0 Appendix C CUBICSPLINE animation tracks and 0x0086 1,584 B .pmbank binaries under pre-download commercial license gating.**
+Shipped in mcp-tool-shop-org/armature v0.12.0 (PR #55 81deff7, building on v0.11.0 PR #54 569adf9 Zero-Clip GLB collision scanning, 24-bone Verlet coat drape, coupled SO(3)xR^3 HEMA wrist-cone IK, and 7-format .pmbank inspection): tools/armature_core/procedural.py and the armature procedural CLI enforce Gate PROCEDURAL (pre-download/pre-inference commercial license check across RULED_COMPONENTS and MOCAP_COMPONENT_LICENSES), fit dense clips via fit_clip_to_procedural() into geodesic SO(3) Frechet-mean + shared-phase Fourier / adaptive cubic Hermite / spring-damper ProceduralMotionSpec representations checked by verify_procedural_fidelity(), support immutable symbolic tuning (tune_procedural_spec() for cadence, stride, swing amplitude, spine lean, and arm elevation), and compile to glTF 2.0 Appendix C CUBICSPLINE tracks (compile_procedural_to_gltf()) and 0x0086 1,584 B .pmbank binaries (compile_procedural_to_pmbank()). Rehearsal workflow_dispatch run 51880290702 and live OIDC release run 51884957050 both completed green (verify, npm, pypi), publishing armature-studio==0.12.0 on PyPI (wheel sha256 2d1506f79f03f2bed98d5083b2c813f4d816f7146fbfa4cde4a3534b0bd931a4) and @mcptoolshop/armature-studio@0.12.0 on npm @latest (shasum e699cf6c5803409d4759bac1a43bf6aa87b7c71e, superseding cancelled v0.11.0 live run 51862387989).
+- **For the pipeline:** Distill verified mocap clips once into symbolic SO(3) specs and adjust cadence, stride, or lean parametrically without re-running diffusion/mocap lifts, while gating downstream repo pins on completed PyPI/npm OIDC publication.
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** Deterministic pure-Python compiler verified across armature PR #55 CI (run 51873009188) and release rehearsal (run 51880290702).
+- **Validated under:** mcp-tool-shop-org/armature v0.12.0 (81deff7, PR #55, rehearsal run 51880290702).
+- **Output license:** commercial **yes** (license: MIT) — MIT-licensed armature-studio; Gate PROCEDURAL blocks non-commercial mocap components prior to download or inference.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| so3_distillation_basis | geodesic SO(3) Frechet-mean + shared-phase Fourier / adaptive cubic Hermite / spring-damper representation | ● | Avoids Euler gimbal wrap and quaternion sign-flip discontinuities. |
+| license_and_output_gate | Gate PROCEDURAL commercial check -> glTF 2.0 Appendix C CUBICSPLINE + 0x0086 1,584 B .pmbank contract | ● | Enforces commercial-clean provenance before download/inference. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Downstream consumer pins armature-studio==0.11.0 or 0.12.0 immediately after tag push and fails pip/npm resolution. | v0.11.0 live OIDC workflow run 51862387989 was cancelled and v0.12.0 OIDC run 51884957050 runs ~40 min of clean-room verification before uploading to PyPI/npm. | Verify live registry versions on PyPI (armature-studio) and npm (@mcptoolshop/armature-studio) after the OIDC publish job succeeds before updating downstream pins. | license_and_output_gate |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | armature-v0120-ci-and-release-rehearsal-parity | PR #55 CI, CodeQL, Pages, release rehearsal run 51880290702, and live OIDC publish run 51884957050 all green; armature-studio==0.12.0 live on PyPI & @mcptoolshop/armature-studio@0.12.0 live on npm @latest | 0 test failures under normal and -O plus clean wheel/sdist/npm clean-room verification | ✓ | armature PR #55 CI run 51873009188 + release rehearsal run 51880290702 |
+
+- **Best for:** Parametric SO(3) motion distillation, immutable gait/posture tuning, and CUBICSPLINE/.pmbank export (production, fit 5)
+- **Verify:** Primary-source verified on armature PR #55 (81deff7) and rehearsal run 51880290702. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/armature v0.12.0 (PR #55, commit 81deff7)](https://github.com/mcp-tool-shop-org/armature/releases/tag/v0.12.0) — Adds tools/armature_core/procedural.py (Gate PROCEDURAL, geodesic SO(3) distillation, tune_procedural_spec, compile_procedural_to_gltf, compile_procedural_to_pmbank) and passes release rehearsal run 51880290702. ; [mcp-tool-shop-org/armature v0.11.0 (PR #54, commit 569adf9)](https://github.com/mcp-tool-shop-org/armature/releases/tag/v0.11.0) — Ships Sprint 91 Zero-Clip GLB scanner, 24-bone Verlet coat drape, coupled SO(3)xR^3 HEMA wrist-cone IK, and unified 7-format .pmbank inspector.
 
 ### MDM — Human Motion Diffusion Model (Tevet et al. 2022) · `situational` · ▸ reproduced
 **MDM generates human motion from text and its CODE is MIT, but it trains on HumanML3D (AMASS-derived) and the SMPL body model — both explicitly non-commercial — so generated clips are NOT clean for a commercial game.**

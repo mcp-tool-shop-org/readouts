@@ -18,7 +18,7 @@ offload only; llama-swap must be up (:9090).
 import argparse, json, os, re, sys, subprocess, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OFFLOAD = os.environ.get("OFFLOAD_SCRIPT", "E:/AI-Models/studio-local/offload.py")
+OFFLOAD = os.environ.get("OFFLOAD_SCRIPT", "<models-dir>/studio-local/offload.py")
 PYTHON = os.environ.get("OFFLOAD_PYTHON", sys.executable)
 
 

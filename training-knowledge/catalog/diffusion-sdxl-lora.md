@@ -188,7 +188,7 @@ Matched A/B vs AdamW-fp32 baseline #166 v2 (stdstyl 16-img cyanotype set, dim16/
 - **Method:** lora · **Applies to:** diffusion · **Base:** SDXL · **Kind:** recipe
 - **Seed:** 42 · **Runs:** 2 · **Tuning budget:** 2 matched runs · **Search:** matched A/B vs #166 v2
 - **Variance:** 2 runs (400, 600 steps); the 1.21->1.44 s/it rise is sustained-load clock throttle, not a step-count effect.
-- **Validated under:** RTX 5090 sm_120 32GB; E:/AI/training/sd-scripts .venv torch 2.12.0+cu130; SDXL base 1.0; stdstyl 16-img set; dim16/alpha16 TE-on no-reg; bf16 sdpa cache_latents; Prodigy decouple/wd=0.01/d_coef=2/use_bias_correction/safeguard_warmup; cosine + 30-step warmup. 2026-06-06.
+- **Validated under:** RTX 5090 sm_120 32GB; <workspace>/training/sd-scripts .venv torch 2.12.0+cu130; SDXL base 1.0; stdstyl 16-img set; dim16/alpha16 TE-on no-reg; bf16 sdpa cache_latents; Prodigy decouple/wd=0.01/d_coef=2/use_bias_correction/safeguard_warmup; cosine + 30-step warmup. 2026-06-06.
 - **Measured receipt (tensor-engine):** `training-kohya-sdxl-lora-proven-blackwell-5090` — the rig-measured it/s + VRAM peak live there, not here.
 - **Base model (model-knowledge):** `sdxl-base-1.0`
 - **Output license:** commercial **yes** — Prodigy MIT (konstmish/prodigy); output license = base + dataset.

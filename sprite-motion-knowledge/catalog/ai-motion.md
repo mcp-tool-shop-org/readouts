@@ -1,5 +1,5 @@
 # AI motion models
-_Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited)._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
 20 recipes · 2 recommended · 0 measured-on-rig.
 

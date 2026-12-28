@@ -1,10 +1,12 @@
 # Identity & face preservation
-_Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC)._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-13 recipes · 3 recommended · 0 measured-on-rig.
+15 recipes · 5 recommended · 1 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
+| 1 | Apache-2.0 FaceMesh V2 FACEMESH_FACE_OVAL + 4x4 Metric Yaw Mask (Replaces Non-Commercial InsightFace) | python | turnaround | ▸ reproduced | ✅ yes | 5 | 5 | · |
+| 1 | Protect Painted Facial Stubble via --facial-follicle-guard (3D AO + 478-pt Mask) & Band-Limit Procedural Skin Pores with UV-Jacobian Nyquist Clamping | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
 | 2 | IP-Adapter (base, ViT-bigG) reference-image identity conditioning | comfyui | identity | ▸ reproduced | ✅ yes | 5 | 4 | ✓ |
 | 2 | Masked-face differential-denoise repaint (preserve the approved face) | comfyui | identity | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 5 | Cross-frame face region anchor — locking identity across animation frames | comfyui | identity | community-confirmed-primary-source | ✅ yes | 5 | 5 | · |
@@ -20,6 +22,77 @@ _Keeping the APPROVED face/character through repaint + across frames: face-prese
 | 14 | PuLID-Flux face-ID conditioning — NON-commercial (FLUX-based; avoid for shipping) | comfyui | identity | community-reported-with-primary-source | ⛔ no | 4 | 4 | · |
 
 ## Detail
+
+### Apache-2.0 FaceMesh V2 FACEMESH_FACE_OVAL + 4x4 Metric Yaw Mask (Replaces Non-Commercial InsightFace) · `recommended` · ▸ reproduced
+**MediaPipe FaceMesh V2 replaces non-commercial InsightFace in humanoid character-turnaround pipelines by supplying an Apache-2.0 36-vertex FACEMESH_FACE_OVAL convex mask plus a Procrustes PnP 4x4 metric yaw angle for cos(yaw) foreshortening-graded face protection up to +/-60 degrees.**
+InsightFace (2d106det / 3d68 / ArcFace) carries non-commercial weight restrictions that block commercial game asset pipelines. MediaPipe Face Landmarker V2 (Apache-2.0 code and weights) extracts the 36-vertex FACEMESH_FACE_OVAL boundary (10 -> 338 -> ... -> 152 -> ... -> 109 -> 10) alongside dense eye/brow/lip sub-contours and solves weighted orthogonal Procrustes PnP against canonical_face_model.obj (metric centimeters) to output a rigid 4x4 facial_transformation_matrixes pose. Extracting head yaw psi from that 4x4 matrix feeds directly into character-turnaround's cos(psi) foreshortening-graded restylization mask on front, front-quarter, and three-quarter views (|psi| <= 60 deg), falling back cleanly to 3D mesh head-bone/UV projection on back and extreme profile views where anterior-only 468-vertex topology self-occludes.
+- **For the pipeline:** Replace InsightFace face-box/landmark calls in humanoid turnaround masking and repaint-eval with Apache-2.0 FaceLandmarker V2 for frontal through +/-60 deg views, switching to rigged 3D head-UV projection beyond 60 deg yaw or on non-human monster snouts.
+- **Engine:** python · **Applies to:** turnaround · **Base:** n/a · **Kind:** technique
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** Deterministic 36-vertex FACEMESH_FACE_OVAL topology and metric cm Procrustes PnP solver against canonical_face_model.obj.
+- **Validated under:** Upstream google-ai-edge/mediapipe canonical_face_model.obj (468 verts, 468 UVs, 898 tris) + face_mesh_connections.py.
+- **Output license:** commercial **yes** (license: Apache-2.0) — 100% Apache-2.0 replacement for non-commercial InsightFace weights.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| valid_yaw_envelope_deg | [-60, 60] degrees | ● | Anterior-only 468-vertex mask folds far-cheek vertices past ~60-65 deg yaw; hand off to 3D mesh UV mask on pure profile/back views. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Far-cheek FACEMESH_FACE_OVAL vertices collapse across the nasal bridge on 90-degree side profiles or fail to detect snouted creatures (jackal, gargoyle). | canonical_face_model.obj models only the human anterior facial mask (no ears/cranium) and trains on human portraits. | Gate FaceLandmarker V2 mask blending by /yaw/ <= 60 deg from the 4x4 transformation matrix + detector confidence, and use 3D mesh head-region UV masks for >60 deg views and non-human morphologies. | valid_yaw_envelope_deg |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | canonical-mesh-topology-and-spdx | 468 vertices, 468 UVs, 898 triangles, 36-vertex FACEMESH_FACE_OVAL, Apache-2.0 code + weights | Apache-2.0 / MIT commercial-clean SPDX | ✓ | Upstream google-ai-edge/mediapipe canonical_face_model.obj + LICENSE |
+
+- **Best for:** Commercial-clean foreshortening-graded face oval mask and metric yaw estimator (production, fit 5)
+- **Verify:** Primary-source verified against google-ai-edge/mediapipe canonical_face_model.obj and face_mesh_connections.py; awaiting external verdict sweep per readouts policy. [no external verdict — not checked]
+- **Sources:** [google-ai-edge/mediapipe canonical_face_model.obj](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj) — Metric centimeter 468-vertex, 468-UV, 898-triangle canonical face model used for 4x4 Procrustes pose estimation. ; [google-ai-edge/mediapipe face_mesh_connections.py](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/python/solutions/face_mesh_connections.py) — Defines the 36-edge FACEMESH_FACE_OVAL loop and 2,556 FACEMESH_TESSELATION edges under Apache-2.0. ; [Real-time Pupil Tracking from Monocular Video for Digital Puppeteering](https://arxiv.org/abs/2006.11341) (A. Ablavatski, A. Vakunov, I. Grishchenko, K. Raveendran, M. Zhdanov, 2020) — 5-point iris limbus tracking and 11.7 +/- 0.5 mm metric monocular camera-distance estimation.
+
+### Protect Painted Facial Stubble via --facial-follicle-guard (3D AO + 478-pt Mask) & Band-Limit Procedural Skin Pores with UV-Jacobian Nyquist Clamping · `recommended` · ▣ measured
+**Combining 3D horizon AO with a 478-landmark follicular mask (--facial-follicle-guard) preserves both meso-scale beard tone and fine stubble stipple while still removing cast shadows and oil glare, and UV-Jacobian per-triangle Nyquist clamping eliminates sub-Nyquist Moire aliasing when synthesizing procedural facial/hand skin pores.**
+Pre-registered at 3d6f054 (branch ce69c2e) and landed in mcp-tool-shop-org/facet PR #46 (1d55c3b, E77, Hermetic CI 51926102749; 1,629 total / 1,572 hermetic tests): (1) tools/intrinsic_svbrdf_fuse.py adds compute_3d_horizon_ao_uv, build_facial_follicle_zone_mask_uv (478-landmark beard/mustache/brow/lash prior excluding lip vermilion), and --facial-follicle-guard (F3). On 512x512 synthetic GT (P1.1), F3 retains 81.59% Zone A stubble (>=75%) with 54.68% Zone B shadow cut (>=35%), 0 glare (613->0), and 0.38900 lowest combined RMSE (beating F0 0.71499, F1 +AO 0.56502, F2 gentle_2027 0.55375). On warden_hero M_Face (P1.2, 2,325,353 follicle texels), F3 retains 96.99% <33 px high-pass RMS and 84.93% full-zone std with 0 D2 hotspots — while honestly recording that F0's <55% fine-high-pass baseline assumption was FALSIFIED at 85.47% because E76's visible beard bleaching lived in the >33 px (>4.4 mm) meso-scale envelope (F0 full-zone std 24.63% -> F1 77.21% -> F3 84.93%); and (2) tools/biophysical_skin_eyes.py measures per-triangle UV-Jacobian texel density d_tex (px/mm), zeros micro-relief below 2.05/d_tex (smoothstep to 3.50/d_tex), and composes OpenGL +Y cellular pores/furrows via RNM, cutting 4x FFT out-of-band aliasing from 67.27% to 0.0000% (1.0 px/mm hand) and 42.05% to 0.0000% (5.0 px/mm eyelid) with 100.000% decoded RNM unit norms on warden_hero M_Face.
+- **For the pipeline:** Track both fine high-pass RMS and meso-scale full-zone std when grading facial delighters, and never stamp procedural micro-normals without per-triangle UV-Jacobian Nyquist band-limiting.
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** T136 hermetic suite (1,572 hermetic / 1,629 total) + 512x512 synthetic GT + warden_hero M_Face benchmark.
+- **Validated under:** mcp-tool-shop-org/facet PR #46 (1d55c3b, CI 51926102749).
+- **Output license:** commercial **yes** (license: MIT) — MIT facet tooling.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| nyquist_micro_normal_ramp | g_Nyq(T_z, d_tex) = smoothstep(2.05 / d_tex, 3.50 / d_tex, T_z); 0.0 below 2.05 px/period px_per_period | ● | Eliminates sub-Nyquist Moire aliasing on 0.99 px/mm hands and 5.0 px/mm eyelids. |
+| facial_follicle_guard_arm | --facial-follicle-guard (3D cranial horizon AO + 478-landmark follicle mask excluding lip vermilion) cli_flag | ● | Retains 81.59% synthetic stubble and 84.93% M_Face full-zone std while cutting cast shadows 54.68%. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Facial delighting bleaches 5-o'clock beard stubble or procedural pores shimmer with Moire aliasing on hands/eyelids. | Unmasked log-RGB shading division strips >4.4 mm meso-scale beard tone (24.63% retained under F0), and fixed-mm pores fall below UV Nyquist on low-density charts. | Enable --facial-follicle-guard with 3D horizon AO and clamp procedural pore periods via per-triangle UV-Jacobian Nyquist smoothstep. | facial_follicle_guard_arm |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | e77-p1-stubble-ablation-and-p3-fft-nyquist-gate | P1.1 F3 81.59% stubble / 54.68% shadow cut / 0.38900 RMSE; P1.2 MIXED (F3 96.99% HP-RMS / 84.93% Zone-Std; F0 <55% HP-RMS guess falsified at 85.47% vs 24.63% Zone-Std); P3 4x FFT 67.27%->0.0000% (1 px/mm) & 42.05%->0.0000% (5 px/mm), 100.000% RNM unit norms | F3 >=75% stubble & >=35% shadow cut; clamped 4x FFT <=3.0% out-of-band; >=99.9% RNM unit norms | ✓ | T136 + E77 4-way ablation + 4x supersampled 2D FFT spectral gate |
+
+- **Best for:** Preserve painted beard/brow pigment during facial delighting and synthesize alias-free skin micro-normals (production, fit 5)
+- **Verify:** Primary-source verified on <workspace>/facet E77 report & T136 at 1d55c3b. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/facet PR #46 (E77 Slice 3, commit 1d55c3b)](https://github.com/mcp-tool-shop-org/facet/pull/46) — Implements --facial-follicle-guard 4-way ablation and UV-Jacobian Nyquist 478-landmark skin micro-normals.
 
 ### IP-Adapter (base, ViT-bigG) reference-image identity conditioning · `recommended` · ▸ reproduced
 **The non-FaceID IP-Adapter (Apache 2.0, OpenCLIP-ViT-bigG image encoder) can inject the approved concept-art face as a reference image, biasing generation toward that character's identity without any NC face-recognition encoder.**

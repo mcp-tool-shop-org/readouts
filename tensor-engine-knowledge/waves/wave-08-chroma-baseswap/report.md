@@ -50,7 +50,7 @@ No npm/release/Pages/push of shared state — local repo + local ComfyUI only.
 
 ## Artifacts
 
-`proof/` — 01 Chroma A/B/C grid · 02 strength sweep (the cyanotype money shot: ship @ 1.5–2.0) · `_lora_validate_chroma.py` · `_chroma_strength_sweep.py` · `chroma_dataset.toml` · `train_chroma.log`. Trained LoRA (107 MB, gitignored) at `E:\AI\training\output\` + ComfyUI `loras/`.
+`proof/` — 01 Chroma A/B/C grid · 02 strength sweep (the cyanotype money shot: ship @ 1.5–2.0) · `_lora_validate_chroma.py` · `_chroma_strength_sweep.py` · `chroma_dataset.toml` · `train_chroma.log`. Trained LoRA (107 MB, gitignored) at `<workspace>\training\output\` + ComfyUI `loras/`.
 
 ## Open (wave-9 candidate)
 

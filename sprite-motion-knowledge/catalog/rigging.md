@@ -1,18 +1,26 @@
 # Rigging & skeletons
-_Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo)._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-47 recipes · 28 recommended · 8 measured-on-rig.
+55 recipes · 36 recommended · 13 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
 | 1 | 24-Bone Radial Verlet Coat Drape + Buckle/Crease Weight Purification (VRMC_springBone) | python | animation | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | Build Watertight IOR=1.376 Two-Layer Corneas (transmissionFactor=1.0), Audit Containment via Exact Solid-Angle Winding, & Gate Volumetric SSS on Closed 2-Manifolds | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning | python | animation | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | Cull Hidden Dual-Contouring Cavities, Pack Disjoint Heightfield UV0 Charts, & Reproject Tangent Normal/Anisotropy Maps via 3D Object Space | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | Enforce OpenGL +Y Normals, IEC 61966-2-1 Linear Luminance, Final-UV MikkTSpace TANGENT, Warp/Open3D High-to-Low Baking, & Dual Master/KTX2 GLB Packing | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | Enforce Zero-Backface Baker Parity, Closed Orientable 2-Manifold S3, Binary KTX2 DFD + SHA-256 Survival, & Mark Godot 4.7 KTX2 sRGB Compensated/Experimental | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts) | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | MediaPipe Face Landmarker V2 (478-Point Mesh + 51 ARKit Blendshapes) -> facet hero_face_hands Facial Driver | python | animation | ▸ reproduced | ✅ yes | 5 | 5 | · |
 | 1 | Pose rigid plate armor on a learned auto-rig: ROM cap + DQS bake + skin rigidify | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | Relax Fur Comb Fields via Degree-Normalized Parallel Transport (+90 deg KHR_materials_anisotropy) & Emit 3-Segment 8-Vertex Breakup Cards | custom | both | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | Rigid weapon on a hand→weapon_grip→weapon_tip bone chain | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | ✓ |
 | 1 | Signed Back-to-Back Normal Solid-Wall DC Pairing + Multi-Morphology .pmbank Creature Pipeline | python | animation | ▣ measured | ✅ yes | 5 | 5 | · |
 | 1 | TRELLIS.2-4B mesh → Blender rig → 8-dir sprite render pipeline | blender | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | Target GNMVariant.BODY v4.0 (37,105v Linear+LBS, 88-Joint Swing-Twist / 64-Joint Collapse) with Deep-Squat Pose Guard | custom | both | primary-source-confirmed | ✅ yes | 5 | 5 | · |
 | 1 | UniRig auto-rig (skeleton + learned skin) on RTX 5090 sm_120 via WSL2 — MEASURED | huggingface | rigging | ▣ measured | ✅ yes | 5 | 5 | · |
+| 1 | glTF 2.0 accessor.sparse.count >= 1 Head-Mesh Split, Pre-Morph Topology Admission, & Conditional DC Shell Pairing | python | animation | ▸ reproduced | ✅ yes | 5 | 5 | · |
 | 2 | Auto-rigger license landscape: UniRig MIT vs Rigify GPL vs AccuRIG EULA vs Auto-Rig Pro paid vs Mixamo NC-redistribute | n/a | rigging | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Rigify — Blender's bundled modular auto-rigger | blender | rigging | ▸ reproduced | ✅ yes | 5 | 4 | ✓ |
 | 2 | UniRig Hugging Face checkpoints: what is actually downloadable vs. coming soon | huggingface | rigging | ▸ reproduced | ✅ yes | 4 | 4 | ✓ |
@@ -91,6 +99,42 @@ tools/armature_core/garment_sim.py (1,458 lines; compile_radial_coat_grid, purif
 - **Verify:** Verified on 8 repaired Warden clips (8/8 5/5 PASS Director verdicts; 0 external poke-through on reloaded GLBs). [no external verdict — not checked]
 - **Sources:** [VRM VRMC_springBone-1.0 glTF Extension Specification](https://github.com/vrm-c/vrm-specification/tree/master/specification/VRMC_springBone-1.0) — Standard glTF 2.0 extension for secondary garment/spring-bone metadata attached by attach_vrmc_springbone_extension. ; [mcp-tool-shop-org/armature](https://github.com/mcp-tool-shop-org/armature) — Implements tools/armature_core/garment_sim.py (commit c1abd15, 30/30 pytest).
 
+### Build Watertight IOR=1.376 Two-Layer Corneas (transmissionFactor=1.0), Audit Containment via Exact Solid-Angle Winding, & Gate Volumetric SSS on Closed 2-Manifolds · `recommended` · ▣ measured
+**Refractive glTF 2.0 eyes require watertight genus-0 outer corneas with transmissionFactor=1.0 (avoiding diffuse cataract haze from <1.0 transmission) verified by exact Van Oosterom-Strackee solid-angle winding containment rather than inset AABBs, while skin KHR_materials_volume and Cycles RANDOM_WALK SSS must be strictly gated on closed orientable 2-manifolds to prevent open-edge light leaks.**
+Landed in mcp-tool-shop-org/facet PR #46 (1d55c3b, E77 + Amendment 1, Hermetic CI 51926102749, Pages 51926102692, CodeQL 51926100374): (1) tools/biophysical_skin_eyes.py recesses eye_iris_sclera into a concave chamber, scrubs painted catchlights, strips inner clearcoat, and synthesizes closed genus-0 orientable 2-manifold outer M_CorneaLeft/Right (IOR=1.376, transmissionFactor=1.0, roughnessFactor=0.006, attenuationDistance=1.0) enforcing >=0.45 mm closed-blink radial lid clearance (2.6740 mm L / 3.2308 mm R chamber depth due to 16.586 mm socket asymmetry). Exact Van Oosterom-Strackee solid-angle winding containment scores 799/799 (100.0%, min w=1.000000) vs 620/618 on the legacy 5%-inset AABB proxy; extended Clause F6 records 0 central corneal blink hits (37/38 peripheral socket contacts <= 47/48 at rest) and 145/145 protected accessors SHA-256 byte-identical (148,629,384 B master GLB e6296369...); (2) Gate S3 omits KHR_materials_volume on open split skin (M_Face 362, M_BackHead 280, HeroBody 885, mage_trellis2 skin 157 open edges) and attaches it strictly on closed 2-manifold skin fixtures (0 KHR_materials_subsurface, 0 extensionsRequired); and (3) Amendment 1 fixes two visual-audit defects (preserved by SHA-256): corneal transmissionFactor=0.96 4% diffuse cataract (halving 135 mm 5500K catchlight contrast from 14.66x to 7.67x) and open-edge RANDOM_WALK SSS lip leak (gated on closed_2_manifold -> BURLEY + Translucent BSDF on open meshes), delivering 24 800x800 32-bit OpenEXR renders (0 NaN/Inf), 14.66x/32.01x stock glTF catchlight contrast, and +0.0658 (2.0651->2.1309, 29.1x 3-seed std 0.002264) directional Cycles SSS hook ear-pinna R/B shift.
+- **For the pipeline:** Set corneal transmissionFactor=1.0 (never 0.96), verify shell enclosure via exact solid-angle winding numbers rather than inset AABBs, and gate volumetric SSS strictly on closed_2_manifold while separating unmodified stock glTF renders from documented engine hooks.
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 8
+- **Variance:** 24 800x800 32-bit OpenEXR Cycles renders (fixed-seed delta 0.000000, 3-seed std 0.002264) + T136 winding/F6/SHA-256 gates.
+- **Validated under:** mcp-tool-shop-org/facet PR #46 (1d55c3b, E77 + Amendment 1, Blender 5.2.0 Cycles).
+- **Output license:** commercial **yes** (license: MIT) — MIT facet tooling; standard glTF 2.0 extensionsUsed (0 extensionsRequired).
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| cornea_material_and_winding_gate | IOR=1.376, transmissionFactor=1.0, roughnessFactor=0.006, closed_2_manifold=True, exact Van Oosterom-Strackee winding 100.0% contract | ● | Amendment 1 proved transmissionFactor=0.96 creates a 4% Lambertian cataract veil halving catchlight contrast. |
+| manifold_gated_skin_sss | KHR_materials_volume & Cycles RANDOM_WALK strictly when closed_2_manifold==True; open skin uses BURLEY + Translucent BSDF hook + extras.facet_sss guard | ● | Prevents open-boundary upper-lip SSS light leaks on split facial primitives. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Refractive cornea looks hazy/cataract-veiled in stock glTF viewers, or upper lip glows with bright light-leak fringes under Cycles SSS. | transmissionFactor=0.96 mixes 4% white Lambertian diffuse reflection onto the cornea, and volumetric RANDOM_WALK SSS leaks across open M_Face boundary edges. | Set corneal transmissionFactor=1.0 (attenuationDistance=1.0) and gate volumetric RANDOM_WALK SSS + KHR_materials_volume strictly on closed_2_manifold==True. | cornea_material_and_winding_gate |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | e77-p4-cornea-winding-blink-and-p5-exr-catchlight-sss | 799/799 exact winding (vs 620/618 AABB), 0 central blink hits, 145/145 SHA-256 intact, 0 NaN/Inf across 24 EXRs, 14.66x/32.01x stock glTF catchlight contrast, +0.0658 (29.1x seed std) directional SSS hook ear-pinna R/B shift | 100% winding enclosure, 0 central blink hits, 0 NaN/Inf, >=2.5x stock catchlight contrast, directional SSS shift above seed noise | ✓ | T136 + Clause F6 + 24 800x800 Blender 5.2.0 Cycles 32-bit OpenEXR renders |
+
+- **Best for:** Watertight two-layer refractive eyes and leak-free manifold-gated translucent skin in glTF 2.0 (production, fit 5)
+- **Verify:** Primary-source verified on <workspace>/facet E77 report & T136 at 1d55c3b. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/facet PR #46 (E77 Slice 3 + Amendment 1, commit 1d55c3b)](https://github.com/mcp-tool-shop-org/facet/pull/46) — Implements closed two-layer refractive eyes, Van Oosterom-Strackee winding containment, Gate S3 manifold-gated skin, and Amendment 1 fixes.
+
 ### Coupled Bimanual HEMA Self-Collision IK, Parallel Twist Leaves, & Rigid Bracer/Pauldron Skinning · `recommended` · ▣ measured
 **Combining parallel forearm twist bones, C2 upper-envelope box-QP swivel clearance, bracer cuff-mouth wrist pivots, clavicle-bound pauldrons, and coupled 2-handed sword IK locks 7/7 Sprint 91 humanoid combat/emote/jog clips at 5/5 PASS.**
 tools/armature_core/self_collision_ik.py (3,739 lines; compile_parallel_arm_twist_bones, drive_parallel_arm_twist_leaves, solve_single_arm_swivel_dp, build_outer_shell_clearance_cache, solve_c2_upper_envelope_box_qp, relocate_wrist_pivots_to_bracer_cuff_mouth, purify_bracer_and_pauldron_weights_v11, solve_coupled_bimanual_sword_v11, apply_scapulohumeral_clavicle_follow_v11, audit_v11_serialized_glb_roundtrip) prevents forearm candy-wrapper collapse, rigid bracer/pauldron shearing, elbow-through-torso clipping, and stiff shoulder locks across 2-handed HEMA swordplay and steady jogging.
@@ -127,6 +171,114 @@ tools/armature_core/self_collision_ik.py (3,739 lines; compile_parallel_arm_twis
 - **Verify:** Rig-measured and verified by 7/7 5/5 PASS Director sign-off on Sprint 91 canon. [no external verdict — not checked]
 - **Sources:** [mcp-tool-shop-org/armature](https://github.com/mcp-tool-shop-org/armature) — Implements tools/armature_core/self_collision_ik.py (commit c1abd15, 30/30 pytest). ; [Khronos glTF 2.0 Specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) — Defines joint hierarchy and skinning matrices verified by audit_v11_serialized_glb_roundtrip.
 
+### Cull Hidden Dual-Contouring Cavities, Pack Disjoint Heightfield UV0 Charts, & Reproject Tangent Normal/Anisotropy Maps via 3D Object Space · `recommended` · ▣ measured
+**Pre-decimation 32-ray hemisphere inner-cavity culling prevents hollow Dual-Contouring inner shells from poking through thin garments under 10-25x quadric decimation, disjoint heightfield UV0 chart packing eliminates multi-layer UV collisions when xatlas is absent, and lifting high-poly normalTexture and anisotropyTexture vectors through 3D object space onto low-poly MikkTSpace frames eliminates chart-rotation shading corruption while locking facial/ocular/oral/groom primitives bit-identically.**
+Landed in mcp-tool-shop-org/facet PR #48 (51fe791, E79 + Amendments 1-3, CI 51964251807 / 51965527216, tools/runtime_lod_pack.py, bundled in facet v0.14.0 7600660): (1) P1.1 (CONFIRMED): On a 90 deg UV0-rotated curved analytical dome, naive (R, G, B) byte-copy incurs 65.1813 deg normal and 89.8629 deg anisotropy median error, whereas 3D object-space reprojection measures 0.2326 deg normal and 0.1351 deg anisotropy median error with MAE=0.0000 across all 5 extension scalar/alpha maps; and (2) P1.2 (CONFIRMED): filter_hidden_inner_shells culls 54.71%-64.19% hidden interior Dual-Contouring faces prior to quadric decimation and _unwrap_box6_charts_fallback packs 2,505-6,057 non-overlapping isometric heightfield UV0 charts, lifting HeroBody pure raycast hit fraction from 0.634080 to 0.996039 (4 cKDTree fallbacks, 0 unresolved) and Cycles 5500K PSNR from 34.91 dB to 47.573 dB (+12.66 dB). All 14/14 locked warden_hero facial/ocular/oral/groom primitives remain SHA-256 byte-identical with 799/799 L/R corneal solid-angle winding containment (1,536 tris/eye), while HeroBody+HeroHair decimate 677,316->25,598 tris (82,114 total), arachnid_8leg 994,419->35,999, and obsidian_jackal 176,864->23,999 (max WEIGHTS_0 sum residual 5.0e-8).
+- **For the pipeline:** Always cull 0%-sky interior Dual-Contouring walls before heavy quadric decimation on neural meshes, lock all morph-carrying facial/ocular/groom primitives bit-identically, and lift normalTexture and anisotropyTexture through 3D object space across any UV chart rotation.
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 8
+- **Variance:** 1,639 total / 1,582 hermetic tests (T138) + 4 showcase assets + 12 Cycles 32-bit OpenEXR renders (0 NaN/Inf).
+- **Validated under:** mcp-tool-shop-org/facet PR #48 (51fe791) & v0.14.0 (7600660), Blender 5.2.6 LTS.
+- **Output license:** commercial **yes** (license: MIT) — MIT facet tooling bundled in facet-mcp==0.14.0.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| cavity_cull_and_tight_cage | 32 Fibonacci hemisphere rays + +gn sub-layer filter (t_fwd < 0.0085*ext_p, <16% sky); cage_frac=0.0035; 3D object-space normal & anisotropy reprojection; preserve spatial src_ao (std>0.015) pipeline | ● | Lifted HeroBody raycast hit fraction 0.634080->0.996039 and Cycles PSNR 34.91->47.573 dB. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Decimated thin garments show dark grey triangles, chest/lapel interpenetration holes, or flipped highlights across UV seams. | Hollow Dual-Contouring inner cavity chords poke through outer shells under 20x decimation, fallback box-projection overlaps multiple Z layers, and raw byte-copy corrupts tangent-space vectors across rotated UV charts. | Run filter_hidden_inner_shells prior to decimation, pack disjoint isometric heightfield UV0 charts, and reproject normalTexture and anisotropyTexture via 3D object space onto final MikkTSpace frames. | cavity_cull_and_tight_cage |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | e79-p1-3d-reprojection-and-selective-retopo | 0.2326 deg normal / 0.1351 deg aniso median error (vs 65.1813/89.8629 naive, MAE=0.0000 on 5 extensions); 14/14 locked primitives SHA-256 identical (799/799 eye winding); HeroBody+HeroHair 677,316->25,598 tris, 0.996039 raycast hit fraction, 47.573 dB Cycles PSNR | Reprojected <=8.0 deg, MAE <=0.03, 100% locked SHA-256, HeroBody+HeroHair <=55,000 tris, weight residual <=1e-5 | ✓ | T138 + 4-asset Slice 5 runtime_lod_pack + Cycles 32-bit OpenEXR comparison |
+
+- **Best for:** Decimate heavy Dual-Contouring body shells 10-25x while locking facial morphs and reprojecting PBR extensions (production, fit 5)
+- **Verify:** Primary-source audit against <workspace>/facet E79 report, spec Amendments 1-3, and T138 at 7600660. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/facet PR #48 (E79 Slice 5, commit 51fe791)](https://github.com/mcp-tool-shop-org/facet/pull/48) — Implements tools/runtime_lod_pack.py cavity culling, disjoint heightfield UV0 packing, and 3D multi-extension reprojection.
+
+### Enforce OpenGL +Y Normals, IEC 61966-2-1 Linear Luminance, Final-UV MikkTSpace TANGENT, Warp/Open3D High-to-Low Baking, & Dual Master/KTX2 GLB Packing · `recommended` · ▣ measured
+**Production glTF 2.0 character and prop delivery requires consistent OpenGL +Y normal polarity, IEC 61966-2-1 linear luminance before Rec.709 PBR checks, final-UV OpenGL +Y MikkTSpace TANGENT (VEC4) with lockstep mirrored-UV seam splitting, reachable bufferView compaction, closed-manifold KHR_materials_volume guards, dual-mesh high-to-low raycast baking (Warp CUDA BVH / Open3D Embree), and lossless PNG master plus Khronos UASTC+RDO+Zstd-18 KTX2 dual packing.**
+Merged in mcp-tool-shop-org/facet PR #42 (b546e87, building on v0.12.4 5-stage semantic_binding_v1 / 478-pt LiteRT FaceMesh V2 / JALI FACE_PMBANK_v1 and v0.13.0 two-room vertical slice): (1) Gate S1 fixes OpenGL +Y Sobel green-channel sign (ny = +gy * strength) across hero_face_detail.py, pbr_material_pack.py, room_compiler.py, and ship_rig.py; (2) Gate S5 linearizes sRGB per IEC 61966-2-1 before Rec.709 roughness/cavity/dielectric checks; (3) Gate S2 exports final-UV OpenGL +Y MikkTSpace TANGENT (VEC4) across Blender stages, rotates TANGENT.xyz while preserving handedness w in normalize_mesh.py, and adds pure-Python tools/mikktspace_tangents.py with single v_opengl = 1 - v_gltf flip and lockstep mirrored-UV seam splitting; (4) Gate S4 adds tools/glb_compact.py pruning orphaned bufferViews/accessors/textures/images and stripping invalid byteOffset on bufferView-less sparse accessors; (5) Gate S3 refuses KHR_materials_volume (thicknessFactor > 0) on non-manifold shells and locks neck-seam facial morphs across pre-split head primitives; (6) tools/reconstruct_mesh.py adds --save-highpoly + smooth vertex-normal AO with ashawkey/cubvh pinned at da26f94b in PIPELINE_STACK.json, feeding tools/bake_high_to_low_warp.py (Warp wp.Mesh CUDA BVH + Open3D Embree CPU fallback, 3D-welded xatlas, 4-hop dual-normal double-wall filter, 2x2 SSAA +Y normals + TPDF dither, AO, bent normals, curvature, thickness, EXT_texture_webp/PNG transfer, EDT dilation); and (7) tools/dual_glb_pack.py emits lossless core-PNG *_master.glb plus Khronos ktx UASTC+RDO+Zstd-18 *_ktx2.glb (KHR_texture_basisu, PSNR check, _CLOTH_PIN/_WIND_WEIGHT survival).
+- **For the pipeline:** Always keep a lossless *_master.glb archival twin beside every KTX2 runtime GLB, validate tangents/normals/volume shells before export, and verify packed KTX2 assets in both gltf-validator and real downstream engines (Godot 4.7.stable + Blender 5.2.0 Cycles EXR).
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 8
+- **Variance:** 1,610 total / 1,553 hermetic tests (1,548 passed, 5 skipped, 9 new T133 tests under normal, -O, and PYTHONOPTIMIZE=2) plus real-asset Godot/Blender/gltf-validator sweeps.
+- **Validated under:** mcp-tool-shop-org/facet PR #42 (b546e87) verified on drell_knight, mage_1024_cascade TRELLIS.2, and warden_hero.
+- **Output license:** commercial **yes** (license: MIT) — MIT facet tooling with pinned MIT cubvh (da26f94b), Apache-2.0 NVIDIA Warp, MIT Open3D, and Apache-2.0 Khronos KTX-Software.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| normal_and_tangent_convention | OpenGL +Y Sobel normals (ny = +gy * strength) + final-UV OpenGL +Y MikkTSpace TANGENT (VEC4) with single v_opengl = 1 - v_gltf flip coordinate_space | ● | Prevents inverted lighting reliefs and mirrored-UV tangent seam artifacts in Godot and Blender. |
+| ktx2_dual_pack_profile | lossless core-PNG *_master.glb + Khronos ktx UASTC + RDO + Zstd-18 *_ktx2.glb (KHR_texture_basisu in extensionsUsed & extensionsRequired) encoding | ● | Preserves _CLOTH_PIN/_WIND_WEIGHT attributes and checks ktx extract --transcode rgba8 PSNR. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Normal maps look inverted under directional light or show dark seam lines across mirrored UV halves in Godot/Blender. | DirectX -Y green-channel polarity or missing/unrotated MikkTSpace TANGENT attributes after mesh normalization. | Enforce OpenGL +Y Sobel polarity (Gate S1), export/compute final-UV MikkTSpace TANGENT with single V-flip and mirrored-UV seam splitting (Gate S2), and rotate TANGENT.xyz while keeping handedness w during normalization. | normal_and_tangent_convention |
+| GLB files bloat with orphaned buffers, fail gltf-validator on sparse byteOffset, or render black refractions on open shells. | Dead bufferViews left after re-baking, byteOffset emitted on bufferView-less sparse accessors, or KHR_materials_volume enabled on open meshes. | Run tools/glb_compact.py (Gate S4) and refuse KHR_materials_volume thicknessFactor > 0 on non-closed/non-manifold shells (Gate S3). | ktx2_dual_pack_profile |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | real-asset-bake-ktx2-psnr-vram-and-engine-import | 75.0% GPU VRAM cut; min PSNR 46.38 dB (drell_knight), 39.28 dB (mage_1024_cascade, 966,229->27,998 tris, 99.41% outer-wall hit), 36.96 dB (warden_hero, 79 bones, 42 morphs); 0 gltf-validator errors; Godot err=0; Cycles EXR 0 NaN/Inf | 0 gltf-validator errors, Godot err=0, 0 Cycles NaN/Inf, >=35 dB min PSNR | ✓ | pytest T133 + gltf-validator + Godot 4.7.stable KTX2 import + Blender 5.2.0 Cycles 32-bit float EXR audit |
+
+- **Best for:** Engine-ready glTF 2.0 character & prop PBR baking with MikkTSpace tangents and KTX2 VRAM compression (production, fit 5)
+- **Verify:** Primary-source verified on facet PR #42 (b546e87, 6/6 CI/CodeQL green). [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/facet PR #42 (Slice 1, commit b546e87)](https://github.com/mcp-tool-shop-org/facet/pull/42) — Implements Gates S1-S5, tools/mikktspace_tangents.py, tools/glb_compact.py, tools/bake_high_to_low_warp.py, tools/dual_glb_pack.py, and T133 verification across drell_knight, mage_1024_cascade, and warden_hero. ; [mcp-tool-shop-org/facet v0.13.0 (PR #41, commit d5e21dc)](https://github.com/mcp-tool-shop-org/facet/releases/tag/v0.13.0) — Ships two-room parametric vertical slice, aperture-preserving compound colliders, and Charter Worlds dual-collision co-registration live on PyPI and npm.
+
+### Enforce Zero-Backface Baker Parity, Closed Orientable 2-Manifold S3, Binary KTX2 DFD + SHA-256 Survival, & Mark Godot 4.7 KTX2 sRGB Compensated/Experimental · `recommended` · ▣ measured
+**High-to-low raycast bakers must reject all-backfacing fallbacks, match GPU/CPU multi-hop hit counts exactly, verify closed orientable 2-manifold volume shells, validate binary KTX2 DFD primaries and linear-light mip-1 PSNR, verify cryptographic SHA-256 attribute/morph survival, and explicitly disclose upstream Godot 4.7.stable double-srgb_to_linear() quantization rather than claiming lossless native KTX2 sRGB import.**
+Landed in mcp-tool-shop-org/facet PR #43 (c22a26e, E75, CI 51894780796): (1) tools/bake_high_to_low_warp.py leaves hit_face=-1 when all 16 cKDTree candidates have dot<=0 (writing neutral +Y normal (0,0,1), AO 1.0, curvature 0.5, thickness 1.0), aligns Open3D 0.20.0 CPU Pass 2 to Warp 1.20.1 CUDA's 3-hop probe for an exact integer match across all 5 hit buckets on drell_knight (normal diff mean/p99 0.00000 deg, AO MAE 0.000037), emits 5-way hit accounting + pre-clamp ndotl stats, and resamples baseColor in IEC 61966-2-1 linear light; (2) check_closed_2_manifold() evaluates directed half-edges, edge multiplicity, and vertex-link BFS fans across 3D-welded KHR_materials_volume shells (exit 4 under normal and -O); (3) tools/dual_glb_pack.py enforces --assign-primaries bt709/none, --uastc-rdo-m, mod-4 dimensions, binary KTX2 DFD checks, linear-light mip-1 PSNR (fixing Warden lash_alpha_1k comparator bug from 23.02 dB to 42.74 dB), SHA-256 attribute/morph survival, and compute_glb_byte_inventory() (disclosing Warden's 120.41 MB miss vs <25 MB with a costed ~22.33 MB future retopo plan); (4) tools/mikktspace_tangents.py matches Blender 5.2.0 C mikktspace.c at 100.0% TANGENT.w sign agreement (<0.67 deg p99) with FACE_RIG:F5 max_dc_morph_diff_m=0.0; and (5) upstream godotengine/godot@5b4e0cb0f modules/ktx/texture_loader_ktx.cpp:291-364,551-553 collapses lossless 256/256 UASTC ramps to 182 levels (4/32 dark buckets 0..31); tools/godot/facet_ktx2_srgb_post_import.gd restores [32..255] to MAE 1.3080/255 but cannot recover irreversible 0..12->0 dark loss, so Godot 4.7 KTX2 sRGB is strictly compensated/experimental and *_master.glb remains the unquantized path.
+- **For the pipeline:** Always run 256-level known-answer ramp round-trips through every target engine's KTX2 loader, compare sRGB mips in IEC 61966-2-1 linear light, and never mask upstream engine quantization bugs as native support.
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** qa_gate
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 8
+- **Variance:** 1,619 total / 1,562 hermetic tests at E75 (including T134 under normal and -O) + exact CPU/GPU parity on drell_knight.
+- **Validated under:** mcp-tool-shop-org/facet PR #43 (c22a26e, CI 51894780796), Warp 1.20.1, Open3D 0.20.0, Blender 5.2.0, Godot 4.7.stable (5b4e0cb0f).
+- **Output license:** commercial **yes** (license: MIT) — MIT facet tooling and experimental GDScript helper.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| ktx2_dfd_and_mip1_contract | --assign-primaries bt709 (srgb_color) vs none (linear_normal/linear_data), --uastc-rdo-m, mod-4 dims, binary DFD check, IEC 61966-2-1 linear-light mip-1 PSNR contract | ● | Eliminates gamma-box comparator false alarms (23.02 -> 42.74 dB on lash_alpha_1k). |
+| godot_47_srgb_policy | compensated/experimental via tools/godot/facet_ktx2_srgb_post_import.gd (irreversible 0..12->0); use *_master.glb PNG for unquantized 0..15 shadows policy | ● | Cites godotengine/godot@5b4e0cb0f modules/ktx/texture_loader_ktx.cpp:291-364, 551-553. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| KTX2 sRGB diffuse textures import crushed and dark in Godot 4.7.stable despite valid DFD primaries. | Upstream modules/ktx/texture_loader_ktx.cpp:291-364, 551-553 applies double srgb_to_linear() quantization (256->182 levels, 0..12->0). | Use *_master.glb lossless PNG for shadow-critical Godot 4.7 assets, or apply experimental tools/godot/facet_ktx2_srgb_post_import.gd while disclosing irreversible dark-bucket loss. | godot_47_srgb_policy |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | warp-open3d-parity-mikktspace-and-godot-256-ramp-audit | Exact integer 5-bucket parity (0.00000 deg normal mean/p99, 0.000037 AO MAE); 100.0% TANGENT.w match (<0.67 deg p99); lash_alpha_1k 42.74 dB linear-box; Godot post-import 1.3080/255 midtone MAE with disclosed 0..12->0 floor | 0 backfacing leaks, exact GPU/CPU bucket parity, 0 validator errors, honest Godot disclosure | ✓ | T134 (-O safe) + drell_knight Warp/Open3D parity + Blender 5.2.0 C MikkTSpace + Godot 4.7 256-level ramp |
+
+- **Best for:** Deterministic GPU/CPU raycast baking, binary KTX2 DFD verification, and honest Godot 4.7 sRGB handling (production, fit 5)
+- **Verify:** Primary-source verified on facet E75 report at origin/main e2334b0 and PR #43 CI 51894780796. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/facet PR #43 (E75 Slice 1.1, commit c22a26e)](https://github.com/mcp-tool-shop-org/facet/pull/43) — Closes Round 2/3 baker, manifold, KTX2 DFD, MikkTSpace, SHA-256 survival, and Godot 4.7 double-sRGB findings. ; [godotengine/godot@5b4e0cb0f modules/ktx/texture_loader_ktx.cpp](https://github.com/godotengine/godot/blob/5b4e0cb0f/modules/ktx/texture_loader_ktx.cpp) — Upstream Godot 4.7.stable KTX loader lines 291-364 and 551-553 cause 256->182 double-srgb_to_linear() collapse.
+
 ### High-fidelity TRELLIS decimate with sliver cleanup (the fix for ribbon/shard armor artifacts) · `recommended` · ▣ measured
 **Collapse-decimating a dense TRELLIS mesh leaves THIN SLIVER triangles on thin plate armor (greaves, sabatons, pauldrons) that render as 'ribbon strips' and 'triangular shards' and fail the vision jury; a post-collapse cleanup pass (merge-by-distance + DISSOLVE DEGENERATE + delete-loose) removes them. The fix is the cleanup, not a higher triangle count.**
 MEASURED ON RIG (2026-06-25, blackguard): the original collapse-decimate to ~224k tris still showed sliver artifacts on lower-leg/foot armor that the cross-family jury flagged. Re-decimating the 992k-tri TRELLIS mesh to 150k tris with a cleanup pass removed 97,341 sliver/loose elements (~40% of post-collapse verts), yielding a clean 149k-tri, 148k-vert game mesh with solid greaves and sabatons (verified full-res). The cleanup (bpy: remove_doubles 0.00015 -> dissolve_degenerate 0.0002 -> delete_loose -> normals_make_consistent) is the load-bearing step; it did NOT punch holes (full-res confirmed). A ~1:1 vert:tri ratio after cleanup is normal here because the tattered cape/cloth are open sheets, not damage. Decimate-then-rig so UniRig computes skin for the final game-weight geometry.
@@ -148,6 +300,44 @@ MEASURED ON RIG (2026-06-25, blackguard): the original collapse-decimate to ~224
 - **Verify:** no external verdict — not checked
 - **Sources:** [Blender Manual — Mesh Cleanup (Merge by Distance, Degenerate Dissolve)](https://docs.blender.org/manual/en/latest/modeling/meshes/editing/mesh/cleanup.html) (Blender Foundation, 2025) — Degenerate Dissolve removes edges/faces with zero area or length; Merge by Distance welds coincident verts — the standard cleanup for decimation slivers. ; [One Model to Rig Them All: Diverse Skeleton Rigging with UniRig](https://arxiv.org/abs/2504.12451) (Zhang et al. (VAST AI Research), 2025) — UniRig samples a point cloud from the mesh surface; clean manifold geometry before auto-rig gives better skeleton + skin.
 
+### MediaPipe Face Landmarker V2 (478-Point Mesh + 51 ARKit Blendshapes) -> facet hero_face_hands Facial Driver · `recommended` · ▸ reproduced
+**MediaPipe Face Landmarker V2 (Apache-2.0, ~3.76 MB FP16, 1-3 ms CPU/NPU at 0 MiB GPU VRAM) maps directly onto facet's hero_face_hands contract (jaw, socket_eye_l/r + 6 morph targets) provided the adapter guards against upstream subject-vs-viewer L/R inversion, planar eyelid-averaged iris z, and the 52-element _neutral-displaces-tongueOut blendshape offset.**
+FaceMesh V2 (face_landmarker.task) distills V1's six 192x192 Attention Mesh tensors into one unified 256x256x3 -> 1,434-float (478 x 3) landmark tensor (468 canonical metric-cm surface vertices / 898 triangles in canonical_face_model.obj + 10 decoupled iris points 468..477), plus an optional 4x4 Procrustes PnP head-pose matrix and a 52-output HUND MLP-Mixer blendshape head (face_blendshapes.tflite fed by a 146-landmark 2D contour+iris subset). Raw upstream source inspection exposes three mandatory adapter guards: (1) face_mesh_connections.py labels 33..133 / 468..472 FACEMESH_RIGHT_EYE / FACEMESH_RIGHT_IRIS (subject-anatomical right, X < 0), whereas tensors_to_face_landmarks_graph.cc:106-177 labels those exact indices kLeftEyeLandmarksIndicesMapping / kLeftIrisLandmarksIndicesMapping (viewer-left); (2) normalized z scales by image width W and iris z (468..477) averages the 16 eyelid rim vertices (L160-182), so eye bones must solve gaze from 2D socket-normalized iris offset projected onto an R ~ 12 mm eyeball sphere after un-normalizing (x*W, y*H, z*W); (3) face_blendshapes_graph.cc:88-143 outputs 52 kBlendshapeNames starting with index 0 '_neutral' plus 51 ARKit channels and omits 'tongueOut', requiring name-keyed binding onto facet's blink_l, blink_r, jaw_open, smile, frown, and brow_up morph targets.
+- **For the pipeline:** Target facet's hero_face_hands contract first: pin face_landmarker.task by 64-hex SHA-256 in PIPELINE_STACK.json (Apache-2.0 allowed_spdx), run detectForVideo() on CPU or Intel NPU (0 MiB 5090 VRAM, keeping One-Euro temporal smoothing active), bind blendshapes strictly by categoryName, and solve socket_eye_l/r quaternions on a 3D sphere rather than raw planar iris z.
+- **Engine:** python · **Applies to:** animation · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** Deterministic C++/Python tensor & index verification plus FaceMesh V2 Model Card evaluation across 1,700 diverse images (17 UN subregions).
+- **Validated under:** Upstream google-ai-edge/mediapipe master + FaceMesh V2 Model Card (256x256x3 FP16, ~3.76 MB task bundle).
+- **Output license:** commercial **yes** (license: Apache-2.0) — Both google-ai-edge/mediapipe runtime code and face_landmarker.task TFLite weights ship under Apache-2.0 (allowed_spdx in facet PIPELINE_STACK.json), unlike non-commercial FLAME/DECA/EMOCA or InsightFace weights.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| input_crop_resolution | 256x256x3 pixels | ● | FaceMesh V2 unified 478x3 detector input (upgraded from V1's 192x192x3). |
+| running_mode | VIDEO (detectForVideo) mode | ● | Keeps MediaPipe's internal One-Euro velocity-adaptive temporal filter active; IMAGE mode causes lip/iris shimmer. |
+| blendshape_binding_mode | categoryName (drop _neutral, default tongueOut=0.0) contract | ● | Prevents the 1-index positional shift caused by index 0 '_neutral' in kBlendshapeNames[52]. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Every ARKit morph target on a VRM or GLB head fires the wrong facial muscle (e.g. browDownLeft drives cheek/eye channels) and tongueOut never appears. | Mapping MediaPipe's 52-float blendshape vector positionally (0..51) onto Apple's 52-channel ARKit table ignores that MediaPipe index 0 is '_neutral' and 'tongueOut' is omitted. | Always index blendshape outputs by categoryName, discard '_neutral', and set 'tongueOut' = 0.0. | blendshape_binding_mode |
+| Left/right eye blinks and gaze bones mirror unexpectedly or eyeball pitch/yaw flattens on 16:9 video. | Mixing Python subject-anatomical naming (FACEMESH_RIGHT_IRIS = 469..472) with C++ viewer-left naming (kLeftIrisLandmarksIndicesMapping = 468..472), failing to un-normalize (x*W, y*H, z*W), or trusting eyelid-averaged planar iris z. | Check un-mirrored coordinate sign (landmark[33].x < landmark[263].x => anatomical right), un-normalize to isotropic pixel coordinates, and project 2D socket offset onto an R ~ 12 mm eyeball sphere. | input_crop_resolution |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | inter-ocular-distance-mae | 2.62% IOD MAE (tracking mode), 3.24% IOD MAE (reacquisition mode) vs ~2.56% human inter-annotator floor | <= 3.5% IOD MAE | ✓ | Google MediaPipe FaceMesh V2 Official Model Card (1,700 images, 17 UN subregions) |
+
+- **Best for:** Apache-2.0 zero-VRAM monocular facial blendshape and eye-gaze driver for hero_face_hands GLBs (production, fit 5)
+- **Verify:** Primary-source verified against raw google-ai-edge/mediapipe C++/Python/OBJ files and Model Cards; awaiting external verdict sweep per readouts policy. [no external verdict — not checked]
+- **Sources:** [google-ai-edge/mediapipe tensors_to_face_landmarks_graph.cc](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/cc/vision/face_landmarker/tensors_to_face_landmarks_graph.cc) — Defines kMeshWithIrisLandmarksNum = 478, viewer-perspective eye/iris index mappings (L106-177), and 16-vertex eyelid-averaged iris z (L160-182). ; [google-ai-edge/mediapipe face_blendshapes_graph.cc](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/cc/vision/face_landmarker/face_blendshapes_graph.cc) — Selects 146-landmark 2D subset and emits 52 kBlendshapeNames starting with '_neutral' and omitting 'tongueOut' (L88-143). ; [MediaPipe FaceMesh V2 Official Model Card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf) — 256x256 input, 2.62% tracking IOD MAE and 3.24% reacquisition IOD MAE across 1,700 images in 17 UN subregions. ; [Attention Mesh: High-fidelity Face Mesh Prediction in Real-time](https://arxiv.org/abs/2006.10962) (I. Grishchenko, A. Ablavatski, Y. Kartynnik, K. Raveendran, M. Grundmann, 2020) — Establishes the 478-point (468 surface + 10 iris) semantic attention topology.
+
 ### Pose rigid plate armor on a learned auto-rig: ROM cap + DQS bake + skin rigidify · `recommended` · ▣ measured
 **UniRig emits STANDARD linear-blend-skinning weights, so a posed character inherits LBS's candy-wrapper collapse at bent joints regardless of weight accuracy — worst on rigid plate armor. Three stacked fixes make it pose cleanly: (1) cap authored joint flexion <= ~85deg; (2) bake with dual-quaternion skinning (Armature use_deform_preserve_volume); (3) RIGIDIFY the limb-armor skin so plates crease instead of melt.**
 MEASURED ON RIG (2026-06-25, blackguard guard pose): the auto-rig skin is cleanly smooth, not noisy (<=4 influences, no stray weights) but ~49-51% of elbow-band verts blend across the joint = the candy-wrapper zone. A 100deg elbow flex melted the armor (jury FAIL 0/3 front). The fix stack: (a) cap the elbow to ~70deg (inside the clean-LBS <=85deg zone); (b) DQS bake (preserve-volume) avoids the volume collapse; (c) RIGIDIFY (per limb-armor vert, push weight toward the dominant bone by ~0.75 and shrink the rest) so the plate rotates rigidly and creases at the joint instead of melting — this approximates the shipped-practice 'rigid-bind each plate to one bone, segment at the joint' rule on a single auto-mesh we cannot physically segment. RESULT: posed FRONT jury moved 0/3 -> 2/3 PASS (matching the clean-rest baseline). Cloth (cape/loincloth, dominated by torso bones) is EXCLUDED from rigidify so it stays soft. HONEST CEILING: a single continuous auto-rig armor shell cannot fold perfectly at a sharp joint (melt vs crack); the true fix is upstream segmented overlapping plates (hand-modeled), and since 2.5D bakes a posed render to a sprite, painterly repaint-in-post is a valid final option.
@@ -168,6 +358,41 @@ MEASURED ON RIG (2026-06-25, blackguard guard pose): the auto-rig skin is cleanl
 - **Best for:** skinning (-, fit -) ; posing (-, fit -) ; rigid-armor (-, fit -) ; deform-safe (-, fit -)
 - **Verify:** no external verdict — not checked
 - **Sources:** [Geometric Skinning with Approximate Dual Quaternion Blending](https://users.cs.utah.edu/~ladislav/kavan08geometric/kavan08geometric.html) (Ladislav Kavan, Steven Collins, Jiri Zara, Carol O'Sullivan, 2008) — LBS collapses volume at bent/twisted joints (candy-wrapper, severe near 180deg); DQS blends rigid transforms to remove the collapse, at the cost of mild joint bulging. ; [Pose Space Deformation: A Unified Approach to Shape Interpolation and Skeleton-Driven Deformation](https://scribblethink.org/Work/PSD/index.html) (J.P. Lewis, Matt Cordner, Nickson Fong, 2000) — Artist-sculpted corrective shapes interpolated over the skinning envelope repair collapsed elbows/shoulders (the basis of corrective shape keys / pose drivers). ; [Learning Skeletal Articulations with Neural Blend Shapes](https://arxiv.org/abs/2105.02451) (Peizhuo Li, Kfir Aberman et al., 2021) — Adds a learned corrective pose-dependent shape branch to fix the joint-region artifacts of standard rigging/skinning — the corrective branch UniRig does not implement. ; [One Model to Rig Them All: Diverse Skeleton Rigging with UniRig](https://arxiv.org/abs/2504.12451) (Zhang et al. (VAST AI Research), 2025) — UniRig predicts a per-vertex skinning-weight matrix applied through standard LBS, so posed UniRig characters inherit LBS deformation artifacts.
+
+### Relax Fur Comb Fields via Degree-Normalized Parallel Transport (+90 deg KHR_materials_anisotropy) & Emit 3-Segment 8-Vertex Breakup Cards · `recommended` · ▣ measured
+**Degree-normalized geodesic parallel-transport comb relaxation preserves unit tangency across curved emitters without Euclidean length collapse, +90 deg anisotropyTexture encoding aligns perpendicular Kajiya-Kay specular bands in both Cycles and Godot 4.7, and 3-segment 8-vertex 6-triangle breakup cards preserve skeletal LBS stretch and morph root tracking when emitter normals are geodesically rotated.**
+Landed in mcp-tool-shop-org/facet PR #47 (cfc65c4, E78, CI 51941347081, tools/compile_fur_groom.py): (1) P1.1 (MIXED): On a curved 90 deg cylinder, 10 degree-normalized parallel-transport iterations retain 1.000000 mean pre-projection norm vs 0.987394 naive R^3 averaging (0.0 normal dot); on a stock Blender 5.2.6 LTS Cycles glTF sphere (baseColor [0.06, 0.04, 0.03]), +90 deg perpendicular anisotropyTexture encoding measures horiz - vert = +0.043335 (>= +0.008 CONFIRMED) vs unrotated -0.042741, while total diffuse+specular wing ratio 2.2034x (unrotated 0.4572x) missed >= 10.0x due to the ~0.036 Lambertian diffuse floor; and (2) P1.2 (CONFIRMED): Emits 720 (warden_hero HeroHair, 4,320 tris), 880 (obsidian_jackal dorsal/neck/haunch band after Amendment 1 paw/muzzle keep-out, 5,280 tris), and 540 (arachnid_8leg, 3,240 tris) 3-segment 8-vertex 6-triangle ALPHA_MASK cards (0 metallic/keepout roots, max weight err 3.1e-8, 1.000000 45-deg LBS stretch, 0 orphaned bufferViews, 302/302 SHA-256 survival). On the synthetic 420-card HeadSkin 32-FACS stress subproof (Amendment 2 geodesic emitter-normal rotation), root drift is 0.000000 mm and stretch 1.000000, with 37-40/420 synthetic unmasked chin/eyelid tip contacts disclosed.
+- **For the pipeline:** Rotate hair fiber tangents by +90 deg when baking KHR_materials_anisotropy RG flowmaps, restrict quadruped pelt cards out of paw/muzzle zones, and gate facial morphing cards against 478-landmark keepouts and signed tip clearance.
+- **Engine:** custom · **Applies to:** both · **Base:** n/a · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 8
+- **Variance:** 1,634 total / 1,577 hermetic tests (T137 -O clean) + 3 groomed corpus assets + 420-card 32-FACS HeadSkin subproof.
+- **Validated under:** mcp-tool-shop-org/facet PR #47 (cfc65c4, CI 51941347081), Blender 5.2.6 LTS.
+- **Output license:** commercial **yes** (license: MIT) — MIT facet tooling.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| anisotropy_fiber_rotation | d_aniso = (-f_y, f_x) (+90 deg in RG, domain mask in B, anisotropyRotation = 0.0); 3-segment 8-vertex 6-tri ALPHA_MASK cards (alphaCutoff=0.38) convention | ● | Both Blender 5.2.6 Cycles and Godot 4.7 stretch highlights along (dx, dy), requiring +90 deg rotation for perpendicular hair rings. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Quadruped fur cards protrude through claws/floor or hair highlights streak longitudinally down the hair shaft. | Unconstrained y_norm card placement roots cards on distal paws, and unrotated fiber vectors stretch highlights parallel instead of perpendicular. | Restrict quadruped roots to 0.28<=y_norm<=0.86 dorsal/neck/haunch/tail bands and encode +90 deg rotated (-f_y, f_x) into anisotropyTexture RG. | anisotropy_fiber_rotation |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | e78-p1-parallel-transport-and-breakup-card-audit | 1.000000 pre-norm (vs 0.987394 naive), Cycles +0.043335 vs -0.042741 (2.2034x diffuse-bounded ratio <10x MIXED); 720/880/540 cards, 0 keepout roots, 1.000000 LBS stretch, 0.000000 mm root drift (37-40/420 synthetic unmasked tip contacts disclosed) | Pre-norm >=0.98, 400-1300 cards, 0 keepout roots, LBS <=1.25, root drift <0.10 mm, 100% SHA-256 survival | ✓ | T137 (-O clean) + Cycles glTF sphere + 3-asset groom + 420-card HeadSkin 32-FACS subproof |
+
+- **Best for:** Perpendicular anisotropic fur highlights and skinned/morph-safe silhouette breakup cards (production, fit 5)
+- **Verify:** Primary-source audit against <workspace>/facet E78 report and T137 at cfc65c4. [no external verdict — not checked]
+- **Sources:** [mcp-tool-shop-org/facet PR #47 (E78 Slice 4, commit cfc65c4)](https://github.com/mcp-tool-shop-org/facet/pull/47) — Implements tools/compile_fur_groom.py parallel-transport anisotropy and 3-segment 8-vertex breakup cards.
 
 ### Rigid weapon on a hand→weapon_grip→weapon_tip bone chain · `recommended` · ▣ measured
 **Parenting the weapon as a rigid object to a dedicated weapon_grip bone is the studio-proven fix for the per-view weapon drift that no diffusion method (image-NVS or video/orbit) can solve.**
@@ -253,6 +478,41 @@ Generate character mesh + PBR textures using TRELLIS.2-4B (MIT license; 4B-param
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=unverified minimax-m3=unverified] -> confirmed (measured-on-rig — rig is authoritative); not-found x1 [only 1 of 3 juror(s) confirmed [confirmed, unverified]]
 - **Sources:** [microsoft/TRELLIS.2 — GitHub](https://github.com/microsoft/TRELLIS.2) (Microsoft Research, 2025) — TRELLIS.2-4B generates high-fidelity 3D meshes with PBR materials from images; released under MIT license with model weights on Hugging Face. ; [Render 4 or 8 Direction Animated Sprites from Blender — Foozle](https://foozlecc.itch.io/render-4-or-8-direction-sprites-from-blender) (Foozle, 2024) — Community-documented workflow for rendering multi-directional 2D/2.5D animated sprites from Blender armature animations using orthographic cameras. ; [microsoft/TRELLIS.2-4B — Hugging Face](https://huggingface.co/microsoft/TRELLIS.2-4B) (Microsoft Research, 2025) — TRELLIS.2-4B model weights are released under MIT license, permitting commercial use; model produces static meshes with PBR materials requiring separate rigging.
 
+### Target GNMVariant.BODY v4.0 (37,105v Linear+LBS, 88-Joint Swing-Twist / 64-Joint Collapse) with Deep-Squat Pose Guard · `recommended` · primary-source-confirmed
+**Google GNM Body (Preview) v4.0 provides a zero-neural-layer linear + LBS 37,105-vertex (74,000-triangle) parametric humanoid with 61 axial bone scale DoFs solely driving all 62 non-eye joint centers and 24 procedural limb twist helpers collapsible to pure 64-joint LBS via without_helper_joints(), subject to an open preview pose-corrective caveat under deep bilateral hip flexion.**
+Primary-source scout (ho-20261226-1597e8) of google/GNM (google-gnm 3.0.0, requires-python >=3.12, NumPy/JAX/PyTorch/TensorFlow; Body preview announced 2026-12-21): GNMVariant.BODY v4.0 defines a unified 37,105-vertex (37,000-quad / 74,000-triangle, 1.708 m ground-planted A-pose) purely linear + LBS mesh (zero neural layers) with 53 named vertex groups (17,821-vertex shared head group) and exact L/R mirror_indices. Its 930 control DoFs decompose cleanly into: (1) 352 identity dims = decoupled [0:61] 61 per-bone axial length scale deltas (skel_* + 61x61 skeletal_pca_mapping for correlated proportions, sole driver of all 62 non-eye joint centers) + 291 zero-joint-shift surface/part modes (100 body_000..099, 100 residual face_000..099, 80 teeth_000..079, 8 hand_000..007, 3 eyes_000..002); (2) 383 expression dims shared 1:1 with GNM Head; and (3) 195 pose DoFs (64x3 JointRotationFrame.BONE_ALIGNED local axis-angle rotations with world<->bone conversion helpers + 3 root hips translation). Its 88-joint swing-twist rig pairs 64 control joints (8 torso/head/eyes, 24/side arm/hand/4-joint fingers, 4/side leg/foot/toe) with 24 procedural limb twist helpers ({left,right}_{arm,elbow,leg,knee}_twist_{1..3} at 0.25/0.50/0.75 fractions, 0.0 proximal self-twist on arm/leg), collapsible to pure 64-joint LBS via gnm.without_helper_joints(). Preview caveat (google/GNM#425, open 2026-12-25): v4.0 preview omits trained pose-space corrective blendshapes; under bilateral {left,right}_leg hip flexion ([-angle, +-17 deg]) on v4_0/gnm_body.npz (69a73d4), the central upper-thigh/groin band (0.69<y<0.86, |x|<8 mm) sits -0.05 mm at 90 deg squat but protrudes 11.70 mm lower at 110 deg deep squat.
+- **For the pipeline:** Use gnm.without_helper_joints() when exporting to 64-joint engine/armature skeletons, rely on [0:61] skel_* deltas for clean joint-center retargeting without surface drift, and avoid unguarded >=110 deg deep bilateral squats until upstream adds pose-space correctives.
+- **Engine:** custom · **Applies to:** both · **Base:** gnm-v4 · **Kind:** workflow
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** Primary-source inspection of google/GNM README_BODY.md, pyproject.toml, and google/GNM#425.
+- **Validated under:** google/GNM 3.0.0 & huggingface.co/google/gnm-v4 v4_0/gnm_body.npz (2026-12-26).
+- **Output license:** commercial **yes** (license: Apache-2.0) — Apache-2.0 across both code and .npz weights.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| gnm_body_v4_dof_and_rig_layout | 37,105 verts / 74,000 tris (1.708 m A-pose); 930 DoFs = 352 id ([0:61] skel_* + 291 surface) + 383 expr + 195 pose (64x3 BONE_ALIGNED + 3 hips); 88 joints (64 control + 24 twist helpers -> without_helper_joints()) architecture | ● | Purely linear + LBS with zero neural layers; requires Python >=3.12. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Central upper-thigh/groin band protrudes downward by ~11.7 mm during deep bilateral squats (>=110 deg hip flexion). | GNM Body v4.0 preview releases without trained pose-space corrective blendshapes (google/GNM#425). | Clamp preview bilateral hip flexion near <=90 deg (-0.05 mm delta) or apply downstream corrective sculpting until upstream ships pose-space correctives. | gnm_body_v4_dof_and_rig_layout |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| audit | gnm-v4-body-rig-and-issue425-audit | 37,105v/74,000t linear+LBS, 930 DoFs, 88->64 joint collapse confirmed; #425 deep-squat protrusion -0.05 mm at 90 deg vs 11.70 mm lower at 110 deg | Full topology, DoF, rig collapse, and preview caveat documented | ✓ | Primary-source specification and issue #425 reproduction audit |
+
+- **Best for:** Generate commercially clean linear+LBS humanoid bodies with decoupled skeletal scales and 64/88-joint rigs (prototyping, fit 5)
+- **Verify:** Primary-source R&D scout ho-20261226-1597e8 against google/GNM README_BODY.md and issue #425. [no external verdict — not checked]
+- **Sources:** [google/GNM gnm/shape/README_BODY.md](https://github.com/google/GNM/blob/main/gnm/shape/README_BODY.md) — Specifies GNM Body v4.0 topology, 930 DoFs, 88-joint swing-twist rig, and without_helper_joints() collapse. ; [google/GNM Issue #425 (deep bilateral hip flexion protrusion)](https://github.com/google/GNM/issues/425) — Documents 11.70 mm central upper-thigh/groin protrusion at 110 deg bilateral hip flexion vs -0.05 mm at 90 deg on v4_0/gnm_body.npz.
+
 ### UniRig auto-rig (skeleton + learned skin) on RTX 5090 sm_120 via WSL2 — MEASURED · `recommended` · ▣ measured
 **UniRig's full two-stage pipeline (autoregressive skeleton prediction + cross-attention learned skinning) runs end-to-end on a Blackwell RTX 5090 (sm_120) inside WSL2, producing a deforming rigged GLB from a TRELLIS.2 mesh — measured on the studio rig 2026-06-25.**
 Native Windows is blocked (no cu13x torch_scatter/torch_cluster Windows wheels; flash_attn sm_120 source builds crash on backward kernels). WSL2 Ubuntu solves it with prebuilt Linux wheels and GPU passthrough. VERIFIED combo: Python 3.11 + torch 2.9.0+cu128; torch_scatter 2.1.2 / torch_cluster 1.6.3 (+pt29cu128 from data.pyg.org); spconv-cu126 2.3.8 (SparseConv3d runs on sm_120 via PTX forward-compat — the traveller59 issue #746 gemm error did NOT occur with the prebuilt wheel); flash_attn 2.8.1+cu128torch2.9 PREBUILT wheel from github.com/mjun0812/flash-attention-prebuild-wheels release v0.4.22 (cp311 linux) — its forward kernel runs on sm_120 in BOTH self- and cross-attention (gate-verified before use). UniRig requirements.txt installs clean on py3.11 (open3d 0.19 caps at cp312 + bpy 4.2 at cp311 -> py3.13 FAILS). bpy 4.2 needs X11 system libs even headless (apt install libsm6 libxext6 libxrender1 libxxf86vm1 libxfixes3... as WSL root). torch>=2.6 needs torch.load(weights_only=False) forced via a sitecustomize.py (UniRig checkpoints pickle box.box.Box; lightning passes weights_only=True explicitly). Run order: generate_skeleton.sh (works flash-free with _attn_implementation:sdpa in the AR config) -> generate_skin.sh (needs REAL flash_attn) -> merge.sh -> rigged GLB. Merge throws a harmless Draco-missing warning + a cosmetic bpy-teardown segfault AFTER writing the GLB. Proven on an armored humanoid (TRELLIS.2 mesh, 822k verts): 28 predicted bones + 28 vertex-group learned skin; Blender pose-test confirms the mesh deforms.
@@ -275,6 +535,43 @@ Native Windows is blocked (no cu13x torch_scatter/torch_cluster Windows wheels; 
 
 - **Verify:** measured-on-rig (studio mesh-line, sprite-mesh-line-kickoff.md 2026-06-25) — rig is authoritative; not cloud-jury adjudicated (a web juror cannot verify an on-rig run). [no external verdict — not checked]
 - **Sources:** [Studio RTX 5090 / WSL2 Ubuntu 26.04 — UniRig skeleton+skin end-to-end on the blackguard mesh](https://github.com/VAST-AI-Research/UniRig) (mcp-tool-shop studio, 2026) — Full UniRig pipeline (skeleton + learned skin + merge) produced a deforming rigged GLB on a Blackwell RTX 5090 via WSL2; flash_attn 2.8.1 forward kernel verified on sm_120. ; [mjun0812/flash-attention-prebuild-wheels (release v0.4.22)](https://github.com/mjun0812/flash-attention-prebuild-wheels) (mjun0812, 2026) — Prebuilt flash_attn Linux wheels for torch 2.9-2.12 / cu126-cu130 / cp311+ — the cu128torch2.9 cp311 wheel runs its forward kernel on sm_120 Blackwell.
+
+### glTF 2.0 accessor.sparse.count >= 1 Head-Mesh Split, Pre-Morph Topology Admission, & Conditional DC Shell Pairing · `recommended` · ▸ reproduced
+**Zero-bloat multi-channel facial morphs in glTF 2.0 must split a separate hero_head_mesh sharing skin 0 (never sparse.count: 0, which violates Khronos accessor.sparse.schema.json), run topology admission before sculpting, audit geodesic kernel conditioning, and measure Dual-Contouring wall pairs conditionally.**
+Primary audit of Khronos glTF 2.0 accessor.sparse.schema.json confirms count has 'minimum': 1, making sparse.count: 0 invalid glTF 2.0 for untouched body primitives. Meanwhile, auditing facet v0.12.3 (fd7b708) confirms hero_face_detail.py (L963-981) already preserves morph targets when splitting primitives while hand_face_rig.py (L611-692) writes/validates only prims[0]. Splitting the head into a separate hero_head_mesh sharing 'skin': 0 gives the head an independent 6/32/60-morph budget cleanly while order-independent multi-primitive/multi-mesh readers handle both pipeline orders. Before sculpting morphs, run a topology-admission stage that distinguishes (1) geodesic graph-edge barriers across the stomion (prevents weight bleed only), (2) mesh topological lip-seam splitting, and (3) new geometry construction (watertight low-luma oral pocket + independent eye_l/eye_r eyeball spheres skinned to socket_eye_l/r). Finally, log Gram-matrix conditioning on geodesic falloffs (Feragen et al. 2015) and detect back-to-back Dual-Contouring wall pairs per asset/region rather than assuming a universal 5-9 mm shell everywhere (reporting 0 pairs as unmeasured, never a vacuous pass).
+- **For the pipeline:** Never emit accessor.sparse.count == 0 in GLB exporters; upgrade facet's accessor readers for sparse/implicit-zero accessors, split hero_head_mesh sharing skin 0 for Tier 2/3 facial rigs, keep lip-barrier graph cuts separate from inner/outer DC wall coupling bridges, and enforce equal world-space deformation across head/neck seam vertices.
+- **Engine:** python · **Applies to:** animation · **Base:** TRELLIS · **Kind:** technique
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0
+- **Variance:** Deterministic JSON Schema and codebase line audit across KhronosGroup/glTF 2.0 and facet v0.12.3 (fd7b708).
+- **Validated under:** Khronos glTF 2.0 accessor.sparse.schema.json + facet v0.12.3 tools/hand_face_rig.py (L398, L583, L635-675) and tools/hero_face_detail.py (L386, L963-981).
+- **Output license:** commercial **yes** (license: Apache-2.0) — Khronos glTF 2.0 specification (CC-BY-4.0 / Apache-2.0 schema); OmniFaceRig (arXiv:2606.08043) cited strictly as stage-separation architectural prior art while its FAIR Noncommercial code/weights remain excluded.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| gltf_sparse_min_count | 1 (never 0; use separate hero_head_mesh sharing skin 0 or omit targets) elements | ● | Khronos accessor.sparse.schema.json enforces minimum: 1. |
+| eye_geometry_topology | two independent primitives/nodes (eye_l, eye_r) skinned 100% to socket_eye_l/r topology | ● | Joined two-eyeball meshes rotating around a shared nasal-bridge centroid throw one eyeball out through the cheek. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Blender, Three.js, Godot, UE5, or Khronos glTF-Validator rejects a multi-primitive character GLB with schema validation errors on body morph targets. | Encoding zero-displacement body primitives using accessor.sparse with count: 0 violates Khronos glTF 2.0 accessor.sparse.schema.json ('minimum': 1). | Split the morphing head into a separate hero_head_mesh sharing 'skin': 0 with body_mesh, omit targets on non-deforming meshes, or emit an empty target / implicit-zero accessor without bufferView. | gltf_sparse_min_count |
+| Geodesic RBF facial morph weights spike to NaN/oscillation on curved Dual-Contouring cavities, or single-shell fused lips refuse to part despite severing geodesic graph edges. | Euclidean RBF positive-definiteness does not transfer automatically to arbitrary mesh geodesic distances (Feragen et al. 2015), and graph-edge cutting only blocks weight bleed without splitting fused triangles. | Audit Gram-matrix conditioning (or use normalized non-negative geodesic falloffs) and run topology admission to split lip triangles / extrude a watertight oral pocket when true aperture opening is required. | eye_geometry_topology |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | khronos-gltf2-sparse-schema-and-seam-invariance | accessor.sparse.count >= 1; equal world-space seam deformation; conditional DC wall-pair coverage reported (0 pairs => unmeasured) | 0 glTF schema errors, 0.000000 m seam crack | ✓ | Khronos glTF 2.0 accessor.sparse.schema.json + facet charter_preflight --check-face-rig |
+
+- **Best for:** Spec-valid zero-bloat glTF 2.0 facial morph storage and double-walled neural mesh deformation (production, fit 5)
+- **Verify:** Primary-source verified against KhronosGroup/glTF accessor.sparse.schema.json, facet fd7b708 source lines, and Feragen et al. 2015; awaiting external verdict sweep per readouts policy. [no external verdict — not checked]
+- **Sources:** [KhronosGroup/glTF 2.0 accessor.sparse.schema.json](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.schema.json) — Specifies 'minimum': 1 on accessor.sparse.count, invalidating count: 0 sparse morph accessors. ; [Geodesic Exponential Kernels: When Curvature and Linearity Conflict](https://openaccess.thecvf.com/content_cvpr_2015/html/Feragen_Geodesic_Exponential_Kernels_2015_CVPR_paper.html) (A. Feragen, F. Lauze, S. Hauberg, 2015) — Shows geodesic distance substitution breaks automatic Euclidean kernel positive-definiteness on curved manifolds, motivating conditioning checks. ; [OmniFaceRig: Fully Automatic Inner-Mouth-Aware Face Rigging](https://arxiv.org/abs/2606.08043) (Z. Wang et al., 2026) — Architectural prior art demonstrating explicit separation of riggability admission, inner-mouth topology construction, UV repacking, and collision-aware transfer (code/weights excluded as FAIR Noncommercial).
 
 ### Auto-rigger license landscape: UniRig MIT vs Rigify GPL vs AccuRIG EULA vs Auto-Rig Pro paid vs Mixamo NC-redistribute · `recommended` · ▸ reproduced
 **Among the major auto-rigging tools available in 2025-2026, UniRig (MIT weights + MIT code) is the only SIGGRAPH-class AI auto-rigger with a fully permissive commercial license on both code and model weights. The alternatives each carry specific restrictions that affect commercial game shipping: Rigify (GPL app, output clean), AccuRIG (freeware app, content EULA restricts redistribution of rigged assets via Reallusion content), Auto-Rig Pro (paid per-license, output unrestricted), Mixamo (royalty-free commercial use OK but no standalone asset redistribution).**

@@ -229,9 +229,9 @@ def main(path):
     # make meta lie about how current the KB is. (wave 0 = local-workflows seed.)
     meta = {
         "kb_name": "model-knowledge",
-        "storage_convention": (r"checkpoints/unets/loras -> E:\AI-Models\ComfyUI\models\<class>\ ; "
-                               r"HF cache -> E:\AI-Models\hf-cache (set HF_HOME) ; Ollama -> E:\AI-Models\Ollama"),
-        "runtime_ref": r"comfyui-setup.md (memory): runtime E:\AI-Models\ComfyUI-runtime ; comfy-headless client v2.5.2",
+        "storage_convention": (r"checkpoints/unets/loras -> <models-dir>\ComfyUI\models\<class>\ ; "
+                               r"HF cache -> <models-dir>\hf-cache (set HF_HOME) ; Ollama -> <models-dir>\Ollama"),
+        "runtime_ref": r"comfyui-setup.md (memory): runtime <models-dir>\ComfyUI-runtime ; comfy-headless client v2.5.2",
     }
     for k, vv in meta.items():
         cur.execute("INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)", (k, vv))

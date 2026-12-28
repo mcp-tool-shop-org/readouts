@@ -155,12 +155,12 @@ scene.render.film_transparent = True # ── RGBA PNG output ──
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGBA'
 scene.render.image_settings.compression = 15 # 0–100; 15 = fast, reasonable size # ── Output path (use absolute path for headless safety) ──
-scene.render.filepath = 'E:/sprites/frame_####' # ── Render ──
+scene.render.filepath = './sprites/frame_####' # ── Render ──
 bpy.ops.render.render(write_still=True)
 ``` For animation/multi-frame (8-direction turnaround):
 ```python
 # Set camera angle, then render single frame to named file
-scene.render.filepath = f'E:/sprites/char_dir{direction:02d}_'
+scene.render.filepath = f'./sprites/char_dir{direction:02d}_'
 bpy.ops.render.render(write_still=True)
 ```
 - **Gotchas:** `film_transparent = True` only makes the world/background transparent. If the mesh itself has opaque materials, those still render solid — expected.; EEVEE Next + transparent materials (alpha in shader): the old Blend Mode → Alpha Blend/Hashed is replaced by the new Render Method (Dithered = default, approximates Alpha Hashed). Dithered transparency at low sample counts has visible dither noise on sprite edges. Fix: raise `taa_render_samples` to 128+.; PNG color mode must be `'RGBA'` not `'RGB'` — 'RGB' writes a fully opaque file even with film_transparent ON.; EXR (OPEN_EXR_MULTILAYER) preserves more quality but compositing pipelines typically expect PNG sprites; stick with PNG + RGBA for game pipelines.; In headless mode, `render.filepath` must be an absolute path — relative paths using `//` work in interactive Blender but can resolve unpredictably in background mode depending on blend file location.

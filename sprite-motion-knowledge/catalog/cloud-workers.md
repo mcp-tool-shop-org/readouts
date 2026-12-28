@@ -1,10 +1,11 @@
 # Cloud GPU workers
-_Run bigger-than-VRAM animation/edit models as a pipeline worker, not a website: RunPod / Modal / fal.ai / Replicate / HF Inference Endpoints; ComfyUI-as-serverless, cold starts, model caching, cost. Source-of-truth stays in the repo._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Run bigger-than-VRAM animation/edit models as a pipeline worker, not a website: RunPod / Modal / fal.ai / Replicate / HF Inference Endpoints; ComfyUI-as-serverless, cold starts, model caching, cost. Source-of-truth stays in the repo._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-7 recipes · 5 recommended · 0 measured-on-rig.
+8 recipes · 6 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
+| 1 | Fail Closed on Unimplemented World-Model Backends in ws_worker.py (Never Spoof Real modelId Over Mock Frames) & Keep SpendGuard Server-Owned | python | video | ▸ reproduced | ✅ yes | 5 | 5 | · |
 | 2 | ComfyUI-as-serverless pattern (platform-agnostic) | custom | cloud-compute/pipeline | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Modal custom Python pipeline on H100/H200/B200 | modal | cloud-compute/pipeline | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | RunPod serverless ComfyUI worker | runpod | cloud-compute/pipeline | ▸ reproduced | ✅ yes | 5 | 4 | ✓ |
@@ -14,6 +15,42 @@ _Run bigger-than-VRAM animation/edit models as a pipeline worker, not a website:
 | 6 | Hugging Face Inference Endpoints (managed HF model deploy) | huggingface | cloud-compute/pipeline | ▸ reproduced | ✅ yes | 3 | 3 | ✓ |
 
 ## Detail
+
+### Fail Closed on Unimplemented World-Model Backends in ws_worker.py (Never Spoof Real modelId Over Mock Frames) & Keep SpendGuard Server-Owned · `recommended` · ▸ reproduced
+**World-model workers must fail closed at startup or session creation when a requested model backend is unimplemented, allow only --backend mock to report executionMode: 'mock', delay live UI transition until session acceptance plus first output frame, and never accept SpendGuard budget ceilings from client/worker packets.**
+Direct inspection of charter-worlds v1.0.0-rc.1 bench/colab/ws_worker.py (L52-66, 558-595) exposed a live truthfulness bug: --backend abot-world-0.5-iris-5b is accepted by argparse and build_hello() advertises modelId: 'abot-world-0.5-iris-5b' (1280x704 @ 12 fps), yet only --backend zing-0.5 instantiates a real inference engine — causing Iris sessions to silently fall through into the synthetic seed-JPEG mock frame pump while presenting as a live 5B generative model. Enforce four hard invariants: (1) unimplemented or uninitialized generative backends fail closed with a non-zero startup error or explicit worker.error refusal; (2) only --backend mock may run the synthetic frame pump, reporting executionMode: 'mock'; (3) stage-relay.ts enters live streaming state only after valid session acceptance and actual frame output (converting output timeouts into explicit errors rather than indefinite warmup), correlating sessionId and frame sequence numbers across room transitions; and (4) SpendGuard budgets (maxSessionUsd, accruedSessionUsd, RPD caps, orphan rescue-attach) stay strictly owned by the local 127.0.0.1 Node server — never accepted from client or worker JSON payloads.
+- **For the pipeline:** Fix ws_worker.py and stage-relay.ts truthfulness (Slice 0) before adding a second real world-model process, isolate one heavyweight CUDA model per worker process, and keep SpendGuard 100% server-authoritative.
+- **Engine:** python · **Applies to:** video · **Base:** n/a · **Kind:** technique
+- **Seed:** deterministic · **Runs:** 1 · **Tuning budget:** $0.00 · **VRAM:** 0-24
+- **Variance:** Direct line-by-line inspection of live charter-worlds 63b2564 bench/colab/ws_worker.py and src/server/stage-relay.ts.
+- **Validated under:** Live <workspace>/charter-worlds/charter-worlds bench/colab/ws_worker.py:52-95, 470-604 and src/server/stage-relay.ts:1-200.
+- **Output license:** commercial **yes** (license: MIT) — MIT worker and local Node relay code.
+- **Fit:** rig 5/5 · studio 5/5
+
+**Hyperparameters**
+
+| Param | Value | Req | Note |
+|---|---|---|---|
+| worker_execution_mode_truthfulness | executionMode in {'generative', 'mock'}; non-mock backends without loaded weights fail closed protocol | ● | Eliminates silent fallback from named generative models into the mock frame pump. |
+| spendguard_authority_boundary | 127.0.0.1 Node server-owned ledger + rescue-attach (zero client-supplied maxSessionUsd/accruedSessionUsd) security | ● | Client-supplied SpendGuard envelopes allow trivial budget bypass. |
+
+
+**Failure modes**
+
+| Symptom | Cause | Fix | Field |
+|---|---|---|---|
+| Launching ws_worker.py --backend abot-world-0.5-iris-5b reports Iris-5B online in Studio and streams static echoed seed JPEGs as if Iris inference were running. | build_hello() returns modelId: 'abot-world-0.5-iris-5b' while handle() only branches on engine is not None (populated solely for zing-0.5) and falls through to the mock pump. | Fail closed on any backend other than mock or an initialized generative engine, stamp executionMode explicitly in worker.hello, and require first-frame arrival before entering live state. | worker_execution_mode_truthfulness |
+
+
+**Evaluation**
+
+| Kind | Metric | Result | Threshold | Pass | Harness |
+|---|---|---|---|---|---|
+| metric | unimplemented-backend-fail-closed-and-checkpoint-firewall | Unimplemented backend exits non-zero / emits worker.error with 0 spoofed frames; engine stateHash remains identical regardless of worker outcome | 0 mock frames emitted under a generative modelId; 0 client-writable SpendGuard fields | ✓ | ws_worker.py startup/handshake unit tests + 200-tick CharterRpgSession stateHash parity (adapter absent vs active vs failing) |
+
+- **Best for:** Truthful generative vs mock worker handshake and tamper-proof local Node SpendGuard accounting (production, fit 5)
+- **Verify:** Primary-source verified directly against live charter-worlds 63b2564 bench/colab/ws_worker.py and src/server/stage-relay.ts; awaiting external verdict sweep per readouts policy. [no external verdict — not checked]
+- **Sources:** [charter-worlds/charter-worlds bench/colab/ws_worker.py & src/server/stage-relay.ts](https://github.com/charter-worlds/charter-worlds) — Shows ws_worker.py lines 52-95 and 558-595 advertising abot-world-0.5-iris-5b in build_hello() before falling through to the mock frame pump, while stage-relay.ts owns SpendGuard locally.
 
 ### ComfyUI-as-serverless pattern (platform-agnostic) · `recommended` · ▸ reproduced
 **ComfyUI's API mode serializes any node graph as a JSON workflow that can be POSTed to a serverless endpoint on any platform — RunPod, Modal, or fal — making the studio's local graph the portable unit of work rather than a platform-specific script.**

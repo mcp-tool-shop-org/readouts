@@ -14,7 +14,7 @@ def sha(p):
         for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
     return h.hexdigest()[:16]
 
-OUT = r"E:\AI\training\output"
+OUT = r"<workspace>\training\output"
 h_v1 = sha(os.path.join(OUT, "stdstyl_te_lora.safetensors"))
 h_v2 = sha(os.path.join(OUT, "stdstyl_te_lora_v2.safetensors"))
 h_v3 = sha(os.path.join(OUT, "stdstyl_te_lora_v3.safetensors"))
@@ -45,7 +45,7 @@ print("wave7 id =", wave7)
 body165 = (
 "kohya_ss SDXL LoRA :: TEXT-ENCODER + TRIGGER-TOKEN ENGINE PROOF (MEASURED hands-on 2026-06-03; RTX 5090 / sm_120 / 32 GB / "
 "driver 610.47). Extends #150/#151 (which were dim16 UNET-ONLY on a throwaway subject set) to the REAL style-LoRA path: "
-"text-encoder training ON + a trigger token + regularization gating. Same venv as #151 (E:\\AI\\training\\sd-scripts\\.venv, "
+"text-encoder training ON + a trigger token + regularization gating. Same venv as #151 (<workspace>\\training\\sd-scripts\\.venv, "
 "py3.11, torch 2.12.0+cu130, sm_120 cap 12,0). Base = sd_xl_base_1.0.safetensors (Comfy-Org SDXL base). PINS per run below.\n\n"
 "=== THE #151 CAPTION BUG (high-value, root-caused) ===\n"
 "#151's train.log shows 'No caption file found for 10 images ... class token will be used' with caption_extension=.caption, "
@@ -137,7 +137,7 @@ body166 = (
 "PIN per run: base sd_xl_base_1.0.safetensors; dim/alpha; unet_lr/text_encoder_lr; trigger token; seed; max_train_steps; "
 "caption_extension. (P3: also capture the base-model sha256 -- filename-only today.) Measured v1/v2/v3 hashes in #165. "
 "Harness scripts (idempotent, HTTP to ComfyUI): _dataset_gen_stdstyl.py, _reg_gen_stdstyl.py, _lora_validate_stdstyl.py in "
-"waves/wave-07-kohya-te/proof/ (and live at E:\\AI\\training\\).\n\n"
+"waves/wave-07-kohya-te/proof/ (and live at <workspace>\\training\\).\n\n"
 "WHEN YOU NEED A SPECIFIC PALETTE (e.g. the cyanotype blue that SDXL base 1.0 dropped): use a stronger/more-flexible commercial-safe "
 "base, or lighter training (alpha8 / ~300 steps holds more of a base-resisted color), or anchor the color in the caption. See #165 finding 3."
 )

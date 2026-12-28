@@ -21,5 +21,5 @@ All configs bound the style on the subject-prior gradient ship > locomotive > po
 
 ## Provenance
 
-5 rig runs on the RTX 5090, 2026-06-06. Every measured technique carries evidence_strength=measured-on-rig + the receipt + the looked-at sample grids in E:/AI/training/output/sample/. 3 wave-3 research techniques superseded.
+5 rig runs on the RTX 5090, 2026-06-06. Every measured technique carries evidence_strength=measured-on-rig + the receipt + the looked-at sample grids in <workspace>/training/output/sample/. 3 wave-3 research techniques superseded.
 

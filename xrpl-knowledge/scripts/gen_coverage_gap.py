@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "xrpl.db")
 OUT = os.path.join(ROOT, "module-drafts", "COVERAGE-GAP.md")
-DEFAULT_MODULES = r"E:\AI\xrpl-lab\modules"
+DEFAULT_MODULES = r"<workspace>\xrpl-lab\modules"
 
 # KB feature-domain -> the xrpl-lab track that currently covers it (or PROPOSED new track if none).
 # Existing xrpl-lab tracks: foundations, dex, reserves, audit, amm.

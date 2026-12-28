@@ -1,10 +1,10 @@
 # readouts: how it works
 
-Mapped at 2026-12-25 from commit 4530d64 by Atlas 1.28.0.
+Mapped at 2026-12-28 from commit 2f7bf7f by Atlas 1.28.0.
 
 ## What this is
 
-22 parts, mostly Python (173 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
+22 parts, mostly Python (172 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
 
 ## What changed since the last map
 
@@ -107,7 +107,6 @@ And 15 more candidates.
 - **rust-knowledge/.claude/loadout/index.json** is written by rust-knowledge/scripts/gen_loadout.py.
 - **rust-knowledge/catalog/** is written by rust-knowledge/scripts/gen_catalog.py.
 - **rust-knowledge/rust.db** is written by rust-knowledge (5 files).
-- **rust-knowledge/verification/** holds files written by rust-knowledge/scripts/assemble_lanes.py.
 - **rust-knowledge/verification/verdicts.json** has a block written by rust-knowledge/scripts/build_ledger.py.
 - **rust-knowledge/waves/** holds files written by rust-knowledge/scripts/assemble_lanes.py.
 - **site/public/results/etv-narrator-local-vs-cloud.svg** is written by site/scripts/etv_narrator_charts.py.
@@ -165,7 +164,7 @@ And 15 more candidates.
 
 ## Hand-authored
 
-People write .github/ and docs/; 31 writes with paths built at run time may land here.
+People write .github/ and docs/; 27 writes with paths built at run time may land here.
 
 - **docker-knowledge/waves/wave-02-measurement/research-raw.json** is written by docker-knowledge/waves/wave-02-measurement/_build_raw.py from inputs this repository does not keep, and by people.
 - **rust-knowledge/waves/wave-04-si-jam-sessions/** holds files written by rust-knowledge/scripts/openrouter_lane.py from inputs this repository does not keep, and by people.
@@ -178,11 +177,11 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 28 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `publish_public`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; and 25 more.
+- 26 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; `fuzz/fuzz_verdicts.py` imports `merge_verdicts`, which is no module on its import path and no declared dependency; and 23 more.
 - 1 import site names a path outside this repository, so what it loads is not followed.
-- 31 writes and 22 reads use paths built at run time and are not named here.
-- 10 writes go to places this repository does not track, so they are not listed as generated.
-- 23 writes and 63 reads go to a path their caller passes, not to this repository.
+- 27 writes and 22 reads use paths built at run time and are not named here.
+- 13 writes go to places this repository does not track, so they are not listed as generated.
+- 23 writes and 62 reads go to a path their caller passes, not to this repository.
 - 6 writes and 2 reads go to a temporary directory, not to this repository.
 - 5 reads go to the home directory (.cargo/), not to this repository.
 - 3 reads go to the directory the command is run in, not to this repository.
