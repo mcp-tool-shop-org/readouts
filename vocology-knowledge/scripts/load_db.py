@@ -28,6 +28,10 @@ from refresh_meta import set_meta_currency
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+_SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if _SHARED not in sys.path:
+    sys.path.insert(0, _SHARED)
+from safe_paths import validate_slug
 DB = os.path.join(ROOT, "findings.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
@@ -124,6 +128,8 @@ def main(path):
 
     for lane in lanes:
         lslug = lane.get("laneSlug") or lane.get("slug")
+        if lslug is not None:
+            validate_slug(lslug)
         category_id = cat.get(lslug)
         if category_id is None and lslug:
             cur.execute(

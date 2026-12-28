@@ -36,6 +36,7 @@ SCHEMA = os.path.join(ROOT, "schema.sql")
 # One definition of `verified`, shared by every KB — see shared/verdicts.py.
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
 from verdicts import Verdicts, note_with_corrections  # noqa: E402
+from safe_paths import validate_slug
 
 
 VERIFIED_VERDICTS = {"solid", "plausible"}
@@ -107,6 +108,8 @@ def main(path):
 
     for lane in lanes:
         lslug = lane.get("laneSlug") or lane.get("slug")
+        if lslug is not None:
+            validate_slug(lslug)
         category_id = cat.get(lslug)
         if category_id is None and lslug:  # safety net for a brand-new lane slug
             cur.execute("INSERT OR IGNORE INTO categories(slug,name,description,sort) VALUES(?,?,?,?)",

@@ -42,6 +42,7 @@ SCHEMA = os.path.join(ROOT, "schema.sql")
 
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
 from verdicts import Verdicts, note_with_corrections  # noqa: E402
+from safe_paths import validate_slug
 
 STATUS_BY_CURRENCY = {"solid": "recommended", "plausible": "recommended", "shaky": "situational",
                       "stale": "avoid", "wrong": "avoid"}
@@ -116,6 +117,7 @@ def main(path):
     n_rec = n_src = n_chk = 0
     for lane in lanes:
         lslug = lane.get("laneSlug")
+        validate_slug(lslug)
         if lslug not in cat:
             sys.exit(f"HALT: lane {lslug!r} has no category row in schema.sql — add it there, do not auto-create")
         category_id, tier = cat[lslug]

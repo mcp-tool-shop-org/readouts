@@ -439,9 +439,39 @@ def check_source_flag_independent() -> None:
     warn("source flag is independent", "; ".join(bad)) if bad else         ok("source flag is independent", "no KB's source flag mirrors its parent verdict")
 
 
+def check_category_slugs() -> None:
+    """Category slugs become filenames in catalog/ and readout/; reject unsafe values."""
+    shared_dir = os.path.join(ROOT, "shared")
+    if shared_dir not in sys.path:
+        sys.path.insert(0, shared_dir)
+    from safe_paths import validate_slug  # noqa: PLC0415
+
+    bad, checked, dbs = [], 0, 0
+    for kb in kb_dirs():
+        db = pick_db(kb)
+        if not db:
+            continue
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "categories" not in tabs:
+            con.close()
+            continue
+        dbs += 1
+        for (slug,) in con.execute("SELECT slug FROM categories"):
+            checked += 1
+            try:
+                validate_slug(slug)
+            except ValueError:
+                bad.append(f"{os.path.basename(kb)}: {slug!r}")
+        con.close()
+    fail("valid category slugs", "; ".join(bad)) if bad else \
+        ok("valid category slugs", f"{checked} slugs across {dbs} DBs valid")
+
+
 CHECKS = [
     ("no shadow DB", check_no_shadow_db),
     ("sqlite integrity", check_sqlite_integrity),
+    ("valid category slugs", check_category_slugs),
     ("FTS rowid alignment", check_fts_alignment),
     ("verified implies a source", check_verified_has_source),
     ("verified is external", check_verified_is_external),
@@ -461,6 +491,8 @@ CODES = {
                      "Delete the empty .db file; each KB keeps one real database."),
     "sqlite integrity": ("STATE_DB_CORRUPT",
                          "Restore the KB's .db from git, or rebuild it from its wave files."),
+    "valid category slugs": ("STATE_INVALID_CATEGORY_SLUG",
+                             "Fix invalid categories.slug values so they match safe slug syntax (lowercase alphanumeric with internal '-' or '.')."),
     "FTS rowid alignment": ("STATE_FTS_MISALIGNED",
                             "Run `python shared/rebuild_fts.py`, then re-run this."),
     "verified implies a source": ("STATE_VERIFIED_UNSOURCED",

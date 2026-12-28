@@ -12,11 +12,16 @@ import json
 import os
 import re
 import sqlite3
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "rust.db")
 OUT = os.path.join(ROOT, "catalog")
+SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if SHARED not in sys.path:
+    sys.path.insert(0, SHARED)
+from safe_paths import safe_output_path
 
 CUR = {"solid": "✅ solid", "plausible": "▸ plausible", "shaky": "⚠ shaky", "stale": "⛔ stale", "wrong": "✗ wrong"}
 COMPILE = {"pass": "✔ compiles as claimed", "fail": "✘ compiler disagrees", "none": "· no code check"}
@@ -139,7 +144,7 @@ def write_lane(c, cat, wave, date):
                 claim = f" — {cell(s['claim'])}" if s["claim"] else ""
                 L.append(f"  - {src_mark(s['verified'])} [{cell(s['title'] or 'source')}]({s['url']}){year}{claim}")
         L.append("")
-    with open(os.path.join(OUT, cat["slug"] + ".md"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
 
 
@@ -170,7 +175,7 @@ def write_code(c, cat, wave, date):
             if ch["expected_stdout"]:
                 L.append(f"Expected output: `{cell(ch['expected_stdout'])[:200]}`")
             L.append("")
-    with open(os.path.join(OUT, cat["slug"] + ".code.md"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.code.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
 
 
@@ -201,7 +206,7 @@ def write_engine(c, cats):
         if not n:
             continue
         page = f"engine-{tier}.md"
-        with open(os.path.join(OUT, page), "w", encoding="utf-8", newline="\n") as fh:
+        with open(safe_output_path(OUT, tier, "engine-{slug}.md"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(L) + "\n")
         idx.append(f"| {title} | {n} | [{page}]({page}) |")
         written.append(page)
