@@ -32,7 +32,7 @@ BRAND_CSS = """*{margin:0;padding:0;box-sizing:border-box}
 --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 [data-theme=light]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}.wrap{max-width:900px;margin:0 auto;padding:0 24px}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}a:hover,a:focus-visible{text-decoration-thickness:2px}a.brand,a.brand:hover,a.brand:focus-visible{text-decoration:none}
 header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}
 .head{display:flex;align-items:center;gap:12px;padding:20px 0}.brand{display:flex;align-items:center;gap:12px}.head img{height:40px}.sweep{height:3px;width:60px;border-radius:2px;background:var(--grad)}.spacer{flex:1}
 .pill{font:600 12px var(--sans);padding:7px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:var(--panel);cursor:pointer}
@@ -134,9 +134,9 @@ def main():
     # They stay visible as text — the provenance is real, it is just not a link.
     def _src_ref(s):
         u = s["url"] or ""
-        label = esc(s["title"] or s["subject"] or u)
+        label = esc((s["title"] or "").strip() or (s["subject"] or "").strip() or u)
         if u.startswith(("http://", "https://")):
-            return f'{label} — <a href="{esc(u)}" target=_blank rel=noopener>link</a>'
+            return f'<a href="{esc(u)}" target="_blank" rel="noopener">{label}</a>'
         return f'{label}{" — <code>" + esc(u) + "</code>" if u else ""}'
 
     nonres_n = c.execute("SELECT count(*) FROM sources WHERE verified=0").fetchone()[0]

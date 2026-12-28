@@ -228,7 +228,7 @@ def main():
         f'<td class="n">{k["entries"]}<div class="d" style="text-align:right">{esc(k["noun"])}</div></td>'
         f'<td class="n"><span class="v">{k["verified"]}</span>/{k["entries"]}</td>'
         f'<td class="n">{k["waves"]}</td>'
-        f'<td><a class="go" href="{k["index_html"]}">open ↗</a></td></tr>' for k in kbs)
+        f'<td><a class="go" href="{k["index_html"]}">open <span class="sr-only">{esc(k["kb"])}</span><span aria-hidden="true">↗</span></a></td></tr>' for k in kbs)
     axes = "".join(f'<li><b>{esc(k["kb"])}</b> — {esc(k["axis"])}</li>' for k in kbs)
     payload = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
     html = ROOT_HTML
@@ -254,7 +254,8 @@ ROOT_HTML = """<!doctype html><html lang="en" data-theme="dark"><head>
 --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 [data-theme="light"]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}
-.wrap{max-width:980px;margin:0 auto;padding:0 24px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}a:hover,a:focus-visible{text-decoration-thickness:2px}a.brand,a.brand:hover,a.brand:focus-visible{text-decoration:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}
 .head{display:flex;align-items:center;gap:12px;padding:22px 0}.brand{display:flex;align-items:center;gap:12px}.head img{height:40px}
 .sweep{height:3px;width:60px;border-radius:2px;background:var(--grad)}.spacer{flex:1}

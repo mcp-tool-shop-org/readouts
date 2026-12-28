@@ -84,7 +84,7 @@ def main():
         f'<tr><td><a href="{d["readout"]}">{esc(d["name"])}</a><div class="d">{esc(d["description"])[:90]}</div></td>'
         f'<td class="n">{d["count"]}</td><td class="n"><span class="v">{d["verified"]}</span>/{d["count"]}</td>'
         f'<td>{esc(d["top_pick"]["name"]) if d["top_pick"] else "—"} <span class="chip c-{d["top_pick"]["commercial_use"] if d["top_pick"] else ""}">{comm_label(d["top_pick"]["commercial_use"]) if d["top_pick"] else ""}</span></td>'
-        f'<td><a class="go" href="{d["readout"]}">open ↗</a></td></tr>' for d in domains)
+        f'<td><a class="go" href="{d["readout"]}">open <span class="sr-only">{esc(d["name"])}</span><span aria-hidden="true">↗</span></a></td></tr>' for d in domains)
     sl = "".join(f'<li><b>{esc(s["name"])}</b> <span class="dm">{esc(s["domain"])}</span> <span class="chip c-{s["commercial_use"]}">{comm_label(s["commercial_use"])}</span></li>' for s in shortlist)
     payload = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
     html = INDEX_HTML
@@ -106,7 +106,8 @@ INDEX_HTML = """<!doctype html><html lang="en" data-theme="dark"><head>
 --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 [data-theme="light"]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}
-.wrap{max-width:980px;margin:0 auto;padding:0 24px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}a:hover,a:focus-visible{text-decoration-thickness:2px}a.brand,a.brand:hover,a.brand:focus-visible{text-decoration:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}
 .head{display:flex;align-items:center;gap:12px;padding:22px 0}.brand{display:flex;align-items:center;gap:12px}.head img{height:40px}
 .sweep{height:3px;width:60px;border-radius:2px;background:var(--grad)}.spacer{flex:1}
