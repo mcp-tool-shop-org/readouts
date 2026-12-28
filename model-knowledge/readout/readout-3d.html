@@ -106,8 +106,19 @@
   function commChip(v){const m={yes:['c-yes','commercial'],conditional:['c-conditional','conditional'],no:['c-no','non-comm']}[v]||['','—'];return `<span class="chip ${m[0]}">${m[1]}</span>`}
 
   const head=document.getElementById('head');
-  head.innerHTML=COLS.map(c=>`<th scope="col" data-k="${c.key}" class="${c.cls||''}">${esc(c.label)||'<span class="sr-only">Actions</span>'}<span class="ar"> </span></th>`).join('');
-  head.querySelectorAll('th').forEach(th=>{th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}render()}});
+  head.textContent='';
+  COLS.forEach(c=>{
+    const th=document.createElement('th');
+    th.setAttribute('scope','col');
+    th.dataset.k=c.key;
+    if(c.cls)th.className=c.cls;
+    const lbl=c.label==null?'':String(c.label);
+    if(lbl){th.appendChild(document.createTextNode(lbl))}
+    else{const sr=document.createElement('span');sr.className='sr-only';sr.textContent='Actions';th.appendChild(sr)}
+    const ar=document.createElement('span');ar.className='ar';ar.textContent=' ';th.appendChild(ar);
+    th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}render()};
+    head.appendChild(th);
+  });
 
   function cell(col,x){
     const v=x[col.key];

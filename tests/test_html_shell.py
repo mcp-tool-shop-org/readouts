@@ -160,9 +160,14 @@ class TestGeneratedPagesAccessibility(unittest.TestCase):
                     self.assertTrue(th_text, f"{rel}: <th> has empty accessible text")
 
                 if page.name.startswith("readout-"):
+                    self.assertNotIn(
+                        "head.innerHTML",
+                        content,
+                        f"{rel}: dynamic <th> generator must use safe DOM APIs, not head.innerHTML",
+                    )
                     self.assertRegex(
                         content,
-                        re.compile(r'<th\s+scope="col"\s+data-k='),
+                        re.compile(r"th\.setAttribute\(\s*['\"]scope['\"]\s*,\s*['\"]col['\"]\s*\)"),
                         f"{rel}: dynamic <th> generator missing scope='col'",
                     )
 
