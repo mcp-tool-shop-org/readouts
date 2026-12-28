@@ -1,14 +1,17 @@
 # readouts: how it works
 
-Mapped at 2026-12-25 from commit 4530d64 by Atlas 1.28.0.
+Mapped at 2026-12-28 from commit b0079f4 by Atlas 1.28.0.
 
 ## What this is
 
-22 parts, mostly Python (173 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
+22 parts, mostly Python (175 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since the last map
+## What changed since 2026-12-25 (4530d64)
 
-This is the first map.
+- tests now imports shared.
+- index.html is now also read by shared/gen_reports.py, shared/gen_root_index.py, shared/html_shell.py and tests/test_html_shell.py.
+- shared/readout/assets/readouts-logo.png is now also read by shared/html_shell.py.
+- 2 files added and 79 changed content, across 7 parts.
 
 ## What comes in
 
@@ -19,7 +22,7 @@ This is the first map.
 ## What happens through verify
 
 1. The workflow runs verify.py in the repository root and tests/ in tests.
-2. That reaches shared (1 file).
+2. That reaches shared (2 files).
 
 ## Who reads the results
 
@@ -33,9 +36,9 @@ verify writes nothing this map can see.
 
 ## What breaks what
 
-- **shared** is imported by 6 parts (blender-knowledge, godot-knowledge, the repository root, rust-knowledge, sprite-motion-knowledge, sprites-knowledge) and sits on the path of 1 door.
+- **shared** is imported by 6 parts (blender-knowledge, godot-knowledge, the repository root, rust-knowledge, sprite-motion-knowledge, sprites-knowledge), and by 1 more only from tests; it sits on the path of 1 door.
 - **the repository root** is imported by 2 parts (fuzz, the site), and by 1 more only from tests; it sits on the path of 2 doors.
-- **index.html** is written by shared and read by model-knowledge, tensor-engine-knowledge, training-knowledge and xrpl-knowledge; a hand edit reaches every reader.
+- **index.html** is written by shared and read by model-knowledge, shared, tensor-engine-knowledge, training-knowledge and xrpl-knowledge, and by 1 test; a hand edit reaches every reader.
 - **.claude/loadout/index.json** is written by shared and read by blender-knowledge, godot-knowledge, model-knowledge, the repository root, rust-knowledge, shared, sprite-motion-knowledge, sprites-knowledge, tensor-engine-knowledge, training-knowledge and xrpl-knowledge; a hand edit reaches every reader.
 
 ## What tends to change together
@@ -187,6 +190,6 @@ Read those in order to follow one pull request end to end.
 - 5 reads go to the home directory (.cargo/), not to this repository.
 - 3 reads go to the directory the command is run in, not to this repository.
 - 17 files belong to no part: agent-tooling-knowledge/.claude/loadout/index.json, agent-tooling-knowledge/README.md, agent-tooling-knowledge/catalog/README.md and 14 more.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
