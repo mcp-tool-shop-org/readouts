@@ -77,6 +77,9 @@ def all_domains(db_path, prof):
 
 if __name__ == "__main__":
     db_path, prof = detect()
+    if not os.path.isfile(TEMPLATE):
+        print(f"[{prof['kb']}] readout_template.html not present (public mirror) — keeping existing readout-*.html")
+        sys.exit(0)
     arg = sys.argv[1] if len(sys.argv) > 1 else "all"
     doms = [arg] if arg != "all" else all_domains(db_path, prof)
     print(f"[{prof['kb']}] {len(doms)} domain readout(s) from {db_path}:")

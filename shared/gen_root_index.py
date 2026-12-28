@@ -25,12 +25,12 @@ Standards compliance (.claude/rules/workflow-standards.md), 0-3:
   UNCERTAINTY_GATED_HUMANS 3 — the OUTWARD-FACING act (publishing this page) is gated to Mike's explicit
     sign-off (kickoff objective 2); the generator itself only writes inside the private repo.
 """
-import glob, json, base64, io, os, sys, sqlite3, datetime
+import glob, json, os, sys, sqlite3, datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
+from html_shell import esc, logo_data_uri, render_page, render_table_header
 from readout_profiles import PROFILES
 ROOT = os.path.dirname(SCRIPT_DIR)  # shared/ -> readouts/
-LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
 try:  # py3.14 parent console is cp1252; keep our own prints UTF-8
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
@@ -40,19 +40,6 @@ MONOREPO_WHAT = ("A monorepo of verified, ai-loadout-routed SQLite knowledge bas
                  "waves of parallel research cross-checked by an adversarial retrieval verifier — full per-wave "
                  "provenance, every fact flagged verified, two-level progressive-disclosure routing so an agent reads "
                  "only the slice it needs, never the whole corpus.")
-
-
-def logo_data_uri(h=80):
-    try:
-        from PIL import Image
-        im = Image.open(LOGO).convert("RGBA"); w = int(im.width * h / im.height)
-        im = im.resize((w, h), Image.LANCZOS); buf = io.BytesIO(); im.save(buf, "PNG", optimize=True)
-        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-    except Exception:
-        return ""
-
-
-def esc(s): return ("" if s is None else str(s)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def clip(s, n=118):  # truncate at a word boundary so a table cell never cuts mid-word ("…/ Wind")
@@ -231,35 +218,63 @@ def main():
         f'<td><a class="go" href="{k["index_html"]}">open ↗</a></td></tr>' for k in kbs)
     axes = "".join(f'<li><b>{esc(k["kb"])}</b> — {esc(k["axis"])}</li>' for k in kbs)
     payload = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
-    html = ROOT_HTML
-    for key, val in {"__LOGO__": logo_data_uri(), "__WHAT__": esc(MONOREPO_WHAT), "__GEN__": generated,
-                     "__KBN__": str(totals["knowledge_bases"]), "__ENT__": str(totals["entries"]),
-                     "__VER__": str(totals["verified"]), "__NDOM__": str(totals["domains"]),
-                     "__WAVES__": str(totals["waves"]), "__ROWS__": rows, "__AXES__": axes,
-                     "__DATA__": payload}.items():
-        html = html.replace(key, val)
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(html)
+    thead = render_table_header([
+        {"label": "Knowledge base"},
+        {"label": "Domains", "align": "right"},
+        {"label": "Entries", "align": "right"},
+        {"label": "Verified", "align": "right"},
+        {"label": "Waves", "align": "right"},
+        {"label": "Actions", "sr_only": True},
+    ])
+    main_html = (
+        '<div class="eyebrow">monorepo</div>\n'
+        '<h1>Knowledge bases</h1>\n'
+        f'<p class="what">{esc(MONOREPO_WHAT)}</p>\n'
+        f'<div class="stamps"><span class="stamp">knowledge bases <b>{totals["knowledge_bases"]}</b></span>'
+        f'<span class="stamp">entries <b>{totals["entries"]}</b></span>'
+        f'<span class="stamp">verified <span class="v">{totals["verified"]}</span></span>'
+        f'<span class="stamp">domains <b>{totals["domains"]}</b></span>'
+        f'<span class="stamp">waves <b>{totals["waves"]}</b></span>'
+        f'<span class="stamp">generated <b>{generated}</b></span></div>\n'
+        '<div class="agent">▣ <b>For agents:</b> this is the monorepo front door. The machine-readable map is the '
+        '<code>#readouts-root</code> JSON island at the foot of this page; a plain-text version is '
+        '<a href="index.md"><code>index.md</code></a>. Route a task with <code>ai-loadout resolve --project .</code> '
+        '— the root loadout picks the KB, then each KB\'s own loadout picks the domain. Per-KB front doors: '
+        '<code>&lt;kb&gt;/readout/index.md</code>.</div>\n'
+        '<h2>Knowledge bases</h2>\n'
+        f'<table>{thead}<tbody>{rows}</tbody></table>\n'
+        '<h2>How each KB decides <span style="color:var(--faint);text-transform:none;letter-spacing:0;font-weight:400">'
+        '— the decisive axis per knowledge base</span></h2>\n'
+        f'<ul class="axes">{axes}</ul>'
+    )
+    footer_html = (
+        '<div class="prov"><span class="sweep"></span><span>Every fact in every KB carries a <b>wave id</b> and a '
+        '<b>verified</b> flag; sources retrieval-checked against the live page. Cross-family seats are per-wave — '
+        'see each wave\'s receipt.</span></div>'
+        f'<div>readouts · {totals["knowledge_bases"]} knowledge bases · {totals["entries"]} entries '
+        f'({totals["verified"]} verified) · {totals["domains"]} domains · {totals["waves"]} waves · '
+        f'generated {generated} · one map, three views: index.html · index.md · index.json.</div>'
+    )
+    html = render_page(
+        title="readouts — knowledge bases",
+        css=ROOT_CSS,
+        logo=logo_data_uri(),
+        main_html=main_html,
+        footer_html=footer_html,
+        brand_href="index.html",
+        brand_current=True,
+        nav_label="Site navigation",
+        wrap_max_width=980,
+        body_suffix=f'<script id="readouts-root" type="application/json">{payload}</script>\n',
+    )
+    with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(html)
 
     print(f"root index: {len(kbs)} KB(s), {totals['entries']} entries ({totals['verified']} verified), "
           f"{totals['domains']} domains, {totals['waves']} waves -> index.{{html,md,json}}")
 
 
-ROOT_HTML = """<!doctype html><html lang="en" data-theme="dark"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>readouts — knowledge bases</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a0f1f;--panel:#111a30;--panel2:#0d1526;--border:#22304f;--fg:#e8edf6;--muted:#93a1bd;--faint:#62719455;
---blue:#5aa6e8;--sky:#8fc4e8;--accent:#5aa6e8;--grad:linear-gradient(90deg,#2f6fb0,#8fc4e8);--ok:#46c98b;--bad:#ef6b6b;--cond:#7da6d9;
---mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-[data-theme="light"]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}
-body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}
-.wrap{max-width:980px;margin:0 auto;padding:0 24px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}
-.head{display:flex;align-items:center;gap:12px;padding:22px 0}.brand{display:flex;align-items:center;gap:12px}.head img{height:40px}
-.sweep{height:3px;width:60px;border-radius:2px;background:var(--grad)}.spacer{flex:1}
-.pill{font:600 12px var(--sans);padding:7px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:var(--panel);cursor:pointer}
-.eyebrow{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:22px 0 4px}
+ROOT_CSS = """.eyebrow{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:22px 0 4px}
 h1{font-size:30px;font-weight:750;letter-spacing:-.02em;margin:0 0 6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .what{color:var(--muted);font-size:15px;max-width:760px;margin-bottom:14px}
 .stamps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.stamp{font:600 11px var(--mono);padding:6px 9px;border-radius:7px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}.stamp b{color:var(--fg)}.stamp .v{color:var(--ok)}
@@ -268,24 +283,7 @@ h1{font-size:30px;font-weight:750;letter-spacing:-.02em;margin:0 0 6px;backgroun
 h2{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px;display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:1px;background:var(--border)}
 table{width:100%;border-collapse:collapse}th{text-align:left;font:700 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--border)}
 td{padding:13px 12px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:top}td.n{font:700 13px var(--mono);text-align:right;color:var(--fg)}td .v{color:var(--ok)}td .d{color:var(--faint);font-size:12px;margin-top:3px;font-family:var(--sans);font-weight:400}.go{font:700 12px var(--sans);white-space:nowrap}
-ul.axes{list-style:none}ul.axes li{font-size:13.5px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted)}ul.axes li:last-child{border-bottom:0}ul.axes b{color:var(--fg);font:700 12px var(--mono)}
-footer{border-top:1px solid var(--border);margin-top:34px;padding:20px 0 44px;color:var(--muted);font-size:13px}.prov{display:flex;gap:9px;align-items:center;margin-bottom:8px}
-</style></head><body>
-<header><div class="wrap"><div class="head"><span class="brand"><img src="__LOGO__" alt="readouts"><span class="sweep"></span></span><span class="spacer"></span><button class="pill" onclick="var h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'">◐ theme</button></div></div></header>
-<div class="wrap">
-<div class="eyebrow">monorepo</div>
-<h1>Knowledge bases</h1>
-<p class="what">__WHAT__</p>
-<div class="stamps"><span class="stamp">knowledge bases <b>__KBN__</b></span><span class="stamp">entries <b>__ENT__</b></span><span class="stamp">verified <span class="v">__VER__</span></span><span class="stamp">domains <b>__NDOM__</b></span><span class="stamp">waves <b>__WAVES__</b></span><span class="stamp">generated <b>__GEN__</b></span></div>
-<div class="agent">▣ <b>For agents:</b> this is the monorepo front door. The machine-readable map is the <code>#readouts-root</code> JSON island at the foot of this page; a plain-text version is <a href="index.md"><code>index.md</code></a>. Route a task with <code>ai-loadout resolve --project .</code> — the root loadout picks the KB, then each KB's own loadout picks the domain. Per-KB front doors: <code>&lt;kb&gt;/readout/index.md</code>.</div>
-<h2>Knowledge bases</h2>
-<table><thead><tr><th>Knowledge base</th><th style="text-align:right">Domains</th><th style="text-align:right">Entries</th><th style="text-align:right">Verified</th><th style="text-align:right">Waves</th><th></th></tr></thead><tbody>__ROWS__</tbody></table>
-<h2>How each KB decides <span style="color:var(--faint);text-transform:none;letter-spacing:0;font-weight:400">— the decisive axis per knowledge base</span></h2>
-<ul class="axes">__AXES__</ul>
-</div>
-<footer><div class="wrap"><div class="prov"><span class="sweep"></span><span>Every fact in every KB carries a <b>wave id</b> and a <b>verified</b> flag; sources retrieval-checked against the live page. Cross-family seats are per-wave — see each wave's receipt.</span></div><div>readouts · __KBN__ knowledge bases · __ENT__ entries (__VER__ verified) · __NDOM__ domains · __WAVES__ waves · generated __GEN__ · one map, three views: index.html · index.md · index.json.</div></div></footer>
-<script id="readouts-root" type="application/json">__DATA__</script>
-</body></html>"""
+ul.axes{list-style:none}ul.axes li{font-size:13.5px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted)}ul.axes li:last-child{border-bottom:0}ul.axes b{color:var(--fg);font:700 12px var(--mono)}"""
 
 if __name__ == "__main__":
     main()

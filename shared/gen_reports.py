@@ -5,37 +5,19 @@ Profile-driven, generic over (waves, <item>, sources) so it serves both KBs. Run
 readout/waves.{html,md} (the research-log timeline) and readout/verification.{html,md} (the trust trail).
 Both carry .md companions (agent-first) and the single-logo branded header.
 """
-import sqlite3, json, base64, io, os, sys, re, datetime
+import sqlite3, json, os, sys, re, datetime
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
+from html_shell import esc, logo_data_uri, render_page
 from readout_profiles import detect
-LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
 
-def logo_data_uri(h=80):
-    try:
-        from PIL import Image
-        im = Image.open(LOGO).convert("RGBA"); w = int(im.width*h/im.height)
-        im = im.resize((w, h), Image.LANCZOS); buf = io.BytesIO(); im.save(buf, "PNG", optimize=True)
-        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-    except Exception: return ""
-
-def esc(s): return ("" if s is None else str(s)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 def parse_vn(vn):
     if not vn: return None, None
     m = re.search(r"verdict=([^|]+)", vn); v = m.group(1).strip() if m else None
     f = re.search(r"fixe?s?:(.*)$", vn, re.I | re.S); fx = f.group(1).strip() if f else None
     return v, fx
 
-BRAND_CSS = """*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a0f1f;--panel:#111a30;--panel2:#0d1526;--border:#22304f;--fg:#e8edf6;--muted:#93a1bd;--faint:#62719455;
---blue:#5aa6e8;--sky:#8fc4e8;--accent:#5aa6e8;--grad:linear-gradient(90deg,#2f6fb0,#8fc4e8);--ok:#46c98b;--warn:#e6b450;--bad:#ef6b6b;--cond:#7da6d9;
---mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-[data-theme=light]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}
-body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}.wrap{max-width:900px;margin:0 auto;padding:0 24px}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}
-.head{display:flex;align-items:center;gap:12px;padding:20px 0}.brand{display:flex;align-items:center;gap:12px}.head img{height:40px}.sweep{height:3px;width:60px;border-radius:2px;background:var(--grad)}.spacer{flex:1}
-.pill{font:600 12px var(--sans);padding:7px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:var(--panel);cursor:pointer}
+REPORT_CSS = """.head{padding:20px 0}
 .eyebrow{font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:18px 0 4px}
 h1{font-size:28px;font-weight:750;letter-spacing:-.02em;margin:0 0 8px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stamps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.stamp{font:600 11px var(--mono);padding:6px 9px;border-radius:7px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}.stamp b{color:var(--fg)}.stamp .v{color:var(--ok)}
@@ -54,20 +36,33 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .vd-confirmed{color:var(--ok);background:#46c98b14;border:1px solid #46c98b44}.vd-fix{color:var(--warn);background:#e6b45014;border:1px solid #e6b45044}.vd-no{color:var(--bad);background:#ef6b6b14;border:1px solid #ef6b6b44}
 .fixtext{color:var(--muted);font-size:12.5px;margin-top:3px}
 ul.plain{list-style:none}ul.plain li{padding:5px 0;font-size:13.5px;border-bottom:1px solid var(--border)}
-footer{border-top:1px solid var(--border);margin-top:30px;padding:20px 0 44px;color:var(--muted);font-size:13px}.prov{display:flex;gap:9px;align-items:center}
+footer{margin-top:30px}.prov{margin-bottom:0}
 .lead{color:var(--muted);font-size:14.5px;max-width:680px;margin-bottom:6px}"""
 
 def doc(title, eyebrow, body, logo, kb, waves, generated):
-    return (f'<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">'
-        f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>readouts — {esc(kb)} · {esc(title)}</title>'
-        f'<style>{BRAND_CSS}</style></head><body>'
-        f'<header><div class="wrap"><div class="head"><a class="brand" href="index.html" title="all readouts"><img src="{logo}" alt="readouts"><span class="sweep"></span></a><span class="spacer"></span>'
-        f'<button class="pill" onclick="var h=document.documentElement;h.dataset.theme=h.dataset.theme===\'dark\'?\'light\':\'dark\'">◐ theme</button></div>'
+    header_extra = (
         f'<div class="eyebrow">{esc(eyebrow)}</div><h1>{esc(title)}</h1>'
-        f'<div class="stamps"><span class="stamp">KB <b>{esc(kb)}</b></span><span class="stamp">waves <b>{waves}</b></span><span class="stamp">generated <b>{generated}</b></span></div></div></header>'
-        f'<div class="wrap">{body}</div>'
-        f'<footer><div class="wrap"><div class="prov"><span class="sweep"></span><span>Every fact carries a <b>wave id</b> and a <b>verified</b> flag; sources retrieval-checked by a different-family verifier.</span></div></div></footer>'
-        f'</body></html>')
+        f'<div class="stamps"><span class="stamp">KB <b>{esc(kb)}</b></span>'
+        f'<span class="stamp">waves <b>{waves}</b></span>'
+        f'<span class="stamp">generated <b>{generated}</b></span></div>'
+    )
+    footer_html = (
+        '<div class="prov"><span class="sweep"></span>'
+        '<span>Every fact carries a <b>wave id</b> and a <b>verified</b> flag; '
+        'sources retrieval-checked by a different-family verifier.</span></div>'
+    )
+    return render_page(
+        title=f"readouts — {kb} · {title}",
+        css=REPORT_CSS,
+        logo=logo,
+        main_html=body,
+        footer_html=footer_html,
+        brand_href="index.html",
+        brand_title="all readouts",
+        nav_label="Site navigation",
+        header_extra=header_extra,
+        wrap_max_width=900,
+    )
 
 def main():
     db_path, prof = detect()
