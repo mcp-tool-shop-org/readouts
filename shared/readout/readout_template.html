@@ -100,21 +100,52 @@
   function meter(n){let h='<span class="meter">';for(let i=0;i<5;i++)h+=`<i class="${i<(n||0)?'f':''}"></i>`;return h+'</span>'}
   function commChip(v){const m={yes:['c-yes','commercial'],conditional:['c-conditional','conditional'],no:['c-no','non-comm']}[v]||['','—'];return `<span class="chip ${m[0]}">${m[1]}</span>`}
 
+  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
+  function meterEl(n){const s=el('span','meter');for(let i=0;i<5;i++)s.appendChild(el('i',i<(n||0)?'f':''));return s}
+  function commChipEl(v){const m={yes:['c-yes','commercial'],conditional:['c-conditional','conditional'],no:['c-no','non-comm']}[v]||['','—'];return el('span',m[0]?'chip '+m[0]:'chip',m[1])}
+
   const head=document.getElementById('head');
-  head.innerHTML=COLS.map(c=>`<th data-k="${c.key}" class="${c.cls||''}">${esc(c.label)}<span class="ar"> </span></th>`).join('');
-  head.querySelectorAll('th').forEach(th=>{th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}render()}});
+  head.replaceChildren();
+  COLS.forEach(c=>{
+    const th=el('th',c.cls||'');
+    th.dataset.k=c.key==null?'':String(c.key);
+    th.append(document.createTextNode(c.label==null?'':String(c.label)),el('span','ar',' '));
+    th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1}render()};
+    head.appendChild(th);
+  });
 
   function cell(col,x){
     const v=x[col.key];
+    const td=document.createElement('td');
     switch(col.type){
-      case 'rank': return `<td class="rk">${esc(v)}</td>`;
-      case 'name': return `<td><div class="nm">${esc(v)}</div>${col.sub&&x[col.sub]?`<div class="ty">${esc(x[col.sub])}</div>`:''}</td>`;
-      case 'license': return `<td>${commChip(v)}</td>`;
-      case 'flag': return `<td class="${col.cls||''}">${v?`<span class="chip c-flag">${esc(col.on_label||'✓')}</span>`:'<span class="ty">—</span>'}</td>`;
-      case 'meter': return `<td>${meter(v)}</td>`;
-      case 'status': return `<td><span class="st st-${esc(v)}">${esc(v||'')}</span></td>`;
-      case 'tick': return `<td>${v?'<span class="tick">✓</span>':'<span class="tickno">○</span>'}</td>`;
-      default: return `<td class="${col.cls||''}"><span class="ty">${esc(v||'')}</span></td>`;
+      case 'rank':
+        td.className='rk';
+        td.textContent=v==null?'':String(v);
+        return td;
+      case 'name':
+        td.appendChild(el('div','nm',v==null?'':v));
+        if(col.sub&&x[col.sub])td.appendChild(el('div','ty',x[col.sub]));
+        return td;
+      case 'license':
+        td.appendChild(commChipEl(v));
+        return td;
+      case 'flag':
+        if(col.cls)td.className=col.cls;
+        td.appendChild(v?el('span','chip c-flag',col.on_label||'✓'):el('span','ty','—'));
+        return td;
+      case 'meter':
+        td.appendChild(meterEl(v));
+        return td;
+      case 'status':
+        td.appendChild(el('span','st st-'+(v==null?'':String(v)),v||''));
+        return td;
+      case 'tick':
+        td.appendChild(v?el('span','tick','✓'):el('span','tickno','○'));
+        return td;
+      default:
+        if(col.cls)td.className=col.cls;
+        td.appendChild(el('span','ty',v||''));
+        return td;
     }
   }
   function detail(x){
@@ -145,10 +176,10 @@
     });
     rows.sort((a,b)=>{let av,bv;if(sortKey==='status'){av=STATUS_ORDER[a.status]??9;bv=STATUS_ORDER[b.status]??9}else{av=a[sortKey];bv=b[sortKey]}if(typeof av==='string')return av.localeCompare(bv)*sortDir;return ((av??0)-(bv??0))*sortDir});
     document.getElementById('count').textContent=rows.length+' / '+items.length+' '+(D.noun||'items');
-    const tb=document.getElementById('body');tb.innerHTML='';
+    const tb=document.getElementById('body');tb.replaceChildren();
     rows.forEach(x=>{
       const tr=document.createElement('tr');tr.className='row';
-      tr.innerHTML=COLS.map(c=>cell(c,x)).join('');
+      COLS.forEach(c=>tr.appendChild(cell(c,x)));
       tr.onclick=()=>{open.has(x.slug)?open.delete(x.slug):open.add(x.slug);render()};
       tb.appendChild(tr);
       if(open.has(x.slug)){const dr=document.createElement('tr');dr.className='detail';dr.innerHTML=`<td colspan="${COLS.length}">${detail(x)}</td>`;tb.appendChild(dr)}
