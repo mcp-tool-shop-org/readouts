@@ -1,14 +1,16 @@
 # readouts: how it works
 
-Mapped at 2026-12-25 from commit 4530d64 by Atlas 1.28.0.
+Mapped at 2026-12-28 from commit 6748306 by Atlas 1.28.0.
 
 ## What this is
 
-22 parts, mostly Python (173 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
+22 parts, mostly Python (174 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since the last map
+## What changed since 2026-12-25 (4530d64)
 
-This is the first map.
+- model-knowledge/scripts/collect_wave.py is now read by tests/test_script_validation.py.
+- tensor-engine-knowledge/scripts/preread.py is now read by tests/test_script_validation.py.
+- 1 file added and 2 changed content, across 3 parts.
 
 ## What comes in
 
@@ -178,7 +180,7 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 28 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `publish_public`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; and 25 more.
+- 29 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `publish_public`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; and 26 more.
 - 1 import site names a path outside this repository, so what it loads is not followed.
 - 31 writes and 22 reads use paths built at run time and are not named here.
 - 10 writes go to places this repository does not track, so they are not listed as generated.
@@ -187,6 +189,6 @@ Read those in order to follow one pull request end to end.
 - 5 reads go to the home directory (.cargo/), not to this repository.
 - 3 reads go to the directory the command is run in, not to this repository.
 - 17 files belong to no part: agent-tooling-knowledge/.claude/loadout/index.json, agent-tooling-knowledge/README.md, agent-tooling-knowledge/catalog/README.md and 14 more.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
