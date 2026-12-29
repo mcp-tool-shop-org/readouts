@@ -56,7 +56,7 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **Three stacked log-mels (23/46/93 ms windows, 10 ms hop, 80 bands from 27.5 Hz to 16 kHz) reached F 88.5-90.3% at a 25 ms tolerance; 88.5% is the base CNN and 90.3% is the paper's final result (rectified linear units).**
 - **Implication:** A 10 ms hop clears the 40 ms gate with 4x margin; a short-window channel sharpens onsets.
 - **Identifier:** `ICASSP 2014`
-- **Verify:** PDF text I extracted: '80-band Mel filter from 27.5 Hz to 16 kHz', windows 23/46/93 ms, 10 ms hop, 25 ms tolerance - all exact. But the F range runs to 90.3%: 89.9% is the fuzziness step, 'our final result of 90.3%' with ReLU.
+- **Verify:** CORRECTED: Three stacked log-mels (23/46/93 ms windows, 10 ms hop, 80 bands from 27.5 Hz to 16 kHz) reached F 88.5-90.3% at a 25 ms tolerance; 88.5% is the base CNN and 90.3% is the paper's final result (rectified linear units). · PDF text I extracted: '80-band Mel filter from 27.5 Hz to 16 kHz', windows 23/46/93 ms, 10 ms hop, 25 ms tolerance - all exact. But the F range runs to 90.3%: 89.9% is the fuzziness step, 'our final result of 90.3%' with ReLU.
 - **Sources:** [Improved Musical Onset Detection with Convolutional Neural Networks](http://ofai.at/~jan.schlueter/pubs/2014_icassp.pdf)
 
 ### MERT: Acoustic Music Understanding Model with Large-Scale Self-supervised Training · `load-bearing`

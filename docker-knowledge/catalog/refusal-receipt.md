@@ -1,22 +1,13 @@
 # Honest refusal & receipts
 _The >1 tok/s floor, contrastive refusal framing, the measured-receipt -> recalibration loop_ · wave 9 · 2026-09-07 · [‹ catalog index](README.md)
 
-2 findings · 1 load-bearing · 1 verified.
+1 findings · 1 load-bearing · 1 verified.
 
 | Kind | Finding | Claim | Metric | Applies to | Conf | ✓ |
 |------|---------|-------|--------|------------|------|---|
-| analog | DGX Spark UMA∉memcg — fail isolation honesty | UMA memory not accounted like discrete memcg — fail isolation honesty; do not claim cgroup OOM equals CUDA OOM. |  | docker; nvidia-ctk; gpu-container | ●●● | · |
 | policy | The >1 tok/s floor is correct and will refuse dense+NVMe often | A >1 tok/s decode floor is well-justified; for dense models spilling to NVMe it will (correctly) refuse frequently. | floor = >1 tok/s decode | dense; nvme; all | ●●● | ✓ |
 
 ## Detail
-
-### DGX Spark UMA∉memcg — fail isolation honesty · `directional` · analog
-**UMA memory not accounted like discrete memcg — fail isolation honesty; do not claim cgroup OOM equals CUDA OOM.**
-UMA memory not accounted like discrete memcg — fail isolation honesty; do not claim cgroup OOM equals CUDA OOM.
-- **Applies to:** docker; nvidia-ctk; gpu-container · **Confidence:** high · **Rig relevance:** 4/5
-- **Design implication:** Fail isolation honesty
-- **Verify:** verdict=fail-transfer | STUDY-028 fail-transfer / leave unverified
-- **Sources:** [DGX Spark UMA∉memcg — fail isolation honesty](https://forums.developer.nvidia.com/t/dgx-spark-becomes-unresponsive-zombie-instead-of-throwing-cuda-oom/353752/18)
 
 ### The >1 tok/s floor is correct and will refuse dense+NVMe often · `load-bearing` · policy
 **A >1 tok/s decode floor is well-justified; for dense models spilling to NVMe it will (correctly) refuse frequently.**

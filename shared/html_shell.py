@@ -14,13 +14,18 @@ every generated readout page ships consistent WCAG 2.2 SC 2.4.1 (Bypass Blocks) 
 """
 from __future__ import annotations
 
-import base64
-import io
+import functools
 import os
-from typing import Iterable, Mapping, Sequence
+import sys
+from typing import Iterable, Mapping
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-LOGO = os.path.join(SCRIPT_DIR, "readout", "assets", "readouts-logo.png")
+TOKENS_PATH = os.path.join(SCRIPT_DIR, "readout_tokens.css")
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+from html_safe import esc  # noqa: E402
+from readout_logo import logo_data_uri  # noqa: E402
 
 THEME_BUTTON_HTML = (
     '<button class="pill" onclick="var h=document.documentElement;'
@@ -42,42 +47,28 @@ A11Y_CSS = (
 )
 
 
-def esc(s: object) -> str:
-    """Escape HTML text content (preserves double quotes to match existing fuzz/unit contracts)."""
-    return ("" if s is None else str(s)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
-
 def esc_attr(s: object) -> str:
-    """Escape a string for safe inclusion inside a double-quoted HTML attribute."""
-    return esc(s).replace('"', "&quot;")
+    """Escape a string for safe inclusion inside a quoted HTML attribute."""
+    return esc(s)
 
 
-def logo_data_uri(h: int = 80) -> str:
-    """Return a base64 PNG data URI for the shared readouts brand logo."""
-    try:
-        from PIL import Image
-
-        im = Image.open(LOGO).convert("RGBA")
-        w = int(im.width * h / im.height)
-        im = im.resize((w, h), Image.LANCZOS)
-        buf = io.BytesIO()
-        im.save(buf, "PNG", optimize=True)
-        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-    except Exception:
-        return ""
+@functools.lru_cache(maxsize=1)
+def tokens_css() -> str:
+    """Return the shared WCAG 2.2 AA CSS custom-property blocks from readout_tokens.css."""
+    with open(TOKENS_PATH, encoding="utf-8") as fh:
+        return fh.read().strip()
 
 
 def base_css(wrap_max_width: int = 980) -> str:
     """Return the shared CSS foundation (theme tokens, skip-link, sr-only, header/footer layout)."""
     return (
         "*{margin:0;padding:0;box-sizing:border-box}\n"
-        ":root{--bg:#0a0f1f;--panel:#111a30;--panel2:#0d1526;--border:#22304f;--fg:#e8edf6;--muted:#93a1bd;--faint:#62719455;\n"
-        "--blue:#5aa6e8;--sky:#8fc4e8;--accent:#5aa6e8;--grad:linear-gradient(90deg,#2f6fb0,#8fc4e8);--ok:#46c98b;--warn:#e6b450;--bad:#ef6b6b;--cond:#7da6d9;\n"
-        "--mono:ui-monospace,\"Cascadia Mono\",Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif}\n"
-        "[data-theme=\"light\"]{--bg:#f7f8fb;--panel:#fff;--panel2:#eef2f8;--border:#dbe2ee;--fg:#13203a;--muted:#56648a;--faint:#8492ad55;--accent:#2f6fb0;--grad:linear-gradient(90deg,#1f4f86,#5aa6e8)}\n"
+        f"{tokens_css()}\n"
         "body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55}\n"
         f".wrap{{max-width:{int(wrap_max_width)}px;margin:0 auto;padding:0 24px}}"
-        "a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}\n"
+        "a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}"
+        "a:hover,a:focus-visible{text-decoration-thickness:2px}"
+        "a.brand,a.brand:hover,a.brand:focus-visible{text-decoration:none}\n"
         f"{A11Y_CSS}\n"
         "header{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),transparent)}\n"
         ".head{display:flex;align-items:center;gap:12px;padding:22px 0}.brand{display:flex;align-items:center;gap:12px}.head img{height:40px}\n"
@@ -88,14 +79,7 @@ def base_css(wrap_max_width: int = 980) -> str:
 
 
 def render_table_header(columns: Iterable[Mapping[str, object] | str]) -> str:
-    """Render a <thead><tr>...</tr></thead> where every <th> carries scope="col" and non-empty text.
-
-    Each column entry may be a string label or a mapping with:
-      - label (str): visible or screen-reader-only header text (defaults to "Actions" if empty)
-      - align (str, optional): e.g. "right" -> style="text-align:right"
-      - sr_only (bool, optional): wrap text in <span class="sr-only">...</span>
-      - cls (str, optional): CSS class attribute value
-    """
+    """Render a <thead><tr>...</tr></thead> where every <th> carries scope="col" and non-empty text."""
     cells: list[str] = []
     for col in columns:
         if isinstance(col, str):
@@ -135,14 +119,14 @@ def render_page(
     body_suffix: str = "",
 ) -> str:
     """Render a complete HTML5 document with skip link, landmarks, and shared theme shell."""
-    brand_attrs = [f'class="brand"', f'href="{esc_attr(brand_href)}"']
+    brand_attrs = ['class="brand"', f'href="{esc_attr(brand_href)}"']
     if brand_title:
         brand_attrs.append(f'title="{esc_attr(brand_title)}"')
     if brand_current:
         brand_attrs.append('aria-current="page"')
     brand_html = (
         f'<nav aria-label="{esc_attr(nav_label)}">'
-        f'<a {" ".join(brand_attrs)}><img src="{logo}" alt="readouts"><span class="sweep"></span></a>'
+        f'<a {" ".join(brand_attrs)}><img src="{esc_attr(logo)}" alt="readouts"><span class="sweep"></span></a>'
         f"</nav>"
     )
     actions = f"{head_actions}{THEME_BUTTON_HTML}"

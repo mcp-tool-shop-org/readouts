@@ -1,24 +1,15 @@
 # Inbetweening & interpolation
-_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-14 recipes · 5 recommended · 0 measured-on-rig.
+5 recipes · 3 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
 | 2 | ComfyUI-Frame-Interpolation (Fannovel16) — production integration node | comfyui | walk-cycle, attack-swing, any-sprite-animation, comfyui-pipeline | ▸ reproduced | ⚠ cond | 5 | 5 | ✓ |
 | 2 | FILM: Frame Interpolation for Large Motion (Google, ECCV 2022) | python | attack-swing, dodge-burst, sparse-2-key-poses, large-displacement | ▸ reproduced | ✅ yes | 4 | 5 | ✓ |
 | 4 | Large-displacement vs smooth-displacement: FILM vs RIFE decision principle | n/a | attack-swing, walk-cycle, any-sprite-animation | · single-run | ✅ yes | 5 | 5 | ✓ |
-| 4 | Thin-limb and contact-pose artifact cleanup (post-interpolation) | n/a | attack-swing, walk-cycle, any-thin-limb-sprite | · single-run | ✅ yes | 5 | 5 | · |
-| 6 | 4-6 Keypose → Inbetween → Palette Cleanup workflow | comfyui | walk-cycle, attack-swing, any-sprite-animation | · community | ✅ yes | 5 | 5 | · |
 | 6 | Practical-RIFE v4.x (hzwer / Megvii, ECCV 2022) — smooth low-displacement motion | python | walk-cycle, idle-breathe, low-displacement-smooth, dense-keyframe-fill | ▸ reproduced | ⚠ cond | 5 | 4 | ✓ |
 | 8 | EMA-VFI: Extracting Motion and Appearance via Inter-Frame Attention (CVPR 2023) | python | walk-cycle, attack-swing, texture-rich-sprites, high-fidelity | · single-run | ⚠ cond | 4 | 3 | ✓ |
-| 9 | AnimateDiff SparseCtrl keyframe interpolation docs | comfy | all-motion | docs | check | 4 | 4 | · |
-| 9 | Awesome-2D-Animation inventory peer (STUDY-058) | docs | all-motion | docs | check | 4 | 4 | · |
-| 9 | FILM large-motion frame interpolation (Reda et al. 2022) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | FILM large-motion interpolation analog (hold-with-limit) | docs | all-motion | analog | check | 4 | 4 | · |
-| 9 | Pose-to-pose / keys-vs-extremes hold-with-limit | docs | all-motion | docs | check | 4 | 4 | · |
-| 9 | RIFE real-time intermediate flow interpolation (Huang et al. 2020) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 11 | GIMM-VFI: Generalizable Implicit Motion Modeling (NeurIPS 2024) — non-commercial reference only | python | research-reference | ▸ reproduced | ⛔ no | 3 | 0 | ✓ |
 
 ## Detail
 
@@ -84,55 +75,6 @@ FILM's scale-agnostic multi-scale estimator was designed for large camera/object
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=unverified minimax-m3=confirmed-with-fixes] -> confirmed [confirmed by 2 of 3 juror(s) [confirmed, confirmed-with-fixes, unverified]]
 - **Sources:** [RIFE vs FILM Frame Interpolation Comparison Guide 2025](https://apatero.com/blog/rife-vs-film-video-frame-interpolation-comparison-2025) (Apatero Blog, 2025) — FILM processes 5-15 fps vs RIFE 50-100 fps on RTX 4090 at 1080p; FILM superior for large motion, RIFE for smooth dense motion — confirmed with direct comparison. ; [FILM: Frame Interpolation for Large Motion](https://arxiv.org/abs/2202.04901) (Fitsum Reda et al. (Google), 2022) — Scale-agnostic multi-scale weight sharing explicitly designed to handle large motion that defeats flow-only methods.
 
-### Thin-limb and contact-pose artifact cleanup (post-interpolation) · `recommended` · · single-run
-**All current VFI methods produce characteristic artifacts on 2D sprite thin limbs (sword edges, fingers, hair) and fast contact poses — a mandatory cleanup stage is required before shipping interpolated frames.**
-Neural VFI fails in predictable ways on sprite-specific content: thin limbs (1-3 px wide) are blurred or ghosted because optical flow treats them as texture edges without semantic awareness; fast contact poses (foot strike, weapon impact) involve occlusion and appearance/disappearance of regions that confuse flow estimators. A 2021/ECCV2022 paper (Chen & Zwicker) specifically addresses aberrations in solid-colour regions of 2D animation, proposing a Distance Transform Module for correction. In practice the studio cleanup pass is: (1) flag frames with high-frequency content loss using a sharpness metric or manual review, (2) replace worst offenders with hand-redrawn keyposes, (3) apply palette quantisation to all interpolated frames to remove sub-palette anti-alias colours, (4) use a sharpening pass (unsharp mask or neural upscaler on the thin-limb region) as needed.
-- **For the pipeline:** Budget cleanup time proportional to animation complexity: fast attack with 2 keyposes → expect 30-50% of interpolated frames to need review; smooth walk with 4 keyposes → expect 10-20%. The cleanup is NOT optional for shipping — sub-palette colours and blurred thin limbs are visually conspicuous at sprite scale. The Distance Transform Module approach (Chen & Zwicker 2022) is a research pointer, not a packaged tool; treat it as inspiration for a custom cleanup step.
-- **Engine:** n/a · **Applies to:** attack-swing, walk-cycle, any-thin-limb-sprite · **Kind:** post-process
-- **VRAM:** n/a
-- **Output license:** commercial **yes** (license: n/a) — Cleanup technique has no license constraints.
-- **Fit:** rig 5/5 · studio 5/5
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Skipping cleanup and shipping interpolated frames directly — blurred thin limbs and sub-palette pixels are visually conspicuous. |  |  |  |
-| Applying palette quantisation BEFORE interpolation — reduces the colour information the VFI model uses and worsens quality. |  |  |  |
-
-- **Best for:** post-process (-, fit -) ; artifact-cleanup (-, fit -) ; quality-gate (-, fit -)
-- **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=unverified minimax-m3=unverified] -> unverified [only 1 of 3 juror(s) confirmed [confirmed, unverified]]
-- **Sources:** [Improving the Perceptual Quality of 2D Animation Interpolation](https://arxiv.org/abs/2111.12792) (Shuhong Chen, Matthias Zwicker, 2021) — Identifies aberrations in solid-colour regions as the primary artifact class in 2D animation VFI; proposes Distance Transform Module for correction; establishes LPIPS and Chamfer distance as more appropriate quality metrics than PSNR/SSIM for animation. ; [Thin-Plate Spline-based Interpolation for Animation Line Inbetweening](https://arxiv.org/abs/2408.09131) (Tianyi Zhu, Wei Shang, Dongwei Ren, Wangmeng Zuo, 2024) — Thin-limb sparse pixel distribution causes disconnected lines in VFI; TPS-based geometric transform handles large motion better than optical-flow alone for animation line inbetweening; introduces Weighted Chamfer Distance metric.
-
-### 4-6 Keypose → Inbetween → Palette Cleanup workflow · `recommended` · · community
-**The correct production workflow for 2.5D JRPG sprite animation is: author 4-6 intentional keyposes from rig/mesh truth, interpolate to fill gaps, then apply a mandatory palette quantisation and thin-limb cleanup pass — NOT to rely on interpolation to invent poses.**
-Neural VFI inbetweeners are a multiplier on authored keyposes, not a substitute for them. The studio authors 4-6 poses per animation cycle using the rig/mesh/proxy motion truth, renders those to sprite frames, then feeds them to FILM or RIFE via ComfyUI-Frame-Interpolation. Interpolation fills the in-between frames. Because VFI injects sub-palette colours and blurs thin limbs (sword edges, finger outlines), a cleanup pass is mandatory: palette quantisation (e.g. Aseprite indexed mode, RGBA→palette clamp, or PixelRefiner) reduces back to the game's fixed colour budget, and thin-limb frames with ghosting are hand-corrected or redone as keyposes.
-- **For the pipeline:** Budget: 4 keyposes for a 4-frame walk cycle, 2 keyposes for a fast 2-frame attack (FILM handles the 2-key case). Do NOT attempt to inbetween a full 8-pose walk from a single start and end frame — VFI cannot invent mid-cycle poses accurately. Interpolation quality degrades with distance; keep keypose gaps to ≤3 blank frames for RIFE, ≤5 for FILM.
-- **Engine:** comfyui · **Applies to:** walk-cycle, attack-swing, any-sprite-animation · **Kind:** workflow
-- **VRAM:** 4-12
-- **Output license:** commercial **yes** (license: n/a) — Workflow pattern has no license; tool licenses (FILM Apache-2.0, RIFE MIT, ComfyUI-Frame-Interpolation MIT) govern the software used.
-- **Fit:** rig 5/5 · studio 5/5
-
-**Hyperparameters**
-
-| Param | Value | Req | Note |
-|---|---|---|---|
-| keypose_count |  | ○ |  |
-| palette_depth |  | ○ |  |
-
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Attempting to interpolate a walk from only a start and end frame — VFI cannot invent mid-cycle body positions accurately. |  |  |  |
-| Skipping palette cleanup — interpolated frames carry anti-alias sub-palette pixels that look wrong at sprite scale. |  |  |  |
-| Over-interpolating: multiplier=8 between two far-apart poses compounds error multiplicatively. |  |  |  |
-
-- **Best for:** workflow (-, fit -) ; keypose-fill (-, fit -) ; pipeline (-, fit -)
-- **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=unverified minimax-m3=unverified] -> unverified [only 1 of 3 juror(s) confirmed [confirmed, unverified]]
-- **Sources:** [MarkMoHR/Awesome-2D-Animation](https://github.com/MarkMoHR/Awesome-2D-Animation) (MarkMoHR, 2024) — Curated survey of inbetweening tools and papers confirming sparse-keyframe → inbetween → cleanup as the standard 2D animation production pattern.
-
 ### Practical-RIFE v4.x (hzwer / Megvii, ECCV 2022) — smooth low-displacement motion · `situational` · ▸ reproduced
 **RIFE is the fastest production inbetweener (50-100 fps on RTX 4090-class hardware) and the right choice for smooth walk cycles where adjacent key poses are close together; code and weights both carry MIT from Megvii Inc., but studios should note the weight copyright holder is a Chinese AI company.**
 RIFE (Real-Time Intermediate Flow Estimation) uses IFNet to estimate intermediate optical flows end-to-end without a pre-trained flow estimator, achieving real-time throughput. Practical-RIFE (hzwer) is the actively maintained derivative with model versions through v4.26. MIT code and weight license allows commercial use. For sprites, RIFE shines on smooth, low-displacement motion (walk, hover, idle) where the flow field is well-conditioned. On large-displacement or non-linear motion (fast slash) it produces stretching and ghosting artifacts that FILM handles better.
@@ -176,76 +118,4 @@ EMA-VFI (CVPR 2023, MCG-NJU) exploits inter-frame attention to extract both moti
 - **Best for:** inbetween (-, fit -) ; high-fidelity (-, fit -) ; texture-rich (-, fit -)
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed-with-fixes glm-5.2=confirmed minimax-m3=confirmed] -> confirmed [license -> commercial_use=conditional] [confirmed by 3 of 3 juror(s) [confirmed, confirmed-with-fixes]]
 - **Sources:** [Extracting Motion and Appearance via Inter-Frame Attention for Efficient Video Frame Interpolation](https://arxiv.org/abs/2303.00440) (Guozhen Zhang, Yuhan Zhu, Haonan Wang, Yourun Zhu, Gangshan Wu, Limin Wang, 2023) — Inter-frame attention simultaneously models motion and enhances appearance, outperforming flow-only methods on perceptual metrics at CVPR 2023. ; [MCG-NJU/EMA-VFI](https://github.com/MCG-NJU/EMA-VFI) (MCG-NJU (Guozhen Zhang et al.), 2023) — Repository states Apache-2.0 license; pretrained model checkpoints distributed from the same repo.
-
-### AnimateDiff SparseCtrl keyframe interpolation docs · `situational` · docs
-**Diffusers AnimateDiff SparseControlNet/vid2vid — keyframe animation / sparse-frame interpolation surface; not recipe invent.**
-STUDY-037 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [Diffusers AnimateDiff API](https://huggingface.co/docs/diffusers/main/en/api/pipelines/animatediff) — SparseCtrl keyframe / interpolation pipelines.
-
-### Awesome-2D-Animation inventory peer (STUDY-058) · `situational` · docs
-**Inbetweening/2D animation tools/datasets/papers collection — inventory peer, not a named tween recipe.**
-STUDY-058 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Awesome-2D-Animation](https://github.com/MarkMoHR/Awesome-2D-Animation) — Inbetweening/2D animation tools/datasets/papers collection.
-
-### FILM large-motion frame interpolation (Reda et al. 2022) · `situational` · paper
-**Frame interpolation for large motion — keypose→inbetween craft; not a named studio tween recipe.**
-STUDY-037 Scholar deepen.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [FILM](https://arxiv.org/abs/2202.04901) — Frame interpolation for large motion.
-
-### FILM large-motion interpolation analog (hold-with-limit) · `situational` · analog
-**Synthesize intermediates across large motion — hold as keypose→inbetween method class; FILM ≠ named studio tween recipe.**
-STUDY-058 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [FILM](https://arxiv.org/abs/2202.04901) — Frame interpolation for large motion.
-
-### Pose-to-pose / keys-vs-extremes hold-with-limit · `situational` · docs
-**Key frames first then inbetweens; storytelling keys ≠ extremes — hold for authored battle keyposes**
-STUDY-037 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [Adobe 12 principles pose-to-pose](https://www.adobe.com/creativecloud/animation/discover/principles-of-animation.html) — Pose to Pose: keys then intervals. ; [Keys or extremes](https://theregurge.wordpress.com/2015/02/15/keys-or-extremes-the-big-difference-explained/) — Storytelling keys separate from extremes.
-
-### RIFE real-time intermediate flow interpolation (Huang et al. 2020) · `situational` · paper
-**RIFE optical-flow intermediate frames — second inbetween class beside FILM**
-STUDY-037 Scholar deepen.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [RIFE](https://arxiv.org/abs/2011.06294) — Real-time intermediate flow estimation.
-
-### GIMM-VFI: Generalizable Implicit Motion Modeling (NeurIPS 2024) — non-commercial reference only · `avoid` · ▸ reproduced
-**GIMM-VFI achieves arbitrary-timestep interpolation via implicit neural motion fields but is licensed under S-Lab License 1.0 which explicitly restricts commercial use — it is a benchmark reference, NOT usable in a shipping game without explicit permission from S-Lab.**
-GIMM-VFI (NeurIPS 2024, GSeanCDAT) encodes bidirectional optical flows into spatiotemporal motion latents and decodes arbitrary-timestep flows via a coordinate-based neural network, enabling arbitrary-speed interpolation (not just 2x or 4x). Technically impressive for arbitrary-pacing game animations but gated by S-Lab License 1.0 which requires contacting contributors for any commercial redistribution. Include here as a known reference so it does not get mistakenly adopted.
-- **For the pipeline:** Do not use GIMM-VFI for any frame that ships in a commercial game. If S-Lab relicenses to Apache/MIT in future, revisit. Monitor the repo for license changes.
-- **Engine:** python · **Applies to:** research-reference · **Kind:** model
-- **VRAM:** 12-16
-- **Output license:** commercial **no** (license: S-Lab License 1.0 (non-commercial only)) — S-Lab License 1.0 explicitly permits use 'for non-commercial purpose only.' Commercial redistribution requires written permission from contributors. This is a hard blocker for a shipping JRPG.
-- **Fit:** rig 3/5 · studio 0/5
-- **Best for:** research-reference (-, fit -) ; arbitrary-timestep (-, fit -)
-- **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=unverified minimax-m3=confirmed] -> confirmed [confirmed by 2 of 3 juror(s) [confirmed, unverified]]
-- **Sources:** [Generalizable Implicit Motion Modeling for Video Frame Interpolation](https://arxiv.org/abs/2407.08680) (Zujin Guo, Wei Li, Chen Change Loy, 2024) — Implicit neural motion fields allow arbitrary-timestep VFI; NeurIPS 2024. ; [GSeanCDAT/GIMM-VFI](https://github.com/GSeanCDAT/GIMM-VFI) (Zujin Guo (S-Lab, NTU), 2024) — LICENSE file is S-Lab License 1.0; non-commercial only, commercial use requires contributor permission — confirmed from LICENSE file.
 

@@ -1,14 +1,13 @@
 # Profiling, benchmarking & observability
 _Tools to measure throughput / latency / VRAM and observe engines on this rig_ · wave 21 · 2026-10-20 · [‹ catalog index](README.md)
 
-28 engines · 9 recommended · 23 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+12 engines · 8 recommended · 12 confirmed Blackwell/Windows-ready. Narrative + install plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Engine | Type | License | Comm | BW | Rig | Studio | ✓ |
 |---|--------|------|---------|------|----|-----|--------|---|
 | 1 | Arize Phoenix | serving-layer | Elastic License v2.0 (ELv2) | ⚠ cond | ✓ | 4 | 5 | ✓ |
 | 1 | NVIDIA Nsight Systems | tool | Proprietary (free, NVIDIA SLA for Developer Tools) | ✅ yes | ✓ | 5 | 4 | ✓ |
 | 1 | PyTorch Profiler (torch.profiler) + Holistic Trace Analysis | library | BSD-3-Clause (PyTorch); BSD-3-Clause (HTA) | ✅ yes | ✓ | 4 | 4 | ✓ |
-| 1 | bytefit | tool / loadout-planner | MIT | ✅ yes | ✓ | 5 | 5 | · |
 | 1 | llama-bench (llama.cpp) | tool | MIT | ✅ yes | ✓ | 5 | 5 | ✓ |
 | 1 | nvidia-smi / gpustat (NVML CLIs) | tool | Proprietary (nvidia-smi, bundled with driver) / MIT (gpustat) | ✅ yes | ✓ | 5 | 4 | ✓ |
 | 1 | nvitop | tool | Apache-2.0 (library API) + GPL-3.0 (CLI) | ✅ yes | ✓ | 5 | 5 | ✓ |
@@ -18,21 +17,6 @@ _Tools to measure throughput / latency / VRAM and observe engines on this rig_ �
 | 5 | NVIDIA Nsight Compute | tool | Proprietary (free, NVIDIA SLA for Developer Tools) | ✅ yes | ✓ | 3 | 3 | ✓ |
 | 7 | OpenLLMetry (Traceloop) | library | Apache-2.0 | ✅ yes | ✓ | 4 | 4 | ✓ |
 | 7 | vLLM benchmark suite (vllm bench) | tool | Apache-2.0 | ✅ yes | ✓ | 3 | 3 | ✓ |
-| 9 | Compile Model Libraries (hold) | analog | Apache-2.0 | check | ✓ | 4 | 4 | · |
-| 9 | Google Benchmark MinWarmUpTime (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | Google Benchmark — warm-up method analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | How Nix Works (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | K8s ResourceQuota — capacity refuse analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | Kubernetes ResourceQuota (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | Kubernetes ResourceQuota (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | SPEC CPU Run and Reporting Rules (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | SPEC CPU runrules — disclosure analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | bytefit SPEC anti-paging (hold) | analog | MIT | check | ✓ | 4 | 4 | · |
-| 9 | cgroup v2 memory.max (hold) | docs | see source | check | ✓ | 4 | 4 | · |
-| 9 | cgroup v2 memory.max (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | cgroup v2 memory.max — hard ceiling analog | methodology | see source | check | ✗ | 4 | 4 | · |
-| 9 | fio direct / O_DIRECT (hold) | analog | see source | check | ✓ | 4 | 4 | · |
-| 9 | fio — O_DIRECT honest I/O measure analog | methodology | see source | check | ✗ | 4 | 4 | · |
 
 ## Detail
 
@@ -72,17 +56,6 @@ The in-framework profiler for everything you run through PyTorch — diffusion (
 - **Sources:** [PyTorch Profiler recipe (2.12.0+cu130)](https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html) — torch.profiler records CPU+CUDA op/kernel time, memory, FLOPs; export_chrome_trace; TensorBoard; PyTorch 2.12 / cu130 ; [Holistic Trace Analysis GitHub](https://github.com/facebookresearch/HolisticTraceAnalysis) — Open-source lib consuming Kineto traces; idle-time breakdown, frequent-kernel patterns, trace-diff, CUPTI counter analysis ; [HTA / TraceInsight 0.6.1 docs](https://hta.readthedocs.io/en/latest/) — Docs branded TraceInsight 0.6.1; up-levels PyTorch Profiler Kineto traces ; [PyTorch automated trace collection + HTA](https://pytorch.org/blog/automated-trace-collection/) — torch.profiler + Dynolog + HTA pipeline for trace collection and low-GPU-util detection
 - **Repo:** https://github.com/facebookresearch/HolisticTraceAnalysis
 
-### bytefit · `recommended` · production
-Hardware-aware local-LLM loadout planner (same org). Probes VRAM/RAM/bandwidth, ranks installed Ollama models, and emits model-class + quant + KV-cache + context + offload + ready-to-run llama.cpp/Ollama args — and REFUSES configs that would silently page to disk (which collapses decode ~78x). On this rig it confirmed 1792 GB/s GDDR7 bandwidth and that the qwen3.6 family holds full 128K context in VRAM while gemma4/granite/aya degrade. Its tok/s predictions matched wave-4 measurements on the MoE + gemma4 and over-predicted dense models ~25-29% (theoretical bandwidth bound vs real attention/KV/WDDM overhead). Use bytefit to PLAN; use the measured baseline to EXPECT. `bytefit probe | recommend | plan <model> [--ctx N] [--use-case reasoning]`.
-- **Dev:** MCP Tool Shop (mcp-tool-shop-org) · **Type:** tool / loadout-planner · **Lang:** TypeScript (Node >=20) · **Version:** 1.0.0 · **Released:** 2026-05
-- **Platforms:** windows, linux, macos · **Accelerators:** cuda, rocm, metal (probe) · **Formats:** gguf
-- **Blackwell/Win-ready:** yes · **Optimizes for:** flexibility · **Multi-GPU:** none · **Fit:** rig 5/5 · studio 5/5
-- **License:** MIT — commercial: **yes**. MIT — permissive, in-org tool.
-- **Best for:** Pick the optimal model + quant + KV + context + offload loadout for this rig (local, fit 5) ; Refuse / avoid configs that silently page to disk (local, fit 5) ; Size context to VRAM headroom (e.g. qwen3.6 @128K in VRAM) (local, fit 5)
-- **Speed/notes:** Instant — probe + arithmetic, no model load.
-- **Sources:** [mcp-tool-shop-org/bytefit](https://github.com/mcp-tool-shop-org/bytefit) — Hardware-aware local-LLM loadout planner (probe/recommend/plan); MIT; v1.0.0; tested live on an RTX 5090; refuses paging configs.
-- **Repo:** https://github.com/mcp-tool-shop-org/bytefit
-
 ### llama-bench (llama.cpp) · `recommended` · production
 The authoritative micro-benchmark for GGUF inference and the tool that turns wave-1/2 config laws into numbers. It lives in `tools/llama-bench/` inside the llama.cpp build you already compiled with CUDA — so it is the FREE, zero-install way to validate a recipe. It reports prompt-processing throughput (pp, e.g. pp512) and generation throughput (tg, e.g. tg128) as separate tok/s figures with stddev over N repetitions, deliberately excluding tokenization/sampling so you measure the kernels. Critically for this rig: it does cartesian sweeps — pass `-ngl 0,99 -fa 0,1 -b 256,512` and it runs every combination, which is exactly how you prove 'flash-attention on' and 'all layers offloaded' wins, or detect the CUDA-13.x MMQ slowdown (run the same model on a 12.8 build vs a 13.x build and compare pp). Outputs markdown/CSV/JSON/JSONL via `-o`. This is the receipt generator for every GGUF config recipe in the KB.
 - **Dev:** ggml-org / Georgi Gerganov + contributors · **Type:** tool · **Lang:** C/C++ · **Version:** ships with llama.cpp (rolling; tracks the build, e.g. b6xxx 2026) · **Released:** 2026 (continuous)
@@ -96,7 +69,7 @@ The authoritative micro-benchmark for GGUF inference and the tool that turns wav
 - **Repo:** https://github.com/ggml-org/llama.cpp/tree/master/tools/llama-bench
 
 ### nvidia-smi / gpustat (NVML CLIs) · `recommended` · production
-The always-present baseline and the honest answer to 'how do I monitor the GPU on Windows without DCGM.' nvidia-smi ships with the driver — no install — and beyond the default snapshot it has `dmon` (streaming util/power/clocks/mem/temp), `--query-gpu ... --format=csv -lms 500` (CSV polling you can log to a file), and `pmon` (per-process). gpustat (MIT, Python, native Windows) wraps NVML into a compact one-line-per-GPU view with `--watch` and `--json`, which is the easy way to script GPU checks into your benchmark harness or a CI gate. These matter specifically because DCGM/dcgm-exporter — the Linux datacenter telemetry stack everyone reaches for — does NOT run natively on Windows, so on this rig nvidia-smi+gpustat (plus nvitop for interactive) ARE the telemetry layer. Use `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 250` to log VRAM during a llama-bench sweep and prove headroom; pipe gpustat --json into a script to assert util > 90% during a throughput test.
+The always-present baseline and the honest answer to 'how do I monitor the GPU on Windows without DCGM.' nvidia-smi ships with the driver — no install — and beyond the default snapshot it has `dmon` (streaming util/power/clocks/mem/temp), `--query-gpu... --format=csv -lms 500` (CSV polling you can log to a file), and `pmon` (per-process). gpustat (MIT, Python, native Windows) wraps NVML into a compact one-line-per-GPU view with `--watch` and `--json`, which is the easy way to script GPU checks into your benchmark harness or a CI gate. These matter specifically because DCGM/dcgm-exporter — the Linux datacenter telemetry stack everyone reaches for — does NOT run natively on Windows, so on this rig nvidia-smi+gpustat (plus nvitop for interactive) ARE the telemetry layer. Use `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 250` to log VRAM during a llama-bench sweep and prove headroom; pipe gpustat --json into a script to assert util > 90% during a throughput test.
 - **Dev:** NVIDIA (nvidia-smi); Jongwook Choi (gpustat) · **Type:** tool · **Lang:** C (nvidia-smi); Python (gpustat) · **Version:** nvidia-smi ships with the driver; gpustat 1.x (MIT, updated 2026-03) · **Released:** 2026 (driver / gpustat continuous)
 - **Platforms:** Windows (native — both), Linux, WSL2 · **Accelerators:** NVIDIA GPUs via NVML (driver only) · **Formats:** n/a
 - **Blackwell/Win-ready:** yes · **Optimizes for:** scriptable / always-available GPU telemetry — nvidia-smi for raw + dmon streaming; gpustat for compact human + JSON output · **Multi-GPU:** yes · **Fit:** rig 5/5 · studio 4/5
@@ -191,141 +164,6 @@ vLLM's built-in benchmark CLI, exposed as three subcommands: `vllm bench serve` 
 - **Sources:** [vLLM benchmarks README](https://github.com/vllm-project/vllm/blob/main/benchmarks/README.md) — Subcommands vllm bench latency / serve / throughput; serving = online perf, throughput = offline batch ; [vllm bench serve CLI docs](https://docs.vllm.ai/en/latest/cli/bench/serve.html) — Reports TTFT/TPOT/ITL/E2EL/throughput; requires a running server; flags --model/--dataset-name/--num-prompts/--request-rate/--backend/--host/--port ; [vLLM vs Ollama vs LM Studio 2026 benchmark](https://codersera.com/blog/vllm-vs-ollama-vs-lm-studio-production-2026/) — vLLM ~793 tok/s peak vs Ollama ~41 tok/s; P99 80ms vs 673ms at peak
 - **Repo:** https://github.com/vllm-project/vllm/tree/main/benchmarks
 
-### Compile Model Libraries (hold) · `situational` · experimental
-Hold: convert_weight → gen_config → compile → deploy (TVM). Hold for compile-then-run honesty on MLC-class engines. Limit: docs surface ≠ verified flip of engine 12.
-- **Dev:** MLC · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** Apache-2.0 — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [Compile Model Libraries](https://llm.mlc.ai/docs/compilation/compile_models.html) — hold compile-then-run
-
-### Google Benchmark MinWarmUpTime (hold) · `situational` · experimental
-Hold: soak/warmup before any engine rate. Limit: CPU microbench ≠ GPU eval_duration.
-- **Dev:** Google · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Google Benchmark MinWarmUpTime (hold)](https://google.github.io/benchmark/user_guide.html) — discard cold iterations; report steady state
-
-### Google Benchmark — warm-up method analog · `situational` · experimental
-Discard cold iterations; report only after steady state. Holds for soak methodology.
-- **Dev:** Google · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Google Benchmark — warm-up method analog](https://google.github.io/benchmark/user_guide.html) — MinWarmUpTime
-
-### How Nix Works (hold) · `situational` · experimental
-Hold: purely functional build → immutable store path before run. Adjacent compile-then-run / hermetic artifact pattern. Limit: package manager ≠ LLM engine row invent-verify.
-- **Dev:** NixOS · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [How Nix Works](https://nixos.org/guides/how-nix-works/) — hold hermetic build-then-run
-
-### K8s ResourceQuota — capacity refuse analog · `situational` · experimental
-Over-quota requests get 403, not silent overcommit. Holds for capacity refusal.
-- **Dev:** Kubernetes · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [K8s ResourceQuota — capacity refuse analog](https://kubernetes.io/docs/concepts/policy/resource-quotas/) — ResourceQuota
-
-### Kubernetes ResourceQuota (hold) · `situational` · experimental
-Hold: bytefit-style capacity refuse. Limit: cluster quota ≠ single card
-- **Dev:** Kubernetes · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [Kubernetes ResourceQuota (hold)](https://kubernetes.io/docs/concepts/policy/resource-quotas/) — over-quota → 403 not silent overcommit
-
-### Kubernetes ResourceQuota (hold) · `situational` · experimental
-Hold: over-quota create/update → 403, not silent overcommit. Hard capacity refuse vs false-green loadouts. Limit: cluster quota ≠ single 32 GB card.
-- **Dev:** Kubernetes · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [Kubernetes ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) — hold capacity refuse
-
-### SPEC CPU Run and Reporting Rules (hold) · `situational` · experimental
-Hold: honest bench methodology (method + raw logs). Limit: SPEC ≠ LLM decode.
-- **Dev:** SPEC · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [SPEC CPU Run and Reporting Rules (hold)](https://www.spec.org/cpu2026/Docs/runrules.html) — disclosed conditions or label estimates
-
-### SPEC CPU runrules — disclosure analog · `situational` · experimental
-Public numbers must be reproducible with disclosed conditions. Holds for on-rig baselines with method + raw logs vs marketing peaks.
-- **Dev:** SPEC · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [SPEC CPU runrules — disclosure analog](https://www.spec.org/cpu2026/Docs/runrules.html) — SPEC disclosure
-
-### bytefit SPEC anti-paging (hold) · `situational` · experimental
-Hold: advisor refuses configs that would silently page; probe then plan. Anti-paging / capacity-refuse craft. Limit: SPEC text ≠ flip of engine 143.
-- **Dev:** mcp-tool-shop-org · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** MIT — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [bytefit SPEC](https://raw.githubusercontent.com/mcp-tool-shop-org/bytefit/main/SPEC.md) — hold anti-paging refuse
-
-### cgroup v2 memory.max (hold) · `situational` · experimental
-Hold: fits VRAM/RAM as hard admit. Limit: host memcg ≠ CUDA residency
-- **Dev:** Linux · **Type:** docs · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-039 deepen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [cgroup v2 memory.max (hold)](https://docs.kernel.org/admin-guide/cgroup-v2.html) — hard ceiling refuses; soft high throttles
-
-### cgroup v2 memory.max (hold) · `situational` · experimental
-Hold: hard ceiling vs memory.high throttle-only. Fits VRAM/RAM as hard admit. Limit: host memcg ≠ CUDA residency
-- **Dev:** Linux · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux · **Accelerators:** n/a · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [cgroup v2 memory.max](https://docs.kernel.org/admin-guide/cgroup-v2.html) — hold hard ceiling admit
-
-### cgroup v2 memory.max — hard ceiling analog · `situational` · experimental
-Hard ceiling kills/refuses; soft high only throttles. Holds for fits-in-VRAM as hard admit.
-- **Dev:** Linux · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [cgroup v2 memory.max — hard ceiling analog](https://docs.kernel.org/admin-guide/cgroup-v2.html) — memory.max
-
-### fio direct / O_DIRECT (hold) · `situational` · experimental
-Hold: bypass page cache so measured I/O is device-honest. Anti-paging honesty in benches (method disclosed). Limit: storage fio ≠ invent LLM tok/s.
-- **Dev:** fio · **Type:** analog · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cpu · **Formats:** varies
-- **Blackwell/Win-ready:** yes · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-060 deepen.
-- **Speed/notes:** No measured tok/s this wave (No GPU). Do not invent rates.
-- **Sources:** [fio direct / O_DIRECT](https://fio.readthedocs.io/en/latest/fio_doc.html) — hold honest measure
-
-### fio — O_DIRECT honest I/O measure analog · `situational` · experimental
-Bypass page cache so numbers reflect the device. Holds for honest engine benches.
-- **Dev:** fio · **Type:** methodology · **Lang:** see source · **Released:** 2026
-- **Platforms:** linux, windows · **Accelerators:** cuda · **Formats:** varies
-- **Blackwell/Win-ready:** no · **Optimizes for:** honesty · **Multi-GPU:** unknown · **Fit:** rig 4/5 · studio 4/5
-- **License:** see source — commercial: **check**. STUDY-018 reopen.
-- **Speed/notes:** No measured tok/s this wave (VM has no GPU). Do not invent rates.
-- **Sources:** [fio — O_DIRECT honest I/O measure analog](https://fio.readthedocs.io/) — fio O_DIRECT
-
 ## Config recipes, tools & resources
 
 _The how-to-configure-and-optimize-properly layer for this lane._
@@ -334,16 +172,16 @@ _The how-to-configure-and-optimize-properly layer for this lane._
 |---|---|---|---|
 | recipe | CONTEXT capability: qwen3.6 holds 128K in VRAM; gemma4/granite/aya do NOT | bytefit @128K: qwen3.6 family FITS in-VRAM (27b ~60 t/s, 35b-a3b ~117 t/s); aya-expanse:32b DEGRADED ~29 t/s, granite4.1:30b ~9 t/s, gemma4:31b ~5 t/s (KV spills to RAM => paging, bytefit refuses). DECISION: long-context crew work => Qwen3.6; gemma4 is a short-context (~8K) model on this rig. |  |
 | recipe | FANS: safe increase path = OMEN Gaming Hub (installed) | GPU power limit already MAXED (575W default = max; min 400W => can only lower for efficiency, not raise). GPU fan is VBIOS-auto (nvidia-smi cannot set it on consumer/WDDM; a custom GPU fan curve needs MSI Afterburner, not installed). Safe system/Cryo-Chamber fan control = OMEN Gaming Hub: Performance Mode (auto-raise under load) / Max Fan Mode (full) / Thermal Control->Manual (fan slider); System Vitals monitors temps. UNNECESSARY for LLM loads (soak plateaued at 71C, 14C headroom) — reserve for heavier/sustained future workloads. | https://support.hp.com/us-en/document/ish_4052969-4031879-16 |
-| recipe | LOADOUT: qwen3.6:27b full 128K context in VRAM (bytefit) | llama-server -m <qwen3.6:27b.gguf> -c 131072 -ngl 64 -ctk q8_0 -ctv q8_0 -fa on  => ~60 tok/s, KV only 4.0 GiB (heavy GQA), fits fully in 32GB VRAM. Ollama equiv: set num_ctx=131072. The big-context dense workhorse. | https://github.com/mcp-tool-shop-org/bytefit |
+| recipe | LOADOUT: qwen3.6:27b full 128K context in VRAM (bytefit) | llama-server -m <qwen3.6:27b.gguf> -c 131072 -ngl 64 -ctk q8_0 -ctv q8_0 -fa on => ~60 tok/s, KV only 4.0 GiB (heavy GQA), fits fully in 32GB VRAM. Ollama equiv: set num_ctx=131072. The big-context dense workhorse. | https://github.com/mcp-tool-shop-org/bytefit |
 | recipe | LOADOUT: qwen3.6:35b-a3b (MoE) 128K context (bytefit) | llama-server -m <qwen3.6:35b-a3b.gguf> -c 131072 -ngl 40 -ctk q8_0 -ctv q8_0 -fa on => ~117 tok/s at 128K, KV 1.3 GiB. The fast big-context + efficiency pick for the crew. | https://github.com/mcp-tool-shop-org/bytefit |
-| recipe | RECIPE: vLLM nightly on RTX 5090 in WSL2 (working config + the 4 gotchas) | Ubuntu 26.04 on WSL2 2.7.3 (2.7.0+ fixes the Blackwell CUDA-graph hang). Python: uv venv --python 3.12 (Ubuntu py3.14 has no vllm wheels). Install NIGHTLY: uv pip install -U vllm --torch-backend=auto --extra-index-url https://wheels.vllm.ai/nightly (gives vllm 0.22.1-dev + torch 2.11 cu130, sm_120). FOUR gotchas that all had to be fixed: (1) apt install build-essential as root - Triton/Inductor JIT needs gcc, absent on the minimal WSL image; (2) VLLM_USE_FLASHINFER_SAMPLER=0 - the FlashInfer sampler JIT needs nvcc and WSL has no CUDA toolkit; (3) VLLM_FLASH_ATTN_VERSION=2 - FA3 cannot run on Blackwell sm_120; (4) awq_marlin INT4 - WSL2 hides FP8/FP4 tensor cores so INT4 beats FP8 there. Serve: vllm serve <awq-model> --quantization awq_marlin --max-model-len 8192 --gpu-memory-utilization 0.9. Helper scripts on disk: E:\AI-Models\vllm_serve.sh / poll_vllm.sh / bench_vllm.sh. | https://wheels.vllm.ai/nightly |
-| recipe | recipe-aiperf-ttft-itl-against-llama-server | Measure serving metrics (TTFT/ITL/throughput) of any OpenAI-compatible endpoint on the 5090 with NVIDIA AIPerf 0.8.0 — the supported successor to GenAI-Perf. First start a server (Windows-native llama.cpp is the cleanest 5090 path): `.\llama-server.exe -m D:\AI-Models\<model>.gguf -ngl 99 -fa 1 -c 8192 --host 127.0.0.1 --port 8080`. Then benchmark (pip-installed aiperf, native Windows or WSL2): `aiperf profile --model <model> --url http://127.0.0.1:8080 --endpoint-type chat --streaming --concurrency 8 --request-count 100`. Report TTFT, ITL, output-token throughput, and request throughput; rerun with --concurrency 1,4,8,16 to draw the latency-vs-throughput knee. Use this (vendor-neutral) instead of `vllm bench` when comparing engines. GenAI-Perf is feature-frozen — do not start new work on it. | https://github.com/ai-dynamo/aiperf |
-| recipe | recipe-install-the-lane-windows-5090 | ONE-SHOT install of the Windows-native profiling lane on the 5090 (PowerShell, in a venv to avoid polluting global Python). Pin nothing that ships with the driver. `python -m venv E:\AI\tensor_engine\.venv-profiling; E:\AI\tensor_engine\.venv-profiling\Scripts\Activate.ps1; pip install --upgrade pip; pip install nvitop==1.7.0 gpustat py-spy==0.4.2 arize-phoenix==15.1.0 aiperf==0.8.0`. nvidia-smi is already present (driver). Nsight Systems 2026.3.x + Nsight Compute 2026.2 are SEPARATE downloads from developer.nvidia.com (Registered Developer Program) — install the Windows host .exe, NOT a pip package. torch.profiler needs no install if PyTorch is present (use cu128/cu130 wheel per the rig's CUDA-12.8 law). DO NOT try to pip install DCGM — it's Linux-only and there is no Windows build; nvitop+gpustat+nvidia-smi cover that gap on this rig. Verify: `nvitop -1` (one-shot snapshot) should show the RTX 5090 with 32GB and current VRAM/util. | https://github.com/XuehaiPan/nvitop |
-| recipe | recipe-llama-bench-gguf-flag-sweep-5090 | Prove a GGUF model's throughput AND find optimal launch flags in one run, using the llama-bench.exe inside your CUDA-12.8 llama.cpp build (NOT a 13.x build — wave-2 law: 13.x segfaults/slows MMQ). From the build dir: `.\llama-bench.exe -m D:\AI-Models\<model>.gguf -p 512 -n 128 -ngl 99 -fa 1 -b 512 --repetitions 5 -o md`. Read pp512 (prefill, compute-bound) and tg128 (decode, bandwidth-bound) with stddev. To SWEEP and pick winners, pass comma lists (cartesian product runs automatically): `.\llama-bench.exe -m D:\AI-Models\<model>.gguf -p 512 -n 128 -ngl 0,99 -fa 0,1 -b 256,512 --repetitions 5 -o csv > E:\AI\tensor_engine\bench-sweep.csv`. On the 5090, -ngl 99 (all layers on GPU) + -fa 1 (flash-attn) should dominate. To catch a CUDA-version regression, run the identical command against a 12.8 build vs a 13.x build and diff pp512. While it runs, in another terminal: `nvidia-smi dmon -s pucm` to confirm the GPU is pinned and VRAM didn't spill. | https://github.com/ggml-org/llama.cpp/tree/master/tools/llama-bench |
-| recipe | recipe-nsight-systems-prove-cuda-graphs-windows | PROVE the CUDA-graphs ~8x law visually on the 5090 with Nsight Systems 2026.3.x (native Windows). FIRST enable counters: NVIDIA Control Panel -> Developer -> Manage GPU Performance Counters -> 'Allow access to the GPU performance counters to all users' (or run the terminal as Administrator) — otherwise GPU metrics fail with ERR_NVGPUCTRPERM. Capture a trace of a llama.cpp run: `nsys profile -t cuda,nvtx,osrt --gpu-metrics-devices=all -o E:\AI\tensor_engine\graphs-on.nsys-rep .\llama-server.exe -m D:\AI-Models\<model>.gguf -ngl 99 -fa 1` (let it serve a few requests, then Ctrl+C). Capture a second trace with CUDA graphs disabled for contrast. Open both .nsys-rep in the Nsight Systems GUI: the eager/graphs-off timeline shows the GPU idle between many tiny kernel launches; graphs-on collapses those gaps into a dense kernel stream — that's the ~8x story made visible. Also check the GPU-metrics row for Tensor-Core activity and DRAM bandwidth during decode. Trace overhead is low; do NOT use Nsight COMPUTE for whole-app timing (it replays kernels — minutes each). | https://developer.nvidia.com/nsight-systems |
+| recipe | RECIPE: vLLM nightly on RTX 5090 in WSL2 (working config + the 4 gotchas) | Ubuntu 26.04 on WSL2 2.7.3 (2.7.0+ fixes the Blackwell CUDA-graph hang). Python: uv venv --python 3.12 (Ubuntu py3.14 has no vllm wheels). Install NIGHTLY: uv pip install -U vllm --torch-backend=auto --extra-index-url https://wheels.vllm.ai/nightly (gives vllm 0.22.1-dev + torch 2.11 cu130, sm_120). FOUR gotchas that all had to be fixed: (1) apt install build-essential as root - Triton/Inductor JIT needs gcc, absent on the minimal WSL image; (2) VLLM_USE_FLASHINFER_SAMPLER=0 - the FlashInfer sampler JIT needs nvcc and WSL has no CUDA toolkit; (3) VLLM_FLASH_ATTN_VERSION=2 - FA3 cannot run on Blackwell sm_120; (4) awq_marlin INT4 - WSL2 hides FP8/FP4 tensor cores so INT4 beats FP8 there. Serve: vllm serve <awq-model> --quantization awq_marlin --max-model-len 8192 --gpu-memory-utilization 0.9. Helper scripts on disk: <models-dir>\vllm_serve.sh / poll_vllm.sh / bench_vllm.sh. | https://wheels.vllm.ai/nightly |
+| recipe | recipe-aiperf-ttft-itl-against-llama-server | Measure serving metrics (TTFT/ITL/throughput) of any OpenAI-compatible endpoint on the 5090 with NVIDIA AIPerf 0.8.0 — the supported successor to GenAI-Perf. First start a server (Windows-native llama.cpp is the cleanest 5090 path): `.\llama-server.exe -m <models-dir>\<model>.gguf -ngl 99 -fa 1 -c 8192 --host 127.0.0.1 --port 8080`. Then benchmark (pip-installed aiperf, native Windows or WSL2): `aiperf profile --model <model> --url http://127.0.0.1:8080 --endpoint-type chat --streaming --concurrency 8 --request-count 100`. Report TTFT, ITL, output-token throughput, and request throughput; rerun with --concurrency 1,4,8,16 to draw the latency-vs-throughput knee. Use this (vendor-neutral) instead of `vllm bench` when comparing engines. GenAI-Perf is feature-frozen — do not start new work on it. | https://github.com/ai-dynamo/aiperf |
+| recipe | recipe-install-the-lane-windows-5090 | ONE-SHOT install of the Windows-native profiling lane on the 5090 (PowerShell, in a venv to avoid polluting global Python). Pin nothing that ships with the driver. `python -m venv <workspace>\tensor_engine\.venv-profiling; <workspace>\tensor_engine\.venv-profiling\Scripts\Activate.ps1; pip install --upgrade pip; pip install nvitop==1.7.0 gpustat py-spy==0.4.2 arize-phoenix==15.1.0 aiperf==0.8.0`. nvidia-smi is already present (driver). Nsight Systems 2026.3.x + Nsight Compute 2026.2 are SEPARATE downloads from developer.nvidia.com (Registered Developer Program) — install the Windows host.exe, NOT a pip package. torch.profiler needs no install if PyTorch is present (use cu128/cu130 wheel per the rig's CUDA-12.8 law). DO NOT try to pip install DCGM — it's Linux-only and there is no Windows build; nvitop+gpustat+nvidia-smi cover that gap on this rig. Verify: `nvitop -1` (one-shot snapshot) should show the RTX 5090 with 32GB and current VRAM/util. | https://github.com/XuehaiPan/nvitop |
+| recipe | recipe-llama-bench-gguf-flag-sweep-5090 | Prove a GGUF model's throughput AND find optimal launch flags in one run, using the llama-bench.exe inside your CUDA-12.8 llama.cpp build (NOT a 13.x build — wave-2 law: 13.x segfaults/slows MMQ). From the build dir: `.\llama-bench.exe -m <models-dir>\<model>.gguf -p 512 -n 128 -ngl 99 -fa 1 -b 512 --repetitions 5 -o md`. Read pp512 (prefill, compute-bound) and tg128 (decode, bandwidth-bound) with stddev. To SWEEP and pick winners, pass comma lists (cartesian product runs automatically): `.\llama-bench.exe -m <models-dir>\<model>.gguf -p 512 -n 128 -ngl 0,99 -fa 0,1 -b 256,512 --repetitions 5 -o csv > <workspace>\tensor_engine\bench-sweep.csv`. On the 5090, -ngl 99 (all layers on GPU) + -fa 1 (flash-attn) should dominate. To catch a CUDA-version regression, run the identical command against a 12.8 build vs a 13.x build and diff pp512. While it runs, in another terminal: `nvidia-smi dmon -s pucm` to confirm the GPU is pinned and VRAM didn't spill. | https://github.com/ggml-org/llama.cpp/tree/master/tools/llama-bench |
+| recipe | recipe-nsight-systems-prove-cuda-graphs-windows | PROVE the CUDA-graphs ~8x law visually on the 5090 with Nsight Systems 2026.3.x (native Windows). FIRST enable counters: NVIDIA Control Panel -> Developer -> Manage GPU Performance Counters -> 'Allow access to the GPU performance counters to all users' (or run the terminal as Administrator) — otherwise GPU metrics fail with ERR_NVGPUCTRPERM. Capture a trace of a llama.cpp run: `nsys profile -t cuda,nvtx,osrt --gpu-metrics-devices=all -o <workspace>\tensor_engine\graphs-on.nsys-rep.\llama-server.exe -m <models-dir>\<model>.gguf -ngl 99 -fa 1` (let it serve a few requests, then Ctrl+C). Capture a second trace with CUDA graphs disabled for contrast. Open both.nsys-rep in the Nsight Systems GUI: the eager/graphs-off timeline shows the GPU idle between many tiny kernel launches; graphs-on collapses those gaps into a dense kernel stream — that's the ~8x story made visible. Also check the GPU-metrics row for Tensor-Core activity and DRAM bandwidth during decode. Trace overhead is low; do NOT use Nsight COMPUTE for whole-app timing (it replays kernels — minutes each). | https://developer.nvidia.com/nsight-systems |
 | recipe | recipe-phoenix-local-llm-trace-with-openllmetry | Stand up local-first LLM-app observability (traces + evals) on the 5090 box with Arize Phoenix 15.1.0, instrumented vendor-neutrally via OpenLLMetry so traces stay portable. Start the local server (data never leaves the machine): `pip install arize-phoenix==15.1.0; phoenix serve` -> UI at http://localhost:6006. Instrument your app once with the OpenInference/OpenLLMetry auto-instrumentors, e.g. for an OpenAI-compatible local endpoint: `pip install openinference-instrumentation-openai opentelemetry-sdk` then `from phoenix.otel import register; register(project_name='studio-rpg', endpoint='http://localhost:6006/v1/traces', auto_instrument=True)`. Every LLM call (prompt, completion, tokens, latency, tool calls, retrievals) now shows as a trace tree, and you can run built-in LLM-as-judge evals (hallucination/relevance) on local model outputs. License is ELv2 (free internal self-host; just don't resell Phoenix as a service). If you want MIT instead, swap the backend for Langfuse (`docker compose` + Postgres) — OpenLLMetry spans ingest into either, so the instrumentation above is unchanged. | https://github.com/Arize-ai/phoenix |
-| recipe | recipe-py-spy-unstick-comfyui-on-windows | When nvitop shows the GPU at 0% but a Python run (ComfyUI, a tokenizing loop, a data loader) isn't finishing, find the CPU-side culprit WITHOUT restarting it. Run an ELEVATED PowerShell (py-spy needs admin on Windows to attach to a process it didn't launch). Get the PID from nvitop's process panel or `Get-Process python`. Instant stack dump of a hung process: `py-spy dump --pid <PID>`. Live function view: `py-spy top --pid <PID>`. Flame graph of a slow window: `py-spy record --pid <PID> -d 30 -o E:\AI\tensor_engine\flame.svg` (samples ~100 Hz for 30s, negligible overhead). This catches the classic 'GPU idle, pipeline slow' failure mode — a blocking preprocessing/sampling step on the CPU that no GPU profiler will show. | https://github.com/benfred/py-spy |
-| recipe | recipe-torch-profiler-diffusers-sdxl-trace | Profile a Diffusers/ComfyUI SDXL or Flux step (or a local fine-tune) on the 5090 with the built-in torch.profiler and export a chrome trace — no extra install if PyTorch (cu128/cu130) is present. Wrap the hot path: `from torch.profiler import profile, ProfilerActivity, schedule` then `with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA], record_shapes=True, profile_memory=True, with_stack=True) as prof:` run a few denoise steps, calling `prof.step()` per iteration; afterwards `prof.export_chrome_trace('E:\\AI\\tensor_engine\\sdxl_trace.json')` and `print(prof.key_averages().table(sort_by='cuda_time_total', row_limit=20))`. Open the json in chrome://tracing or Perfetto to see which op dominates CUDA time and whether the GPU stalls on host. For higher-level views (GPU idle %, frequent-kernel patterns, trace-diff between two runs) feed the Kineto trace to Holistic Trace Analysis: `pip install HolisticTraceAnalysis` then `from hta.trace_analysis import TraceAnalysis; TraceAnalysis(trace_dir='E:\\AI\\tensor_engine\\traces').get_gpu_kernel_breakdown()`. | https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html |
+| recipe | recipe-py-spy-unstick-comfyui-on-windows | When nvitop shows the GPU at 0% but a Python run (ComfyUI, a tokenizing loop, a data loader) isn't finishing, find the CPU-side culprit WITHOUT restarting it. Run an ELEVATED PowerShell (py-spy needs admin on Windows to attach to a process it didn't launch). Get the PID from nvitop's process panel or `Get-Process python`. Instant stack dump of a hung process: `py-spy dump --pid <PID>`. Live function view: `py-spy top --pid <PID>`. Flame graph of a slow window: `py-spy record --pid <PID> -d 30 -o <workspace>\tensor_engine\flame.svg` (samples ~100 Hz for 30s, negligible overhead). This catches the classic 'GPU idle, pipeline slow' failure mode — a blocking preprocessing/sampling step on the CPU that no GPU profiler will show. | https://github.com/benfred/py-spy |
+| recipe | recipe-torch-profiler-diffusers-sdxl-trace | Profile a Diffusers/ComfyUI SDXL or Flux step (or a local fine-tune) on the 5090 with the built-in torch.profiler and export a chrome trace — no extra install if PyTorch (cu128/cu130) is present. Wrap the hot path: `from torch.profiler import profile, ProfilerActivity, schedule` then `with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA], record_shapes=True, profile_memory=True, with_stack=True) as prof:` run a few denoise steps, calling `prof.step()` per iteration; afterwards `prof.export_chrome_trace('<workspace>\\tensor_engine\\sdxl_trace.json')` and `print(prof.key_averages().table(sort_by='cuda_time_total', row_limit=20))`. Open the json in chrome://tracing or Perfetto to see which op dominates CUDA time and whether the GPU stalls on host. For higher-level views (GPU idle %, frequent-kernel patterns, trace-diff between two runs) feed the Kineto trace to Holistic Trace Analysis: `pip install HolisticTraceAnalysis` then `from hta.trace_analysis import TraceAnalysis; TraceAnalysis(trace_dir='<workspace>\\tensor_engine\\traces').get_gpu_kernel_breakdown()`. | https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html |
 | recipe | recipe-vllm-bench-serve-wsl2-int4-awq | Benchmark a vLLM server with vLLM's own CLI — ONLY relevant inside WSL2 (vLLM has no native Windows build). Wave-2 law: WSL2 hides the 5090's FP8/FP4 tensor cores, so serve an INT4-AWQ (Marlin) model, not FP8. In WSL2: `vllm serve <org>/<model>-AWQ --quantization awq_marlin --gpu-memory-utilization 0.9 --max-model-len 8192 &` then `vllm bench serve --model <org>/<model>-AWQ --dataset-name random --num-prompts 200 --request-rate 10 --backend openai --host 127.0.0.1 --port 8000 --percentile-metrics ttft,tpot,itl,e2el --save-result`. Reports TTFT/TPOT/ITL/E2EL + request & output-token throughput. For a vendor-neutral cross-engine number prefer AIPerf instead. Sanity context: vLLM hit ~793 tok/s peak vs Ollama ~41 tok/s in a 2026 head-to-head, so this is the throughput/concurrency path when you commit to WSL2+vLLM. | https://docs.vllm.ai/en/latest/cli/bench/serve.html |
 | baseline | BASELINE: RTX 5090 idle | Idle (desktop only): 16W / 575W cap, 28C, 2% SM, 405 MHz mem / 476 MHz core, P8, ~2287 MiB VRAM desktop floor. Driver 610.47, CUDA UMD 13.3, WDDM. |  |
 | baseline | BASELINE: gemma4:31b (dense 31B) — 60.4 tok/s | Decode 60.4 tok/s, prompt 2364 tok/s. VRAM 28230 MiB. Short-run load: 480W/503W pk, 58/66C, 2883 MHz, no throttle. Highest-power model tested (=> chosen for the soak). |  |
@@ -362,5 +200,5 @@ _The how-to-configure-and-optimize-properly layer for this lane._
 | baseline | DIFFUSION BASELINE: ComfyUI Z-Image-Turbo (RTX 5090) -- 1.74 s/img nvfp4, 2.86 s/img bf16 @ 1024^2 | DIFFUSION BASELINE (measured 2026-06-02, hands-on, run live on the rig). ComfyUI 0.23.0 portable, torch 2.12.0+cu130, RTX 5090 sm_120, driver 610.47, WDDM. Model: Z-Image-Turbo (Apache-2.0, commercial-safe), 1024x1024, 8 steps, CFG 1, sampler res_multistep / scheduler simple, ModelSamplingAuraFlow shift=3, text-encoder qwen_3_4b (lumina2), VAE ae.safetensors, negative=ConditioningZeroOut (CFG-distilled). Headless via /prompt API; nvidia-smi dmon -s pucm capture; warm (model resident), 3 iters/config, min reported.  DECODE s/image @ 1024^2 (single image, warm): - bf16 (11.46 GB) cuDNN-SDPA (default): 2.86 s/img (2.80 it/s) - bf16 + SageAttention auto (triton, SA1.0.6): 2.60 s/img (-9%) - bf16 + torch.compile inductor: 2.51 s/img (-12%, after ~48s one-time compile) - nvfp4 (4.20 GB) cuDNN-SDPA: 1.74 s/img (4.60 it/s) - nvfp4 + SageAttention auto: 1.32 s/img (6.05 it/s)  <- FASTEST single-image config BATCH @ 1024^2 bf16 cuDNN-SDPA: batch-4 = 2.90 s/img (11.6 s for 4) -- NO per-image speedup over b1 (GPU already 100% SM-saturated per image); batching is for queue convenience, not throughput, at this resolution.  THERMALS / POWER / VRAM (dmon, cuDNN-SDPA runs): peak power 578 W (hits the 575 W cap), peak GPU temp 62 C, SM 100%, core 2932 MHz full boost, ZERO throttle (consistent with the wave-4 LLM soak -- diffusion is bursty so even cooler). VRAM resident: bf16 ~22.5 GB (model 11.46 + qwen_3_4b encoder 7.49 + VAE + activations); nvfp4 ~14.5 GB. bf16 BATCH-4 peaks ~31.9 GB -- the practical batch ceiling on the 32 GB card at 1024^2 bf16; nvfp4 leaves far more headroom. Cold model load (first ever) ~31.6 s; reload of cached ~3-6 s.  TAKEAWAYS: (1) nvfp4 is the daily-driver default -- 1.65x faster than bf16, 35% lighter VRAM, lower power, negligible quality loss for stylized art. (2) cuDNN-SDPA is the working attention floor and needs no JIT. (3) SageAttention + torch.compile add 9-24% more but require the triton-headers fix -- see recipe slug diffusion-engines-comfyui-z-image-working-config-and-triton-headers-fix. Raw: baselines/diff-results.json, diff-dmon.log, sage-results.json, sage-dmon.log. |  |
 | baseline | SERVING BASELINE: vLLM (WSL2) Qwen2.5-7B-AWQ concurrency sweep | vLLM 0.22.1-nightly in WSL2 (Ubuntu 26.04), Qwen2.5-7B-Instruct-AWQ (awq_marlin INT4), FA2, CUDA graphs. Output tok/s by concurrency: C=1 -> 65 (single-stream); C=16 -> 1912; C=64 -> 4138 AGGREGATE (peak 7552), 16.2 req/s. TPOT 4.5ms (C1) -> 13.4ms (C64); median TTFT 47ms -> 574ms. GPU under batched load: 97-100% SM util, 483W avg / 579W PEAK (hits the 575W cap - batched serving is more compute-bound than single-stream LLM), 53/67C, full ~2900MHz boost. TAKEAWAY: vLLM continuous batching delivers ~64x the AGGREGATE throughput of single-stream and SATURATES the GPU (97% util), where Ollama single-stream (57 tok/s) leaves it mostly idle. Use vLLM-in-WSL2 for concurrent crew/fleet serving; Ollama-native for single-user simplicity. |  |
 | baseline | SOAK: gemma4:31b 9.5-min sustained — plateau ~71C, no throttle | Worst-case (highest-power model) sustained 9.5 min (15 gens / 30000 tokens, 61.3 tok/s). Thermal CURVE: idle->~55C(1min)->~69C(2min)->PLATEAU ~71C by 3min, holds 71C (peak 74C) for the remaining 6+min — does NOT keep climbing. Power 506W avg / 547W peak (cap 575W). Core clock held ~2861 MHz avg full boost; ZERO thermal throttle (5/571 sub-2600MHz samples are brief inter-generation idle gaps, not throttle; steady 71C is 14C under the ~88C limit). => the rig sustains heavy LLM inference indefinitely at ~71C with full performance. |  |
-| baseline | TRAINING BASELINE: kohya_ss SDXL LoRA (RTX 5090) -- 1.40 it/s, dim16 unet-only, validated end-to-end | TRAINING BASELINE: kohya_ss SDXL LoRA on RTX 5090 (measured 2026-06-02, hands-on, end-to-end VALIDATED). sd-scripts main (068bcd7), uv venv Python 3.11.15, torch 2.12.0+cu130 sm_120, base = SDXL 1.0 (OpenRAIL++, commercial-safe). Config: LoRA dim 16 / alpha 8, unet-only, 1024x1024, batch 1, AdamW lr 1e-4, --sdpa (cuDNN-SDPA, NOT xformers), --cache_latents + --gradient_checkpointing, bf16. THROUGHPUT 1.40 it/s steady (120 steps in ~86 s); latent cache of 10 imgs ~3 s; fits comfortably in 32 GB (no OOM, headroom to spare). Output: 81.5 MB .safetensors, 2166 lora_unet tensors + kohya ss_* metadata. END-TO-END PROOF: training set generated by the ComfyUI diffusion engine (Z-Image nvfp4) -> kohya train -> LoRA loads + applies in ComfyUI (LoraLoader; A/B strength 0 vs 1.0 on a fixed seed visibly shifts base SDXL toward the trained warm-painterly distribution). This is the studio's visual style-LoRA path -- consumes style-dataset-lab training packages, produces sellable LoRAs (a LoRA inherits the Apache/OpenRAIL base license). Raw: E:\AI\training\ (train.log, dataset/, output/fronttrav_lora.safetensors). See recipe slug training-kohya-sdxl-lora-proven-blackwell-5090. |  |
+| baseline | TRAINING BASELINE: kohya_ss SDXL LoRA (RTX 5090) -- 1.40 it/s, dim16 unet-only, validated end-to-end | TRAINING BASELINE: kohya_ss SDXL LoRA on RTX 5090 (measured 2026-06-02, hands-on, end-to-end VALIDATED). sd-scripts main (068bcd7), uv venv Python 3.11.15, torch 2.12.0+cu130 sm_120, base = SDXL 1.0 (OpenRAIL++, commercial-safe). Config: LoRA dim 16 / alpha 8, unet-only, 1024x1024, batch 1, AdamW lr 1e-4, --sdpa (cuDNN-SDPA, NOT xformers), --cache_latents + --gradient_checkpointing, bf16. THROUGHPUT 1.40 it/s steady (120 steps in ~86 s); latent cache of 10 imgs ~3 s; fits comfortably in 32 GB (no OOM, headroom to spare). Output: 81.5 MB .safetensors, 2166 lora_unet tensors + kohya ss_* metadata. END-TO-END PROOF: training set generated by the ComfyUI diffusion engine (Z-Image nvfp4) -> kohya train -> LoRA loads + applies in ComfyUI (LoraLoader; A/B strength 0 vs 1.0 on a fixed seed visibly shifts base SDXL toward the trained warm-painterly distribution). This is the studio's visual style-LoRA path -- consumes style-dataset-lab training packages, produces sellable LoRAs (a LoRA inherits the Apache/OpenRAIL base license). Raw: <workspace>\training\ (train.log, dataset/, output/fronttrav_lora.safetensors). See recipe slug training-kohya-sdxl-lora-proven-blackwell-5090. |  |
 

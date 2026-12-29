@@ -11,7 +11,7 @@ Route costs for T2 (restore): (a) `warmstart_coefficient = 0`, (c) a serde round
 **Engine state.**
 - `main` is GitHub `d5b735b`. The local `solver/` is byte-identical to it apart from CRLF.
 - T2 is `slice-t2-restore` at `ee2e50a`.
-- Nothing was written, built or executed inside `E:/AI/si-rpg-engine`. The only commands run there were read-only `git branch -a` and `git log`; branch files came through `gh api`.
+- Nothing was written, built or executed inside `<workspace>/si-rpg-engine`. The only commands run there were read-only `git branch -a` and `git log`; branch files came through `gh api`.
 
 **Scratch.** Everything lives under `<scratchpad>/route-costs/`, a session scratch directory that is not kept in this repo, called `$S` below. It holds the harness, the solver copies, the node drivers and the raw outputs in `$S/out/`.
 
@@ -373,6 +373,6 @@ node $S/node/dump_bytes.mjs $S/v3/solver/dist/solver.mjs
 node $S/node/drive_t2.mjs $S/<t2|t2s>/solver/dist/solver.mjs      # two rounds
 node $S/node/time_restore.mjs $S/<t2|t2s>/solver/dist/solver.mjs
 node $S/node/why_refused.mjs $S/<t2|t2s|t2c0>/solver/dist/solver.mjs 12,13,14,22,23,24,26; node $S/node/why3.mjs $S/<t2|t2c0>/solver/dist/solver.mjs
-# oracle (run from E:/AI/readouts/rust-knowledge)
+# oracle (run from <workspace>/readouts/rust-knowledge)
 python scripts/compile_oracle.py file $S/oracle_route_a.rs --expect runs --deps rapier3d_f64 --stdout "<the four lines quoted in Method>"
 ```

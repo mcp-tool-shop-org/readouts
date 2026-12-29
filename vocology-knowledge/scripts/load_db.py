@@ -28,58 +28,23 @@ from refresh_meta import set_meta_currency
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+_SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if _SHARED not in sys.path:
+    sys.path.insert(0, _SHARED)
+from safe_paths import validate_slug
 DB = os.path.join(ROOT, "findings.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
-# Abstract-supported accepts from wave-01 verification.md — do not invent extras.
-ACCEPT_IDS = {
-    "10.1121/1.1914609",   # Sundberg 1974
-    "10.1121/1.1791717",   # Joliveau 2004
-    "10.1121/1.2832337",   # Titze 2008
-    "10.1121/1.410141",    # Prame 1994
-    "10.1121/1.398894",    # Klatt 1990
-    "2110.08813",          # VISinger 2022
-    "2106.10045",          # Zhang & Zhu 2021
-    "2510.01812",          # SingMOS-Pro 2026
-    "10.2307/3345186",     # Green 1990
-}
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
 
 
 def slugify(s):
     s = (s or "").strip().lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     return s or "x"
-
-
-def uniq_slug(cur, base):
-    s, k = base, 2
-    while cur.execute("SELECT 1 FROM findings WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
-
-
-def load_verdicts():
-    """The retrieval sweep's durable verdicts, keyed by finding slug.
-
-    Absent on a fresh checkout of a KB that has had no sweep; that is not an error,
-    it just means every finding falls back to the ACCEPT_IDS default.
-    """
-    path = os.path.join(ROOT, "verification", "verdicts.json")
-    if not os.path.isfile(path):
-        return {}
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh).get("verdicts", {})
-
-
-VERDICTS = load_verdicts()
-
-
-def is_accept(identifier):
-    ident = (identifier or "").strip()
-    for needle in ACCEPT_IDS:
-        if needle in ident:
-            return True
-    return False
 
 
 def main(path):
@@ -97,7 +62,14 @@ def main(path):
     with open(SCHEMA, "r", encoding="utf-8") as f:
         con.executescript(f.read())
     cur = con.cursor()
+    VERD = Verdicts(ROOT)
 
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
         wave_id = row[0]
@@ -105,25 +77,27 @@ def main(path):
         cur.execute("DELETE FROM findings WHERE wave_id=?", (wave_id,))
         cur.execute(
             "UPDATE waves SET title=?, dispatched_date=?, domain_scope=?, agent_count=?, "
-            "verifier_note=?, status='synthesized' WHERE id=?",
+            "verifier_note=?, status='synthesized', dispatch_path=? WHERE id=?",
             (title, date, data.get("domain_scope"), data.get("agent_count"),
-             data.get("verifier_note"), wave_id))
+             data.get("verifier_note"), dispatch_path, wave_id))
     else:
-        folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
         cur.execute(
             """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,
                verifier_note,status,dispatch_path)
                VALUES(?,?,?,?,?,?,?,?)""",
             (wave_no, title, date, data.get("domain_scope"),
              data.get("agent_count") or len(lanes), data.get("verifier_note"),
-             "synthesized", f"waves/{folder}/dispatch.md"))
+             "synthesized", dispatch_path))
         wave_id = cur.lastrowid
 
     cat = {s: i for s, i in cur.execute("SELECT slug,id FROM categories")}
     n_find = n_src = n_ver = 0
+    slugs = WaveSlugTracker(wave_no)
 
     for lane in lanes:
         lslug = lane.get("laneSlug") or lane.get("slug")
+        if lslug is not None:
+            validate_slug(lslug)
         category_id = cat.get(lslug)
         if category_id is None and lslug:
             cur.execute(
@@ -134,63 +108,68 @@ def main(path):
                 "SELECT id FROM categories WHERE slug=?", (lslug,)).fetchone()[0]
             cat[lslug] = category_id
 
+        VERD.use_lane(lane)
         for fnd in (lane.get("findings") or []):
             name = fnd.get("title") or f"finding-{fnd.get('n')}"
-            base = slugify(f"{fnd.get('n')}-{name}")[:80]
-            fslug = uniq_slug(cur, base)
+            fslug = slugify(fnd.get("slug")) if fnd.get("slug") else slugify(f"{fnd.get('n')}-{name}")[:80]
+            existing = slugs.resolve(cur, "findings", fslug)
             cid = fnd.get("id") or ""
             claim = fnd.get("finding")
             authors = fnd.get("authors")
             year = str(fnd.get("year") or "")
 
             # The verdict ledger (verification/verdicts.json) is the source of truth
-            # for `verified`, written by a retrieval sweep and merged by
-            # merge_verdicts.py. ACCEPT_IDS remains only as the wave-01 fallback for
-            # findings no sweep has reached yet. Without the ledger a sweep would be
-            # undone by the next reload, because the DB is derived, not authored.
-            vd = VERDICTS.get(fslug)
+            # for `verified`, resolved through shared/verdicts.py on the canonical slug.
+            verified, status, vnote, corr = VERD.for_entry(fslug, name)
+            vd = VERD.ledger.get(fslug)
             verdict_word = (vd or {}).get("verdict")
             evidence_url = (vd or {}).get("evidence_url")
-            if vd:
-                verified = int(vd["verified"])
-                status = vd["status"]
-                vnote = vd.get("verify_note") or vd["verdict"]
-                corr = vd.get("corrections") or {}
+            if corr:
                 authors = corr.get("authors", authors)
                 year = str(corr.get("year", year) or "")
                 cid = corr.get("citation_id", cid)
                 claim = corr.get("claim", claim)
-            else:
-                # No ledger entry means no sweep has reached this finding. That is
-                # `directional`, never a pass. ACCEPT_IDS — nine citation ids matched
-                # by SUBSTRING — was retired once the sweeps covered every finding.
-                verified = 0
-                vnote = "no external verdict — not yet swept"
-                status = "directional"
+            vnote = note_with_corrections(vnote, corr)
 
-            cur.execute(
-                """INSERT INTO findings(slug,name,category_id,kind,claim,detail,design_implication,
-                   citation_id,authors,year,status,verified,verify_note,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (fslug, name, category_id, "paper", claim, None,
-                 fnd.get("implication"), cid, authors,
-                 year, status, verified, vnote, wave_id, date))
-            finding_id = cur.lastrowid
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=bool(vd)
+            )
+            if existing is not None:
+                finding_id = existing["id"]
+                cur.execute(
+                    """UPDATE findings SET name=?, category_id=?, kind=?, claim=?, detail=?,
+                       design_implication=?, citation_id=?, authors=?, year=?, status=?,
+                       verified=?, verify_note=?, created_date=?
+                       WHERE id=?""",
+                    (name, category_id, "paper", claim, None,
+                     fnd.get("implication"), cid, authors,
+                     year, status, verified, vnote, date, finding_id))
+            else:
+                cur.execute(
+                    """INSERT INTO findings(slug,name,category_id,kind,claim,detail,design_implication,
+                       citation_id,authors,year,status,verified,verify_note,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (fslug, name, category_id, "paper", claim, None,
+                     fnd.get("implication"), cid, authors,
+                     year, status, verified, vnote, wave_id, date))
+                finding_id = cur.lastrowid
             n_find += 1
             n_ver += verified
 
             url = fnd.get("url")
-            if url:
+            if url and not (existing is not None and source_exists(cur, "finding_sources", "finding_id", finding_id, url)):
+                src_ev = fnd.get("exists_verified")
+                exists_verified = (1 if src_ev else 0) if src_ev is not None else None
                 cur.execute(
                     """INSERT INTO finding_sources(finding_id,title,authors,year,identifier,url,claim,
                        exists_verified,finding_supported,verifier_note,wave_id)
                        VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
                     (finding_id, fnd.get("title"), authors,
                      year, cid, url, claim,
-                     # "retrieved" and "supported" are different facts. A refuted
-                     # claim WAS reached and was NOT supported; writing 0/NULL made
-                     # it indistinguishable from a source nobody could open.
-                     1 if verdict_word in ("confirmed", "corrected", "refuted") else 0,
+                     # NULL unless an explicit per-source verification field is present;
+                     # deriving exists_verified from the parent finding's verdict_word
+                     # mirrored findings.verified instead of recording an independent check.
+                     exists_verified,
                      {"confirmed": "SUPPORTED", "corrected": "SUPPORTED",
                       "refuted": "NOT_SUPPORTED",
                       "unfindable": "CANT_TELL"}.get(verdict_word),

@@ -10,7 +10,8 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+_BASE = Path(__file__).resolve().parent.parent
+ROOT = _BASE if (_BASE / "shared").is_dir() else _BASE.parent
 SHARED_DIR = ROOT / "shared"
 
 if str(SHARED_DIR) not in sys.path:
@@ -118,10 +119,10 @@ class TestHtmlShellUnit(unittest.TestCase):
             self.assertTrue(text, "<th> must not have empty accessible text")
         self.assertIn('<span class="sr-only">Actions</span>', thead)
 
-    def test_esc_escapes_html_and_preserves_quotes(self) -> None:
+    def test_esc_escapes_html_and_quotes(self) -> None:
         self.assertEqual(
             html_shell.esc('<a href="x">&</a>'),
-            '&lt;a href="x"&gt;&amp;&lt;/a&gt;',
+            "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
         )
 
 
@@ -167,7 +168,7 @@ class TestGeneratedPagesAccessibility(unittest.TestCase):
                     )
                     self.assertRegex(
                         content,
-                        re.compile(r"th\.setAttribute\(\s*['\"]scope['\"]\s*,\s*['\"]col['\"]\s*\)"),
+                        re.compile(r'(?:<th\s+scope="col"\s+data-k=|\.setAttribute\(["\']scope["\'],\s*["\']col["\']\)|\.scope\s*=\s*["\']col["\'])'),
                         f"{rel}: dynamic <th> generator missing scope='col'",
                     )
 

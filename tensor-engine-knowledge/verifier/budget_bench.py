@@ -18,11 +18,11 @@ SOURCES = {
    "qwen35moe.rope.dimension_sections has wrong array length, expected 4 got 3. The gemma4 blob also failed "
    "to load. Ollama runs its own inference engine now and its GGUF conversion diverges from upstream "
    "llama.cpp for the newest model architectures, so its blob store is not a drop-in source of GGUF files."),
- "design": ("Saint's Mile is a frontier JRPG rendered as a Rust terminal interface using ratatui and "
+ "design": ("Dustward Trail is a frontier JRPG rendered as a Rust terminal interface using ratatui and "
    "crossterm. The combat is a standoff system where positioning and initiative matter more than raw stats. "
    "The convoy and relay mechanics let the party move supplies between settlements while bandits and weather "
-   "threaten the route. Galen Rook leads a cast that includes Eli Winter, Ada Mercer, and Rosa Varela across "
-   "sixteen chapters from Cedar Wake to the Bitter Cut."),
+   "threaten the route. Marcus Vale leads a cast that includes Owen Reed, Clara Holt, and Elena Cross across "
+   "sixteen chapters from Pine Crossing to the Dry Gorge."),
 }
 def chat(model, text, budget):
     body = {"model": model, "temperature": 0, "max_tokens": 400,

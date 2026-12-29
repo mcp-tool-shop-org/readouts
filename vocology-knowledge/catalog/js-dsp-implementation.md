@@ -38,7 +38,7 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **Meyda 5.6.3 is MIT with offline extraction, MFCC, chroma AND a first-class melBands feature (26 bands by default, present in the public MeydaAudioFeature type); last release 2024-04-21.**
 - **Implication:** Usable for spectral scalars; the mel filterbank is still ours to write.
 - **Identifier:** `npm meyda 5.6.3`
-- **Verify:** MIT, 5.6.3 and 2024-04-21 all confirmed. REFUTED on mel: the published 5.6.3 tarball's main.d.ts MeydaAudioFeature union ends in "melBands", dist ships extractors/melBands.js, config default melBands: 26.
+- **Verify:** CORRECTED: Meyda 5.6.3 is MIT with offline extraction, MFCC, chroma AND a first-class melBands feature (26 bands by default, present in the public MeydaAudioFeature type); last release 2024-04-21. · MIT, 5.6.3 and 2024-04-21 all confirmed. REFUTED on mel: the published 5.6.3 tarball's main.d.ts MeydaAudioFeature union ends in "melBands", dist ships extractors/melBands.js, config default melBands: 26.
 - **Sources:** [Meyda audio features / npm 5.6.3](https://meyda.js.org/audio-features)
 
 ### OffscreenCanvas.convertToBlob(); pngjs 7.0.0; sharp 0.35.4 · `load-bearing`
@@ -66,7 +66,7 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **AnalyserNode mandates a Blackman window, 0.8 default smoothing, and reads only the most recent fftSize frames (max 32768).**
 - **Implication:** AnalyserNode is excluded from the analysis path; compute the STFT over the rendered AudioBuffer.
 - **Identifier:** `W3C webaudio-1.1`
-- **Verify:** All four points verbatim in s1.8.5/s1.8.6: "Apply a Blackman window", fftSize "MUST be a power of two in the range 32 to 32768", smoothingTimeConstant "default value is 0.8", "most recent fftSize sample-frames". MDN agrees.
+- **Verify:** CORRECTED: year: 2024 · All four points verbatim in s1.8.5/s1.8.6: "Apply a Blackman window", fftSize "MUST be a power of two in the range 32 to 32768", smoothingTimeConstant "default value is 0.8", "most recent fftSize sample-frames". MDN agrees.
 - **Sources:** [Web Audio API 1.1 s1.8.5-1.8.6 AnalyserNode](https://www.w3.org/TR/webaudio-1.1/)
 
 ### audio-analysis-mcp · `load-bearing`

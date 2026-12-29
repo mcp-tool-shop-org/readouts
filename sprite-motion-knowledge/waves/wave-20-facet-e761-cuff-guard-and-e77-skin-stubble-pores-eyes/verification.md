@@ -1,0 +1,9 @@
+# Verification Receipt — Wave 20 (Facet E76.1 Selective Cuff Guard & E77 Skin, Stubble Guard, Nyquist Pores, and Two-Layer Refractive Eyes)
+
+**Verification mode:** Direct primary-source inspection of `<workspace>/facet` `origin/main` (`1d55c3b37372511a154a7ea051f42d626cdb455c`: `E76` Section 8, `E77` spec `3d6f054`, `E77` report, `T136`, and GitHub Actions CI receipts for `PR #45` & `PR #46`) on `2026-12-26`.
+
+| Lane | Recipe Slug | Evidence Strength | Primary Basis |
+| :--- | :--- | :--- | :--- |
+| `repaint-eval` | `facet-e761-selective-cuff-guard-okabe-ito-and-non-chalk-roughness` | `measured-on-rig` | `facet` `PR #45` (`98811dc`, Hermetic CI `51910962324`, CodeQL `51910957495`, `E76` Section 8): `176,156` steel cuff texels preserved, `leather` `0.010% -> 1.252%`, `mucosa` `0.214% -> 0.441%`, `11` active domains, `P5` cross-HDRI RMS `0.060524 -> 0.059661`. |
+| `identity-preserve` | `facet-e77-four-way-follicle-guard-and-nyquist-478pt-skin-pores` | `measured-on-rig` | `facet` `PR #46` (`1d55c3b`, spec `3d6f054`, Hermetic CI `51926102749`, `E77` report & `T136`): `P1.1` `F3` `81.59%` stubble / `54.68%` shadow cut / `0.38900` RMSE; `P1.2` MIXED (`F3` `96.99%` HP-RMS / `84.93%` Zone-Std; `F0` `<55%` HP-RMS guess falsified at `85.47%` vs `24.63%` Zone-Std); `P3` `4x` FFT aliasing `67.27% -> 0.0000%` (`1.0 px/mm`) & `42.05% -> 0.0000%` (`5.0 px/mm`), `100.000%` RNM unit norms. |
+| `rigging` | `facet-e77-closed-two-layer-cornea-solid-angle-winding-and-amendment1-sss-gate` | `measured-on-rig` | `facet` `PR #46` (`1d55c3b`, Pages `51926102692`, CodeQL `51926100374`, `E77` report): `799/799` exact solid-angle winding containment (`vs 620/618` AABB), `0` central corneal blink hits, `145/145` `SHA-256` intact, `24` Cycles `32-bit` OpenEXR (`0` `NaN`/`Inf`), `14.66x`/`32.01x` stock glTF catchlight contrast, `+0.0658` (`29.1x` seed std) directional SSS hook ear-pinna `R/B` shift after `Amendment 1`. |

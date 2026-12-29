@@ -47,4 +47,4 @@ bf16 + live T5 spills (31974/32607 MiB, 34 s/it via WDDM paging — measured #16
 
 ## Provenance
 
-5 Chroma rig runs on the RTX 5090, 2026-06-07. Every measured technique carries `evidence_strength=measured-on-rig` + `engine_recipe_ref=training-chroma-flux-lora-baseswap-cyanotype-recipe-5090` + the receipt + the looked-at grids in `E:/AI/training/eval_grid_chroma/`. Eval JSON `E:/AI/training/_eval_chroma.json`. 3 wave-3 research techniques superseded (flux-rank-dim-alpha-vs-sdxl, flux-shift-schedule-depth, flux-fp8-vs-bf16-base-precision-32gb) + 1 net-new eval-inference method.
+5 Chroma rig runs on the RTX 5090, 2026-06-07. Every measured technique carries `evidence_strength=measured-on-rig` + `engine_recipe_ref=training-chroma-flux-lora-baseswap-cyanotype-recipe-5090` + the receipt + the looked-at grids in `<workspace>/training/eval_grid_chroma/`. Eval JSON `<workspace>/training/_eval_chroma.json`. 3 wave-3 research techniques superseded (flux-rank-dim-alpha-vs-sdxl, flux-shift-schedule-depth, flux-fp8-vs-bf16-base-precision-32gb) + 1 net-new eval-inference method.
