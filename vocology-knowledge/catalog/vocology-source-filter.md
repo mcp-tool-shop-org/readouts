@@ -1,7 +1,7 @@
 # Vocology / source-filter floor
 _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
-48 findings · 29 verified (abstract-supported accept).
+29 findings · 29 verified (abstract-supported accept).
 
 | Finding | Authors · year | Claim | ✓ |
 |---------|----------------|-------|---|
@@ -34,25 +34,6 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 | Zero-Mud studio_piano_bass Duo, Woody Upright Bass Excitation, and V1-to-V4 Dynamic Arrangement Pyramid | Neon XHigh, Carbon, Gemini Agent, Blind AI Studio (dogfood-lab/dogfood-vocals PR #20 & #22) · 2026 | Director audition rejected synthetic brushed drums on intimate ballads while praising Salamander Concert Grand (120 Hz HPF, -2.5 dB @ 250 Hz mud carve, -2.2 dB @ 1800 Hz vocal pocket, LH lifted >= MIDI 43) paired with Karplus-Strong upright bass (+2.5 dB warm balance, PR #20 & #22). Full 4-verse Blind AI Studio audit (1fv_zfWD_eNtwuuDFQOG0HDUUgMRDE7qv) further revealed three production levers: (a) Karplus-Strong pluck energy >1.5 kHz read like acoustic guitar instead of hollow wooden upright bass (fix: <=650 Hz thumb LPF + 90 Hz body resonance, PAT-016); (b) identical piano/bass density across V1-V4 flattened emotional arc (fix: V1 sparse piano-only -> V2 bass entry -> V3 lifted arpeggio movement -> V4 climax, PAT-015); and (c) un-faded final chord chopped at 2:58 (fix: +4.5s chord decay with 1.5s exponential tail fade, PAT-018). | ✓ |
 | nnsvs.gen class reference | nnsvs / r9y9 · 2022 | Score-locked path predicts/post-processes mgc, lf0, vuv, bap; relative_f0 ties LF0 to MIDI score pitch; vibrato_scale and phone V/UV flags exist — source-filter streams, not named formant/register knobs. | ✓ |
 | vocal-synth-engine README | mcp-tool-shop-org · 2026 | Additive + spectral envelope + noise; cockpit/API exposes per-note breathiness, timbre, vibrato, portamento and XY timbre×breathiness — no documented singer-formant or falsetto/register field on VocalScore. | ✓ |
-| ACE-Step 1.5 Inference API | ace-step · live | `GenerationParams` metadata is caption/lyrics + `bpm` / `keyscale` / `timesignature` / `duration` (+ CFG/seed). No note MIDI, no register, no formant fields — song-generator surface. | · |
-| Analysis, synthesis, and perception of voice quality variations among female and male talkers | Klatt & Klatt · 1990 | A voice source is mixed periodic + glottal aspiration; aspiration noise cues breathiness more than H1 amplitude. | · |
-| Articulatory interpretation of the singing formant | Sundberg · 1974 | The singer's formant is a ~2.8 kHz cluster from larynx-tube mismatch, not painted EQ. | · |
-| Cantor Digitalis README | edwardbrowncross · live | Peer parametric SVS: perceptual API exposes `isFalsetto` (M1/M2), `tenseness`, `breathiness`, `vocalTractSize`, and synth-level F1–F6 formant centers. Explicit register boolean + formant tract — contrast class to DiffSinger/NNSVS/ACE-Step. | · |
-| Coverage.py excluding code | coverage.py | Hold for catalog vs README count honesty. Limit: line coverage ≠ claim verification. | · |
-| DiffSinger Best Practices | openvpi · live | Acoustic inputs fixed to phoneme seq + phoneme duration + F0; narrowly defined variance knobs are energy, breathiness, voicing, tension. Page does not name a register enum or singer-formant control. | · |
-| DiffSinger ConfigurationSchemas | openvpi · live | Documents `predict_breathiness` / `predict_energy` / `predict_tension` / `predict_voicing`, `use_*_embed`, and inference `gender` scaled via `augmentation_args.random_pitch_shifting.range` + `use_key_shift_embed` (key-shift / timbre embed). No `isFalsetto` or F1–Fn formant keys. | · |
-| DiffSinger README | openvpi · live | Fork markets variance models for pitch, energy, breathiness controllability and OpenUtau/DiffScope production; Apache-2.0. Still score-driven SVS, not pedagogy register enums. | · |
-| Keep a Changelog 1.1.0 | keepachangelog · 1.1.0 | Hold for README Status matching catalog/DB. Limit: human changelog ≠ generated catalog/. | · |
-| Measurements of the vibrato rate of ten singers | Prame · 1994 | Vibrato is not a 5-7 Hz law; mean 6.0 Hz but rate rises ~15% at endings; single cycles 4.6-8.7 Hz. | · |
-| Nonlinear source-filter coupling in phonation: Theory | Titze · 2008 | At singing pitches source and filter are not independent; F0-F1 crossovers destabilize the folds. | · |
-| OpenUtau default expressions (`USTx.cs`) | stakira · live | Editor registers `gender`/`gen` (−100…100, flag `g`), `gender (curve)`, `breath`/`bre`, `breathiness (curve)`, `tension (curve)`, `voicing (curve)`. Gender is the formant-shift surface; no chest/mix/head or falsetto enum. | · |
-| SPDX Package verification code / NOASSERTION | SPDX · 2.3 | Hold for default verified=0 / do-not-assert until ACCEPT. Limit: package SBOM ≠ vocology finding gate. | · |
-| SPEC Fair Use Rules | SPEC | Hold for README 12/175 verified-ratio honesty. Limit: SPEC public metrics ≠ KB SQLite verified bit. | · |
-| Semantic Versioning 2.0.0 | semver.org | Hold for ACCEPT-gate: do not silent-mutate landed verified flags outside the gate. Limit: package release ≠ finding row. | · |
-| Vocal tract resonances in singing: the soprano voice | Joliveau, Smith & Wolfe · 2004 | When F0 exceeds speech F1, a singer raises R1 to track F0; a fixed tract dumps the remaining harmonic into a dead zone and vowels collapse. | · |
-| WORLD README | mmorise · live | Public analysis/synthesis surface is F0 + spectral envelope (CheapTrick) + aperiodicity (D4C). No register or singer-formant parameter names. | · |
-| nnsvs.gen class reference | nnsvs · live | Score-locked path predicts/post-processes `mgc`, `lf0`, `vuv`, `bap`; `relative_f0` ties LF0 to MIDI; `vibrato_scale` and phone V/UV flags exist. Opaque WORLD streams — not named formant/register knobs. | · |
-| pytest skip and xfail | pytest | Hold for ACCEPT-gate — unverified stays unverified. Limit: test outcomes ≠ prism ACCEPT ids. | · |
 
 ## Detail
 
@@ -81,7 +62,7 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 **The radiated voice is source × tract filter; independence is only a first approximation.**
 - **Implication:** A formant-shaped oscillator that never generates a glottal flow and then filters it is not a voice.
 - **Identifier:** `DOI:10.1515/9783110873429`
-- **Verify:** Crossref on 10.1515/9783110873429 returns Fant, DE GRUYTER, issued 1971-12-31, ISBN 9789027916006 - the second edition, not the 1960 Mouton first edition, which carries no DOI. The source-times-filter formulation itself is canonical.
+- **Verify:** CORRECTED: year: 1971 · Crossref on 10.1515/9783110873429 returns Fant, DE GRUYTER, issued 1971-12-31, ISBN 9789027916006 - the second edition, not the 1960 Mouton first edition, which carries no DOI. The source-times-filter formulation itself is canonical.
 - **Sources:** [Acoustic Theory of Speech Production](https://doi.org/10.1515/9783110873429)
 
 ### American English Vowel Formant Ceilings Governing High-Note Belt Ergonomics · `load-bearing`
@@ -95,7 +76,7 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 **Registers are glottal adduction shapes rather than F0 labels, for modal vs falsetto and mixed registration; the paper explicitly excludes fry/pulse register, calling it not mechanistically or spectrally unique.**
 - **Implication:** One LF/waveguide source with only F0 changed cannot be SATB modal vs falsetto.
 - **Identifier:** `PMC4167751`
-- **Verify:** PMC4167751 = Titze, JASA 135(4):2091-2101, 2014. Modal/falsetto/mixed as convergent-vs-divergent adduction geometry confirmed, but the paper excludes fry: vocal fry, or pulse register, is not mechanistically or spectrally unique.
+- **Verify:** CORRECTED: Registers are glottal adduction shapes rather than F0 labels, for modal vs falsetto and mixed registration; the paper explicitly excludes fry/pulse register, calling it not mechanistically or spectrally unique. · PMC4167751 = Titze, JASA 135(4):2091-2101, 2014. Modal/falsetto/mixed as convergent-vs-divergent adduction geometry confirmed, but the paper excludes fry: vocal fry, or pulse register, is not mechanistically or spectrally unique.
 - **Sources:** [Bi-stable vocal fold adduction](https://pmc.ncbi.nlm.nih.gov/articles/PMC4167751/)
 
 ### Cantor Digitalis (Web Audio) README · `load-bearing`
@@ -202,7 +183,7 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 - **Verify:** AddDefaultExpressions lives in OpenUtau.Core/Format/USTx.cs (not Ustx/): gender GEN -100..100 flag g, GENC curve, breath BRE 0..100 flag B, BREC, TENC, VOIC. No register or falsetto expression. Wiki confirms GENC is formant shift.
 - **Sources:** [OpenUtau default expressions (USTx.cs)](https://raw.githubusercontent.com/stakira/OpenUtau/master/OpenUtau.Core/Format/USTx.cs)
 
-### PAT-025: Motif Diatonic Scale-Lock, Full-Octave Piano LH & Guide <SP> Rest Filtering Eliminating 60 Off-Key Notes and MIDI-12 Slams · `directional`
+### PAT-025: Motif Diatonic Scale-Lock, Full-Octave Piano LH & Guide <SP> Rest Filtering Eliminating 60 Off-Key Notes and MIDI-12 Slams · `load-bearing`
 **Director ear review of Original Song #1 v2 ($0 guide preview) flagged loud artifacts at :14 and :30 plus out-of-tune motifs. White-box forensics isolated four exact accompaniment defects: (1) render_clean_vocal_guide did not filter pitch==0 <SP> rests, shifting them +12 semitones into MIDI 12 (C0) Salamander sub-bass slams at 14.101s and 29.870s; (2) 10-semitone bass-active LH bounds (48, 58) omitted pitch class B and clamped every V2-V4 Bm7 into C3+G3; (3) slash-chord add9 voicings and cadence fills derived root_pc from bass_midi instead of chord_root_pc, injecting A#4 on E/G# and D#4/D#5 on A/C#; and (4) chromatic +-1 walking bass added 26 off-key notes. Porting @motif-studio/music-theory (scales.ts, chords.ts, motif.ts) invariants into accompaniment.py (PR #37), beat-locked micro-rest duration borrowing + vocal_composer.motif_bridge (PR #39), and audit_accompaniment_diatonic (PR #40) reduced off-key accompaniment notes from 60/707 (34 piano + 26 bass) to 0/707 (PASS), dropped :14/:30 peaks by -11.2 dB and -33.9 dB, and brought direct originals.py compilation to 100.0/100 with 0 clashes and 100.0% on-grid timing.**
 - **Implication:** Enforce pitch-class-preserving >= 12-semitone register folding, separate chord root from slash bass, skip pitch <= 0 rests in guide melody renderers, borrow micro-rest durations from preceding notes, and gate every generated accompaniment through vocal_composer.audit_accompaniment_diatonic.
 - **Identifier:** `rnd:2026-12-18-wave21-pat025-motif-diatonic-scale-lock-and-sp-filter`
@@ -257,137 +238,4 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 - **Identifier:** `vocal-synth-engine`
 - **Verify:** <workspace>/vocal-synth-engine clone: VocalNote has velocity/timbre/vibrato/portamentoSec; lanes dynamics/breathiness/timbreMorph; README XY pad = timbre x breathiness. grep falsetto|singer-formant|register over src/types, src/preset: 0 hits.
 - **Sources:** [vocal-synth-engine README](https://github.com/mcp-tool-shop-org/vocal-synth-engine)
-
-### ACE-Step 1.5 Inference API · `directional`
-**`GenerationParams` metadata is caption/lyrics + `bpm` / `keyscale` / `timesignature` / `duration` (+ CFG/seed). No note MIDI, no register, no formant fields — song-generator surface.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://raw.githubusercontent.com/ace-step/ACE-Step-1.5/main/docs/en/INFERENCE.md`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [ACE-Step 1.5 Inference API](https://raw.githubusercontent.com/ace-step/ACE-Step-1.5/main/docs/en/INFERENCE.md)
-
-### Analysis, synthesis, and perception of voice quality variations among female and male talkers · `directional`
-**A voice source is mixed periodic + glottal aspiration; aspiration noise cues breathiness more than H1 amplitude.**
-- **Implication:** Additive singing without a glottal noise source cannot do breath, /h/, or phrase-final decay.
-- **Identifier:** `DOI:10.1121/1.398894`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Analysis, synthesis, and perception of voice quality variations among female and male talkers](https://doi.org/10.1121/1.398894)
-
-### Articulatory interpretation of the singing formant · `directional`
-**The singer's formant is a ~2.8 kHz cluster from larynx-tube mismatch, not painted EQ.**
-- **Implication:** SATB additive presets without a narrowed epilarynx will lack male operatic ring.
-- **Identifier:** `DOI:10.1121/1.1914609`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Articulatory interpretation of the singing formant](https://doi.org/10.1121/1.1914609)
-
-### Cantor Digitalis README · `directional`
-**Peer parametric SVS: perceptual API exposes `isFalsetto` (M1/M2), `tenseness`, `breathiness`, `vocalTractSize`, and synth-level F1–F6 formant centers. Explicit register boolean + formant tract — contrast class to DiffSinger/NNSVS/ACE-Step.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://raw.githubusercontent.com/edwardbrowncross/cantor-digitalis/main/README.md`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Cantor Digitalis README](https://raw.githubusercontent.com/edwardbrowncross/cantor-digitalis/main/README.md)
-
-### Coverage.py excluding code · `directional`
-**Hold for catalog vs README count honesty. Limit: line coverage ≠ claim verification.**
-- **Implication:** STUDY-064 catalog/README honesty.
-- **Identifier:** `coverage-excluding`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Coverage.py excluding code](https://coverage.readthedocs.io/en/latest/excluding.html)
-
-### DiffSinger Best Practices · `directional`
-**Acoustic inputs fixed to phoneme seq + phoneme duration + F0; narrowly defined variance knobs are energy, breathiness, voicing, tension. Page does not name a register enum or singer-formant control.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://raw.githubusercontent.com/openvpi/DiffSinger/main/docs/BestPractices.md`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [DiffSinger Best Practices](https://raw.githubusercontent.com/openvpi/DiffSinger/main/docs/BestPractices.md)
-
-### DiffSinger ConfigurationSchemas · `directional`
-**Documents `predict_breathiness` / `predict_energy` / `predict_tension` / `predict_voicing`, `use_*_embed`, and inference `gender` scaled via `augmentation_args.random_pitch_shifting.range` + `use_key_shift_embed` (key-shift / timbre embed). No `isFalsetto` or F1–Fn formant keys.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://raw.githubusercontent.com/openvpi/DiffSinger/main/docs/ConfigurationSchemas.md`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [DiffSinger ConfigurationSchemas](https://raw.githubusercontent.com/openvpi/DiffSinger/main/docs/ConfigurationSchemas.md)
-
-### DiffSinger README · `directional`
-**Fork markets variance models for pitch, energy, breathiness controllability and OpenUtau/DiffScope production; Apache-2.0. Still score-driven SVS, not pedagogy register enums.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://github.com/openvpi/DiffSinger`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [DiffSinger README](https://github.com/openvpi/DiffSinger)
-
-### Keep a Changelog 1.1.0 · `directional`
-**Hold for README Status matching catalog/DB. Limit: human changelog ≠ generated catalog/.**
-- **Implication:** STUDY-064 catalog/README honesty.
-- **Identifier:** `keepachangelog-1.1.0`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/)
-
-### Measurements of the vibrato rate of ten singers · `directional`
-**Vibrato is not a 5-7 Hz law; mean 6.0 Hz but rate rises ~15% at endings; single cycles 4.6-8.7 Hz.**
-- **Implication:** A constant LFO on F0 is a cartoon; rate and extent must move with phrase position.
-- **Identifier:** `DOI:10.1121/1.410141`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Measurements of the vibrato rate of ten singers](https://doi.org/10.1121/1.410141)
-
-### Nonlinear source-filter coupling in phonation: Theory · `directional`
-**At singing pitches source and filter are not independent; F0-F1 crossovers destabilize the folds.**
-- **Implication:** Holding a Pink-Trombone tract fixed while sweeping MIDI through F1 is a documented instability.
-- **Identifier:** `DOI:10.1121/1.2832337`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Nonlinear source-filter coupling in phonation: Theory](https://doi.org/10.1121/1.2832337)
-
-### OpenUtau default expressions (`USTx.cs`) · `directional`
-**Editor registers `gender`/`gen` (−100…100, flag `g`), `gender (curve)`, `breath`/`bre`, `breathiness (curve)`, `tension (curve)`, `voicing (curve)`. Gender is the formant-shift surface; no chest/mix/head or falsetto enum.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://raw.githubusercontent.com/stakira/OpenUtau/master/OpenUtau.Core/Format/USTx.cs`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [OpenUtau default expressions (`USTx.cs`)](https://raw.githubusercontent.com/stakira/OpenUtau/master/OpenUtau.Core/Format/USTx.cs)
-
-### SPDX Package verification code / NOASSERTION · `directional`
-**Hold for default verified=0 / do-not-assert until ACCEPT. Limit: package SBOM ≠ vocology finding gate.**
-- **Implication:** STUDY-064 catalog/README honesty.
-- **Identifier:** `spdx-noassertion`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [SPDX Package verification code / NOASSERTION](https://spdx.github.io/spdx-spec/v2.3/package-information/)
-
-### SPEC Fair Use Rules · `directional`
-**Hold for README 12/175 verified-ratio honesty. Limit: SPEC public metrics ≠ KB SQLite verified bit.**
-- **Implication:** STUDY-064 catalog/README honesty.
-- **Identifier:** `spec-fairuse`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [SPEC Fair Use Rules](https://www.spec.org/fairuse.html)
-
-### Semantic Versioning 2.0.0 · `directional`
-**Hold for ACCEPT-gate: do not silent-mutate landed verified flags outside the gate. Limit: package release ≠ finding row.**
-- **Implication:** STUDY-064 catalog/README honesty.
-- **Identifier:** `semver`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Semantic Versioning 2.0.0](https://semver.org/)
-
-### Vocal tract resonances in singing: the soprano voice · `directional`
-**When F0 exceeds speech F1, a singer raises R1 to track F0; a fixed tract dumps the remaining harmonic into a dead zone and vowels collapse.**
-- **Implication:** MIDI noteOn that drives F0 above a fixed SATB F1 without jaw/lip modification is the named production error.
-- **Identifier:** `DOI:10.1121/1.1791717`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Vocal tract resonances in singing: the soprano voice](https://doi.org/10.1121/1.1791717)
-
-### WORLD README · `directional`
-**Public analysis/synthesis surface is F0 + spectral envelope (CheapTrick) + aperiodicity (D4C). No register or singer-formant parameter names.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://raw.githubusercontent.com/mmorise/World/master/README.md`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [WORLD README](https://raw.githubusercontent.com/mmorise/World/master/README.md)
-
-### nnsvs.gen class reference · `directional`
-**Score-locked path predicts/post-processes `mgc`, `lf0`, `vuv`, `bap`; `relative_f0` ties LF0 to MIDI; `vibrato_scale` and phone V/UV flags exist. Opaque WORLD streams — not named formant/register knobs.**
-- **Implication:** STUDY-041 formant/register surface deepen.
-- **Identifier:** `https://nnsvs.github.io/_modules/nnsvs/gen.html`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [nnsvs.gen class reference](https://nnsvs.github.io/_modules/nnsvs/gen.html)
-
-### pytest skip and xfail · `directional`
-**Hold for ACCEPT-gate — unverified stays unverified. Limit: test outcomes ≠ prism ACCEPT ids.**
-- **Implication:** STUDY-064 catalog/README honesty.
-- **Identifier:** `pytest-skipping`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [pytest skip and xfail](https://docs.pytest.org/en/stable/how-to/skipping.html)
 

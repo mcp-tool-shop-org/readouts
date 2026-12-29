@@ -1,13 +1,10 @@
 # Mesh-path 360 (image to 3D to multi-view)
 _Single image -> textured 3D mesh -> rendered multi-direction sprites. The recon-model landscape + the proven TRELLIS.2 path._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-16 recipes · 7 recommended · 4 measured-on-rig.
+10 recipes · 4 recommended · 1 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
-| 1 | 1024_cascade vs 512 for thin features (5090) | trellis2 | turnaround | ▣ measured | ✅ yes | 5 | 5 | · |
-| 1 | Re-pointed pipeline (generate_mesh_v3 -> Blender -> downsample) | python | game-sprite | ▣ measured | ✅ yes | 5 | 5 | · |
-| 1 | Skip the v1-era trimesh cleanup for TRELLIS.2 (RAM trap) | python | turnaround | ▣ measured | ✅ yes | 5 | 4 | · |
 | 1 | TRELLIS.2-4B image -> textured GLB on RTX 5090 (Blackwell) | trellis2 | turnaround | ▣ measured | ✅ yes | 5 | 5 | ✓ |
 | 2 | Step1X-3D (StepFun) | comfyui | game-sprite | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | TRELLIS.2-4B (Microsoft) | comfyui | game-sprite | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
@@ -16,54 +13,10 @@ _Single image -> textured 3D mesh -> rendered multi-direction sprites. The recon
 | 6 | Hi3DGen (ByteDance / Stable-X) | comfyui | game-sprite | ▸ reproduced | ⚠ cond | 5 | 4 | ✓ |
 | 6 | Hunyuan3D-2.1 (Tencent) | comfyui | game-sprite | ▸ reproduced | ⚠ cond | 5 | 2 | ✓ |
 | 6 | SF3D / Stable Fast 3D (Stability AI) | comfyui | game-sprite | ▸ reproduced | ⚠ cond | 5 | 3 | ✓ |
-| 9 | ASME Y14.3 — orthographic multi-view analog (paywall unverified) | docs | all | analog | check | 4 | 4 | · |
 | 9 | TripoSG — image-to-3D mesh for sprite path | blender | sprites | paper | check | 4 | 4 | ✓ |
-| 9 | TripoSG — rectified-flow image-to-mesh (Li et al. 2025) | comfy | all | paper | check | 4 | 4 | · |
 | 9 | Unique3D (AiuniAI) | comfyui | game-sprite | ▸ reproduced | ✅ yes | 4 | 3 | ✓ |
-| 11 | Sparc3D / SparC (academic) | python | game-sprite | ▸ reproduced | ⛔ no | 4 | 1 | ✓ |
 
 ## Detail
-
-### 1024_cascade vs 512 for thin features (5090) · `recommended` · ▣ measured
-**1024_cascade yields visibly sharper faces/armor/folds than 512 at near-identical VRAM and time on the 5090; thin features survive at both.**
-Same character meshed at pipeline_type='512' vs '1024_cascade', identical to_glb. 1024 generated ~3.9x the geometry (2.26M vs 0.58M verts) and looked sharper (face reads as a face, armor filigree, robe folds) EVEN after decimating both to ~1M faces — better generation survives decimation. A thin vertical staff (shaft + ornate head + finial) reconstructed cleanly at BOTH resolutions. The RESEARCH-REPORT's ~24GB OOM fear for 1024 was 5080-era pessimism: on the 5090, 1024_cascade peaked 3.5GB allocator (~16GB total).
-- **For the pipeline:** Use 1024_cascade for hero/portrait/close characters (face-as-face survives the 64px downscale). 512 is fine for tiny background mobs where the gain washes out. Cost is ~nil on the 5090, so default to 1024_cascade unless batching at scale.
-- **Engine:** trellis2 · **Applies to:** turnaround · **Base:** TRELLIS · **Kind:** technique
-- **VRAM:** 3.5 allocator / ~16 total at 1024_cascade
-- **Validated under:** RTX 5090; 512 gen 60s/3.4GB, 1024_cascade gen 37s/3.5GB; both looked-at from 8 angles 2026-06-07.
-- **Output license:** commercial **yes** (license: n/a (technique))
-- **Fit:** rig 5/5 · studio 5/5
-- **Verify:** A/B looked-at on the rig. [pipeline_type values '512'/'1024_cascade' and cascaded refinement are real (confirmed via TRELLIS.2 ecosystem sources); the studio's vert/VRAM/time A/B is on-rig, unfindable.]
-- **Sources:** [TRELLIS.2 (resolution tiers)](https://arxiv.org/abs/2512.14692) — 1024 cascade credited with finer detail / structural stability.
-
-### Re-pointed pipeline (generate_mesh_v3 -> Blender -> downsample) · `recommended` · ▣ measured
-**pipeline.py --backend trellis_v3 drives image -> TRELLIS.2 mesh -> Blender 8-dir render -> 64px downsample to 8 directional sprites in ~160s, no ComfyUI server.**
-generate_mesh_v3.py replaces the dead ComfyUI-API generate_mesh_v2.py with a direct trellis2-env call. It self-locates the TRELLIS repo (sets sys.path + chdir so 'import trellis2' resolves) and sets its own env, so pipeline.py can shell out to it. Because trimesh+PIL import cleanly in trellis2-env, one interpreter drives mesh+clean+downsample; only render_views.py runs in Blender's bundled Python. Wired pipeline.py with --backend trellis_v3 --ptype.
-- **For the pipeline:** This is the studio's sprite-from-character pipeline, runnable headless. Stage chaining: mesh-360 -> render-light -> downsample-finish.
-- **Engine:** python · **Applies to:** game-sprite · **Base:** TRELLIS · **Kind:** pipeline
-- **Validated under:** RTX 5090; e2e trellis_v3 512 + --no-cleanup --no-mesh-gate --hdri = 8 sprites in 159.5s (mesh 117s, render 7s, downsample <1s) 2026-06-07.
-- **Output license:** commercial **yes** (license: n/a (orchestration))
-- **Fit:** rig 5/5 · studio 5/5
-- **Verify:** Full chain produced 8 looked-at 64px sprites on the rig. [The studio's own pipeline.py/generate_mesh_v3.py orchestration and ~160s end-to-end timing are on-rig specifics no public page documents; nothing found contradicts them.]
-- **Sources:** [trellis-sprite-pipeline (generate_mesh_v3.py, pipeline.py)](https://github.com/mcp-tool-shop-org/trellis-sprite-pipeline) — The re-pointed pipeline + v3 mesh generator.
-
-### Skip the v1-era trimesh cleanup for TRELLIS.2 (RAM trap) · `recommended` · ▣ measured
-**clean_mesh.py and the mesh-gate's trimesh.split() on a ~1M-face/4096^2-texture TRELLIS GLB are a system-RAM hog that can trip the watchdog; TRELLIS.2 O-Voxel meshes are clean, so skip them.**
-The parked clean_mesh.py (split + component filter + fix_normals) and the pipeline mesh-gate both call trimesh.split() on the high-poly textured GLB. That is CPU/RAM-heavy; stacked with a resident ComfyUI it pushed system RAM to 99% and the aborting watchdog killed the run. clean_mesh is TRELLIS-v1-era (built to remove v1's floating artifacts); TRELLIS.2's O-Voxel output is a clean single component, so cleanup adds RAM cost + texture-loss risk for ~no benefit. Blender render + Lanczos downsample are RAM-light and unaffected.
-- **For the pipeline:** Run the sprite pipeline with --no-cleanup --no-mesh-gate for the trellis_v3 backend. If a gate is wanted, run it on a decimated copy, not the full 1M-face mesh. Keep the aborting watchdog up for every GPU run — it caught this correctly.
-- **Engine:** python · **Applies to:** turnaround · **Base:** TRELLIS · **Kind:** technique
-- **Validated under:** RTX 5090, 64GB RAM; watchdog _watchdog.ps1 fired RAM>=90% (99%) during cleanup 2026-06-07; re-run with --no-cleanup --no-mesh-gate completed clean.
-- **Output license:** commercial **yes** (license: n/a)
-- **Fit:** rig 5/5 · studio 4/5
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Pipeline killed mid-'Cleaning mesh' with no traceback | trimesh.split on 1M-face mesh spikes system RAM; watchdog aborts at 90% | --no-cleanup --no-mesh-gate, or gate on a decimated copy |  |
-
-- **Verify:** Reproduced the RAM trip + the clean re-run on the rig. [The studio's own clean_mesh.py/watchdog RAM-trip finding on a specific TRELLIS GLB is on-rig engineering no public page documents; nothing found contradicts it.]
-- **Sources:** [watchdog kill log + e2e reruns (trellis-sprite-pipeline)](https://github.com/mcp-tool-shop-org/trellis-sprite-pipeline) — clean step tripped the RAM watchdog; --no-cleanup run completed in 159.5s.
 
 ### TRELLIS.2-4B image -> textured GLB on RTX 5090 (Blackwell) · `recommended` · ▣ measured
 **TRELLIS.2-4B runs on the 5090 in a dedicated torch-2.10+cu130 venv and turns one front image into a textured GLB; commercial-clean (mesh is MIT).**
@@ -285,16 +238,6 @@ SF3D turns a single image into a UV-unwrapped, textured, low-poly mesh with mate
 - **Verify:** Both sources resolve. HF card and Stability news confirm Stability AI Community License: free for commercial use only for orgs/individuals under $1M annual revenue, enterprise license required above. Single-image UV-unwrapped textured mesh with delighting, sub-second, ~7GB. commercial_use=conditional accurate. [Stability-AI/stable-fast-3d LICENSE.md (fetched directly) confirms $1M/yr revenue gate verbatim. ~0.5s/~6-7GB VRAM confirmed via Stability's announcement + README.]
 - **Sources:** [stabilityai/stable-fast-3d](https://huggingface.co/stabilityai/stable-fast-3d) (Stability AI, 2024) — Single image to UV-unwrapped textured mesh with delighting in ~0.5s at ~7GB VRAM, under the Stability AI Community License. ; [Introducing Stable Fast 3D: Rapid 3D Asset Generation From Single Images](https://stability.ai/news-updates/introducing-stable-fast-3d) (Stability AI, 2024) — Community License is free for commercial use only for organizations/individuals under US$1M annual revenue; above that an enterprise license is required.
 
-### ASME Y14.3 — orthographic multi-view analog (paywall unverified) · `situational` · analog
-**Fixed front/side/top views with shared scale and registration — hold for mesh→8-dir / pose-grid cell registration; limit ≠ painterly SDXL sheets.**
-STUDY-059 Analogist #1 paywall unverified.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 Verifier: Analogist #1/#2 paywall unverified — do not land as verified. [no external verdict — not checked]
-- **Sources:** [ASME Y14.3 Orthographic and Pictorial Views](https://www.asme.org/codes-standards/find-codes-standards/y14-3-orthographic-pictorial-views) — Orthographic/pictorial views with shared scale and registration.
-
 ### TripoSG — image-to-3D mesh for sprite path · `situational` · paper
 **Large rectified-flow mesh synthesis from images — commercial-leaning mesh-360 path that feeds Blender orthographic sprite renders.**
 Large rectified-flow mesh synthesis from images — commercial-leaning mesh-360 path that feeds Blender orthographic sprite renders.
@@ -304,16 +247,6 @@ Large rectified-flow mesh synthesis from images — commercial-leaning mesh-360 
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [Same model as the TripoSG entry; 'rectified-flow' confirmed via repo README and arXiv 2502.06608 title. Blender/sprite-path framing is the studio's own downstream use.]
 - **Sources:** [TripoSG — image-to-3D mesh for sprite path](https://arxiv.org/abs/2502.06608) — Large rectified-flow mesh synthesis from images — commercial-leaning mesh-360 path that feeds Blender orthographic sprite renders.
-
-### TripoSG — rectified-flow image-to-mesh (Li et al. 2025) · `situational` · paper
-**Rectified-flow image-to-mesh for mesh-360 sprite path — deepen**
-STUDY-059 Scholar deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [TripoSG](https://arxiv.org/abs/2502.06608) — Rectified-flow image-to-mesh for mesh-360.
 
 ### Unique3D (AiuniAI) · `legacy` · ▸ reproduced
 **MIT NeurIPS-2024 single-image-to-textured-mesh in ~30s — older but fully commercial; quality now trails the 2025 sparse-voxel models.**
@@ -340,30 +273,4 @@ Unique3D generates a high-fidelity, diverse, TEXTURED mesh from a single wild im
 
 - **Verify:** Both sources resolve. GitHub AiuniAI/Unique3D shows 'MIT license' and NeurIPS 2024 designation; arXiv 2405.20343 confirms (Wu/Kailu Wu et al., ISOMER reconstruction). Single-view to textured mesh ~30s. License MIT + commercial=yes accurate. [AiuniAI/Unique3D = MIT (license API). NeurIPS 2024 confirmed via official proceedings.neurips.cc listing (not just a repo badge). ~30s generation confirmed verbatim in README.]
 - **Sources:** [AiuniAI/Unique3D: High-Quality and Efficient 3D Mesh Generation from a Single Image (NeurIPS 2024)](https://github.com/AiuniAI/Unique3D) (Wu et al. (AiuniAI / Tsinghua), 2024) — MIT-licensed (per GitHub license API); generates high-fidelity textured meshes from a single wild image in ~30s. ; [Unique3D: High-Quality and Efficient 3D Mesh Generation from a Single Image](https://arxiv.org/abs/2405.20343) (Wu et al., 2024) — Multi-view diffusion plus reconstruction yields diverse textured meshes from single-view images efficiently.
-
-### Sparc3D / SparC (academic) · `avoid` · ▸ reproduced
-**State-of-the-art 1024-resolution watertight GEOMETRY (open surfaces, disconnected parts) — but the repo ships NO LICENSE file, so it is legally all-rights-reserved and unsafe to ship commercially.**
-Sparc3D (paper 'SparC') combines a sparse deformable marching-cubes representation (Sparcubes) with a sparse-conv VAE (Sparconv-VAE) to reconstruct high-resolution (1024) watertight meshes from challenging inputs including open surfaces, disconnected components, and intricate geometry — exactly the thin-feature regime JRPG weapons stress. It is geometry-only. The decisive problem: the GitHub repo (lizhihao6/Sparc3D) has no LICENSE file (GitHub license API returns 404), which under default copyright means all rights reserved.
-- **For the pipeline:** Best-in-class for thin/disconnected geometry (open surfaces, fine weapon parts), which is tempting for JRPG sprites — but with no license it cannot legally feed a commercial pipeline or a shipped LoRA. Treat as research-only / inspiration; if the studio wants this quality, push the authors for an MIT release or use Direct3D-S2/Hi3DGen for similarly high-res geometry under a real license.
-- **Engine:** python · **Applies to:** game-sprite · **Base:** Sparse marching cubes + Sparconv-VAE · **Kind:** model
-- **VRAM:** 16-24
-- **Output license:** commercial **no** (license: NONE PUBLISHED (repo has no LICENSE file; default = all rights reserved)) — VERIFIED: GitHub license API returns 404 for lizhihao6/Sparc3D and the LICENSE URL 404s. Absence of a license means no grant of any rights — default copyright is all-rights-reserved, so commercial use (and shipping any LoRA/derivative) is not permitted absent an explicit license or written permission from the authors. Academic/research only until a license is added.
-- **Fit:** rig 4/5 · studio 1/5
-
-**Hyperparameters**
-
-| Param | Value | Req | Note |
-|---|---|---|---|
-| resolution | 1024 watertight | ○ | <30s mesh conversion |
-| strength | open surfaces / disconnected parts | ○ | thin-feature fidelity |
-
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| no legal right to use output commercially | repo ships no LICENSE (all rights reserved) | do not use commercially; request explicit license from authors or choose a licensed alternative |  |
-
-- **Verify:** Both sources resolve. GitHub lizhihao6/Sparc3D confirmed to have NO LICENSE file / no license badge (all-rights-reserved by default); arXiv 2505.14521 confirmed (Zhihao Li, Yufei Wang, Heliang Zheng, Yihao Luo, Bihan Wen) — Sparcubes + Sparconv-VAE, watertight 1024-res. License claim 'NONE PUBLISHED' and commercial_use=no are accurate. [lizhihao6/Sparc3D license API returns literal 404 (no LICENSE), confirmed 3 ways incl. contents listing. 'SparC' is the genuine v1 arXiv title; watertight claim verbatim in paper.]
-- **Sources:** [Sparc3D / SparC: Sparse Representation and Construction for High-Resolution 3D Shapes Modeling](https://arxiv.org/abs/2505.14521) (Li et al., 2025) — Sparcubes + Sparconv-VAE reconstruct watertight 1024-resolution meshes from open surfaces, disconnected components, and intricate geometry at SOTA fidelity. ; [lizhihao6/Sparc3D (official repo)](https://github.com/lizhihao6/Sparc3D) (Li et al., 2025) — Repository has no LICENSE file (GitHub license API and /blob/main/LICENSE both return 404), so default copyright applies and commercial use is not granted.
 

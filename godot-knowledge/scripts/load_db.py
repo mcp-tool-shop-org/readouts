@@ -36,6 +36,8 @@ SCHEMA = os.path.join(ROOT, "schema.sql")
 # One definition of `verified`, shared by every KB — see shared/verdicts.py.
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
 from verdicts import Verdicts, note_with_corrections  # noqa: E402
+from safe_paths import validate_slug  # noqa: E402
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
 
 
 VERIFIED_VERDICTS = {"solid", "plausible"}
@@ -49,13 +51,6 @@ def slugify(s):
     return s or "x"
 
 
-def uniq_slug(cur, base):
-    s, k = base, 2
-    while cur.execute("SELECT 1 FROM recipes WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
-
-
 def b(v):
     if v in (True, 1):
         return 1
@@ -66,118 +61,161 @@ def b(v):
     return 0
 
 
-def main(path):
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    if "lanes" not in data and isinstance(data.get("result"), dict):  # tolerate harness envelope
-        data = data["result"]
-    wave_no = int(data.get("wave", 1))
-    date = data.get("date", "")
-    title = data.get("title") or f"Wave {wave_no}"
-    lanes = data.get("lanes", [])
+def main(paths):
+    if isinstance(paths, (str, os.PathLike)):
+        paths = [paths]
+    paths = sorted(os.fspath(p) for p in paths)
+    if not paths:
+        return
 
     con = sqlite3.connect(DB)
-    con.execute("PRAGMA foreign_keys=ON")
-    with open(SCHEMA, "r", encoding="utf-8") as f:
-        con.executescript(f.read())
-    cur = con.cursor()
-    VERD = Verdicts(ROOT)
+    try:
+        con.execute("PRAGMA foreign_keys=ON")
+        with open(SCHEMA, "r", encoding="utf-8") as f:
+            con.executescript(f.read())
+        cur = con.cursor()
+        VERD = Verdicts(ROOT)
+        cat = {s: i_ for s, i_ in cur.execute("SELECT slug,id FROM categories")}
 
-    row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
-    if row:
-        wave_id = row[0]
-        cur.execute("DELETE FROM recipes WHERE wave_id=?", (wave_id,))
-        cur.execute("DELETE FROM sources WHERE wave_id=?", (wave_id,))
-        cur.execute(
-            "UPDATE waves SET title=?, dispatched_date=?, domain_scope=?, agent_count=?, verifier_note=?, "
-            "status='synthesized' WHERE id=?",
-            (title, date, data.get("domain_scope"), data.get("agent_count"), data.get("verifier_note"), wave_id))
-    else:
-        cur.execute(
-            """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
-               VALUES(?,?,?,?,?,?,?,?)""",
-            (wave_no, title, date, data.get("domain_scope"), data.get("agent_count") or len(lanes),
-             data.get("verifier_note") or "Adversarial Godot-4-currency verifier per lane (web-grounded; flags "
-             "Godot-3 staleness, deprecated nodes, version-wrong APIs). Default unverified on non-confirmation.",
-             "synthesized", f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"))
-        wave_id = cur.lastrowid
+        summary_lines = []
+        last_wave_no = 1
+        for path in paths:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if "lanes" not in data and isinstance(data.get("result"), dict):  # tolerate harness envelope
+                data = data["result"]
+            wave_no = int(data.get("wave", 1))
+            last_wave_no = wave_no
+            date = data.get("date", "")
+            title = data.get("title") or f"Wave {wave_no}"
+            lanes = data.get("lanes", [])
 
-    cat = {s: i_ for s, i_ in cur.execute("SELECT slug,id FROM categories")}
-    n_rec = n_src = 0
-
-    for lane in lanes:
-        lslug = lane.get("laneSlug") or lane.get("slug")
-        category_id = cat.get(lslug)
-        if category_id is None and lslug:  # safety net for a brand-new lane slug
-            cur.execute("INSERT OR IGNORE INTO categories(slug,name,description,sort) VALUES(?,?,?,?)",
-                        (lslug, lslug.replace("-", " ").title(), "auto-created from wave lane", 99))
-            category_id = cur.execute("SELECT id FROM categories WHERE slug=?", (lslug,)).fetchone()[0]
-            cat[lslug] = category_id
-
-        VERD.use_lane(lane)
-        for t in (lane.get("recipes") or []):
-            name = t.get("name") or t.get("title")
-            rslug = uniq_slug(cur, slugify(t.get("slug") or name))
-            currency = ((t.get("currency") or "").strip().lower()) or None
-            # `verified` is external-only now. "plausible" is the adversarial
-            # verdict for "could not falsify", never "checked out", and the old
-            # else-branch read the research agent's own field.
-            verified, vstatus, vnote, corr = VERD.for_entry(rslug, name)
-            own = t.get("verify_note")
-            if corr:
-                # A corrected verdict leads: the research seat's own note is what was corrected.
-                vnote = note_with_corrections(vnote, corr) + (f" [research note: {own}]" if own else "")
+            wave_dir = os.path.dirname(os.path.abspath(path))
+            dispatch_path = (
+                f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+                if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+                else None
+            )
+            row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
+            if row:
+                wave_id = row[0]
+                cur.execute("DELETE FROM recipes WHERE wave_id=?", (wave_id,))
+                cur.execute("DELETE FROM sources WHERE wave_id=?", (wave_id,))
+                cur.execute(
+                    "UPDATE waves SET title=?, dispatched_date=?, domain_scope=?, agent_count=?, verifier_note=?, "
+                    "status='synthesized', dispatch_path=? WHERE id=?",
+                    (title, date, data.get("domain_scope"), data.get("agent_count"), data.get("verifier_note"),
+                     dispatch_path, wave_id))
             else:
-                vnote = f"{own} [{vnote}]" if own else vnote
-            status = ("avoid" if vstatus == "avoid"
-                      else t.get("status") or STATUS_BY_CURRENCY.get(currency or ""))
-            cur.execute(
-                """INSERT INTO recipes(slug,name,category_id,what,how,godot_version,gotchas,
-                   currency,verify_note,verified,status,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (rslug, name, category_id, t.get("what"), t.get("how"), t.get("godot_version"),
-                 t.get("gotchas"), currency, vnote,
-                 verified, status, wave_id, date))
-            rid = cur.lastrowid
-            n_rec += 1
-            for s in (t.get("sources") or []):
-                if not s.get("url"):
-                    continue
-                cur.execute("INSERT INTO sources(recipe_id,title,url,claim,verified,wave_id) VALUES(?,?,?,?,?,?)",
-                            (rid, s.get("title"), s.get("url"), s.get("claim"), b(s.get("verified")), wave_id))
-                n_src += 1
+                cur.execute(
+                    """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
+                       VALUES(?,?,?,?,?,?,?,?)""",
+                    (wave_no, title, date, data.get("domain_scope"), data.get("agent_count") or len(lanes),
+                     data.get("verifier_note") or "Adversarial Godot-4-currency verifier per lane (web-grounded; flags "
+                     "Godot-3 staleness, deprecated nodes, version-wrong APIs). Default unverified on non-confirmation.",
+                     "synthesized", dispatch_path))
+                wave_id = cur.lastrowid
 
-    cur.execute("DELETE FROM recipes_fts")
-    cur.execute(
-        """INSERT INTO recipes_fts(rowid,slug,name,what,how,gotchas,category)
-           SELECT r.id, r.slug, r.name, COALESCE(r.what,''), COALESCE(r.how,''), COALESCE(r.gotchas,''),
-                  COALESCE((SELECT name FROM categories c WHERE c.id=r.category_id),'')
-           FROM recipes r""")
+            n_rec = n_src = 0
+            slugs = WaveSlugTracker(wave_no)
+            for lane in lanes:
+                lslug = lane.get("laneSlug") or lane.get("slug")
+                if lslug is not None:
+                    validate_slug(lslug)
+                category_id = cat.get(lslug)
+                if category_id is None and lslug:  # safety net for a brand-new lane slug
+                    cur.execute("INSERT OR IGNORE INTO categories(slug,name,description,sort) VALUES(?,?,?,?)",
+                                (lslug, lslug.replace("-", " ").title(), "auto-created from wave lane", 99))
+                    category_id = cur.execute("SELECT id FROM categories WHERE slug=?", (lslug,)).fetchone()[0]
+                    cat[lslug] = category_id
 
-    latest = max([w[0] for w in cur.execute("SELECT wave_number FROM waves")] or [wave_no])
-    updated = cur.execute("SELECT dispatched_date FROM waves ORDER BY wave_number DESC LIMIT 1").fetchone()[0]
-    meta = {
-        "kb_name": "godot-knowledge",
-        "scope": "Current Godot-4 dev knowledge for building a 2.5D turn-based tactical RPG: "
-                 "project/scene architecture, grid & tactical movement, turn-based combat, 2.5D rendering, "
-                 "tactical UI, and tooling/test/export. DECISIVE AXIS = Godot-4 CURRENCY (the adversarial verdict; "
-                 "flags Godot-3 staleness). A code/practice KB — license/VRAM/rig-fit do not apply.",
-        "latest_wave": str(latest),
-        "updated": updated,
-    }
-    for k, vv in meta.items():
-        cur.execute("INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)", (k, vv))
+                VERD.use_lane(lane)
+                for t in (lane.get("recipes") or []):
+                    name = t.get("name") or t.get("title")
+                    rslug = slugify(t.get("slug") or name)
+                    existing = slugs.resolve(cur, "recipes", rslug)
+                    currency = ((t.get("currency") or "").strip().lower()) or None
+                    # `verified` is external-only now. "plausible" is the adversarial
+                    # verdict for "could not falsify", never "checked out", and the old
+                    # else-branch read the research agent's own field.
+                    verified, vstatus, vnote, corr = VERD.for_entry(rslug, name)
+                    has_ext_verdict = (rslug in VERD.ledger) or (vnote != "no external verdict — not checked")
+                    own = t.get("verify_note")
+                    if corr:
+                        # A corrected verdict leads: the research seat's own note is what was corrected.
+                        vnote = note_with_corrections(vnote, corr) + (f" [research note: {own}]" if own else "")
+                    else:
+                        vnote = f"{own} [{vnote}]" if own else vnote
+                    status = ("avoid" if vstatus == "avoid"
+                              else t.get("status") or STATUS_BY_CURRENCY.get(currency or ""))
+                    verified, status, vnote = merge_verification(
+                        existing, verified, status, vnote, has_external_verdict=has_ext_verdict
+                    )
+                    if existing is not None:
+                        rid = existing["id"]
+                        cur.execute(
+                            """UPDATE recipes SET name=?, category_id=?, what=?, how=?, godot_version=?, gotchas=?,
+                               currency=?, verify_note=?, verified=?, status=?, created_date=?
+                               WHERE id=?""",
+                            (name, category_id, t.get("what"), t.get("how"), t.get("godot_version"),
+                             t.get("gotchas"), currency, vnote,
+                             verified, status, date, rid))
+                    else:
+                        cur.execute(
+                            """INSERT INTO recipes(slug,name,category_id,what,how,godot_version,gotchas,
+                               currency,verify_note,verified,status,wave_id,created_date)
+                               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            (rslug, name, category_id, t.get("what"), t.get("how"), t.get("godot_version"),
+                             t.get("gotchas"), currency, vnote,
+                             verified, status, wave_id, date))
+                        rid = cur.lastrowid
+                    n_rec += 1
+                    for s in (t.get("sources") or []):
+                        if not s.get("url"):
+                            continue
+                        if existing is not None and source_exists(cur, "sources", "recipe_id", rid, s.get("url")):
+                            continue
+                        s_claim = (s.get("claim") or "").strip() or (s.get("title") or "").strip() or f"Supports recipe '{name}'"
+                        cur.execute("INSERT INTO sources(recipe_id,title,url,claim,verified,wave_id) VALUES(?,?,?,?,?,?)",
+                                    (rid, s.get("title"), s.get("url"), s_claim, b(s.get("verified")), wave_id))
+                        n_src += 1
 
-    con.commit()
-    print(f"wave {wave_no}: {n_rec} recipes, {n_src} sources.")
-    for r in cur.execute(
-        """SELECT c.name, COUNT(*), COALESCE(SUM(rec.verified),0)
-           FROM recipes rec JOIN categories c ON c.id=rec.category_id
-           WHERE rec.wave_id=? GROUP BY c.name ORDER BY c.sort""", (wave_id,)):
-        print(f"  {r[0]:34s} {r[1]:2d} recipes  ({r[2]} verified)")
-    con.close()
+            summary_lines.append(f"wave {wave_no}: {n_rec} recipes, {n_src} sources.")
+            for r in cur.execute(
+                """SELECT c.name, COUNT(*), COALESCE(SUM(rec.verified),0)
+                   FROM recipes rec JOIN categories c ON c.id=rec.category_id
+                   WHERE rec.wave_id=? GROUP BY c.name ORDER BY c.sort""", (wave_id,)):
+                summary_lines.append(f"  {r[0]:34s} {r[1]:2d} recipes  ({r[2]} verified)")
+
+        cur.execute("DELETE FROM recipes_fts")
+        cur.execute(
+            """INSERT INTO recipes_fts(rowid,slug,name,what,how,gotchas,category)
+               SELECT r.id, r.slug, r.name, COALESCE(r.what,''), COALESCE(r.how,''), COALESCE(r.gotchas,''),
+                      COALESCE((SELECT name FROM categories c WHERE c.id=r.category_id),'')
+               FROM recipes r""")
+
+        latest = max([w[0] for w in cur.execute("SELECT wave_number FROM waves")] or [last_wave_no])
+        updated = cur.execute("SELECT dispatched_date FROM waves ORDER BY wave_number DESC LIMIT 1").fetchone()[0]
+        meta = {
+            "kb_name": "godot-knowledge",
+            "scope": "Current Godot-4 dev knowledge for building a 2.5D turn-based tactical RPG: "
+                     "project/scene architecture, grid & tactical movement, turn-based combat, 2.5D rendering, "
+                     "tactical UI, and tooling/test/export. DECISIVE AXIS = Godot-4 CURRENCY (the adversarial verdict; "
+                     "flags Godot-3 staleness). A code/practice KB — license/VRAM/rig-fit do not apply.",
+            "latest_wave": str(latest),
+            "updated": updated,
+        }
+        for k, vv in meta.items():
+            cur.execute("INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)", (k, vv))
+
+        con.commit()
+    finally:
+        con.close()
+
+    for line in summary_lines:
+        print(line)
 
 
 if __name__ == "__main__":
-    p = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "waves", "wave-01-foundation", "research-raw.json")
-    main(p)
+    ps = sys.argv[1:] if len(sys.argv) > 1 else [os.path.join(ROOT, "waves", "wave-01-foundation", "research-raw.json")]
+    main(ps)

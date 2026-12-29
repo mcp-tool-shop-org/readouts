@@ -1,56 +1,19 @@
 # Structure-preserving repaint (ControlNet)
 _Repaint a 3D mesh/proxy render to the painterly house style while HOLDING structure: ControlNet depth/lineart/canny/tile/softedge stacks on Qwen-Image-Edit-2511; denoise + control-strength schedules. The mesh-render -> painterly-skin core that closes the §D style gap._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-14 recipes · 5 recommended · 0 measured-on-rig.
+7 recipes · 4 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
-| 4 | Depth-from-mesh + Qwen-Image-Edit-2511 + InstantX ControlNet-Union repaint | comfyui | repaint | · single-run | ✅ yes | 5 | 5 | · |
 | 6 | Depth + Lineart/AnyLine ControlNet stack for 3D-render-to-painterly repaint | comfyui | repaint | · community | ⚠ cond | 5 | 4 | ✓ |
 | 6 | Render depth + normal passes directly from the TRELLIS.2 mesh (Blender Cycles) for ControlNet input | custom | repaint | · community | ✅ yes | 5 | 5 | ✓ |
 | 6 | Structure-from-ControlNet, style-from-LoRA decomposition principle | n/a | repaint | · community | ✅ yes | 5 | 5 | ✓ |
 | 6 | Tile ControlNet + Ultimate SD Upscale for painterly detail recovery after repaint | comfyui | repaint | · community | ⚠ cond | 5 | 4 | ✓ |
 | 6 | xinsir controlnet-union-sdxl-1.0 ProMax multi-condition repaint (SDXL base) | comfyui | repaint | · single-run | ✅ yes | 5 | 4 | ✓ |
 | 8 | SoftEdge/HED ControlNet for painterly boundary-aware repaint | comfyui | repaint | · single-run | ⚠ cond | 5 | 4 | ✓ |
-| 9 | ControlNet spatial conditioning literature (Zhang et al. 2023) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | Diffusers AnimateDiff API — temporal pipelines | comfy | all-motion | docs | check | 4 | 4 | · |
-| 9 | InstantX Qwen-Image-ControlNet-Union peer | comfy | all-motion | docs | check | 4 | 4 | · |
-| 9 | Qwen-Image-Edit-2511 repaint peer | comfy | all-motion | docs | check | 4 | 4 | · |
-| 9 | control_v11p_sd15_openpose — OpenPose ControlNet v1.1 | comfy | all-motion | docs | check | 4 | 4 | · |
-| 9 | lllyasviel ControlNet v1.1 depth + openpose peers | comfy | all-motion | docs | check | 4 | 4 | · |
 | 10 | Normal BAE ControlNet from mesh — surface orientation lock during repaint | comfyui | repaint | · community | ⚠ cond | 5 | 3 | ✓ |
 
 ## Detail
-
-### Depth-from-mesh + Qwen-Image-Edit-2511 + InstantX ControlNet-Union repaint · `recommended` · · single-run
-**Rendering a depth pass directly from the TRELLIS.2 mesh and feeding it into Qwen-Image-Edit-2511 via InstantX Qwen-Image-ControlNet-Union repaints the 3D render to painterly house style while holding silhouette, pose, and rigid weapon position.**
-Because you already have the mesh from TRELLIS.2, render a clean depth pass (Blender Cycles, 16-bit PNG, Mist pass normalized) rather than estimating depth post hoc with MiDaS. This ground-truth depth is sharper at object boundaries and locks the weapon's Z-position exactly. Feed the mesh render as img2img input (denoise 0.5-0.65) plus the depth map into Qwen-Image-Edit-2511 with InstantX Qwen-Image-ControlNet-Union (canny+depth modes, control weight 0.6-0.8). Drive the style with the sfhd_style_v1 house LoRA and a painterly prompt. Structure comes from ControlNet; style comes from the LoRA — the decomposition that prevents drift.
-- **For the pipeline:** This is the primary §D repaint pass for the captain prototype. Depth-from-mesh is cleaner than any estimated depth and hard-locks the rigid weapon across all 8 directions; switching to estimated depth introduces weapon-position drift.
-- **Engine:** comfyui · **Applies to:** repaint · **Base:** Qwen-Image · **Kind:** workflow
-- **VRAM:** 20-28
-- **Base model (model-knowledge):** `Qwen/Qwen-Image-Edit-2511`
-- **Output license:** commercial **yes** (license: Qwen-Image-Edit-2511: Apache-2.0; InstantX Qwen-Image-ControlNet-Union: Apache-2.0) — Both Apache-2.0. Outputs are studio-owned. House LoRA studio-owned on commercial base. No NC weights in this path.
-- **Fit:** rig 5/5 · studio 5/5
-
-**Hyperparameters**
-
-| Param | Value | Req | Note |
-|---|---|---|---|
-| img2img_denoise |  | ○ | Below 0.50 preserves 3D shading artifacts; above 0.65 loses weapon shape |
-| controlnet_weight |  | ○ | Depth mode; reduce to 0.5 if painterly style is being over-constrained |
-| lora_weight |  | ○ | sfhd_style_v1 house LoRA |
-
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Denoise > 0.70 with weak ControlNet weight causes weapon drift — keep depth weight >= 0.6 |  |  |  |
-| Qwen-Image-ControlNet-Union supports canny/softedge/depth/pose but NOT tile; use separate tile pass for detail recovery |  |  |  |
-
-- **Best for:** mesh-to-painterly repaint (-, fit -) ; weapon rigidity (-, fit -) ; pose lock (-, fit -) ; 8-direction consistency (-, fit -)
-- **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=unverified minimax-m3=unverified] -> unverified [only 1 of 3 juror(s) confirmed [confirmed, unverified]]
-- **Sources:** [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) (Qwen Team, 2025) — Apache-2.0 instruction-following image editor with improved character consistency and multi-image input; commercial use permitted. ; [InstantX/Qwen-Image-ControlNet-Union](https://huggingface.co/InstantX/Qwen-Image-ControlNet-Union) (InstantX Team, 2025) — Apache-2.0 unified ControlNet for Qwen-Image supporting canny, soft edge, depth, and pose conditioning; trained 50K steps on 10M images at 1328x1328. ; [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543) (Lvmin Zhang, Anyi Rao, Maneesh Agrawala, 2023) — ControlNet uses zero-initialized convolutions to add spatial conditioning (depth, edges, pose) to pretrained diffusion models without degrading base model quality.
 
 ### Depth + Lineart/AnyLine ControlNet stack for 3D-render-to-painterly repaint · `recommended` · · community
 **Stacking a mesh-rendered depth map with an AnyLine/lineart pass from the same mesh render as dual ControlNet inputs gives the strongest structure lock for mesh-render-to-painterly repaint: depth governs large-scale silhouette + weapon position, lineart governs fine edge sharpness.**
@@ -227,66 +190,6 @@ Canny ControlNet enforces hard pixel-accurate edges that conflict with painterly
 - **Best for:** painterly boundary conditioning (-, fit -) ; soft-edge structure lock (-, fit -) ; alternative to canny for painterly output (-, fit -)
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed minimax-m3=confirmed] -> confirmed [confirmed by 3 of 3 juror(s) [confirmed]]
 - **Sources:** [lllyasviel/control_v11p_sd15_softedge](https://huggingface.co/lllyasviel/control_v11p_sd15_softedge) (Lvmin Zhang, 2023) — CreativeML OpenRAIL-M; soft edge v1.1 improved over HED 1.0 by training with 75% safe-filtered HED/PIDI maps to remove corrupted greyscale hidden in older edge models; produces gentle painterly-compatible boundary conditioning.
-
-### ControlNet spatial conditioning literature (Zhang et al. 2023) · `situational` · paper
-**ControlNet depth/pose/edges conditioning — control receipt for mesh-depth / pose-conditioned repaint**
-STUDY-037 Scholar deepen.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [ControlNet](https://arxiv.org/abs/2302.05543) — Adding conditional control to T2I diffusion.
-
-### Diffusers AnimateDiff API — temporal pipelines · `situational` · docs
-**Official pipelines: AnimateDiffPipeline, ControlNet/SparseControlNet/SDXL/vid2vid; MotionAdapter + OpenposeDetector + load_ip_adapter.**
-Official pipelines: AnimateDiffPipeline, ControlNet/SparseControlNet/SDXL/vid2vid; MotionAdapter + OpenposeDetector + load_ip_adapter.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Diffusers AnimateDiff API — temporal pipelines](https://huggingface.co/docs/diffusers/main/en/api/pipelines/animatediff) — Official pipelines: AnimateDiffPipeline, ControlNet/SparseControlNet/SDXL/vid2vid; MotionAdapter + OpenposeDetector + load_ip_adapter.
-
-### InstantX Qwen-Image-ControlNet-Union peer · `situational` · docs
-**Unified ControlNet canny/soft-edge/depth/pose — sourced peer; not a verified flip.**
-STUDY-037 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [InstantX Qwen-Image-ControlNet-Union](https://huggingface.co/InstantX/Qwen-Image-ControlNet-Union) — Unified CN: canny/soft edge/depth/pose.
-
-### Qwen-Image-Edit-2511 repaint peer · `situational` · docs
-**Edit model with better character consistency vs 2509 — Apache 2.0 repaint peer; not a verified flip.**
-STUDY-037 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) — Better character consistency / less drift.
-
-### control_v11p_sd15_openpose — OpenPose ControlNet v1.1 · `situational` · docs
-**ControlNet v1.1 openpose checkpoint; CreativeML OpenRAIL-M; Diffusers StableDiffusionControlNetPipeline + OpenposeDetector.**
-ControlNet v1.1 openpose checkpoint; CreativeML OpenRAIL-M; Diffusers StableDiffusionControlNetPipeline + OpenposeDetector.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [control_v11p_sd15_openpose — OpenPose ControlNet v1.1](https://huggingface.co/lllyasviel/control_v11p_sd15_openpose) — ControlNet v1.1 openpose checkpoint; CreativeML OpenRAIL-M; Diffusers StableDiffusionControlNetPipeline + OpenposeDetector.
-
-### lllyasviel ControlNet v1.1 depth + openpose peers · `situational` · docs
-**Depth CN works with real 3D engine depth; OpenPose CN hand+face — pose/face-region control peers.**
-STUDY-037 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-037 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-037 leftover craft deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-037 deepen; empty ACCEPT. [no external verdict — not checked]
-- **Sources:** [control_v11f1p_sd15_depth](https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth) — Depth CN; 3D engine depth OK. ; [control_v11p_sd15_openpose](https://huggingface.co/lllyasviel/control_v11p_sd15_openpose) — OpenPose CN with hand+face.
 
 ### Normal BAE ControlNet from mesh — surface orientation lock during repaint · `situational` · · community
 **Exporting the world-space normal pass from the TRELLIS.2 mesh and feeding it to ControlNet NormalBAE (lllyasviel/control_v11p_sd15_normalbae) locks surface orientation across repaint, preventing flat-shading artifacts on armor, weapons, and curved costume elements.**

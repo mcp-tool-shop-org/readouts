@@ -15,11 +15,75 @@ Sources under --threshold-words pass through uncompressed (don't pay a model cal
 already small). Reduction is measured with the model's OWN tokenizer (offload reports it). stdlib +
 offload only; llama-swap must be up (:9090).
 """
-import argparse, json, os, re, sys, subprocess, urllib.request
+import argparse, ipaddress, json, os, re, socket, sys, subprocess, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OFFLOAD = os.environ.get("OFFLOAD_SCRIPT", "<models-dir>/studio-local/offload.py")
 PYTHON = os.environ.get("OFFLOAD_PYTHON", sys.executable)
+DEFAULT_TIMEOUT = 40
+ALLOWED_SCHEMES = frozenset({"http", "https"})
+
+
+def _is_disallowed_ip(ip_str: str) -> bool:
+    ip = ipaddress.ip_address(ip_str.split("%", 1)[0])
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_unspecified
+        or ip.is_reserved
+        or not ip.is_global
+    )
+
+
+def validate_url(url: str) -> str:
+    """Ensure url is an http(s) URL resolving only to public IP addresses."""
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("URL must be a non-empty string")
+    parsed = urllib.parse.urlparse(url)
+    scheme = parsed.scheme.lower()
+    if scheme not in ALLOWED_SCHEMES:
+        raise ValueError(f"Unsupported URL scheme {parsed.scheme!r}; only http and https are allowed")
+    host = parsed.hostname
+    if not host:
+        raise ValueError(f"URL is missing a hostname: {url!r}")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError(f"Invalid port in URL {url!r}: {exc}") from exc
+    resolved_port = port or (443 if scheme == "https" else 80)
+    try:
+        addrinfos = socket.getaddrinfo(host, resolved_port, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ValueError(f"Failed to resolve host {host!r} in URL {url!r}: {exc}") from exc
+    if not addrinfos:
+        raise ValueError(f"Host {host!r} in URL {url!r} resolved to no IP addresses")
+    for _family, _socktype, _proto, _canonname, sockaddr in addrinfos:
+        ip_str = sockaddr[0]
+        if _is_disallowed_ip(ip_str):
+            raise ValueError(f"Blocked non-public IP address {ip_str} for host {host!r} in URL {url!r}")
+    return url
+
+
+class _ValidatingRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            validate_url(newurl)
+        except Exception:
+            if fp is not None:
+                fp.close()
+            raise
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def open_validated_url(url: str, *, headers=None, timeout: float = DEFAULT_TIMEOUT):
+    validate_url(url)
+    req = urllib.request.Request(url, headers=headers or {})
+    opener = urllib.request.build_opener(_ValidatingRedirectHandler())
+    return opener.open(req, timeout=timeout)
 
 
 def _strip_html(html):
@@ -31,10 +95,14 @@ def read_source(spec):
     """spec = ('file', path) | ('url', url) | ('stdin', None) -> (label, text)."""
     kind, val = spec
     if kind == "file":
-        return val, open(val, encoding="utf-8", errors="replace").read()
+        with open(val, encoding="utf-8", errors="replace") as fh:
+            return val, fh.read()
     if kind == "url":
-        req = urllib.request.Request(val, headers={"User-Agent": "preread/1.0 (study-swarm)"})
-        with urllib.request.urlopen(req, timeout=40) as r:
+        with open_validated_url(
+            val,
+            headers={"User-Agent": "preread/1.0 (study-swarm)"},
+            timeout=DEFAULT_TIMEOUT,
+        ) as r:
             raw = r.read().decode("utf-8", errors="replace")
         return val, _strip_html(raw) if "<" in raw[:2000] else raw
     return "(stdin)", sys.stdin.read()

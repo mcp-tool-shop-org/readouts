@@ -1,25 +1,25 @@
 # readouts: how it works
 
-Mapped at 2026-12-28 from commit 2f7bf7f by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 7359fc3 by Atlas 1.28.0.
 
 ## What this is
 
-22 parts, mostly Python (172 files), HTML (57), Rust (6), JavaScript (3), CSS (2), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
+21 parts, mostly Python (172 files), HTML (57), Rust (6), JavaScript (4), CSS (3), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since the last map
+## What changed since 2026-12-29 (aa81fe7)
 
-This is the first map.
+Nothing structural changed since 2026-12-29; 44 files changed content.
 
 ## What comes in
 
-1. **verify.** On a pull request touching 8 paths; on a push to main touching 8 paths; or by hand. Runs verify.py and tests/.
-2. **Deploy site to GitHub Pages.** On a push to main touching 3 paths; or by hand. Runs site/astro.config.mjs and site/src/.
+1. **verify.** On a pull request touching 10 paths; on a push to main touching 10 paths; or by hand. Runs verify.py and tests/.
+2. **Deploy site to GitHub Pages.** On a pull request to main touching 3 paths; on a push to main touching 3 paths; or by hand. Runs site/scripts/verify-site.mjs, site/astro.config.mjs and site/src/.
 3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`7 3 * * 5`), Friday at 03:07 UTC; or by hand. Runs no file this map can see.
 
 ## What happens through verify
 
 1. The workflow runs verify.py in the repository root and tests/ in tests.
-2. That reaches shared (1 file).
+2. That reaches shared (6 files).
 
 ## Who reads the results
 
@@ -27,16 +27,16 @@ verify writes nothing this map can see.
 
 ## The other doors
 
-**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, reaches the repository root, and deploys the site.
+**Deploy site to GitHub Pages** runs site/scripts/verify-site.mjs, site/astro.config.mjs and site/src/, reaches the repository root, and deploys the site on a push to main or by hand.
 
 **OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 ## What breaks what
 
-- **shared** is imported by 6 parts (blender-knowledge, godot-knowledge, the repository root, rust-knowledge, sprite-motion-knowledge, sprites-knowledge) and sits on the path of 1 door.
+- **shared** is imported by 12 parts (blender-knowledge, docker-knowledge, godot-knowledge, model-knowledge, the repository root, rust-knowledge, sprite-motion-knowledge, sprites-knowledge, tensor-engine-knowledge, training-knowledge, vocology-knowledge, xrpl-knowledge), and by 1 more only from tests; it sits on the path of 1 door.
 - **the repository root** is imported by 2 parts (fuzz, the site), and by 1 more only from tests; it sits on the path of 2 doors.
-- **index.html** is written by shared and read by model-knowledge, tensor-engine-knowledge, training-knowledge and xrpl-knowledge; a hand edit reaches every reader.
-- **.claude/loadout/index.json** is written by shared and read by blender-knowledge, godot-knowledge, model-knowledge, the repository root, rust-knowledge, shared, sprite-motion-knowledge, sprites-knowledge, tensor-engine-knowledge, training-knowledge and xrpl-knowledge; a hand edit reaches every reader.
+- **index.html** is written by shared and read by model-knowledge, shared, tensor-engine-knowledge, training-knowledge and xrpl-knowledge, and by 1 test; a hand edit reaches every reader.
+- **.claude/loadout/index.json** is written by shared and read by agent-tooling-knowledge/scripts/regen.py, blender-knowledge, docker-knowledge, godot-knowledge, model-knowledge, the repository root, rust-knowledge, shared, sprite-motion-knowledge, sprites-knowledge, tensor-engine-knowledge, training-knowledge, vocology-knowledge and xrpl-knowledge, and by 1 test; a hand edit reaches every reader.
 
 ## What tends to change together
 
@@ -49,22 +49,21 @@ Window: 180 days; a pair counts from 3 shared commits, since the window holds fe
 - **oracle** is imported by no test.
 - **oracle-jam** is imported by no test.
 - **oracle-jam-strict** is imported by no test.
-- **tensor-engine-knowledge** is imported by no test.
 
 tensor-engine-knowledge/baselines/_triton_test.py runs in no workflow.
 
 ## Written but never read
 
+- **docker-knowledge/waves/wave-02-measurement/research-raw.json** is written by docker-knowledge/waves/wave-02-measurement/_build_raw.py and read by nothing else this map can name: verify.py reads `waves/*/research-raw.json` under a directory chosen at run time, which may include it.
+- **docker-knowledge/waves/wave-03-pinned-memory/research-raw.json** is written by docker-knowledge/waves/wave-03-pinned-memory/_build_raw.py and read by nothing else this map can name: verify.py reads `waves/*/research-raw.json` under a directory chosen at run time, which may include it.
 - **model-knowledge/workflows/** holds files written by model-knowledge/scripts/fetch_workflows.py and read by nothing else in this repository.
 - **site/public/results/etv-narrator-local-vs-cloud.svg** is written by site/scripts/etv_narrator_charts.py and read by nothing else in this repository.
 - **site/public/results/etv-narrator-speed-by-hardware.svg** is written by site/scripts/etv_narrator_charts.py and read by nothing else in this repository.
 - **tensor-engine-knowledge/baselines/chroma-results.json** is written by tensor-engine-knowledge/baselines/_chroma_bench.py and read by nothing else in this repository.
 - **tensor-engine-knowledge/baselines/qwenimg-results.json** is written by tensor-engine-knowledge/baselines/_qwenimg_bench.py and read by nothing else in this repository.
 - **tensor-engine-knowledge/baselines/qwenimg-sa-results.json** is written by tensor-engine-knowledge/baselines/_qwenimg_sa.py and read by nothing else in this repository.
-- **tensor-engine-knowledge/baselines/sage-results.json** is written by tensor-engine-knowledge/baselines/_sage_bench.py and read by nothing else in this repository.
-- **tensor-engine-knowledge/baselines/sage2-res-results.json** is written by tensor-engine-knowledge/baselines/_sage2_res.py and read by nothing else in this repository.
 
-And 17 more places.
+And 19 more places.
 
 ## Helpers that look duplicated
 
@@ -83,40 +82,41 @@ And 15 more candidates.
 - **.claude/** is written by shared/gen_root_loadout.py.
 - **README.md** has a block written by shared/sync_readme_table.py.
 - **agent-tooling-knowledge/.claude/loadout/index.json** is written by agent-tooling-knowledge/scripts/gen_loadout.py.
-- **agent-tooling-knowledge/catalog/** is written by agent-tooling-knowledge/scripts/gen_catalog.py.
+- **agent-tooling-knowledge/catalog/README.md** is written by agent-tooling-knowledge/scripts/gen_catalog.py.
 - **agent-tooling-knowledge/findings.db** is written by agent-tooling-knowledge/scripts/gen_catalog.py, agent-tooling-knowledge/scripts/gen_loadout.py, agent-tooling-knowledge/scripts/load_db.py and agent-tooling-knowledge/scripts/refresh_meta.py.
 - **blender-knowledge/.claude/loadout/index.json** is written by blender-knowledge/scripts/gen_loadout.py.
 - **blender-knowledge/blender.db** is written by blender-knowledge (4 files).
-- **blender-knowledge/catalog/** is written by blender-knowledge/scripts/gen_catalog.py.
+- **blender-knowledge/catalog/README.md** is written by blender-knowledge/scripts/gen_catalog.py.
 - **blender-knowledge/waves/wave-01-pipeline-core/research-raw.json** has a block written by blender-knowledge/scripts/verify_cloud.py.
 - **docker-knowledge/.claude/loadout/index.json** is written by docker-knowledge/scripts/gen_loadout.py.
-- **docker-knowledge/catalog/** is written by docker-knowledge/scripts/gen_catalog.py.
+- **docker-knowledge/catalog/README.md** is written by docker-knowledge/scripts/gen_catalog.py.
 - **docker-knowledge/findings.db** is written by docker-knowledge (4 files).
 - **docker-knowledge/waves/wave-03-pinned-memory/family-verdicts.json** is written by docker-knowledge/waves/wave-03-pinned-memory/_family_verify.py.
 - **docker-knowledge/waves/wave-03-pinned-memory/research-raw.json** is written by docker-knowledge/waves/wave-03-pinned-memory/_build_raw.py.
 - **godot-knowledge/.claude/loadout/index.json** is written by godot-knowledge/scripts/gen_loadout.py.
-- **godot-knowledge/catalog/** is written by godot-knowledge/scripts/gen_catalog.py.
+- **godot-knowledge/catalog/README.md** is written by godot-knowledge/scripts/gen_catalog.py.
 - **godot-knowledge/godot.db** is written by godot-knowledge (4 files).
 - **index.html** is written by shared/gen_root_index.py.
 - **index.json** is written by shared/gen_root_index.py.
 - **index.md** is written by shared/gen_root_index.py.
 - **model-knowledge/.claude/loadout/index.json** is written by model-knowledge/scripts/gen_loadout.py.
-- **model-knowledge/catalog/** is written by model-knowledge/scripts/gen_catalog.py.
+- **model-knowledge/catalog/README.md** is written by model-knowledge/scripts/gen_catalog.py.
 - **model-knowledge/models.db** is written by model-knowledge (5 files).
 - **model-knowledge/workflows/** holds files written by model-knowledge/scripts/fetch_workflows.py.
 - **rust-knowledge/.claude/loadout/index.json** is written by rust-knowledge/scripts/gen_loadout.py.
-- **rust-knowledge/catalog/** is written by rust-knowledge/scripts/gen_catalog.py.
+- **rust-knowledge/catalog/README.md** is written by rust-knowledge/scripts/gen_catalog.py.
+- **rust-knowledge/catalog/engine.md** is written by rust-knowledge/scripts/gen_catalog.py.
 - **rust-knowledge/rust.db** is written by rust-knowledge (5 files).
 - **rust-knowledge/verification/verdicts.json** has a block written by rust-knowledge/scripts/build_ledger.py.
 - **rust-knowledge/waves/** holds files written by rust-knowledge/scripts/assemble_lanes.py.
 - **site/public/results/etv-narrator-local-vs-cloud.svg** is written by site/scripts/etv_narrator_charts.py.
 - **site/public/results/etv-narrator-speed-by-hardware.svg** is written by site/scripts/etv_narrator_charts.py.
 - **sprite-motion-knowledge/.claude/loadout/index.json** is written by sprite-motion-knowledge/scripts/gen_loadout.py.
-- **sprite-motion-knowledge/catalog/** is written by sprite-motion-knowledge/scripts/gen_catalog.py.
+- **sprite-motion-knowledge/catalog/README.md** is written by sprite-motion-knowledge/scripts/gen_catalog.py.
 - **sprite-motion-knowledge/recipes.db** is written by sprite-motion-knowledge (4 files).
 - **sprite-motion-knowledge/waves/wave-01-foundation/research-raw.json** has a block written by sprite-motion-knowledge/scripts/verify_cloud.py.
 - **sprites-knowledge/.claude/loadout/index.json** is written by sprites-knowledge/scripts/gen_loadout.py.
-- **sprites-knowledge/catalog/** is written by sprites-knowledge/scripts/gen_catalog.py.
+- **sprites-knowledge/catalog/README.md** is written by sprites-knowledge/scripts/gen_catalog.py.
 - **sprites-knowledge/recipes.db** is written by sprites-knowledge (4 files).
 - **tensor-engine-knowledge/.claude/loadout/index.json** is written by tensor-engine-knowledge/scripts/gen_loadout.py.
 - **tensor-engine-knowledge/baselines/chroma-results.json** is written by tensor-engine-knowledge/baselines/_chroma_bench.py.
@@ -127,8 +127,8 @@ And 15 more candidates.
 - **tensor-engine-knowledge/baselines/sage2-res-results.json** is written by tensor-engine-knowledge/baselines/_sage2_res.py.
 - **tensor-engine-knowledge/baselines/sage2-results.json** is written by tensor-engine-knowledge/baselines/_sage2_bench.py.
 - **tensor-engine-knowledge/baselines/sage2-zimage-results.json** is written by tensor-engine-knowledge/baselines/_sage2_zimage.py.
-- **tensor-engine-knowledge/catalog/** is written by tensor-engine-knowledge/scripts/gen_catalog.py.
-- **tensor-engine-knowledge/engines.db** is written by tensor-engine-knowledge (16 files).
+- **tensor-engine-knowledge/catalog/README.md** is written by tensor-engine-knowledge/scripts/gen_catalog.py.
+- **tensor-engine-knowledge/engines.db** is written by tensor-engine-knowledge (17 files).
 - **tensor-engine-knowledge/recipes/MISSING-ENGINE-RECIPES.md** is written by tensor-engine-knowledge/recipes/_gen_backlog.py.
 - **tensor-engine-knowledge/verifier/abstracts-cache-multidomain.json** is written by tensor-engine-knowledge/verifier/_wave13_fetch.py.
 - **tensor-engine-knowledge/verifier/abstracts-cache.json** is written by tensor-engine-knowledge/verifier/fetch_abstracts.py.
@@ -148,15 +148,15 @@ And 15 more candidates.
 - **tensor-engine-knowledge/verifier/wave9-abstracts-cache.json** is written by tensor-engine-knowledge/verifier/wave9_dogfood.py.
 - **tensor-engine-knowledge/verifier/wave9-dogfood-receipt.json** is written by tensor-engine-knowledge/verifier/wave9_dogfood.py.
 - **training-knowledge/.claude/loadout/index.json** is written by training-knowledge/scripts/gen_loadout.py.
-- **training-knowledge/catalog/** is written by training-knowledge/scripts/gen_catalog.py.
+- **training-knowledge/catalog/README.md** is written by training-knowledge/scripts/gen_catalog.py.
 - **training-knowledge/curriculum.json** is written by training-knowledge/scripts/gen_curriculum.py.
 - **training-knowledge/training.db** is written by training-knowledge (7 files).
 - **vocology-knowledge/.claude/loadout/index.json** is written by vocology-knowledge/scripts/gen_loadout.py.
-- **vocology-knowledge/catalog/** is written by vocology-knowledge/scripts/gen_catalog.py.
+- **vocology-knowledge/catalog/README.md** is written by vocology-knowledge/scripts/gen_catalog.py.
 - **vocology-knowledge/findings.db** is written by vocology-knowledge (4 files).
 - **vocology-knowledge/scripts/zed-speech/kokoro_gen.py** is written by vocology-knowledge/scripts/zed-speech/speak.ps1.
 - **xrpl-knowledge/.claude/loadout/index.json** is written by xrpl-knowledge/scripts/gen_loadout.py.
-- **xrpl-knowledge/catalog/** is written by xrpl-knowledge/scripts/gen_catalog.py.
+- **xrpl-knowledge/catalog/README.md** is written by xrpl-knowledge/scripts/gen_catalog.py.
 - **xrpl-knowledge/module-drafts/** is written by xrpl-knowledge/scripts/gen_module_drafts.py.
 - **xrpl-knowledge/module-drafts/COVERAGE-GAP.md** is written by xrpl-knowledge/scripts/gen_coverage_gap.py.
 - **xrpl-knowledge/waves/wave-01-foundation/research-raw.json** is written by xrpl-knowledge/scripts/assemble_lanes.py and xrpl-knowledge/scripts/verify_cloud.py.
@@ -164,28 +164,28 @@ And 15 more candidates.
 
 ## Hand-authored
 
-People write .github/ and docs/; 27 writes with paths built at run time may land here.
+People write .github/; 38 writes with paths built at run time may land here.
 
 - **docker-knowledge/waves/wave-02-measurement/research-raw.json** is written by docker-knowledge/waves/wave-02-measurement/_build_raw.py from inputs this repository does not keep, and by people.
 - **rust-knowledge/waves/wave-04-si-jam-sessions/** holds files written by rust-knowledge/scripts/openrouter_lane.py from inputs this repository does not keep, and by people.
 
 ## Where to start
 
-.github/workflows/verify.yml → verify.py → shared/verdicts.py
+.github/workflows/verify.yml → verify.py
 
 Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 26 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; `fuzz/fuzz_verdicts.py` imports `merge_verdicts`, which is no module on its import path and no declared dependency; and 23 more.
+- 37 imports could not be resolved: `fuzz/fuzz_render_and_gates.py` imports `gen_root_index`, which is no module on its import path and no declared dependency; `fuzz/fuzz_render_and_gates.py` imports `sync_readme_table`, which is no module on its import path and no declared dependency; `fuzz/fuzz_verdicts.py` imports `merge_verdicts`, which is no module on its import path and no declared dependency; and 34 more.
 - 1 import site names a path outside this repository, so what it loads is not followed.
-- 27 writes and 22 reads use paths built at run time and are not named here.
+- 38 writes and 33 reads use paths built at run time and are not named here.
 - 13 writes go to places this repository does not track, so they are not listed as generated.
-- 23 writes and 62 reads go to a path their caller passes, not to this repository.
+- 24 writes and 78 reads go to a path their caller passes, not to this repository.
 - 6 writes and 2 reads go to a temporary directory, not to this repository.
 - 5 reads go to the home directory (.cargo/), not to this repository.
 - 3 reads go to the directory the command is run in, not to this repository.
-- 17 files belong to no part: agent-tooling-knowledge/.claude/loadout/index.json, agent-tooling-knowledge/README.md, agent-tooling-knowledge/catalog/README.md and 14 more.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
+- 18 files belong to no part: agent-tooling-knowledge/.claude/loadout/index.json, agent-tooling-knowledge/README.md, agent-tooling-knowledge/catalog/README.md and 15 more.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

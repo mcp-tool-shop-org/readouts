@@ -1,13 +1,10 @@
 # MoE expert placement & prefetch
 _Hot/warm/cold expert tiering, router-lookahead prefetch, staleness eviction, workload-representative calibration_ · wave 9 · 2026-09-07 · [‹ catalog index](README.md)
 
-28 findings · 14 load-bearing · 24 verified.
+24 findings · 14 load-bearing · 24 verified.
 
 | Kind | Finding | Claim | Metric | Applies to | Conf | ✓ |
 |------|---------|-------|--------|------------|------|---|
-| craft | Flex-MIG — NVIDIA_VISIBLE_DEVICES UUIDs | K8s pods set NVIDIA_VISIBLE_DEVICES to MIG UUIDs; place craft is UUID visibility + MIG leaves, not ad-hoc --gpus all. |  | docker; nvidia-ctk; gpu-container | ●●● | · |
-| craft | GKE NVIDIA MPS — sharing fails honest refusal | MPS time-slice/share exists; does not transfer into honest single-GPU refusal axis. |  | docker; nvidia-ctk; gpu-container | ●●● | · |
-| craft | GPU-Virt-Bench — MIG incl. B200 | MIG on A100/H100/H200/B200 and RTX PRO; software vGPU vs ideal MIG for container multi-tenancy. |  | docker; nvidia-ctk; gpu-container | ●●● | · |
 | craft | GPUnion — campus GPU sharing via NVIDIA Container Toolkit | Campus GPU sharing runs workloads in Docker with NVIDIA Container Toolkit passthrough and NVIDIA_VISIBLE_DEVICES — package surface stays toolkit inject. |  | docker; nvidia-ctk; gpu-container | ●●● | ✓ |
 | craft | Global Simulation-Guided Dynamic Operator Scheduling | Container-granularity scheduling leaves idle slices; operator-level SliceScheduler under SLA. |  | docker; nvidia-ctk; gpu-container | ●●● | ✓ |
 | craft | Hierarchical Resource Partitioning — RL on modern GPUs | RL-based hierarchical partitioning when a single program no longer fills modern GPUs. |  | docker; nvidia-ctk; gpu-container | ●●● | ✓ |
@@ -15,7 +12,6 @@ _Hot/warm/cold expert tiering, router-lookahead prefetch, staleness eviction, wo
 | craft | Performance Isolation — MPS vs MIG vs Green Contexts | Compares MPS, MIG, and Green Contexts for temporal isolation on A100 and Jetson Orin. |  | docker; nvidia-ctk; gpu-container | ●●● | ✓ |
 | craft | Predictable LLM Serving — MIG/MPS/cgroup placement | Host controller combines dynamic MIG reconfiguration, PCIe-aware placement, MPS quotas, and cgroup I/O; tenants in Docker with MIG UUID. |  | docker; nvidia-ctk; gpu-container | ●●● | ✓ |
 | craft | Scheduler-Driven Job Atomization on MIG clusters | MIG clusters waste capacity when jobs are rigid peak-memory blocks; atomizes jobs for scheduler-driven placement. |  | docker; nvidia-ctk; gpu-container | ●●● | ✓ |
-| craft | Villarrubia — MPS vs MIG on Blackwell | MIG isolates; MPS shares memory (contention) on Ampere/Hopper/Blackwell B200 — profile before choosing. |  | docker; nvidia-ctk; gpu-container | ●●● | · |
 | constraint | --n-cpu-moe is per-layer and CPU-COMPUTES offloaded experts (cost model = CPU-compute at decode, PCIe at prefill) | --n-cpu-moe N places experts at per-layer granularity; CPU-assigned experts are COMPUTED on CPU during decode (KTransformers-style), so the offload cost at decode is CPU-compute-bound, while GPU experts stream over PCIe only at batch >= GGML_OP_OFFLOAD_MIN_BATCH (~32) during prompt processing. | GGML_OP_OFFLOAD_MIN_BATCH default 32 tokens; decode = CPU-compute bound, prefill = PCIe bound | llama.cpp; moe; pcie | ●●· | ✓ |
 | technique | -ot DOES cleanly pin shared/attention to VRAM and route experts to CPU/RAM (the hot tier is expressible today) | Although intra-routed-expert split is impossible, -ot CAN cheaply pin shared experts + attention + router/norms to VRAM and place routed _exps tensors on CPU/RAM per layer — so the 'shared/attention always hot in VRAM' tier is expressible with a one-line flag today. | regex 'blk\.\d+\.ffn_.*_exps\.=CPU' keeps routed experts on CPU; _shexp/attn stay GPU | llama.cpp; moe | ●●● | ✓ |
 | constraint | Cold-NVMe expert streaming is the danger zone | Streaming cold experts from NVMe during decode is feasible only with accurate prefetch + sparsity; otherwise it thrashes. | ~12x per-token energy vs HBM; 9.96 tok/s at 50% FFN on flash (sparsified) | moe; nvme | ●●● | ✓ |
@@ -35,30 +31,6 @@ _Hot/warm/cold expert tiering, router-lookahead prefetch, staleness eviction, wo
 | technique | Turnkey trace alternatives: SGLang ExpertDistributionRecorder + vLLM --enable-eplb | If llama.cpp instrumentation is too costly, SGLang ships an ExpertDistributionRecorder (per-layer physical-expert selection counts for EPLB) and vLLM's --enable-eplb records expert load over a rolling window (default 1000 engine steps) — both produce the L×E table directly. | vLLM eplb window_size default 1000 steps; SGLang recorder 'without overhead' (PR claim) | vllm; moe | ●●· | ✓ |
 
 ## Detail
-
-### Flex-MIG — NVIDIA_VISIBLE_DEVICES UUIDs · `directional` · craft
-**K8s pods set NVIDIA_VISIBLE_DEVICES to MIG UUIDs; place craft is UUID visibility + MIG leaves, not ad-hoc --gpus all.**
-K8s pods set NVIDIA_VISIBLE_DEVICES to MIG UUIDs; place craft is UUID visibility + MIG leaves, not ad-hoc --gpus all.
-- **Applies to:** docker; nvidia-ctk; gpu-container · **Confidence:** high · **Rig relevance:** 4/5
-- **Design implication:** STUDY-004 Verifier-verified
-- **Verify:** STUDY-014 from STUDY-004 Verifier ✅; default verified=0
-- **Sources:** [Flex-MIG — NVIDIA_VISIBLE_DEVICES UUIDs](https://arxiv.org/abs/2511.09143) — Kim et al. 2025; SUPPORTED
-
-### GKE NVIDIA MPS — sharing fails honest refusal · `directional` · craft
-**MPS time-slice/share exists; does not transfer into honest single-GPU refusal axis.**
-MPS time-slice/share exists; does not transfer into honest single-GPU refusal axis.
-- **Applies to:** docker; nvidia-ctk; gpu-container · **Confidence:** high · **Rig relevance:** 4/5
-- **Design implication:** Sharing fails honest single-GPU refusal.
-- **Verify:** STUDY-014 from STUDY-004 Verifier ✅; default verified=0
-- **Sources:** [GKE NVIDIA MPS — sharing fails honest refusal](https://cloud.google.com/kubernetes-engine/docs/how-to/nvidia-mps-gpus) — 2026; SUPPORTED
-
-### GPU-Virt-Bench — MIG incl. B200 · `directional` · craft
-**MIG on A100/H100/H200/B200 and RTX PRO; software vGPU vs ideal MIG for container multi-tenancy.**
-MIG on A100/H100/H200/B200 and RTX PRO; software vGPU vs ideal MIG for container multi-tenancy.
-- **Applies to:** docker; nvidia-ctk; gpu-container · **Confidence:** high · **Rig relevance:** 4/5
-- **Design implication:** B200 in MIG scope
-- **Verify:** STUDY-014 from STUDY-004 Verifier ✅; default verified=0
-- **Sources:** [GPU-Virt-Bench — MIG incl. B200](https://arxiv.org/abs/2512.22125) — Jithin/Ditto 2025; SUPPORTED
 
 ### GPUnion — campus GPU sharing via NVIDIA Container Toolkit · `directional` · craft
 **Campus GPU sharing runs workloads in Docker with NVIDIA Container Toolkit passthrough and NVIDIA_VISIBLE_DEVICES — package surface stays toolkit inject.**
@@ -115,14 +87,6 @@ MIG clusters waste capacity when jobs are rigid peak-memory blocks; atomizes job
 - **Design implication:** Deepens package/place
 - **Verify:** verdict=confirmed | STUDY-028 Verifier ✅
 - **Sources:** [Scheduler-Driven Job Atomization on MIG clusters](https://arxiv.org/abs/2509.19086) — Konopa et al. 2025; SUPPORTED
-
-### Villarrubia — MPS vs MIG on Blackwell · `directional` · craft
-**MIG isolates; MPS shares memory (contention) on Ampere/Hopper/Blackwell B200 — profile before choosing.**
-MIG isolates; MPS shares memory (contention) on Ampere/Hopper/Blackwell B200 — profile before choosing.
-- **Applies to:** docker; nvidia-ctk; gpu-container · **Confidence:** high · **Rig relevance:** 4/5
-- **Design implication:** STUDY-004 Verifier-verified
-- **Verify:** STUDY-014 from STUDY-004 Verifier ✅; default verified=0
-- **Sources:** [Villarrubia — MPS vs MIG on Blackwell](https://arxiv.org/abs/2604.22430) — Villarrubia et al. 2026; SUPPORTED
 
 ### --n-cpu-moe is per-layer and CPU-COMPUTES offloaded experts (cost model = CPU-compute at decode, PCIe at prefill) · `load-bearing` · constraint
 **--n-cpu-moe N places experts at per-layer granularity; CPU-assigned experts are COMPUTED on CPU during decode (KTransformers-style), so the offload cost at decode is CPU-compute-bound, while GPU experts stream over PCIe only at batch >= GGML_OP_OFFLOAD_MIN_BATCH (~32) during prompt processing.**

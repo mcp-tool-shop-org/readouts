@@ -10,13 +10,9 @@ Recipes whose `evidence_strength` is ▣ **measured-on-rig** — validated on th
 
 | Lane | Recipe | Engine | Applies | Comm | Validated under | ✓ |
 |---|---|---|---|---|---|---|
-| Mesh-path 360 (image to 3D to multi-view) | 1024_cascade vs 512 for thin features (5090) | trellis2 | turnaround | ✅ yes | RTX 5090; 512 gen 60s/3.4GB, 1024_cascade gen 37s/3.5GB; both looked-at from 8 angles 2026-06-07. | · |
-| Mesh-path 360 (image to 3D to multi-view) | Re-pointed pipeline (generate_mesh_v3 -> Blender -> downsample) | python | game-sprite | ✅ yes | RTX 5090; e2e trellis_v3 512 + --no-cleanup --no-mesh-gate --hdri = 8 sprites in 159.5s (mesh 117s, render 7s, downsample <1s) 2026-06-07. | · |
-| Mesh-path 360 (image to 3D to multi-view) | Skip the v1-era trimesh cleanup for TRELLIS.2 (RAM trap) | python | turnaround | ✅ yes | RTX 5090, 64GB RAM; watchdog _watchdog.ps1 fired RAM>=90% (99%) during cleanup 2026-06-07; re-run with --no-cleanup --no-mesh-gate completed clean. | · |
 | Mesh-path 360 (image to 3D to multi-view) | TRELLIS.2-4B image -> textured GLB on RTX 5090 (Blackwell) | trellis2 | turnaround | ✅ yes | RTX 5090 32GB, Win11, trellis2-env torch 2.10.0+cu130, ATTN_BACKEND=sdpa + grafted Blackwell sparse-attention (_sdpa_varlen), HF_HOME=<models-dir>/hf-cache. 512^3: gen 60s, gen-peak 3.4GB (allocator), 582k->482k verts, 35.9MB GLB. 1024_cascade: gen 37s, gen-peak 3.5GB, 2.26M->477k verts, 38.3MB GLB. Watchdog clean. | ✓ |
 | Render & lighting | Blender 5.0.1 headless 8-direction camera-parented light rig | blender | game-sprite | ✅ yes | Blender 5.0.1 headless on RTX 5090; 8 views ~7s; API probed 2026-06-07. | ✓ |
 | Render & lighting | Studio HDRI ambient fill (Studio Kontrast 04, CC0) | blender | game-sprite | ✅ yes | Rendered with + without HDRI, looked-at on the rig 2026-06-07. | ✓ |
-| Render & lighting | Tonemap per character value: AgX for dark, Standard for bright | blender | game-sprite | ✅ yes | 4-variant render compared + looked-at on the rig 2026-06-07. | · |
 | Downsample & pixel finish | Lanczos 512->64px, foot-anchored, union-bbox | python | game-sprite | ✅ yes | Ran on the 8 Blender renders; 64px contact sheet looked-at 2026-06-07. | ✓ |
 
 ## Recommended shortlist
@@ -25,16 +21,12 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 
 | Lane | ↓ | Recipe | Engine | Applies | Evidence | Comm | ✓ |
 |---|---|---|---|---|---|---|---|
-| Mesh-path 360 (image to 3D to multi-view) | 1 | [1024_cascade vs 512 for thin features (5090)](mesh-360.md) | trellis2 | turnaround | ▣ measured | ✅ yes |  |
-| Mesh-path 360 (image to 3D to multi-view) | 1 | [Re-pointed pipeline (generate_mesh_v3 -> Blender -> downsample)](mesh-360.md) | python | game-sprite | ▣ measured | ✅ yes |  |
-| Mesh-path 360 (image to 3D to multi-view) | 1 | [Skip the v1-era trimesh cleanup for TRELLIS.2 (RAM trap)](mesh-360.md) | python | turnaround | ▣ measured | ✅ yes |  |
 | Mesh-path 360 (image to 3D to multi-view) | 1 | [TRELLIS.2-4B image -> textured GLB on RTX 5090 (Blackwell)](mesh-360.md) | trellis2 | turnaround | ▣ measured | ✅ yes | ✓ |
 | Mesh-path 360 (image to 3D to multi-view) | 2 | [Step1X-3D (StepFun)](mesh-360.md) | comfyui | game-sprite | ▸ reproduced | ✅ yes | ✓ |
 | Mesh-path 360 (image to 3D to multi-view) | 2 | [TRELLIS.2-4B (Microsoft)](mesh-360.md) | comfyui | game-sprite | ▸ reproduced | ✅ yes | ✓ |
 | Mesh-path 360 (image to 3D to multi-view) | 2 | [TripoSG (VAST AI / Tripo)](mesh-360.md) | comfyui | game-sprite | ▸ reproduced | ✅ yes | ✓ |
 | Render & lighting | 1 | [Blender 5.0.1 headless 8-direction camera-parented light rig](render-light.md) | blender | game-sprite | ▣ measured | ✅ yes | ✓ |
 | Render & lighting | 1 | [Studio HDRI ambient fill (Studio Kontrast 04, CC0)](render-light.md) | blender | game-sprite | ▣ measured | ✅ yes | ✓ |
-| Render & lighting | 1 | [Tonemap per character value: AgX for dark, Standard for bright](render-light.md) | blender | game-sprite | ▣ measured | ✅ yes |  |
 | Render & lighting | 2 | [Blender headless multi-direction render rig (--background + --python)](render-light.md) | blender | game-sprite | ▸ reproduced | ✅ yes | ✓ |
 | Render & lighting | 2 | [Color-management discipline: Standard/Raw (not AgX) for sprite albedo](render-light.md) | blender | both | ▸ reproduced | ✅ yes | ✓ |
 | Render & lighting | 2 | [Inverse-hull (backface solidify) outline for toon sprites](render-light.md) | blender | both | ▸ reproduced | ✅ yes | ✓ |
@@ -109,7 +101,6 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Prompt craft & text encoders | 2 | [T5 truncation is SILENT](prompt-craft.md) | T5 | both | ▸ reproduced | ✅ yes | ✓ |
 | Prompt craft & text encoders | 2 | [T5-XXL (FLUX/Chroma) gives token-level structure and…](prompt-craft.md) | T5 | both | ▸ reproduced | ✅ yes | ✓ |
 | Prompt craft & text encoders | 2 | [T5-XXL in FLUX-dev/Chroma reads 512 tokens](prompt-craft.md) | T5 | both | ▸ reproduced | ✅ yes | ✓ |
-| Prompt craft & text encoders | 2 | [T5-based diffusion models (FLUX, Chroma) do NOT respond to…](prompt-craft.md) | T5 | both | ▸ reproduced | ✅ yes |  |
 | Prompt craft & text encoders | 2 | [T5-based diffusion models do NOT respond to non-depictable…](prompt-craft.md) | T5 | both | ▸ reproduced | ✅ yes | ✓ |
 | Prompt craft & text encoders | 2 | [The fix for high-CFG frying is Rescale-CFG (a.k.a. guidance…](prompt-craft.md) | CLIP/T5/Qwen | both | ▸ reproduced | ✅ yes | ✓ |
 | Prompt craft & text encoders | 2 | [The giant 50-term 'worst quality, lowres, bad anatomy, bad…](prompt-craft.md) | CLIP/T5/Qwen | both | ▸ reproduced | ✅ yes | ✓ |
@@ -137,7 +128,6 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 | Prompt craft & text encoders | 6 | [Correct CFG range is model-family-specific](prompt-craft.md) | T5 | both | · community | ✅ yes | ✓ |
 | Prompt craft & text encoders | 6 | [Distilled/turbo models ignore negative prompts because…](prompt-craft.md) | CLIP/T5/Z-Image | both | · community | ✅ yes | ✓ |
 | Prompt craft & text encoders | 6 | [Exact reproducibility requires the WHOLE stack to match,…](prompt-craft.md) | all | both | · community | ✅ yes | ✓ |
-| Prompt craft & text encoders | 6 | [Longer prose helps T5 only up to a concrete-detail ceiling](prompt-craft.md) | T5 | both | · community | ✅ yes |  |
 | Prompt craft & text encoders | 6 | [MINIMAL DEFENSIBLE DEFAULTS per family](prompt-craft.md) | all | both | · community | ✅ yes | ✓ |
 | Prompt craft & text encoders | 6 | [On T5, punctuation is SEMANTIC](prompt-craft.md) | T5 | both | · community | ✅ yes | ✓ |
 | Prompt craft & text encoders | 6 | [Per-encoder syntax differs](prompt-craft.md) | CLIP/T5/Qwen | both | · community | ✅ yes | ✓ |
@@ -155,14 +145,14 @@ Top `recommended` / `runner-up` picks per lane, by try-first order. `Evidence` �
 
 ## Lanes
 
-- [Mesh-path 360 (image to 3D to multi-view)](mesh-360.md) — Single image -> textured 3D mesh -> rendered multi-direction sprites. The recon-model landscape + the proven TRELLIS.2 path. (16 recipes)
-- [Render & lighting](render-light.md) — Blender headless render: camera-parented rig, color-management/tonemap per character value, render passes, outline/toon. (9 recipes)
-- [Downsample & pixel finish](downsample-finish.md) — 512px master -> 48/64px game sprite: Lanczos/area downscale, foot-anchor, union bbox, quantization/dithering, palette. (19 recipes)
-- [NVS-direct turnaround (no mesh)](nvs-direct.md) — Image -> multiple consistent 2D views via multi-view diffusion / novel-view synthesis. License-decisive (Zero123 lineage is NC). (8 recipes)
-- [Diffusion sprite-sheet direct](sheet-direct.md) — Text/image -> sprite sheet or 8-direction set directly via diffusion: charturn + pixel-art LoRAs, ControlNet pose sheets. (28 recipes)
-- [Sprite evaluation / QA gate](eval-qa.md) — Grounded evaluators (SigLIP2/CLIP), turnaround-consistency + perceptual metrics, AI-judge gates for an automatable sprite verifier. (17 recipes)
-- [Animation & locomotion](animation-locomotion.md) — Walk cycles / locomotion / frame sequences for sprites: auto-rig + animated render, image-to-animation diffusion, interpolation. (14 recipes)
-- [Prompt craft & text encoders](prompt-craft.md) — How each text encoder (CLIP / T5 / Qwen) actually reads a prompt: token & character truncation limits, what it attends to, depictability, negative prompts, and the anti-patterns -- the rules that stop a session from prose-dumping an encoder. (104 recipes)
+- [Mesh-path 360 (image to 3D to multi-view)](mesh-360.md) — Single image -> textured 3D mesh -> rendered multi-direction sprites. The recon-model landscape + the proven TRELLIS.2 path. (10 recipes)
+- [Render & lighting](render-light.md) — Blender headless render: camera-parented rig, color-management/tonemap per character value, render passes, outline/toon. (8 recipes)
+- [Downsample & pixel finish](downsample-finish.md) — 512px master -> 48/64px game sprite: Lanczos/area downscale, foot-anchor, union bbox, quantization/dithering, palette. (10 recipes)
+- [NVS-direct turnaround (no mesh)](nvs-direct.md) — Image -> multiple consistent 2D views via multi-view diffusion / novel-view synthesis. License-decisive (Zero123 lineage is NC). (6 recipes)
+- [Diffusion sprite-sheet direct](sheet-direct.md) — Text/image -> sprite sheet or 8-direction set directly via diffusion: charturn + pixel-art LoRAs, ControlNet pose sheets. (22 recipes)
+- [Sprite evaluation / QA gate](eval-qa.md) — Grounded evaluators (SigLIP2/CLIP), turnaround-consistency + perceptual metrics, AI-judge gates for an automatable sprite verifier. (15 recipes)
+- [Animation & locomotion](animation-locomotion.md) — Walk cycles / locomotion / frame sequences for sprites: auto-rig + animated render, image-to-animation diffusion, interpolation. (12 recipes)
+- [Prompt craft & text encoders](prompt-craft.md) — How each text encoder (CLIP / T5 / Qwen) actually reads a prompt: token & character truncation limits, what it attends to, depictability, negative prompts, and the anti-patterns -- the rules that stop a session from prose-dumping an encoder. (91 recipes)
 
 ## Legend
 

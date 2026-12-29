@@ -1,7 +1,7 @@
 # Sprite evaluation / QA gate
 _Grounded evaluators (SigLIP2/CLIP), turnaround-consistency + perceptual metrics, AI-judge gates for an automatable sprite verifier._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-17 recipes · 8 recommended · 0 measured-on-rig.
+15 recipes · 8 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -17,11 +17,9 @@ _Grounded evaluators (SigLIP2/CLIP), turnaround-consistency + perceptual metrics
 | 9 | ASME Y14.3 orthographic registration hold-with-limit | docs | sprites | docs | check | 4 | 4 | ✓ |
 | 9 | ASME Y14.3 — orthographic multi-view analog | blender | sprites | docs | check | 4 | 4 | ✓ |
 | 9 | Datum reference — foot-anchor analog | blender | sprites | docs | check | 4 | 4 | ✓ |
-| 9 | Datum reference — foot-anchor registration analog | docs | all | docs | check | 4 | 4 | · |
 | 9 | Pose ControlNet + silhouette pedagogy hold-with-limit | docs | sprites | docs | check | 4 | 4 | ✓ |
 | 9 | SDXL Open RAIL++-M + WCR adapter flow-down hold | docs | sprites | docs | check | 4 | 4 | ✓ |
 | 9 | Twelve principles — silhouette readability | blender | sprites | docs | check | 4 | 4 | ✓ |
-| 9 | Twelve principles — solid drawing / staging silhouette hold-with-limit | docs | all | analog | check | 4 | 4 | · |
 
 ## Detail
 
@@ -154,16 +152,6 @@ Shared bottom-center datum so every view shares one contact point and crop. Hold
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [ASME Y14.5 GD&T datum reference frame (3 mutually perpendicular datum planes, primary/secondary/tertiary hierarchy) matches the shared-anchor/one-contact-point analogy.]
 - **Sources:** [Datum reference — foot-anchor analog](https://en.wikipedia.org/wiki/Datum_reference) — Shared bottom-center datum so every view shares one contact point and crop. Holds for foot-anchored union-bbox finish.
 
-### Datum reference — foot-anchor registration analog · `situational` · docs
-**Shared reference for registration — foot-anchor analog peer**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Datum reference](https://en.wikipedia.org/wiki/Datum_reference) — Shared reference for registration. Foot-anchor analog.
-
 ### Pose ControlNet + silhouette pedagogy hold-with-limit · `situational` · docs
 **Comfy Pose ControlNet + twelve principles solid-drawing/silhouette — hold for multi-pose sheets / thumbnail readability**
 STUDY-038 Analogist Verifier ✅ hold-with-limit.
@@ -193,14 +181,4 @@ Solid drawing / staging / silhouette. Holds for 48/64px orthographic readability
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** CORRECTED: 'Silhouette' is not itself one of the 12 named principles — it's a standard corollary/application of 'staging' (clear staging = readable silhouette), not a distinct 13th principle in the list. · Thomas & Johnston's 12 principles (1981) include 'staging' and 'solid drawing' verbatim (Wikipedia). Silhouette issue — see corrections. [research note: STUDY-017 from STUDY-007 Verifier ✅; default verified=0]
 - **Sources:** [Twelve principles — silhouette readability](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation) — Solid drawing / staging / silhouette. Holds for 48/64px orthographic readability.
-
-### Twelve principles — solid drawing / staging silhouette hold-with-limit · `situational` · analog
-**Readable form and staging at a glance — hold for 48/64px silhouette readability gates; limit ≠ rigid weapon/mesh truth.**
-STUDY-059 Analogist #6 Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Twelve basic principles of animation](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation) — Solid drawing / staging / silhouette readability.
 

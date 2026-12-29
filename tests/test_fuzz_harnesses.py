@@ -10,8 +10,9 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-FUZZ_DIR = ROOT / "fuzz"
+_BASE = Path(__file__).resolve().parent.parent
+FUZZ_DIR = _BASE / "fuzz"
+ROOT = _BASE if (_BASE / "shared").is_dir() else _BASE.parent
 SHARED_DIR = ROOT / "shared"
 
 for _p in (str(ROOT), str(FUZZ_DIR), str(SHARED_DIR)):
@@ -74,7 +75,8 @@ class TestSecurityInvariants(unittest.TestCase):
         escaped = gen_root_index.esc('<script>alert("xss")</script>')
         self.assertNotIn("<", escaped)
         self.assertNotIn(">", escaped)
-        self.assertEqual(escaped, '&lt;script&gt;alert("xss")&lt;/script&gt;')
+        self.assertNotIn('"', escaped)
+        self.assertEqual(escaped, "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;")
 
     def test_entity_fk_never_selects_wave_id(self) -> None:
         self.assertIsNone(verify.entity_fk("recipes", {"id", "wave_id", "url"}))

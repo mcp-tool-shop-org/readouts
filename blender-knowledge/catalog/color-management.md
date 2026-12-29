@@ -1,7 +1,7 @@
 # Color management & tone mapping
 _AgX (4.0 default) / Standard / Filmic / Khronos PBR Neutral view transforms, exposure/look, OpenColorIO — and the AgX-washes-stylized-art fix for sprite renders._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
 
-12 recipes · 7 solid.
+8 recipes · 7 solid.
 
 | Recipe | Blender | Currency | ✓ | What |
 |--------|-------|----------|---|------|
@@ -12,11 +12,7 @@ _AgX (4.0 default) / Standard / Filmic / Khronos PBR Neutral view transforms, ex
 | Khronos PBR Neutral — albedo-faithful tone mapper (added Blender 4.2) | 4.2+ | ✅ solid | ✓ | The Khronos PBR Neutral tone mapper was added in Blender 4.2 as a fourth view tr |
 | OpenColorIO config — custom OCIO and headless env setup | 4.0+ | ✅ solid | ✓ | Blender's entire color management system is built on OpenColorIO (OCIO). The act |
 | Texture color space: sRGB vs Non-Color — import correctness | 4.0+ | ✅ solid | ✓ | Every texture imported as an Image Texture node must have its color space set co |
-| Anime/toon look in Blender — StraySpark | 4.5 LTS | ▸ plausible | · | Standard view transform + Shader-to-RGB/ColorRamp + inverted-hull. |
 | Standard view transform — preserving saturation for stylized sprite art | 4.0+ | ▸ plausible | ✓ | The 'Standard' view transform applies only the display transfer function (sRGB g |
-| EaryChow AgX OCIO — view transform choice | 4.x |  | · | Analog: display-referred sigmoid image formation vs display-native Standard. Hol |
-| Playwright snapshots — golden-image analog | 4.x |  | · | Analog: baseline PNG + pixel diff as currency gate. Holds for locking 8-dir spri |
-| TexturePacker settings — atlas pack analog | 4.x |  | · | Analog: MaxRects/Grid/Basic atlas packing of discrete frames. Holds for composit |
 
 ## Detail
 
@@ -112,14 +108,6 @@ Blender auto-detects based on filename conventions (_normal, _roughness, etc.) w
 - **Verify (solid):** Color-texture = sRGB / data-texture = Non-Color is a well-established Blender convention confirmed by multiple sources. Blender issue #121635 confirms the 4.1 display (not render) bug. | cross-family (deepseek-v3.1): confirmed — Correct distinction between sRGB for color textures and Non-Color for data textures is essential for proper rendering. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [Blender Manual — Color Spaces (5.1, valid for 4.x)](https://docs.blender.org/manual/en/latest/render/color_management/color_spaces.html) — Non-Color setting copies raw image values to output; sRGB applies inverse gamma decode before linear rendering. ; [Blender Projects — Issue #121635: Non-color image sRGB encoding display bug](https://projects.blender.org/blender/blender/issues/121635) — In Blender 4.1, Non-Color baked images could display with improper sRGB encoding in the Image Viewer — a display artifact, not a render pipeline bug.
 
-### Anime/toon look in Blender — StraySpark · `▸ plausible` · Blender 4.5 LTS
-**Standard view transform + Shader-to-RGB/ColorRamp + inverted-hull.**
-- **How:** NPR hold-with-limit; AgX washes flat chroma; keep 4.x.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (plausible):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Anime/toon look in Blender — StraySpark](https://www.strayspark.studio/blog/how-to-get-anime-toon-look-blender) — Toon NPR hold-with-limit
-
 ### Standard view transform — preserving saturation for stylized sprite art · `▸ plausible` · Blender 4.0+
 **The 'Standard' view transform applies only the display transfer function (sRGB gamma encode) with no tone mapping, no filmic rolloff, no desaturation. Colors are rendered with full saturation and the contrast that comes directly from the scene lighting — clipping hard at display white rather than rolling off. For stylized, painterly, or toon game sprites with saturated palettes (the painterly stylized visual canon), this is the correct choice. It prevents AgX from washing out dark, richly-saturated skin tones, neon accents, or hand-painted texture hues.**
 - **How:** Set in bpy (headless script):
@@ -137,28 +125,4 @@ All four lines are required in headless mode to guarantee a clean state independ
 - **For Studio:** PRIMARY RECOMMENDATION for the TRELLIS → GLB → headless 2.5D sprite pipeline. Saturated stylized art (grounded-cyberpunk and neon-noir casts) retains its palette. Set exposure = 0.0, gamma = 1.0, display_device = 'sRGB'. This is the fix for the AgX wash problem on stylized characters.
 - **Verify (plausible):** Confirmed by: (1) Multiple sources describing Standard as clips-at-1.0 with no filmic rolloff. (2) Real headless render code from MotionGPT/blender scene.py using `view_transform = 'Standard'` with `display_device = 'sRGB'`. (3) SuperRenders guide confirming Standard 'clips highlights and produces less natural results' — which is a feature not a bug for stylized/non-photorealistic work. (4) The AgX desaturation of 'the blue sphere' documented at toodee.de confirming the color-saturation loss is real. | cross-family (deepseek-v3.1): confirmed-with-fixes — Standard view transform correctly provides direct sRGB conversion without tone mapping for stylized art, though display_device setting is unnecessary. [fix: Remove redundant scene.display_settings.display_device = 'sRGB' as display device is already set by default and doesn't affect Standard view transform behavior] [confirmed by 1 of 1 juror(s) [confirmed-with-fixes]]
 - **Sources:** [MotionGPT Blender scene.py — headless render color management example](https://huggingface.co/spaces/fjibj/MotionGPT/blob/b625c801edd539dec9915d7fb48d54565ea566dc/mGPT/render/blender/scene.py) — Production headless render pipeline sets view_transform='Standard', gamma=1.2, exposure=-0.75, display_device='sRGB' for clean non-filmic output. ; [SuperRenders — Blender Render Settings Guide](https://superrendersfarm.com/article/blender-render-settings-optimization-guide) — Standard clips highlights and produces less natural photorealistic results; Filmic and AgX are recommended for photorealism, implying Standard is the correct choice for non-photorealistic/stylized work. ; [Blendergrid — Understanding Color Management in Blender](https://blendergrid.com/articles/color-management-in-blender) — Standard shows render data in display space without filmic treatment — a direct gamma-only conversion.
-
-### EaryChow AgX OCIO — view transform choice · `?` · Blender 4.x
-**Analog: display-referred sigmoid image formation vs display-native Standard. Holds: choosing view transform is load-bearing for stylized sprite chroma; limit: third-party OCIO ≠ studio locked 4.x Standard path.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [EaryChow AgX OCIO — view transform choice](https://github.com/EaryChow/AgX) — Standard for stylized sprites
-
-### Playwright snapshots — golden-image analog · `?` · Blender 4.x
-**Analog: baseline PNG + pixel diff as currency gate. Holds for locking 8-dir sprite outputs across Blender upgrades; limit: browser snaps ≠ EEVEE farm variance.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Playwright snapshots — golden-image analog](https://playwright.dev/docs/next/test-snapshots) — golden-image verify
-
-### TexturePacker settings — atlas pack analog · `?` · Blender 4.x
-**Analog: MaxRects/Grid/Basic atlas packing of discrete frames. Holds for compositing eight rendered dirs into a sheet; limit: packing ≠ render orbit.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [TexturePacker settings — atlas pack analog](https://www.codeandweb.com/texturepacker/documentation/texture-settings) — atlas pack analog
 

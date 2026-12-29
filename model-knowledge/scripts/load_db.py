@@ -18,8 +18,17 @@ from refresh_meta import set_meta_currency  # currency pointer is derived from t
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+_SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if _SHARED not in sys.path:
+    sys.path.insert(0, _SHARED)
+from safe_paths import validate_slug
 DB = os.path.join(ROOT, "models.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
+
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
+sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
+from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
 
 WAVE_TITLES = {1: "Foundation — best current models per domain"}
 
@@ -35,13 +44,6 @@ def slugify(s):
 
 def priority(status, tier):
     return 1 + STATUS_RANK.get(status, 5) + TIER_RANK.get(tier, 5)
-
-
-def uniq_slug(cur, table, base):
-    s, k = base, 2
-    while cur.execute(f"SELECT 1 FROM {table} WHERE slug=?", (s,)).fetchone():
-        s, k = f"{base}-{k}", k + 1
-    return s
 
 
 def ensure_cloud_columns(cur):
@@ -66,6 +68,7 @@ def main(path):
         con.executescript(f.read())
     cur = con.cursor()
     ensure_cloud_columns(cur)
+    VERD = Verdicts(ROOT)
 
     # Wave metadata: prefer the wave file's own top-level fields (title, domain_scope,
     # agent_count, verifier_note, dispatch_path — present from wave 5 on), falling back
@@ -76,7 +79,12 @@ def main(path):
     w_vnote = data.get("verifier_note") or (
         "Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle "
         "(existence/license/specs). Family-different prism/roleos path deferred to a later wave.")
-    w_dpath = data.get("dispatch_path") or "waves/wave-01-foundation/dispatch.md"
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    w_dpath = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
@@ -105,8 +113,11 @@ def main(path):
         return cur.lastrowid
 
     n_models = n_sources = n_nodes = n_wf = 0
+    slugs = WaveSlugTracker(wave_no)
     for lane in lanes:
         lslug = lane.get("slug")
+        if lslug is not None:
+            validate_slug(lslug)
         category_id = cat.get(lslug)
         if category_id is None and lslug:  # safety net for a brand-new lane slug
             cur.execute("INSERT OR IGNORE INTO categories(slug,name,description,sort) VALUES(?,?,?,?)",
@@ -116,42 +127,67 @@ def main(path):
         research = lane.get("research") or {}
         verify = lane.get("verify") or {}
         verdicts = {(v.get("model") or "").strip().lower(): v for v in (verify.get("verdicts") or [])}
+        VERD.use_lane(lane)
 
         for m in (research.get("models") or []):
             name = m.get("name")
-            mslug = uniq_slug(cur, "models", slugify(m.get("slug") or name))
+            mslug = slugify(m.get("slug") or name)
+            existing = slugs.resolve(cur, "models", mslug)
+            verified, vstatus, vnote_ext, corr = VERD.for_entry(mslug, name)
             v = verdicts.get((name or "").strip().lower(), {})
             overall = v.get("overall")
-            verified = 1 if overall in ("confirmed", "confirmed-with-fixes") else 0
-            parts = []
-            if overall:
-                parts.append(f"verdict={overall}")
-            if v.get("currency"):
-                parts.append(f"currency={v['currency']}")
-            if v.get("license_status") == "corrected" and v.get("license_correction"):
-                parts.append(f"license-correction: {v['license_correction']}")
-            if v.get("fixes"):
-                parts.append(f"fixes: {v['fixes']}")
-            if v.get("note"):
-                parts.append(v["note"])
-            vnote = " | ".join(parts) or None
+            if mslug in VERD.ledger:
+                vnote = note_with_corrections(vnote_ext, corr)
+            else:
+                parts = []
+                if overall:
+                    parts.append(f"verdict={overall}")
+                if v.get("currency"):
+                    parts.append(f"currency={v['currency']}")
+                if v.get("license_status") == "corrected" and v.get("license_correction"):
+                    parts.append(f"license-correction: {v['license_correction']}")
+                if v.get("fixes"):
+                    parts.append(f"fixes: {v['fixes']}")
+                if v.get("note"):
+                    parts.append(v["note"])
+                vnote = note_with_corrections(" | ".join(parts) or vnote_ext, corr)
 
             r32 = m.get("runs_on_32gb")
             r32 = 1 if r32 is True else (0 if r32 is False else None)
-            status, tier = m.get("status"), m.get("quality_tier")
-            cur.execute(
-                """INSERT INTO models(slug,name,category_id,base_arch,developer,release_date,params,
-                   disk_size_gb,min_vram_gb,recommended_vram_gb,runs_on_32gb,license,commercial_use,commercial_notes,
-                   quality_tier,speed_note,repo_url,status,game_asset_fit,marketing_fit,download_priority,summary,
-                   verified,verify_note,cloud_feasible,cloud_note,wave_id,created_date)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (mslug, name, category_id, m.get("base_arch"), m.get("developer"), m.get("release_date"),
-                 m.get("params"), m.get("disk_size_gb"), m.get("min_vram_gb"), m.get("recommended_vram_gb"),
-                 r32, m.get("license"), m.get("commercial_use"), m.get("commercial_notes"), tier,
-                 m.get("speed_note"), m.get("repo_url"), status, m.get("game_asset_fit"), m.get("marketing_fit"),
-                 priority(status, tier), m.get("summary"), verified, vnote,
-                 m.get("cloud_feasible"), m.get("cloud_note"), wave_id, date))
-            model_id = cur.lastrowid
+            status = "avoid" if vstatus == "avoid" else (m.get("status") or vstatus)
+            tier = m.get("quality_tier")
+            verified, status, vnote = merge_verification(
+                existing, verified, status, vnote, has_external_verdict=((mslug in VERD.ledger) or bool(overall))
+            )
+            if existing is not None:
+                model_id = existing["id"]
+                cur.execute(
+                    """UPDATE models SET name=?, category_id=?, base_arch=?, developer=?, release_date=?, params=?,
+                       disk_size_gb=?, min_vram_gb=?, recommended_vram_gb=?, runs_on_32gb=?, license=?,
+                       commercial_use=?, commercial_notes=?, quality_tier=?, speed_note=?, repo_url=?, status=?,
+                       game_asset_fit=?, marketing_fit=?, download_priority=?, summary=?, verified=?, verify_note=?,
+                       cloud_feasible=COALESCE(?, cloud_feasible), cloud_note=COALESCE(?, cloud_note), created_date=?
+                       WHERE id=?""",
+                    (name, category_id, m.get("base_arch"), m.get("developer"), m.get("release_date"),
+                     m.get("params"), m.get("disk_size_gb"), m.get("min_vram_gb"), m.get("recommended_vram_gb"),
+                     r32, m.get("license"), m.get("commercial_use"), m.get("commercial_notes"), tier,
+                     m.get("speed_note"), m.get("repo_url"), status, m.get("game_asset_fit"), m.get("marketing_fit"),
+                     priority(status, tier), m.get("summary"), verified, vnote,
+                     m.get("cloud_feasible"), m.get("cloud_note"), date, model_id))
+            else:
+                cur.execute(
+                    """INSERT INTO models(slug,name,category_id,base_arch,developer,release_date,params,
+                       disk_size_gb,min_vram_gb,recommended_vram_gb,runs_on_32gb,license,commercial_use,commercial_notes,
+                       quality_tier,speed_note,repo_url,status,game_asset_fit,marketing_fit,download_priority,summary,
+                       verified,verify_note,cloud_feasible,cloud_note,wave_id,created_date)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (mslug, name, category_id, m.get("base_arch"), m.get("developer"), m.get("release_date"),
+                     m.get("params"), m.get("disk_size_gb"), m.get("min_vram_gb"), m.get("recommended_vram_gb"),
+                     r32, m.get("license"), m.get("commercial_use"), m.get("commercial_notes"), tier,
+                     m.get("speed_note"), m.get("repo_url"), status, m.get("game_asset_fit"), m.get("marketing_fit"),
+                     priority(status, tier), m.get("summary"), verified, vnote,
+                     m.get("cloud_feasible"), m.get("cloud_note"), wave_id, date))
+                model_id = cur.lastrowid
             n_models += 1
 
             for bf in (m.get("best_for") or []):
@@ -164,6 +200,8 @@ def main(path):
 
             for s in (m.get("sources") or []):
                 if not s.get("url"):
+                    continue
+                if existing is not None and source_exists(cur, "sources", "model_id", model_id, s.get("url")):
                     continue
                 cur.execute(
                     "INSERT INTO sources(model_id,kind,title,url,claim,retrieved_date,verified,wave_id) VALUES(?,?,?,?,?,?,?,?)",
@@ -182,10 +220,16 @@ def main(path):
                             (name, url, note, 1, wave_id))
                 n_nodes += 1
             elif "workflow" in kind:
-                wfslug = uniq_slug(cur, "workflows", slugify(f"{lslug}-{name}"))
-                cur.execute(
-                    "INSERT INTO workflows(slug,name,category_id,kind,url,description,wave_id) VALUES(?,?,?,?,?,?,?)",
-                    (wfslug, name, category_id, "workflow-source" if "source" in kind else "workflow", url, note, wave_id))
+                wfslug = slugify(f"{lslug}-{name}")
+                wf_existing = slugs.resolve(cur, "workflows", wfslug)
+                if wf_existing is not None:
+                    cur.execute(
+                        "UPDATE workflows SET name=?, category_id=?, kind=?, url=?, description=? WHERE id=?",
+                        (name, category_id, "workflow-source" if "source" in kind else "workflow", url, note, wf_existing["id"]))
+                else:
+                    cur.execute(
+                        "INSERT INTO workflows(slug,name,category_id,kind,url,description,wave_id) VALUES(?,?,?,?,?,?,?)",
+                        (wfslug, name, category_id, "workflow-source" if "source" in kind else "workflow", url, note, wave_id))
                 n_wf += 1
             else:
                 if url:
