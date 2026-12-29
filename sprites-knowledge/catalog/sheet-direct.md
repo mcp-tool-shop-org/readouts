@@ -1,7 +1,7 @@
 # Diffusion sprite-sheet direct
 _Text/image -> sprite sheet or 8-direction set directly via diffusion: charturn + pixel-art LoRAs, ControlNet pose sheets._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-28 recipes · 5 recommended · 0 measured-on-rig.
+22 recipes · 5 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -13,23 +13,17 @@ _Text/image -> sprite sheet or 8-direction set directly via diffusion: charturn 
 | 6 | SD_PixelArt_SpriteSheet_Generator (Onodofthenorth) | comfyui | game-sprite | ▸ reproduced | ✅ yes | 5 | 2 | ✓ |
 | 8 | FLUX.1 Kontext [dev] character turnaround LoRA (single-image → 5-view sheet) | comfyui | turnaround | · single-run | ⚠ cond | 4 | 2 | ✓ |
 | 8 | Pixel Art XL (nerijs) | comfyui | both | · single-run | ? unk | 5 | 2 | ✓ |
-| 9 | APES — articulated part extraction from sprite sheets (Xu et al. 2022) | comfy | all | paper | check | 4 | 4 | · |
 | 9 | Aseprite CLI — sheet export | blender | sprites | docs | check | 4 | 4 | ✓ |
-| 9 | BLOCK — MLLM→atlas→NN pixel skin (Guo 2026) | comfy | all | paper | check | 4 | 4 | · |
 | 9 | ControlNet spatial conditioning (Zhang et al. 2023) | comfy | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | ControlNet++ consistency feedback (Li et al. 2024) | comfy | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | DWPose whole-body keypoints (Yang et al. 2023) | comfy | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | Diffusers/Comfy ControlNet pose tooling stack | comfy | sprites | docs | check | 4 | 4 | ✓ |
 | 9 | IP-Adapter image-prompt companion (Ye et al. 2023) | comfy | sprites | paper | check | 4 | 4 | ✓ |
-| 9 | InstantCharacter GH — tuning-free DiT char from one ref | comfy | all | docs | check | 4 | 4 | · |
-| 9 | InstantCharacter — DiT identity under pose/text (Tao et al. 2025) | comfy | all | paper | check | 4 | 4 | · |
 | 9 | InstantCharacter — identity sheet floor | blender | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | InstantID identity under pose (Wang et al. 2024) | comfy | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | OpenPose Part Affinity Fields (Cao et al. 2018) | comfy | sprites | paper | check | 4 | 4 | ✓ |
-| 9 | Rotate Your Character — video-diffusion turnaround (Wang et al. 2026) | comfy | all | paper | check | 4 | 4 | · |
 | 9 | SDXL high-res latent diffusion base (Podell et al. 2023) | comfy | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | Sprite Sheet Diffusion — pose-grid sheet-direct | blender | sprites | paper | check | 4 | 4 | ✓ |
-| 9 | Sprite Sheet Diffusion — sheet-direct deepen (Hsieh et al. 2024) | comfy | all | paper | check | 4 | 4 | · |
 | 9 | T2I-Adapter lightweight spatial control (Mou et al. 2023) | comfy | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | thibaud + xinsir SDXL OpenPose ControlNet peers | comfy | sprites | docs | check | 4 | 4 | ✓ |
 | 10 | Charturn / Multi-View Turnaround LoRA (Chamber, Illustrious/SDXL) | comfyui | turnaround | · community | ⚠ cond | 5 | 3 | ✓ |
@@ -252,16 +246,6 @@ nerijs's Pixel Art XL is a top-tier SDXL pixel-art style LoRA (notably effective
 - **Verify:** CORRECTED: The status is not 'unknown' — it is 'contradictory, and the strict reading forbids it'. The Civitai API for model 120096 (Pixel Art XL, creator NeriJS) returns an EMPTY allowCommercialUse array — no commercial permission of any kind, not even selling generated images — plus allowDerivatives: false and allowNoCredit: false. The HuggingFace mirror nerijs/pixel-art-xl declares license: creativeml-openrail-m, which does permit commercial use subject to the OpenRAIL use restrictions. Two publisher-authored terms in conflict is worse for a commercial build than a silent card, because allowDerivatives: false would also bar merging or fine-tuning on it. Verdict for a shipping JRPG: do not use. The recipe's practical steer (prefer PixelArtRedmond or the Apache-2.0 sprite-sheet checkpoint) is right, for a firmer reason than it gave. The LCM/low-step capability is real — the HF card documents 8 steps at guidance scale 1.5 with an LCM LoRA. · 'No license terms published' is false on BOTH platforms. Civitai API model 120096 returns allowCommercialUse: [] (empty — none granted), allowDerivatives false, allowNoCredit false. HF nerijs/pixel-art-xl declares creativeml-openrail-m. The [research note: Civitai page resolves; Pixel Art XL by nerijs/NeriJS, SDXL 1.0 LoRA confirmed. Page genuinely states no license / commercial-use terms, so the entry's commercial_use='unknown' is itself the accurate finding. Verified.]
 - **Sources:** [Pixel Art XL - v1.1](https://civitai.com/models/120096/pixel-art-xl) (nerijs (NeriJS), 2023) — SDXL pixel-art style LoRA by nerijs; page provides no license or commercial-use terms.
 
-### APES — articulated part extraction from sprite sheets (Xu et al. 2022) · `situational` · paper
-**Articulated part extraction from sprite sheets — sheet-direct part structure deepen**
-STUDY-059 Scholar deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [APES](https://arxiv.org/abs/2206.02015) — Articulated part extraction from sprite sheets.
-
 ### Aseprite CLI — sheet export · `situational` · docs
 **Batch -b export: --sheet + --data (json-hash/json-array); sheet-type horizontal/vertical/rows/columns/packed.**
 Batch -b export: --sheet + --data (json-hash/json-array); sheet-type horizontal/vertical/rows/columns/packed.
@@ -271,16 +255,6 @@ Batch -b export: --sheet + --data (json-hash/json-array); sheet-type horizontal/
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [Every flag confirmed verbatim in the official CLI docs: -b/--batch, --sheet <file.png>, --data <file.json>, --format json-hash (default) | json-array, and --sheet-type horizontal|vertical|rows|columns|packed. Licence: Aseprite EULA — propri]
 - **Sources:** [Aseprite CLI — sheet export](https://www.aseprite.org/docs/cli/) — Batch -b export: --sheet + --data (json-hash/json-array); sheet-type horizontal/vertical/rows/columns/packed.
-
-### BLOCK — MLLM→atlas→NN pixel skin (Guo 2026) · `situational` · paper
-**MLLM→atlas→NN pixel skin pipeline — sheet-direct pixel finish deepen**
-STUDY-059 Scholar deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [BLOCK](https://arxiv.org/abs/2603.03964) — MLLM→atlas→NN pixel skin pipeline.
 
 ### ControlNet spatial conditioning (Zhang et al. 2023) · `situational` · paper
 **ControlNet locks pose/edges/depth onto frozen T2I — sheet-direct OpenPose floor**
@@ -332,26 +306,6 @@ STUDY-038 Scholar deepen.
 - **Verify:** STUDY-038 deepen [arXiv 2308.06721 = 'IP-Adapter: Text Compatible Image Prompt Adapter for Text-to-Image Diffusion Models', Hu Ye, 2023 — matches Ye et al. 2023. Decoupled cross-attention confirmed verbatim; 22M params. HF h94/IP-Adapter declares license: ap]
 - **Sources:** [IP-Adapter](https://arxiv.org/abs/2308.06721) — Text-compatible image prompt adapter.
 
-### InstantCharacter GH — tuning-free DiT char from one ref · `situational` · docs
-**Tuning-free DiT char from one ref; SigLIP+DINOv2 on FLUX — identity peer**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [InstantCharacter GH](https://github.com/Tencent/InstantCharacter) — Tuning-free DiT char from one ref; SigLIP+DINOv2 on FLUX.
-
-### InstantCharacter — DiT identity under pose/text (Tao et al. 2025) · `situational` · paper
-**DiT identity under pose/text edits — sheet-direct identity deepen**
-STUDY-059 Scholar deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [InstantCharacter](https://arxiv.org/abs/2504.12395) — DiT identity under pose/text edits.
-
 ### InstantCharacter — identity sheet floor · `situational` · paper
 **DiT full-transformer character adapter (SigLIP+DINOv2) keeps open-domain identity under pose/text edits — sheet-direct identity floor.**
 DiT full-transformer character adapter (SigLIP+DINOv2) keeps open-domain identity under pose/text edits — sheet-direct identity floor.
@@ -382,16 +336,6 @@ STUDY-038 Scholar deepen.
 - **Verify:** STUDY-038 deepen [arXiv 1812.08008 = 'OpenPose: Realtime Multi-Person 2D Pose Estimation using Part Affinity Fields', Zhe Cao, 2018 — matches Cao et al. 2018; PAFs confirmed verbatim. Licence is the load-bearing fact: CMU's LICENSE permits use only 'for your]
 - **Sources:** [OpenPose](https://arxiv.org/abs/1812.08008) — Realtime multi-person 2D pose estimation.
 
-### Rotate Your Character — video-diffusion turnaround (Wang et al. 2026) · `situational` · paper
-**Video-diffusion turnaround for 3D characters — sheet-direct/turnaround deepen**
-STUDY-059 Scholar deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Rotate Your Character](https://arxiv.org/abs/2601.05722) — Video-diffusion turnaround for 3D characters.
-
 ### SDXL high-res latent diffusion base (Podell et al. 2023) · `situational` · paper
 **SDXL architecture for high-res synthesis — base axis for OpenPose SDXL ControlNets; not a named checkpoint recipe.**
 STUDY-038 Scholar deepen.
@@ -411,16 +355,6 @@ Animate-Anyone-style ReferenceNet + Pose Guider + Motion Module fine-tuned on ga
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** CORRECTED: Confirmed: arXiv 2412.03685 'Sprite Sheet Diffusion: Generate Game Character for Animation' by Cheng-An Hsieh, Jing Zhang and Ava Yan (2024); the ReferenceNet + Pose Guider + Motion Module architecture is right and is inherited from Moore-AnimateAnyone, so 'Animate-Anyone-style' is accurate. Add the licence, which is strong and was left as 'see-source': the repo states 'This project is licensed under the MIT License. The training data used in this project is based on datasets available under the CC0 license (Public Domain)' — commercially clean on both code and data, making this one of the few unencumbered entries here. The classification is wrong: the abstract describes generating motion frames of 'different poses and actions, such as running, jumping, or attacking' in a motion sequence — this is an animation-frame generator, not a direction generator, and it cannot produce an 8-heading turnaround. Move it out of the sheet-direct lane into the animation lane. Fine-tuned weights are hosted on Google Drive, not in the repo. · Real and better-licensed than 'see-source': arXiv 2412.03685 (Hsieh, Zhang, Yan 2024), repo chenganhsieh/Sprite-Sheet-Diffusion is MIT with CC0 training data, built on Moore-AnimateAnyone. But it generates ANIMATION motion frames (run/walk/ [research note: STUDY-017 from STUDY-007 Verifier ✅; default verified=0]
 - **Sources:** [Sprite Sheet Diffusion — pose-grid sheet-direct](https://arxiv.org/abs/2412.03685) — Animate-Anyone-style ReferenceNet + Pose Guider + Motion Module fine-tuned on game sprite+pose pairs — pose-grid sheet-direct as discrete frames.
-
-### Sprite Sheet Diffusion — sheet-direct deepen (Hsieh et al. 2024) · `situational` · paper
-**Game sprite+pose sheet-direct diffusion — leftover deepen beyond STUDY-038**
-STUDY-059 Scholar deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Sprite Sheet Diffusion](https://arxiv.org/abs/2412.03685) — Game sprite+pose sheet-direct diffusion.
 
 ### T2I-Adapter lightweight spatial control (Mou et al. 2023) · `situational` · paper
 **Lightweight sketch/pose/depth adapters — alternate spatial-control class for sheet-direct pose grids.**

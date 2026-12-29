@@ -1,7 +1,7 @@
 # Stablecoins & institutional
 _RLUSD, stablecoin issuance patterns, institutional rails, tokenized RWAs, on-chain compliance building blocks._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-21 capabilities · 21 mainnet-live · 19 cross-family verified.
+19 capabilities · 19 mainnet-live · 19 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -12,11 +12,9 @@ _RLUSD, stablecoin issuance patterns, institutional rails, tokenized RWAs, on-ch
 | 1 | XRPL stablecoin issuer pattern (trust-line issued currency) | pattern | ● live | xrpl-mainnet |  | 5 | recommended | ✓ |
 | 2 | Credentials | amendment | ● live | xrpl-mainnet | XLS-70 | 4 | recommended | ✓ |
 | 2 | Multi-Purpose Tokens (MPTs) | standard | ● live | xrpl-mainnet | XLS-33 | 5 | recommended | ✓ |
-| 2 | Permissioned Domains | amendment | ● live | xrpl-mainnet | XLS-80 | 4 | recommended | · |
 | 2 | Tokenized real-world assets (RWA) on XRPL | pattern | ● live | xrpl-mainnet | XLS-33 | 4 | recommended | ✓ |
 | 4 | AMM Clawback | amendment | ● live | xrpl-mainnet |  | 3 | situational | ✓ |
 | 4 | Authorized Trust Lines (RequireAuth) | concept | ● live | xrpl-mainnet |  | 4 | situational | ✓ |
-| 5 | Permissioned DEX | amendment | ● live | xrpl-mainnet | XLS-81 | 4 | situational | · |
 | 8 | Branded regulated stablecoin issuance via Brale | service | ● live | xrpl-mainnet |  | 3 | live | ✓ |
 | 8 | Issuer freeze & clawback controls for a real-value currency | standard | ● live | xrpl-mainnet | XLS-77d | 4 | live | ✓ |
 | 8 | Multi-chain RLUSD liquidity & XRPL EVM bridging | concept | ● live | all |  | 2 | live | ✓ |
@@ -92,15 +90,6 @@ A native, compact fungible-token primitive purpose-built for RWA and institution
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | MPTokensV1 amendment activated October 1, 2025, enabling native MPT standard with supply caps and compliance flags.
 - **Sources:** [XLS-33: Multi-Purpose Tokens (MPTs)](https://xls.xrpl.org/xls/XLS-0033-multi-purpose-tokens.html) — XLS-33 defines Multi-Purpose Tokens as a native fungible-token standard with supply caps, transfer fees, lock/clawback/auth flags and on-chain metadata. ; [Multi-Purpose Tokens — XRPL.org](https://xrpl.org/docs/concepts/tokens/fungible-tokens/multi-purpose-tokens) — MPTs require the MPTokensV1 amendment and use a unidirectional model with flags Can Transfer, Require Auth, Can Lock, Can Clawback, and a unique 192-bit issuance ID rather than currency codes. ; [Multi-Purpose Token (MPT) standard goes live on XRP Ledger mainnet — Cryptopolitan](https://www.cryptopolitan.com/mpt-standard-on-xrp-ledger-mainnet/) — The MPTokensV1 amendment was activated on October 1 2025 after receiving 28 of 38 validator approvals, embedding the MPT standard for RWA issuance natively into the ledger.
 
-### Permissioned Domains · `amendment` · ● live
-Credential-gated zones on the public XRPL. A domain operator defines which credentials are accepted; any account holding a valid accepted credential automatically becomes a member. This lets institutions apply KYC/sanctions constraints to activity (e.g., who may participate in a liquidity venue) without forking the chain or moving off the public ledger.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-80 · **Amendment:** PermissionedDomains · **Enabled:** 2026-02-04 · **Maturity:** new · **Use:** recommended
-- **Key fields / API:** PermissionedDomainSet / PermissionedDomainDelete transactions; PermissionedDomain ledger object listing accepted credential types/issuers; referenced by Permissioned DEX offers and other domain-aware features; requires Credentials amendment.
-- **Gotchas:** Requires Credentials to be active — a domain references credential types, so the credential layer must exist first. Membership is dynamic: it follows credential validity, so revoking/expiring a credential changes membership. Activated on mainnet ~Feb 4 2026 after >91% validator support — relatively new, so tooling and ecosystem adoption are still maturing. Domains gate eligibility; they do not themselves move or custody assets.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=unverified | net-check: claimed mainnet-live but activation date (Feb 4, 2026) is future-dated relative to current knowledge cutoff | currency=unknown | Cannot verify PermissionedDomains amendment activation status as claimed date exceeds knowledge cutoff.
-- **Sources:** [Permissioned Domains — XRPL.org](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/permissioned-domains) — A domain operator defines which credentials are accepted and accounts holding valid credentials automatically become members, applying KYC/sanctions constraints without changing the ledger's architecture. ; [XRPL Permissioned Domains to Launch Live — WEEX Crypto News](https://www.weex.com/news/detail/xrpl-permissioned-domains-to-launch-live-today-what-it-means-for-xrp-price-332384) — The XLS-80 Permissioned Domains amendment activated on XRPL on February 4 2026 after surpassing the 80% validator threshold with over 91% support.
-
 ### Tokenized real-world assets (RWA) on XRPL · `pattern` · ● live ✓
 The institutional pattern of representing off-chain assets (treasuries, money-market funds, equity, fixed income, real estate, commercial paper) as on-ledger tokens, combining MPTs or trust-line tokens with the compliance stack (clawback, freeze, credentials, permissioned domains). XRPL RWA grew from ~$24M (2023) to ~$2B+ by early 2026, with Ondo (OUSG treasuries), Archax, Mercado Bitcoin and Guggenheim among issuers.
 - **Chain:** xrpl-mainnet · **XLS:** XLS-33 · **Amendment:** MPTokensV1 · **Enabled:** 2025-10-01 · **Maturity:** new · **Use:** recommended
@@ -127,15 +116,6 @@ An allow-listing mechanism: when an issuer sets the Require Auth flag, no accoun
 - **Build-focus tracks:** [identity-compliance](track-identity-compliance.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | RequireAuth flag is native XRPL functionality enabling authorized-only token holding.
 - **Sources:** [Authorized Trust Lines — XRPL.org](https://xrpl.org/docs/concepts/tokens/fungible-tokens/authorized-trust-lines) — With the Require Auth flag enabled, other accounts can only hold the issuer's tokens if the issuer has authorized those accounts' trust lines. ; [Stablecoin Settings — XRPL.org](https://xrpl.org/docs/concepts/tokens/fungible-tokens/stablecoins/settings) — Authorized trust lines, freeze and clawback are documented as configurable compliance settings for a stablecoin issuer.
-
-### Permissioned DEX · `amendment` · ● live
-Brings credential-gated trading to XRPL's native decentralized exchange. Offers and order books can be scoped to a Permissioned Domain so only accounts holding the accepted credentials can place or match within that compliant book — giving institutions on-ledger 'compliant liquidity pools' while keeping the open public DEX separate. Completes the XRPL permissioning stack (Credentials + Domains + DEX).
-- **Chain:** xrpl-mainnet · **XLS:** XLS-81 · **Amendment:** PermissionedDEX · **Enabled:** 2026-02 · **Maturity:** new · **Use:** situational
-- **Key fields / API:** OfferCreate with a DomainID to scope an offer to a permissioned domain; permissioned order books segregated from the open DEX; requires PermissionedDomains + Credentials amendments.
-- **Gotchas:** Liquidity in a permissioned book is fragmented from the open DEX — only credentialed members trade there, so depth depends on member adoption (early as of mid-2026). Achieved validator consensus and activated shortly after Permissioned Domains (~2 weeks later per RippleX). It governs WHO can trade, not custody or settlement mechanics. For most public/game economies the open DEX is the right venue; permissioned DEX is for regulated counterparties.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=unverified | net-check: claimed mainnet-live but requires verification of XLS-81 activation status | currency=unknown | PermissionedDEX amendment status cannot be confirmed without current mainnet amendment status verification.
-- **Sources:** [Permissioned DEXes — XRPL.org](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/permissioned-dexes) — Permissioned DEX scopes offers and order books to a permissioned domain so only accounts holding accepted credentials can trade in that compliant book. ; [RippleX: Permissioned Domains live, Permissioned DEX activating — RippleXDev on X](https://x.com/RippleXDev/status/2019165474752524686) — Permissioned Domains are live on XRPL mainnet and Permissioned DEX achieved validator consensus to activate, completing the permissioning stack for institutions to access compliant liquidity pools.
 
 ### Branded regulated stablecoin issuance via Brale · `service` · ● live ✓
 A regulated stablecoin-issuance platform that went live on XRPL (2025-10-21) letting a business launch its OWN branded USD-backed stablecoin via API while Brale handles reserves, KYC/AML, and minting/redemption -- and settles in RLUSD across XRPL and Ethereum. For a studio, this is the path to a compliant cash-out-grade in-game dollar without becoming a stablecoin issuer or money transmitter yourself: Brale carries the regulated obligations, you get a branded token on XRPL using authorized trust lines and freeze controls. It is the explicit application-layer/custodial answer to 'how do I have a real-dollar game currency legally.' Application-layer, not XRPL-native -- XRPL is the settlement substrate.

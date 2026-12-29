@@ -1,0 +1,280 @@
+{
+  "wave": 23,
+  "date": "2026-12-26",
+  "title": "Wave 23 — Google GNM Body (Preview) v4 (Apache-2.0): Linear 88-Joint Parametric Rig, OpenXR 383-D Expressions, UDIM 1001-1007 Layout, & Preview Caveats",
+  "domain_scope": "Primary-source R&D scout (ho-20261226-1597e8) of Google GNM Body (Preview) v4.0 (Apache-2.0): 37,105-vertex purely linear + LBS mesh, 930 DoFs (61 axial skel_* scales + 291 surface modes + 383 expression + 195 pose), 88-joint swing-twist rig collapsible via without_helper_joints(), OpenXR XR_ANDROID_face_tracking conversion, mandatory 1001-1007 UDIM packing for single-atlas glTF/KTX2, google/GNM#425 deep-squat caveat, and consented-scan MIA provenance.",
+  "agent_count": 1,
+  "verifier_note": "Primary-source R&D scout against google/GNM (google-gnm 3.0.0, gnm/shape/README_BODY.md, gnm/shape/conversion/README.md, issue #425), huggingface.co/google/gnm-v4 (v4_0/*.npz SHA-256 digests and Apache-2.0 model card), and arXiv:2607.23687.",
+  "lanes": [
+    {
+      "laneSlug": "rigging",
+      "title": "Google GNM Body v4.0: Linear 88-Joint Swing-Twist Rig, Decoupled 61-DoF Axial Skeleton, & Deep-Squat Caveat",
+      "recipes": [
+        {
+          "slug": "google-gnm-v4-body-linear-88joint-rig-and-61dof-axial-skeleton",
+          "name": "Target GNMVariant.BODY v4.0 (37,105v Linear+LBS, 88-Joint Swing-Twist / 64-Joint Collapse) with Deep-Squat Pose Guard",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "gnm-v4",
+          "claim": "Google GNM Body (Preview) v4.0 provides a zero-neural-layer linear + LBS 37,105-vertex (74,000-triangle) parametric humanoid with 61 axial bone scale DoFs solely driving all 62 non-eye joint centers and 24 procedural limb twist helpers collapsible to pure 64-joint LBS via without_helper_joints(), subject to an open preview pose-corrective caveat under deep bilateral hip flexion.",
+          "summary": "Primary-source scout (ho-20261226-1597e8) of google/GNM (google-gnm 3.0.0, requires-python >=3.12, NumPy/JAX/PyTorch/TensorFlow; Body preview announced 2026-12-21): GNMVariant.BODY v4.0 defines a unified 37,105-vertex (37,000-quad / 74,000-triangle, 1.708 m ground-planted A-pose) purely linear + LBS mesh (zero neural layers) with 53 named vertex groups (17,821-vertex shared head group) and exact L/R mirror_indices. Its 930 control DoFs decompose cleanly into: (1) 352 identity dims = decoupled [0:61] 61 per-bone axial length scale deltas (skel_* + 61x61 skeletal_pca_mapping for correlated proportions, sole driver of all 62 non-eye joint centers) + 291 zero-joint-shift surface/part modes (100 body_000..099, 100 residual face_000..099, 80 teeth_000..079, 8 hand_000..007, 3 eyes_000..002); (2) 383 expression dims shared 1:1 with GNM Head; and (3) 195 pose DoFs (64x3 JointRotationFrame.BONE_ALIGNED local axis-angle rotations with world<->bone conversion helpers + 3 root hips translation). Its 88-joint swing-twist rig pairs 64 control joints (8 torso/head/eyes, 24/side arm/hand/4-joint fingers, 4/side leg/foot/toe) with 24 procedural limb twist helpers ({left,right}_{arm,elbow,leg,knee}_twist_{1..3} at 0.25/0.50/0.75 fractions, 0.0 proximal self-twist on arm/leg), collapsible to pure 64-joint LBS via gnm.without_helper_joints(). Preview caveat (google/GNM#425, open 2026-12-25): v4.0 preview omits trained pose-space corrective blendshapes; under bilateral {left,right}_leg hip flexion ([-angle, +-17 deg]) on v4_0/gnm_body.npz (69a73d4), the central upper-thigh/groin band (0.69<y<0.86, |x|<8 mm) sits -0.05 mm at 90 deg squat but protrudes 11.70 mm lower at 110 deg deep squat.",
+          "design_implication": "Use gnm.without_helper_joints() when exporting to 64-joint engine/armature skeletons, rely on [0:61] skel_* deltas for clean joint-center retargeting without surface drift, and avoid unguarded >=110 deg deep bilateral squats until upstream adds pose-space correctives.",
+          "evidence_strength": "primary-source-confirmed",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Primary-source inspection of google/GNM README_BODY.md, pyproject.toml, and google/GNM#425.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "google/GNM 3.0.0 & huggingface.co/google/gnm-v4 v4_0/gnm_body.npz (2026-12-26).",
+          "license": "Apache-2.0",
+          "commercial_use": "yes",
+          "commercial_notes": "Apache-2.0 across both code and .npz weights.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source R&D scout ho-20261226-1597e8 against google/GNM README_BODY.md and issue #425.",
+          "purposes": [
+            {
+              "purpose_slug": "parametric-apache20-humanoid-rig-and-proportion-control",
+              "purpose_name": "Generate commercially clean linear+LBS humanoid bodies with decoupled skeletal scales and 64/88-joint rigs",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "prototyping",
+              "note": "Preview v4.0 lacks trained pose-space correctives (google/GNM#425); API-compatible correctives planned upstream."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "gnm_body_v4_dof_and_rig_layout",
+              "value": "37,105 verts / 74,000 tris (1.708 m A-pose); 930 DoFs = 352 id ([0:61] skel_* + 291 surface) + 383 expr + 195 pose (64x3 BONE_ALIGNED + 3 hips); 88 joints (64 control + 24 twist helpers -> without_helper_joints())",
+              "unit": "architecture",
+              "required": true,
+              "note": "Purely linear + LBS with zero neural layers; requires Python >=3.12."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Central upper-thigh/groin band protrudes downward by ~11.7 mm during deep bilateral squats (>=110 deg hip flexion).",
+              "cause": "GNM Body v4.0 preview releases without trained pose-space corrective blendshapes (google/GNM#425).",
+              "remediation": "Clamp preview bilateral hip flexion near <=90 deg (-0.05 mm delta) or apply downstream corrective sculpting until upstream ships pose-space correctives.",
+              "severity": "warning",
+              "recipe_field": "gnm_body_v4_dof_and_rig_layout"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "audit",
+              "metric": "gnm-v4-body-rig-and-issue425-audit",
+              "harness": "Primary-source specification and issue #425 reproduction audit",
+              "result": "37,105v/74,000t linear+LBS, 930 DoFs, 88->64 joint collapse confirmed; #425 deep-squat protrusion -0.05 mm at 90 deg vs 11.70 mm lower at 110 deg",
+              "threshold": "Full topology, DoF, rig collapse, and preview caveat documented",
+              "accepted": true,
+              "note": "Scout ho-20261226-1597e8."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "google/GNM gnm/shape/README_BODY.md",
+              "url": "https://github.com/google/GNM/blob/main/gnm/shape/README_BODY.md",
+              "claim": "Specifies GNM Body v4.0 topology, 930 DoFs, 88-joint swing-twist rig, and without_helper_joints() collapse.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "github",
+              "title": "google/GNM Issue #425 (deep bilateral hip flexion protrusion)",
+              "url": "https://github.com/google/GNM/issues/425",
+              "claim": "Documents 11.70 mm central upper-thigh/groin protrusion at 110 deg bilateral hip flexion vs -0.05 mm at 90 deg on v4_0/gnm_body.npz.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-arch",
+      "title": "Google GNM Body v4.0: OpenXR 383-D Expression Bridge, Separate Identity Basis, & Mandatory UDIM 1001-1007 Packing",
+      "recipes": [
+        {
+          "slug": "google-gnm-v4-openxr-383d-expression-and-udim-1001-1007-packing",
+          "name": "Convert OpenXR Face Tracking <-> 383-D GNM Expressions & Consume quad_uvs_udim (1001-1007) for Single-Atlas glTF/KTX2",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "gnm-v4",
+          "claim": "GNM v4.0 shares its 383-D expression space 1:1 between GNM Head and GNM Body with bidirectional OpenXR XR_ANDROID_face_tracking conversion, while requiring separate handling for Body's 100-D residual face identity slice and mandatory quad_uvs_udim / triangle_uvs_udim (1001-1007) consumption to avoid overlapping legacy [0,1]^2 UVs in single-atlas glTF/KTX2 pipelines.",
+          "summary": "Primary-source scout (ho-20261226-1597e8) of google/GNM gnm/shape/conversion/README.md and README_BODY.md: (1) Expression interop: GNM Body shares all 383 expression dims 1:1 with GNM Head (100 L eye + 100 R eye + 150 lower face + 32 tongue + 1 pupil), and gnm.shape.conversion.openxr converts bidirectionally between OpenXR XR_ANDROID_face_tracking weights and 383-D PCA via LiteRT pca_to_openxr, regularized least-squares openxr_to_pca, and EyeLookConverter; (2) Identity basis boundary: GNM Head's 253-D standalone identity vector cannot plug directly into GNM Body's 100-D residual face_000..099 slice (which is residual to skel_* + body_*); and (3) Mandatory UDIM 1001-1007 layout: GNM Body maps 6 components across 7 Mari/OpenUSD UDIM tiles (1001 skin 31,750 v / 31,748 quads; 1002/1004 L/R eye interior 385 v; 1003/1005 L/R cornea 386 v; 1006 teeth/gums 2,880 v; 1007 tongue 933 v). Legacy quad_uvs / triangle_uvs overlap inside [0,1]^2 across components; single-atlas glTF/KTX2 pipelines in facet must read quad_uvs_udim / triangle_uvs_udim and repack or split per-tile materials.",
+          "design_implication": "Transfer 383-D expressions (or OpenXR weights) freely between GNM Head and GNM Body, never feed Head's 253-D identity vector into Body's residual face_* slice, and always consume quad_uvs_udim / triangle_uvs_udim (1001-1007) when ingesting GNM Body into facet.",
+          "evidence_strength": "primary-source-confirmed",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Primary-source inspection of google/GNM conversion/README.md, README_BODY.md, and arXiv:2607.23687.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "google/GNM 3.0.0 & gnm-v4 (2026-12-26).",
+          "license": "Apache-2.0",
+          "commercial_use": "yes",
+          "commercial_notes": "Apache-2.0 conversion tooling and weights.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source R&D scout ho-20261226-1597e8 against google/GNM conversion/README.md and README_BODY.md.",
+          "purposes": [
+            {
+              "purpose_slug": "openxr-facial-expression-bridge-and-udim-gltf-ingest",
+              "purpose_name": "Bridge OpenXR face tracking to GNM 383-D expressions and prevent UV overlap when ingesting GNM UDIMs into glTF",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Prevents skin/eye/teeth/tongue UV collisions inside single-atlas glTF/KTX2 bakers."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "gnm_udim_1001_1007_and_openxr_contract",
+              "value": "7 UDIM tiles: 1001 skin (31,750v), 1002/1004 L/R eye interior (385v), 1003/1005 L/R cornea (386v), 1006 teeth/gums (2,880v), 1007 tongue (933v); consume quad_uvs_udim/triangle_uvs_udim; 383-D expr = 100L+100R+150lower+32tongue+1pupil",
+              "unit": "contract",
+              "required": true,
+              "note": "Never plug GNM Head 253-D identity into GNM Body 100-D residual face_* slice."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Teeth, tongue, sclera, and cornea textures overwrite body skin texels in single-atlas glTF/KTX2 bakes, or transferred GNM Head identity vectors distort GNM Body faces.",
+              "cause": "Reading overlapping legacy [0,1]^2 quad_uvs/triangle_uvs instead of quad_uvs_udim/triangle_uvs_udim, or passing 253-D GNM Head identity into GNM Body's 100-D residual face_* basis.",
+              "remediation": "Always ingest quad_uvs_udim/triangle_uvs_udim (1001-1007) with per-tile material splitting or atlas repacking, and share only 383-D expression vectors across Head and Body.",
+              "severity": "blocker",
+              "recipe_field": "gnm_udim_1001_1007_and_openxr_contract"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "audit",
+              "metric": "gnm-v4-openxr-and-udim-contract-audit",
+              "harness": "Primary-source conversion/README.md and README_BODY.md inspection",
+              "result": "OpenXR LiteRT/RLS bidirectional 383-D conversion, 253-D vs 100-D identity separation, and 7-tile 1001-1007 UDIM vertex counts confirmed",
+              "threshold": "Zero UV overlap assumptions and explicit identity/expression compatibility boundary",
+              "accepted": true,
+              "note": "Scout ho-20261226-1597e8."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "google/GNM gnm/shape/conversion/README.md",
+              "url": "https://github.com/google/GNM/blob/main/gnm/shape/conversion/README.md",
+              "claim": "Documents bidirectional OpenXR XR_ANDROID_face_tracking <-> 383-D PCA conversion via LiteRT pca_to_openxr, RLS openxr_to_pca, and EyeLookConverter.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "paper",
+              "title": "GNM Head: A Generative aNthropometric Model of the human head (arXiv:2607.23687)",
+              "url": "https://arxiv.org/abs/2607.23687",
+              "claim": "Foundational anthropometric head model paper for GNM Head.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-licensing",
+      "title": "Google GNM v4.0: Full-Chain Apache-2.0 Licence Clearance & Consented-Scan MIA Provenance",
+      "recipes": [
+        {
+          "slug": "google-gnm-v4-apache20-licence-and-consented-scan-mia-provenance",
+          "name": "Pin Google GNM v4.0 (Apache-2.0) Checkpoints by SHA-256 & Preserve Consented-Scan MIA Provenance",
+          "kind": "policy",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "gnm-v4",
+          "claim": "Google GNM v4.0 clears the studio commercial licence firewall under pure Apache-2.0 across both code and ungated .npz weights (unlike non-commercial SMPL-X / FLAME), and was trained on consented internal 3D scans evaluated non-identifying via Membership Inference Attack (MIA) evaluations rather than synthetic data.",
+          "summary": "Primary-source licence and provenance audit (ho-20261226-1597e8) of google/GNM and huggingface.co/google/gnm-v4 (gated: false, license: apache-2.0): (1) Licence firewall clearance: Model card states verbatim 'This project and model weights are licensed under the Apache License, Version 2.0', imposing zero commercial, derivative, or output restrictions across code and weights (replacing non-commercial SMPL-X / FLAME dependencies); (2) Pinned v4_0 checkpoint SHA-256 digests: v4_0/gnm_body.npz = 262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353, v4_0/gnm_head.npz = 89bfb586614cf9baf7afbbe552877d6e96ea9d1877117fb8d01ebca0b0a2fc44, v4_0/gnm_openxr_head.npz = 92b12b276fa9612c529ff58ff68847691ba31ec3551f498f8f7e32a5dc544229; and (3) Provenance correction: README_BODY.md documents that internal 3D scan captures were collected with participant consent and evaluated non-identifying via Membership Inference Attack (MIA) evaluations (correcting loose secondary descriptions of 'synthetic data': training inputs were consented internal 3D scans, while generated meshes are population-level statistical combinations with zero raw scans, textures, per-subject metadata, or telemetry distributed).",
+          "design_implication": "Allowlist google/gnm-v4 under Apache-2.0 in PIPELINE_STACK.json with exact SHA-256 checkpoint pins and cite consented-scan + MIA provenance accurately instead of repeating secondary 'synthetic data' summaries.",
+          "evidence_strength": "primary-source-confirmed",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Direct inspection of huggingface.co/google/gnm-v4 model card, v4_0 tree digests, and README_BODY.md.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "huggingface.co/google/gnm-v4 & google/GNM (2026-12-26).",
+          "license": "Apache-2.0",
+          "commercial_use": "yes",
+          "commercial_notes": "Pure Apache-2.0 code and weights; ungated download.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source R&D scout ho-20261226-1597e8 against huggingface.co/google/gnm-v4 and README_BODY.md.",
+          "purposes": [
+            {
+              "purpose_slug": "commercial-clean-parametric-body-licensing-and-provenance",
+              "purpose_name": "Adopt a commercially permissible Apache-2.0 parametric body model with pinned SHA-256 weights and accurate data provenance",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates SMPL-X / FLAME non-commercial licence blockers."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "gnm_v4_0_checkpoint_sha256_pins",
+              "value": "gnm_body.npz=262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353; gnm_head.npz=89bfb586614cf9baf7afbbe552877d6e96ea9d1877117fb8d01ebca0b0a2fc44; gnm_openxr_head.npz=92b12b276fa9612c529ff58ff68847691ba31ec3551f498f8f7e32a5dc544229",
+              "unit": "sha256",
+              "required": true,
+              "note": "Ungated Apache-2.0 weights at huggingface.co/google/gnm-v4/tree/main/v4_0."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Compliance review flags inaccurate 'synthetic training data' claims or unpinned remote checkpoints.",
+              "cause": "Repeating secondary blog/aggregator summaries instead of primary README_BODY.md provenance, or downloading unpinned weights.",
+              "remediation": "Cite consented internal 3D scans + MIA non-identifying evaluation verbatim from README_BODY.md and pin all three v4_0/*.npz SHA-256 digests.",
+              "severity": "warning",
+              "recipe_field": "gnm_v4_0_checkpoint_sha256_pins"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "audit",
+              "metric": "gnm-v4-apache20-and-sha256-provenance-audit",
+              "harness": "Primary-source Hugging Face model card and GitHub README_BODY.md audit",
+              "result": "Apache-2.0 across code and weights (gated: false); 3/3 v4_0/*.npz SHA-256 digests pinned; consented-scan + MIA provenance recorded",
+              "threshold": "Permissive SPDX allowlist + exact SHA-256 pins + accurate provenance",
+              "accepted": true,
+              "note": "Scout ho-20261226-1597e8."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "huggingface",
+              "title": "huggingface.co/google/gnm-v4 (Apache-2.0 v4_0 checkpoints)",
+              "url": "https://huggingface.co/google/gnm-v4",
+              "claim": "Hosts ungated Apache-2.0 v4_0/gnm_body.npz, gnm_head.npz, and gnm_openxr_head.npz checkpoints with SHA-256 digests.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "github",
+              "title": "google/GNM repository (google-gnm 3.0.0)",
+              "url": "https://github.com/google/GNM",
+              "claim": "Apache-2.0 source repository (requires-python >=3.12, NumPy/JAX/PyTorch/TensorFlow).",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

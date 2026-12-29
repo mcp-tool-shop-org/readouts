@@ -13,7 +13,7 @@ An answer to si-rpg-engine's coordinator, measured 2026-09-25.
   - `probe-rebuilds` (`4355775`): a rebuild counter;
   - `inplace-switch` (`7dae856`): a prototype of the in-place switch.
 - Builds used the repo's own `node solver/build.mjs` with `CARGO="cargo +1.98.1"`.
-- Nothing was written, built or run inside `E:/AI/si-rpg-engine`.
+- Nothing was written, built or run inside `<workspace>/si-rpg-engine`.
 
 **Evidence levels.**
 - [MEASURED] means I ran it; the command is given.
@@ -254,7 +254,7 @@ Nothing, given the same binary, the same log and the same starting world (measur
 **Command.**
 
 ```
-cd E:/AI/readouts/rust-knowledge && python scripts/compile_oracle.py file $S/driven_switch.rs --expect runs --edition 2021 --deps rapier3d_f64 --stdout "<the 18 lines below>"
+cd <workspace>/readouts/rust-knowledge && python scripts/compile_oracle.py file $S/driven_switch.rs --expect runs --edition 2021 --deps rapier3d_f64 --stdout "<the 18 lines below>"
 ```
 
 Result: `"ok": true`, `"note": "ran as expected"`, exit 0, rustc 1.98.1, oracle rapier in debug.

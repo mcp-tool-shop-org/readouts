@@ -5,11 +5,16 @@ DB-only (no dependency on the raw swarm json). NEVER hand-edit catalog/*.md — 
 """
 import os
 import sqlite3
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "blender.db")
 OUT = os.path.join(ROOT, "catalog")
+SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if SHARED not in sys.path:
+    sys.path.insert(0, SHARED)
+from safe_paths import safe_output_path
 
 CUR = {"solid": "✅ solid", "plausible": "▸ plausible", "shaky": "⚠ shaky",
        "blender3_stale": "⛔ blender-3 stale", "wrong": "✗ wrong"}
@@ -51,7 +56,7 @@ def write_cat(c, cat, wave, date):
                 f"[{cell(s['title'] or 'source')}]({s['url']})" + (f" — {cell(s['claim'])}" if s["claim"] else "")
                 for s in srcs))
         L.append("")
-    with open(os.path.join(OUT, cat["slug"] + ".md"), "w", encoding="utf-8") as f:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
 

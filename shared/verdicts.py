@@ -82,17 +82,21 @@ def lane_items(lane: dict) -> list[dict]:
     return []
 
 
-def lane_verdicts(lane: dict) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+def lane_verdicts(
+    lane: dict,
+    blocks: tuple[str, ...] = ("cloud_verify", "verify"),
+) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """(by_name, by_slug) — every external verdict in a lane.
 
     Handles both block names and both juror shapes: `{verdicts: [...]}` (one seat)
     and `{jurors: {model: [...]}}` (several). It also has to handle both KEYS: most
     KBs identify the entry a verdict is about by name, training-knowledge does it by
     slug, and a resolver that knows only one silently matches nothing for the other.
+    Pass `blocks=("cloud_verify",)` to restrict resolution to an authoritative seat.
     """
     by_name: dict[str, list[str]] = {}
     by_slug: dict[str, list[str]] = {}
-    for block_key in ("cloud_verify", "verify"):
+    for block_key in blocks:
         block = lane.get(block_key)
         if not isinstance(block, dict):
             continue
@@ -155,8 +159,9 @@ def note_with_corrections(note: str, corrections: dict | None) -> str:
 class Verdicts:
     """Resolver for one KB. Ledger first, then the wave file's verifier block."""
 
-    def __init__(self, kb_root: str):
+    def __init__(self, kb_root: str, blocks: tuple[str, ...] = ("cloud_verify", "verify")):
         self.ledger: dict[str, dict] = {}
+        self.blocks = blocks
         path = os.path.join(kb_root, "verification", "verdicts.json")
         if os.path.isfile(path):
             with open(path, encoding="utf-8") as fh:
@@ -165,7 +170,7 @@ class Verdicts:
         self._by_slug: dict[str, list[str]] = {}
 
     def use_lane(self, lane: dict) -> None:
-        self._by_name, self._by_slug = lane_verdicts(lane)
+        self._by_name, self._by_slug = lane_verdicts(lane, blocks=self.blocks)
 
     def for_entry(self, slug: str, name: str) -> tuple[int, str, str, dict]:
         """(verified, status, note, corrections) — the loader writes these verbatim."""

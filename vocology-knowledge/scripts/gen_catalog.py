@@ -2,11 +2,16 @@
 """Generate catalog/*.md from findings.db. NEVER hand-edit catalog/."""
 import os
 import sqlite3
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "findings.db")
 OUT = os.path.join(ROOT, "catalog")
+SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if SHARED not in sys.path:
+    sys.path.insert(0, SHARED)
+from safe_paths import safe_output_path
 
 
 def cell(s):
@@ -48,7 +53,7 @@ def write_cat(c, cat, wave, date):
                 bits.append(f"[{label}]({s['url']})")
             L.append("- **Sources:** " + " ; ".join(bits))
         L.append("")
-    with open(os.path.join(OUT, cat["slug"] + ".md"), "w", encoding="utf-8") as fh:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
 
 

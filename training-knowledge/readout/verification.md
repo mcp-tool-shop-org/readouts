@@ -1,26 +1,27 @@
 # readouts — training-knowledge · verification receipt
 
-> **119/222 techniques verified · 472 sources (300 resolve) · 19 waves · generated 2026-12-18.**  
-> Verdicts: 104 confirmed clean · 13 confirmed-with-fixes · 103 unverified.
+> **119/119 techniques verified · 360 sources (284 resolve) · 20 waves · generated 2026-12-28.**  
+> Verdicts: 104 confirmed clean · 13 confirmed-with-fixes · 0 unverified.
 
 ## Verification method, by wave
 
 - **Wave 1** (Foundation — the SDXL spine + cross-cutting method/dataset/eval/debug craft (thin pass, prove the partition)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 2** (Wave 2): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 3** (Wave 3): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
+- **Wave 2** (Migration — rig-measured training-craft recipes re-homed from tensor-engine): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
+- **Wave 3** (Diffusion depth — SDXL / Flux / dataset / eval (research)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 - **Wave 4** (SDXL measurement — optimizer + network-type receipts (measured-on-rig)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 - **Wave 5** (Eval measurement — CLIP-sim/CMMD style-fidelity panel on the wave-4 LoRAs (n=20 de-noised)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 - **Wave 6** (Chroma measurement — rank/flow-shift/fp8-base receipts on Chroma1-HD (measured-on-rig, n=20 eval)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 - **Wave 7** (SDXL research measurement — noise levers (noise_offset breaks #165) / checkpoint cadence / multi-concept repeat-balancing (measured-on-rig)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 8** (Wave 8): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
+- **Wave 8** (Qwen-Image LoRA measurement — tallow_fen_style_v1/v2 recipe + style-descriptor noun literalization (measured-on-rig)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
 - **Wave 9** (Qwen-Image bestiary expansion — shape-anchored i2i for silhouette-hard classes, 3-run no-late-collapse, TRELLIS winged+headed mesh fragility (measured-on-rig)): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 10** (Wave 10): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 11** (Wave 11): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 12** (Wave 12): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 13** (Wave 13): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 14** (Wave 14): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
-- **Wave 15** (Wave 15): Reasoning-stripped adversarial verifier per lane (different model tier); WebFetch/WebSearch retrieval oracle for paper/doc existence + attribution + currency. Family-different local-panel deferred.
+- **Wave 10** (STUDY-009 reopen: PEFT/data/preference/judge currency (no invent recipes)): STUDY-019 from STUDY-009 Verifier ✅. Omitted DUPs: LoRA 2106.09685, MT-Bench 2306.05685. A7/A8 omitted. Invented recipes: 0. New techniques verified=0 (empty verdicts).
+- **Wave 11** (STUDY-034 PEFT deepen (Ostris 24GB YAML sourced values only; recipes invented: 0)): STUDY-034 Verifier ✅. Scholar 8/8 (LoRA/QLoRA/DoRA already in DB — landed LoRA+/PiSSA/VeRA/Learns-Less/AdaLoRA deepen). Practitioner 8/8 Ostris YAML values copied only. Analogist 1–6 hold; #7–#8 omitted. Recipes invented: 0. Empty verdicts → verified=0 for new rows.
+- **Wave 12** (STUDY-035 eval/dataset deepen (WD card metrics only; recipes/metrics invented: 0)): STUDY-035 Verifier ✅. Scholar 8/8. Practitioner 8/8 (WD 0.5296/0.4772 card-only). Analogist 1–6 hold; #7–#8 omitted. Recipes/metrics invented: 0. Empty verdicts → verified=0.
+- **Wave 13** (STUDY-054 PEFT/Ostris YAML deepen (recipes invented: 0)): STUDY-054 Verifier ✅. Scholar 8/8. Practitioner 8/8. Analogist 2–6 hold; #1 unverified; 7–8 fail-transfer. Recipes invented: 0. All new rows verified=0.
+- **Wave 14** (STUDY-055 eval judges vs human foil (metrics invented: 0)): STUDY-055 Verifier ✅. Scholar 8/8. Practitioner 8/8. Analogist 1–6 hold; #7–#8 fail-transfer. Metrics invented: 0. Recipes invented: 0. Aesthetic no threshold invent. All new rows verified=0.
+- **Wave 15** (STUDY-061 training still-current 2026-09 (recipes/metrics: 0)): STUDY-061 Verifier. Scholar 8/8. Practitioner 8/8. Analogist 1-6 hold; #7-#8 fail-transfer. Recipes invented: 0. Metrics invented: 0. All new rows verified=0.
 - **Wave 16** (RLVR/GRPO on a deterministic-verifier substrate (measured on rig + retrieval-verified literature)): TWO-STAGE GATE. Stage 1 retrieval oracle (arXiv API + Semantic Scholar batch/search + Crossref + arXiv abs pages, deterministic, no LLM): 47/47 arXiv + 6/6 DOI resolved, zero fabricated. Stage 2 groundedness: two lenses from families outside the synthesiser's (qwen3:14b, mistral-small:24b), reasoning stripped, abstract-only. Every citation carried below was SUPPORTED by BOTH lenses. FOUR citations were DROPPED by the gate as real-author-plus-invented-title or real-title-plus-wrong-claim, including one the synthesising advisor itself had over-attributed. Lens limitation recorded: abstract-only cannot confirm body-level detail, so NOT_SUPPORTED there means 'the abstract does not establish this', and such claims were demoted rather than denied. Measured-on-rig rows are receipts from the repo, not literature.
+- **Wave 17** (study-dataset-production-doctrine): citation_check: Agent 6: 1 fabricated author (Chamaru), 1 misattributed tool (WD14 Tagger → SmilingWolf), 2 unverified papers. Corrected before Phase 3. | synthesis_check: Agent 7: 1 High-severity contradiction resolved (JSONL vs WebDataset), 9 coverage gaps identified, 5 convergences confirmed.
 - **Wave 18** (promoted from rnd: the ASPIRE critic's seed variance, and scoring a judge in both orders): Promoted from rnd entries 2026-10-07-sft-before-aspire-weakens-critic and 2026-10-07-qwen32b-judge-position-bias. Re-read by the R&D seat on 2026-10-20 against aspire-si's committed run reports at b8ab54d (line numbers in each eval). Receipt check only; no second model family. One correction: the single-choice baseline on the 127 judge-set pairs is 0.701, not 0.685 (0.685 is the 149 fresh pairs). See verification.md.
 - **Wave 19** (promoted from rnd: more prompts, the critic's initial weights, and a found Auditor): Promoted from rnd entry 2026-10-08-more-prompts-raise-the-aspire-critic-s-accuracy-but-not-its-. Re-read by the R&D seat on 2026-10-20 against aspire-si's committed run reports at b8ab54d (line numbers in each eval). Receipt check only; no second model family. The entry's epoch-1 timing claim, unverified on the bench, is in the step-2 report and loads; its superseded hypothesis does not. See verification.md.
 - **Wave 20** (promoted from rnd: judges, juries and planted pairs (two critic-design entries)): Promoted from rnd entries 2026-10-08-three-follow-up-studies-for-critic-recipes-hard-pairs-two-pl and 2026-10-08-dataset-recipes-for-critic-jury-roles-designing-roles-by-dat. Verified claims only. Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family. Three figures corrected on the way in; see verification.md.
@@ -41,108 +42,6 @@
 - **The guidance-distilled-base training problem (FLUX.1-dev/FLUX.2-dev) - train at guidance_scale=1.0, reintroduce CFG at sampling** — SimpleTuner says non-1.0 'reintroduces CFG and affects inference compatibility / requires a different inference pipeline' — NOT that it 'collapses the model on long runs.' The collapse language is not supported by the cited source. Remove or soften to 'de-distills the base and requires a modified inference pipeline.' Medium blog (John Shi) is PARTIAL as marked — acceptable. evidence_strength 'reproduced-from-source' is justified. DEDUP: wave-1 flux-flow-matching-timestep-prediction-theory mentions guidance_scale briefly as a lever; this wave-3 entry goes substantially deeper into the distillation mechanism and inference re-introduction at 2-4. Not a duplicate.
 - **Two-stage dedup: pHash gate then CLIP/DINO cosine gate (with thresholds)** — the threshold values (Hamming ≤8, cosine ≥0.90–0.93) should be tagged community-claim or marked as 'practical starting points from community practice' rather than paper-derived results. The DataComp citation is a reasonable PARTIAL fit for embedding-based filtering quality. Not a dedup of wave-1's semantic-dedup entry — this genuinely extends it by adding the pHash fast-pass gate.
 
-## Unverified (103)
+## Unverified (0)
 
-- `train_lora_qwen_image_24gb.yaml`
-- A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA
-- A Unified Study of LoRA Variants: Taxonomy, Review, Codebase, and Empirical Evaluation
-- AlpacaEval
-- AlpacaEval annotator protocol (same repo §Evaluators)
-- Amulet: Putting Complex Multi-Turn Conversations on the Stand with LLM Juries
-- Axolotl docs — LoRA/QLoRA/DPO/GRPO surface
-- Bradley–Terry model
-- Calendar Versioning (CalVer)
-- Clean First, Align Later: Benchmarking Preference Data Cleaning for Reliable LLM Alignment
-- CLIP+MLP Aesthetic Predictor
-- CMMD README CLI eval stack (google-research)
-- Cohen's kappa
-- CoT legibility: Judged != actual CoT importance
-- DAA differences are a blur — SFT then preference
-- DAPO — open-source LLM RL at scale
-- Datasheets for Datasets
-- Datasheets for Datasets provenance gate (Gebru et al.)
-- Diffusers adapter scale 0–1 checkpoint grid
-- Diffusers LoRA training guide
-- Diffusers Training LoRA — train_text_to_image_lora
-- DreamSim
-- EleutherAI lm-evaluation-harness pinned LLM eval
-- FastChat LLM Judge / MT-Bench
-- Frozen Cores: Fisher-whitened low-resource PEFT
-- G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment
-- GoF Adapter pattern hold-with-limit (≠ ΔW)
-- GRPO/SFT/DPO: Context-grounding post-train audit
-- HF PEFT LoRA/QLoRA + Diffusers LoRA + bnb AdamW8bit stack
-- HF Trainer — TrainingArguments surface
-- HPSv2 human preference scorer (Wu et al. 2023)
-- HPSv3
-- HPSv3 README Updates
-- Human Preference Score v2
-- ImageReward learned T2I preference reward (Xu et al. 2023)
-- Inter-rater reliability
-- JoyCaption diffusion-dataset caption VLM
-- Judging LLM-as-a-Judge (MT-Bench / Arena)
-- Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
-- Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges
-- KanAdapter: KAN plug-and-play PEFT module
-- Keep a Changelog 1.1.0
-- kohya sd-scripts 0.11.1
-- kohya train_network.md
-- kohya-ss dataset TOML craft (aug/repeats/reg)
-- Kustomize kustomization overlays
-- Large-Scale Data Selection for Instruction Tuning
-- Learning Rate Matters — LoRA LR retuning
-- Learning Rate Matters: Vanilla LoRA May Suffice for LLM Fine-tuning
-- LIMA quality-over-quantity alignment data (Zhou et al. 2023)
-- LoFT — LoRA that behaves like full fine-tuning
-- LoFT: Low-Rank Adaptation That Behaves Like Full Fine-Tuning
-- LoRA Dropout as a Sparsity Regularizer for Overfitting Control
-- LoRA learns less and forgets less (Biderman et al. 2024)
-- LoRA+ asymmetric learning rates (Hayou et al. 2024)
-- LoRA-GA: Low-Rank Adaptation with Gradient Approximation
-- LoRA-Pro: Are Low-Rank Adapters Properly Optimized?
-- LoRA-TSD: Tangent-space LoRA updates
-- LPIPS / PerceptualSimilarity
-- MoE+LoRA: Intra-adapter subspace contention
-- npm outdated
-- Ostris AI Toolkit README
-- Ostris train_lora_qwen_image_24gb.yaml (sourced 24GB path)
-- ostris/ai-toolkit tip commit
-- PEFT docs index
-- PEFT docs main
-- PEFT library index — live mid-2026 surface
-- PEFT LoRA conceptual guide (`LoraConfig` r / `lora_alpha`)
-- PEFT LoraConfig package ref
-- PEFT v0.20.0
-- Pick-a-Pic open user preference pairs (Kirstain et al. 2023)
-- PiSSA principal-subspace adapter init (Meng et al. 2024)
-- Pre-SPEC pre-specified eval endpoints
-- Prometheus 2: An Open Source Language Model Specialized in Evaluating Other Language Models
-- Prometheus: Inducing Fine-grained Evaluation Capability in Language Models
-- Rating Scales in UX (Likert biases)
-- Reliability without Validity — LLM-as-judge audit
-- Reliability without Validity: A Systematic, Large-Scale Evaluation of LLM-as-a-Judge Models Across Agreement, Consistency, and Bias
-- Semantic Versioning 2.0.0
-- Semantic Versioning 2.0.0
-- sklearn common pitfalls — train/test leakage
-- sklearn train/test leakage + learning-curve overfit checks
-- Spaced repetition / sequenced curriculum hold-with-limit
-- SSCD copy-detection
-- TaRA: Training-aware LoRA initialization
-- train_lora_chroma_24gb.yaml
-- train_lora_flex_24gb.yaml
-- train_lora_flux_24gb.yaml
-- train_lora_qwen_image_edit_32gb.yaml
-- train_lora_wan22_14b_24gb.yaml
-- TruthInsightBench: Evidence-grounded open-ended eval
-- TsqLoRA — sensitivity and quality LoRA
-- TsqLoRA: Towards Sensitivity and Quality Low-Rank Adaptation for Efficient Fine-Tuning
-- Twelve-Factor App III. Config
-- Unified Study of LoRA Variants — taxonomy
-- Unsloth docs — local run+train surface
-- Unsloth fine-tune + Blackwell RTX 50 series tooling
-- Unsloth LoRA Hyperparameters Guide
-- Unsloth Updates changelog
-- VeRA vector-based random matrix adaptation (Kopiczko et al. 2023)
-- WCR PEFT fine-tune license flow-down
-- WD EVA02-Large Tagger v3 card metrics (sourced only)
-- What Happens to the License When You Fine‑Tune a Model
+- None.

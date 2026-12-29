@@ -1,6 +1,7 @@
--- tensor-engine-knowledge :: PROPOSED typed recipe layer  (engine-room knowledge side)
+-- tensor-engine-knowledge :: typed recipe layer (engine-room knowledge side)
 -- =====================================================================================
--- STATUS: PROPOSAL — not yet merged into ../schema.sql. For Mike's review before integration.
+-- STATUS: MERGED into ../schema.sql (single source of truth). Retained here as design
+-- reference for recipes/RECIPE-LAYER-DESIGN.md and recipes/_validate_schema.py.
 --
 -- WHY THIS EXISTS
 -- The KB holds 177 PROSE config_recipes (freeform `body`, kind in {recipe,baseline}).

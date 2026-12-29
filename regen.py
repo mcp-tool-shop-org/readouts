@@ -25,7 +25,14 @@ Standards compliance (.claude/rules/workflow-standards.md), 0-3:
   UNCERTAINTY_GATED_HUMANS 3 — produces only private in-repo artifacts; the outward-facing publish step is a
     separate, human-gated decision (kickoff objective 2), never triggered here.
 """
-import subprocess, sys, os, shutil
+import argparse
+import concurrent.futures
+import os
+import shutil
+import subprocess
+import sys
+import threading
+
 try:  # py3.14 parent console is cp1252; keep our prints UTF-8 and ordered vs subprocess output
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 except Exception:
@@ -34,6 +41,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
 PY = sys.executable
 ENV = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+DEFAULT_JOBS = max(1, min(int(os.environ.get("READOUTS_JOBS") or 2), 8))
 
 
 def run(label, cmd):
@@ -71,11 +79,81 @@ def discover_kbs(root=ROOT):
     return kbs
 
 
-def main():
+def run_kb(kb, cmd, env, stop_event):
+    if stop_event.is_set():
+        return None
+    r = subprocess.run(
+        cmd,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if r.returncode != 0:
+        stop_event.set()
+    return r
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Rebuild all knowledge bases and root artifacts.")
+    parser.add_argument(
+        "-j",
+        "--jobs",
+        type=int,
+        default=DEFAULT_JOBS,
+        help=f"Maximum concurrent knowledge base rebuilds (default: {DEFAULT_JOBS}).",
+    )
+    args = parser.parse_args([] if argv is None else argv)
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
+    return args
+
+
+def main(argv=None):
+    args = parse_args(argv)
     kbs = discover_kbs(ROOT)
+
+    child_env = dict(ENV, READOUTS_SKIP_ROOT="1")
+    cmds = {kb: [PY, os.path.join(ROOT, kb, "scripts", "regen.py"), "--skip-root"] for kb in kbs}
+    workers = min(args.jobs, len(kbs))
+    stop_event = threading.Event()
+    results = {}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        future_to_kb = {
+            pool.submit(run_kb, kb, cmds[kb], child_env, stop_event): kb
+            for kb in kbs
+        }
+        for fut in concurrent.futures.as_completed(future_to_kb):
+            kb = future_to_kb[fut]
+            res = fut.result()
+            if res is not None:
+                results[kb] = res
+                if res.returncode != 0:
+                    stop_event.set()
+                    for pending in future_to_kb:
+                        pending.cancel()
+
+    failed = []
     for kb in kbs:
-        run(f"KB: {kb}", [PY, os.path.join(ROOT, kb, "scripts", "regen.py")])
-    # each KB's regen already refreshes these; re-run once at the end so the result is order-independent + reconciled
+        res = results.get(kb)
+        if res is None:
+            continue
+        print(f"\n{'=' * 66}\n# KB: {kb}\n{'=' * 66}")
+        if res.stdout:
+            sys.stdout.write(res.stdout)
+            if not res.stdout.endswith("\n"):
+                sys.stdout.write("\n")
+        if res.returncode != 0:
+            failed.append((kb, cmds[kb]))
+
+    if failed:
+        err_lines = [f"✗ FAILED at: KB: {kb}  ({' '.join(cmd)})" for kb, cmd in failed]
+        sys.exit("\n".join(err_lines))
+
+    # Run root generators strictly once after all parallel KB workers succeed
     run("root front door  (-> index.{html,md,json})", [PY, "shared/gen_root_index.py"])
     run("root loadout     (-> .claude/loadout/index.json)", [PY, "shared/gen_root_loadout.py"])
     al = shutil.which("ai-loadout")
@@ -88,4 +166,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

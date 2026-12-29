@@ -2,7 +2,7 @@ Push mass (for F5): the character's push with the angular term its mass ratio le
 
 **Host and tools.** Windows 11 Pro, x86_64, node v22.22.3.
 
-**Engine state.** The engine was cloned from GitHub into scratch; `E:/AI/si-rpg-engine` was not touched. On this host F3's solver builds to digest `b1edc05c…`; the pin is the Linux build's, `89a7b6be…`. F3's JS suite passes 247 of 247.
+**Engine state.** The engine was cloned from GitHub into scratch; `<workspace>/si-rpg-engine` was not touched. On this host F3's solver builds to digest `b1edc05c…`; the pin is the Linux build's, `89a7b6be…`. F3's JS suite passes 247 of 247.
 
 **Scratch.** `<scratchpad>/push-mass`:
 - `engine-f3/`: PR #82 at `2f7c7c9`, with the change (off in the law), the push-mass native test, and the red world's fixture and law run.

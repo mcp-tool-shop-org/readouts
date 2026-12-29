@@ -11,6 +11,7 @@ One command, idempotent — same DB in, byte-identical artifacts out (modulo the
 
 Usage:  python scripts/regen.py
 """
+import argparse
 import os
 import shutil
 import sqlite3
@@ -27,15 +28,18 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PY = sys.executable
 ENV = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
 
-STEPS = [
+LOCAL_STEPS = [
     # FIRST + non-skippable: re-derive meta.latest_wave/updated from MAX(waves.wave_number)
     # so every regen self-heals the currency pointer BEFORE the generators read it.
     ("meta     (DB -> latest_wave/updated, derived from MAX(wave))", [PY, "scripts/refresh_meta.py"]),
     ("catalog  (DB -> catalog/*.md)", [PY, "scripts/gen_catalog.py"]),
     ("loadout  (DB -> .claude/loadout/index.json)", [PY, "scripts/gen_loadout.py"]),
+]
+ROOT_STEPS = [
     ("root     (-> ../.claude/loadout/index.json)", [PY, "../shared/gen_root_loadout.py"]),
     ("root idx (-> ../index.{html,md,json})", [PY, "../shared/gen_root_index.py"]),
 ]
+STEPS = LOCAL_STEPS + ROOT_STEPS
 
 
 def run(label, cmd):
@@ -45,12 +49,22 @@ def run(label, cmd):
         sys.exit(f"✗ FAILED at: {label}  ({' '.join(cmd)})")
 
 
-def main():
-    for label, cmd in STEPS:
+def should_skip_root(argv=None):
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--skip-root", action="store_true", help="Skip root index/loadout rebuilds and root validation.")
+    args = parser.parse_args(argv)
+    return args.skip_root or os.environ.get("READOUTS_SKIP_ROOT", "").strip().lower() in ("1", "true", "yes")
+
+
+def main(argv=None):
+    skip_root = should_skip_root(argv)
+    steps = LOCAL_STEPS if skip_root else STEPS
+    for label, cmd in steps:
         run(label, cmd)
     al = shutil.which("ai-loadout")
     if al:
-        for idx in [".claude/loadout/index.json", "../.claude/loadout/index.json"]:
+        idxs = [".claude/loadout/index.json"] if skip_root else [".claude/loadout/index.json", "../.claude/loadout/index.json"]
+        for idx in idxs:
             run(f"validate (ai-loadout: {idx})", [al, "validate", idx])
     else:
         print("\n› validate (ai-loadout)")

@@ -1,0 +1,286 @@
+{
+  "wave": 15,
+  "date": "2026-12-25",
+  "title": "Wave 15 — World Forge 5.3 ProjectBundle Contracts, Facet v0.13.0 Room-Compiler Path/Topology Containment, & Charter Worlds v1.0.0-rc.2 Cross-Browser CSP/Focus Guards",
+  "domain_scope": "Producer-serialized World Forge ProjectBundle v1 (.wfproject.json) unwrapping + .wfkit.json refusal + Studio-room-preserving 3-way re-import with blocking deletion confirmation (charter-worlds v1.0.0-rc.2 63bd5e6), safe filesystem slugging + symlink/junction-refusing path containment + 3-state room readiness (facet v0.13.0 d5e21dc), and CSP-clean WebKit WebGL2 canvas verification + focus-safe single-frame axe-core E2E testing.",
+  "agent_count": 1,
+  "verifier_note": "Measured and reproduced directly against charter-worlds v1.0.0-rc.2 (63bd5e6, PR #57 10/10 CI runs 51857302548 & 51857302686, Release run 51858827567), facet v0.13.0 (d5e21dc / 9ca2e99, PR #41, Release run 51857272807), world-forge v5.3.0 (f3b4eb0, PRs #101 & #102), and armature PR #54 (569adf9).",
+  "lanes": [
+    {
+      "laneSlug": "motion-arch",
+      "title": "Producer-Serialized World Forge ProjectBundle Unwrapping & Blocking 3-Way Re-Import Merge",
+      "recipes": [
+        {
+          "slug": "world-forge-bundle-unwrap-and-blocking-reimport-merge-charter-rc2",
+          "name": "Unwrap Producer-Serialized World Forge ProjectBundle v1 (.wfproject.json), Refuse .wfkit.json Kits, & Gate Asset-Bearing Room Deletions on 3-Way Re-Import",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Downstream World Forge consumers must test against real serializeProject() ProjectBundle v1 envelopes ({ bundleVersion: 1, name, project }) as well as bare WorldProject JSON, deliberately refuse .wfkit.json KitBundle payloads, preserve consumer-authored rooms during 3-way re-import, and require explicit deletion confirmation before dropping upstream-removed rooms that hold local 3DGS splats, anchors, or overrides.",
+          "summary": "World Forge Studio's serializeProject() (packages/editor/src/projects/bundle.ts) wraps WorldProject inside { bundleVersion: 1, name, description, exportedAt, project }, whereas hand-authored unit-test fixtures often pass bare WorldProject objects — causing naive top-level wf.zones readers to fail with 'zero zones' on real .wfproject.json exports while naive fresh.rooms.map(...) re-importers silently wipe rooms added downstream. Validated in charter-worlds v1.0.0-rc.2 (63bd5e6, src/shared/wf-importer.ts + fixtures/chapel-threshold-v5.3.wfproject.json): (1) unwrap ProjectBundle v1 (validating bundleVersion === 1, non-empty name, and object project) alongside bare WorldProject while rejecting KitBundle payloads (modes + presetRefs/guideHints) with 422 WF_KIT_NOT_PROJECT; (2) record honest worldForgeVersion (wf.schemaVersion?.trim() || 'unversioned', never fabricating '5.2.0') plus envelope, bundleVersion, and sourceRoomIds provenance; (3) map playerTemplate.startingEquipment, hard flag:<id> ZoneConnection/ZoneExit/entryGate predicates, TransitionEntity[] exits, hazardDefinitions, and spawnCondition='never' exclusions with full FidelityReport drop accounting; and (4) during mergeWorldForgeReimport(), reject mismatched upstream project IDs (409 WF_SOURCE_MISMATCH unless allowSourceMismatch: true), retain Studio-only rooms + exits/buildings/hubs, preserve artPresetId + artDirectionPrompt, and return 409 WF_REIMPORT_DELETION_CONFIRM_REQUIRED listing droppedRoomsWithAssets whenever an upstream-deleted room holds anchors, splats, locked overrides, or Studio-edited occupants.",
+          "design_implication": "Generate consumer golden fixtures directly via World Forge's serializeProject() + validateProject(), refuse .wfkit.json on project-import endpoints, map closed WfImportErrorCode values to constant HTTP messages (0 raw err.message exposure for CodeQL), and never claim blanket 'zero-clobber' without Studio-room preservation and blocking asset-deletion confirmation.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Deterministic Vitest (431/431) + 3-browser Playwright E2E smoke across Chromium, Firefox, and macOS WebKit.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "charter-worlds v1.0.0-rc.2 (63bd5e6), PR #57 CI run 51857302548 + CodeQL run 51857302686 + Release run 51858827567.",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed TypeScript across world-forge and charter-worlds.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Verified on live charter-worlds v1.0.0-rc.2 (63bd5e6) and world-forge v5.3.0 (f3b4eb0) serializeProject() golden.",
+          "purposes": [
+            {
+              "purpose_slug": "world-forge-to-charter-loss-safe-project-bundle-handoff",
+              "purpose_name": "Loss-safe .wfproject.json import and 3-way iterative re-import from World Forge 5.3+ into Charter Worlds",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Closes P0 ProjectBundle envelope mismatch and P0 Studio-only room deletion on iterative world re-imports."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "envelope_discriminant_policy",
+              "value": "accept ProjectBundle v1 (bundleVersion === 1) + bare WorldProject; refuse KitBundle (422 WF_KIT_NOT_PROJECT) and bundleVersion !== 1 (422 WF_UNSUPPORTED_BUNDLE_VERSION)",
+              "unit": "contract",
+              "required": true,
+              "note": "Prevents starter kits or future breaking envelopes from silently normalizing into empty worlds."
+            },
+            {
+              "name": "reimport_deletion_gate",
+              "value": "preserve rooms absent from sourceRoomIds as Studio-only rooms; emit 409 WF_REIMPORT_DELETION_CONFIRM_REQUIRED when upstream-deleted rooms carry anchors, splats, locked overrides, or edited cast",
+              "unit": "guard",
+              "required": true,
+              "note": "Separates consumer-created rooms from upstream-deleted rooms using importedFrom.sourceRoomIds."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Importing a .wfproject.json saved from World Forge Studio fails with 'World Forge project contains zero zones' even though unit tests pass.",
+              "cause": "Unit tests fed a bare hand-authored WorldProject while serializeProject() wraps the payload under { bundleVersion: 1, ..., project }.",
+              "remediation": "Unwrap ProjectBundle.project via unwrapWorldForgeEnvelope() and check in a producer-generated serializeProject() golden tested end-to-end over HTTP POST /api/import/world-forge.",
+              "severity": "blocker",
+              "recipe_field": "envelope_discriminant_policy"
+            },
+            {
+              "symptom": "Re-importing an updated World Forge layout silently deletes interior or side rooms authored directly in Charter Worlds Studio along with their baked .spz splats.",
+              "cause": "Rebuilding mergedRooms exclusively via fresh.rooms.map(...) without appending existing rooms absent from the upstream project.",
+              "remediation": "Track importedFrom.sourceRoomIds, preserve Studio-authored rooms and their connecting exits/buildings/hubs, and require confirmDropRoomAssets: true before deleting upstream-removed rooms with local assets.",
+              "severity": "blocker",
+              "recipe_field": "reimport_deletion_gate"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "wf53-golden-http-roundtrip-and-3way-merge-safety",
+              "harness": "test/wf-importer.test.ts + HTTP /api/import/world-forge & /reimport integration suite + CodeQL",
+              "result": "431/431 Vitest pass, 93.97% stmt / 80.01% branch coverage on wf-importer.ts, 0 CodeQL stack-trace-exposure alerts",
+              "threshold": "100% golden ProjectBundle roundtrip + 0 silent room/splat deletions + 0 CodeQL alerts",
+              "accepted": true,
+              "note": "Verified on charter-worlds v1.0.0-rc.2 (63bd5e6)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "charter-worlds/charter-worlds v1.0.0-rc.2 (PR #57, commit 63bd5e6)",
+              "url": "https://github.com/charter-worlds/charter-worlds/releases/tag/v1.0.0-rc.2",
+              "claim": "Implements unwrapWorldForgeEnvelope(), WF_KIT_NOT_PROJECT, WF_SOURCE_MISMATCH, WF_REIMPORT_DELETION_CONFIRM_REQUIRED, Studio-room preservation, and World Forge 5.3 serializeProject() golden tests.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/world-forge packages/editor/src/projects/bundle.ts (v5.3.0)",
+              "url": "https://github.com/mcp-tool-shop-org/world-forge",
+              "claim": "Defines ProjectBundle (PROJECT_BUNDLE_VERSION = 1) and serializeProject() wrapping WorldProject under top-level project.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-verify",
+      "title": "Room-Compiler Path Containment, Three-State Readiness, & Cross-Browser CSP/Focus E2E Hardening",
+      "recipes": [
+        {
+          "slug": "facet-room-compiler-slug-containment-and-three-state-readiness",
+          "name": "Contain External Zone IDs via Safe Filesystem Slugs + Symlink-Refusing Path Resolution & Separate Numeric, Visual, and Reconstruction Readiness States",
+          "kind": "technique",
+          "engine_family": "python",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "3D room compilers ingesting external authoring graphs must preserve source zone IDs in JSON metadata while generating independent collision-safe ASCII filesystem slugs verified under symlink/junction-refusing root containment, validating authored ZoneConnection edges and unsealed portals, and tracking numeric diagnostics, human visual review, and captured reconstruction as separate readiness states.",
+          "summary": "Joining untrusted external zone IDs directly into output paths (slice_dir / room_a_id) creates a P0 path-traversal write vector when an imported JSON contains '..', drive prefixes, separators, or symlinks, while taking zones[0..1] blindly fabricates portals between unconnected rooms. Remediated and shipped in facet v0.13.0 (d5e21dc / 9ca2e99, tools/room_compiler.py): (1) preserve verbatim source zone IDs in manifest JSON while deriving deterministic ASCII slugs (_safe_filesystem_slug) disambiguated on collision; (2) guard every write through _resolve_contained_path(root_dir, *rel_parts), rejecting symlinks/NTFS junctions on root and intermediate components and verifying target.resolve().relative_to(root.resolve()); (3) unwrap ProjectBundle v1 or bare WorldProject via parse_world_forge_project_doc() (refusing .wfkit.json), require an authored ZoneConnection edge between selected rooms, and assert that sealed portal walls fail compilation; and (4) emit numeric_diagnostics, visual_acceptance, and captured_reconstruction as distinct readiness fields so geometric pass metrics are never conflated with human visual sign-off or COLMAP/3DGS capture proof.",
+          "design_implication": "Never join external graph IDs directly into Path objects; enforce slug + symlink/junction-aware relative_to() containment and keep geometric gates separate from visual and reconstruction proof states.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Deterministic pytest suite + OIDC release verification on facet v0.13.0.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet v0.13.0 (commit 9ca2e99, merge d5e21dc, Release run 51857272807).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed Python in mcp-tool-shop-org/facet.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Verified on live mcp-tool-shop-org/facet v0.13.0 (d5e21dc).",
+          "purposes": [
+            {
+              "purpose_slug": "safe-external-graph-to-3d-room-slice-compilation",
+              "purpose_name": "Path-safe and topology-faithful World Forge -> Facet 3D room compilation",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates zone-ID path traversal and false two-room portal synthesis."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "output_path_containment",
+              "value": "_safe_filesystem_slug(id) + _resolve_contained_path(root, *parts) refusing '..', '/', '\\\\', ':', symlinks, and NTFS junctions",
+              "unit": "security-gate",
+              "required": true,
+              "note": "Tested against absolute paths, parent traversal, separator injection, slug collisions, and symlinks."
+            },
+            {
+              "name": "tri_state_readiness_ledger",
+              "value": "separate numeric_diagnostics, visual_acceptance, and captured_reconstruction states in slice manifest",
+              "unit": "schema",
+              "required": true,
+              "note": "Prevents diagnostic scripts from certifying human visual quality or 3DGS reconstruction fidelity."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Malicious or malformed zone.id ('../outside' or 'C:/...') redirects room-compiler GLB/manifest writes outside slice_dir.",
+              "cause": "Using raw imported zone IDs as filesystem path segments without slugification or resolved containment checks.",
+              "remediation": "Map source IDs to independent safe slugs and validate every output path with _resolve_contained_path().",
+              "severity": "blocker",
+              "recipe_field": "output_path_containment"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "path-traversal-and-sealed-portal-rejection",
+              "harness": "facet v0.13.0 test_room_compiler.py negative path/junction/kit/sealed-portal suite",
+              "result": "100% negative traversal/kit/sealed-portal cases rejected with explicit ANDON SystemExit; PyPI/npm v0.13.0 published clean",
+              "threshold": "0 uncontained writes + 0 unconnected portals compiled",
+              "accepted": true,
+              "note": "Shipped in facet v0.13.0 (d5e21dc)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet v0.13.0 (PR #41, commits 9ca2e99 / d5e21dc)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/releases/tag/v0.13.0",
+              "claim": "Adds _safe_filesystem_slug, _resolve_contained_path, parse_world_forge_project_doc, ZoneConnection adjacency checks, sealed-portal tests, and 3-state readiness manifests.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "slug": "webkit-playwright-canvas-todataurl-csp-safe-smoke-and-axe-legacy-focus",
+          "name": "Use Post-rAF canvas.toDataURL() Instead of element.screenshot() Under Strict style-src 'self' CSP on WebKit & Run Single-Frame AxeBuilder.setLegacyMode(true)",
+          "kind": "technique",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "In cross-browser Playwright suites enforcing zero CSP violations under style-src 'self', calling locator.screenshot() on WebKit fails because WKPage's inPagePrepareForScreenshots injects an inline <style>body {}</style> element, whereas an in-page post-requestAnimationFrame canvas.toDataURL('image/png') check verifies non-blank WebGL2 rendering cleanly across Chromium, Firefox llvmpipe, and macOS WebKit; pairing AxeBuilder.setLegacyMode(true) prevents transient about:blank tabs from stealing modal focus.",
+          "summary": "During charter-worlds v1.0.0-rc.2 cross-browser E2E hardening (test/e2e/studio-smoke.pw.ts on Chromium, Ubuntu Firefox llvmpipe, and macOS WebKit), three subtle browser-engine traps surfaced and were resolved: (1) Playwright WebKit's element screenshot helper toggles an injected inline <style>body {}</style> tag when syncing animations, triggering a SecurityPolicyViolationEvent under strict Content-Security-Policy: style-src 'self' — replacing canvas.screenshot() with an in-page double-requestAnimationFrame canvas.toDataURL('image/png') PNG decode verifies non-blank WebGL2 splat rendering with 0 CSP violations across all three engines; (2) @axe-core/playwright's default finishRun() opens and closes a transient about:blank page on every scan (86 scans per run), sporadically stealing active focus from <dialog> focus-trap assertions — chaining .setLegacyMode(true) on single-frame pages executes axe.run() strictly in-page with zero extra tabs; and (3) on 390x844 mobile touch contexts (isMobile: true), transparent flex wrappers around virtual D-pads (.player-touch-pad, .player-touch-row) must set pointer-events: none (with pointer-events: auto only on buttons) while synthetic camera-drag helpers dispatch PointerEvents rather than page.mouse moves.",
+          "design_implication": "On strict-CSP WebGL apps, assert non-blank canvases via post-rAF canvas.toDataURL('image/png'), enable .setLegacyMode(true) on single-frame AxeBuilder runs, and set pointer-events: none on mobile HUD container rows.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Verified across local Chromium + GitHub Actions Chromium, Ubuntu Firefox llvmpipe, and macOS WebKit runners.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "charter-worlds v1.0.0-rc.2 (63bd5e6), CI run 51857302548 (e2e-browser-smoke chromium, e2e-firefox-smoke, e2e-webkit-smoke all green, 86 axe WCAG 2.1 AA audits, 0 CSP/console errors).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT test harness pattern.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 2,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Measured on GitHub Actions CI run 51857302548 across Chromium, Firefox, and macOS WebKit.",
+          "purposes": [
+            {
+              "purpose_slug": "strict-csp-cross-browser-webgl2-and-wcag-e2e-verification",
+              "purpose_name": "Zero-CSP-violation cross-browser WebGL2 canvas + WCAG 2.1 AA modal E2E verification across Chromium, Firefox, and WebKit",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates WebKit screenshot CSP false-positives, axe tab focus theft, and mobile touch-pad occlusion."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "webkit_csp_safe_canvas_probe",
+              "value": "await requestAnimationFrame(() => requestAnimationFrame(() => canvas.toDataURL('image/png'))) instead of locator.screenshot()",
+              "unit": "pattern",
+              "required": true,
+              "note": "Avoids WKPage style-src-elem violation under strict style-src 'self' CSP."
+            },
+            {
+              "name": "single_frame_axe_legacy_mode",
+              "value": "new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).setLegacyMode(true)",
+              "unit": "pattern",
+              "required": true,
+              "note": "Prevents 80+ transient about:blank tabs from stealing modal focus during dialog focus-trap checks."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "macOS WebKit Playwright smoke fails with a style-src-elem Content-Security-Policy violation during canvas.screenshot() even though the app injects zero inline styles.",
+              "cause": "Playwright WebKit's inPagePrepareForScreenshots injects <style>body {}</style> into document.head to flush animations.",
+              "remediation": "Capture the rendered WebGL2 frame inside page.evaluate() after requestAnimationFrame via canvas.toDataURL('image/png') and inspect decoded pixel variance in Node.",
+              "severity": "major",
+              "recipe_field": "webkit_csp_safe_canvas_probe"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "three-engine-e2e-csp-and-axe-pass-rate",
+              "harness": "Playwright Chromium + Firefox llvmpipe + macOS WebKit CI matrix (run 51857302548)",
+              "result": "3/3 browser engines green, 86/86 axe WCAG 2.1 AA audits green, 13/13 modal focus traps green, 0 CSP violations",
+              "threshold": "3/3 engines green + 0 CSP/console/page errors + 0 axe violations",
+              "accepted": true,
+              "note": "Shipped in charter-worlds v1.0.0-rc.2 (63bd5e6)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "charter-worlds/charter-worlds test/e2e/studio-smoke.pw.ts & src/player/player.css (v1.0.0-rc.2, 63bd5e6)",
+              "url": "https://github.com/charter-worlds/charter-worlds/releases/tag/v1.0.0-rc.2",
+              "claim": "Verifies WebGL2 rendering via post-rAF canvas.toDataURL, runs 86 AxeBuilder.setLegacyMode(true) WCAG 2.1 AA audits, and isolates mobile touch-pad pointer-events across Chromium, Firefox, and WebKit.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

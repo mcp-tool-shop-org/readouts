@@ -164,3 +164,178 @@ INSERT OR IGNORE INTO categories(slug, name, description, sort) VALUES
   ('structured-output',   'Structured output & constrained decoding', 'Grammar/JSON/tool-call engines that force LLMs to emit reliable structured output', 25),
   ('speech-engines',      'Speech engines (ASR / TTS runtimes)',      'Local speech-to-text & text-to-speech inference runtimes (the engine layer, not the models)', 55),
   ('profiling-bench',     'Profiling, benchmarking & observability',  'Tools to measure throughput / latency / VRAM and observe engines on this rig',  80);
+
+-- ============================================================================
+-- Typed recipe layer (engine-room knowledge side)
+-- Folded from recipes/recipes.schema.sql into this single idempotent schema.
+-- ============================================================================
+
+-- The spine: one row per recipe. Polymorphic over recipe_kind.
+CREATE TABLE IF NOT EXISTS recipes (
+  id            INTEGER PRIMARY KEY,
+  slug          TEXT UNIQUE NOT NULL,
+  name          TEXT NOT NULL,
+  engine_slug   TEXT,                 -- the primary engine this recipe concerns (-> engines.slug); NULL for cross-engine modifiers
+  category_id   INTEGER REFERENCES categories(id),
+  -- THE polymorphism (heterogeneity breaks #1/#2). Not everything serves a port.
+  recipe_kind   TEXT NOT NULL CHECK (recipe_kind IN
+                  ('launchable-server','batch-producer','modifier','router-fleet')),
+  -- the pluggable executor provider; NULL for 'modifier' (inherits its target's backend)
+  backend_kind  TEXT CHECK (backend_kind IS NULL OR backend_kind IN
+                  ('native-win-compile','wsl2-docker','portable-bundle','venv',
+                   'onnx-compile','python-proxy','raw-cmd')),
+  -- the measured axis is PER-RECIPE, not hard-coded tok/s (break #2)
+  measured_axis TEXT CHECK (measured_axis IS NULL OR measured_axis IN
+                  ('tok_s','it_s','s_per_img','perplexity','bits_per_weight','wer',
+                   'build_wall_clock','delta_pct','none')),
+  toolchain_ref TEXT,                 -- shared toolchain profile (e.g. cuda-12.8-sm120); EasyBuild-style reuse
+  summary       TEXT,                 -- one-line human summary
+  body          TEXT,                 -- the prose recipe (migrated from config_recipes.body; human-readable source of truth)
+  -- knowledge-quality signals (config_recipes has neither today)
+  verified            INTEGER DEFAULT 0,   -- groundedness verifier confirmed the prose matches a source
+  verify_note         TEXT,
+  resolvable_ok       INTEGER,             -- resolvability floor: do ALL pinned artifacts still resolve? (NULL=unchecked)
+  resolvable_checked  TEXT,                -- ISO date of last resolvability check
+  executable          INTEGER DEFAULT 1,   -- 1 = a provisionable engine recipe; 0 = receipt/reference (not provisioned by engine-room)
+  wave_id       INTEGER REFERENCES waves(id),
+  created_date  TEXT
+);
+
+-- Relationships to OTHER recipes/artifacts. Answers the modifier + cross-recipe-dep breaks.
+CREATE TABLE IF NOT EXISTS recipe_targets (
+  id          INTEGER PRIMARY KEY,
+  recipe_id   INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  relation    TEXT NOT NULL CHECK (relation IN ('modifies','depends_on','produces')),
+  target_slug TEXT NOT NULL,          -- base recipe slug (modifies) | upstream recipe slug (depends_on) | artifact kind (produces: 'gguf','nvfp4-checkpoint','lora','trt-engine')
+  start_order INTEGER,                -- for depends_on: bring-up order in a router/proxy stack
+  note        TEXT
+);
+
+-- Typed variant axes (Spack variants). Expand to many concrete builds.
+CREATE TABLE IF NOT EXISTS recipe_variants (
+  id          INTEGER PRIMARY KEY,
+  recipe_id   INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,          -- e.g. 'cuda','quant','attn'
+  values_csv  TEXT,                   -- allowed values, comma-separated
+  default_val TEXT,
+  multi       INTEGER DEFAULT 0,      -- may select more than one?
+  description TEXT
+);
+
+-- Two-tier params (Ansible defaults vs vars).
+CREATE TABLE IF NOT EXISTS recipe_params (
+  id          INTEGER PRIMARY KEY,
+  recipe_id   INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  tier        TEXT NOT NULL CHECK (tier IN ('default','locked')),  -- default=user-flippable, locked=protect the measured stack
+  key         TEXT NOT NULL,
+  value       TEXT,
+  note        TEXT
+);
+
+-- Constraints AS DATA, not prose. Includes cross-artifact equality + defect floors.
+CREATE TABLE IF NOT EXISTS recipe_constraints (
+  id          INTEGER PRIMARY KEY,
+  recipe_id   INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  ctype       TEXT NOT NULL CHECK (ctype IN
+                ('capability','requires_when','conflicts_when','abi_equal','defect_floor')),
+  expr        TEXT NOT NULL,          -- 'gpu_arch>=sm_120' | 'cuda==12.8' | 'wheel.torch_abi==env.torch_abi' | 'wsl2>=2.7.0'
+  reason      TEXT                    -- human 'why' — distinguish capability-floor from known-defect-floor
+);
+
+-- The phased lifecycle / setup steps, with platform selectors + idempotence guards.
+CREATE TABLE IF NOT EXISTS recipe_steps (
+  id          INTEGER PRIMARY KEY,
+  recipe_id   INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  phase       TEXT NOT NULL CHECK (phase IN ('prepare','configure','activate','measure','teardown')),
+  seq         INTEGER NOT NULL,
+  selector    TEXT,                   -- when-expr: 'wsl2' | 'native_win' | 'docker' | 'portable' | NULL (always)
+  cmd         TEXT NOT NULL,
+  creates     TEXT,                   -- idempotence guard (path/sentinel) — executor must CONTENT-verify, not just exist-check
+  removes     TEXT
+);
+
+-- The measured-baseline TARGET. Keyed by MODEL + context (break #3) and a COMPAT BAND (drift).
+CREATE TABLE IF NOT EXISTS recipe_baselines (
+  id            INTEGER PRIMARY KEY,
+  recipe_id     INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  model_name    TEXT,                 -- NULL only for genuinely model-independent recipes (rare)
+  model_quant   TEXT,
+  model_sha     TEXT,                 -- pin the exact weights when known
+  context_len   INTEGER,
+  axis          TEXT NOT NULL,        -- tok_s | s_per_img | it_s | perplexity | bits_per_weight | wer | delta_pct ...
+  bound_dir     TEXT CHECK (bound_dir IN ('lower','upper')),  -- tok/s=lower; s_per_img/VRAM/temp=upper
+  value         REAL,
+  unit          TEXT,
+  vram_peak_gb  REAL,                 -- upper-bound (must hold in 32 GB)
+  temp_peak_c   REAL,                 -- upper-bound
+  power_peak_w  REAL,                 -- upper-bound
+  samples       INTEGER,
+  threshold_model TEXT CHECK (threshold_model IN ('static-floor','t-test')),
+  compat_band   TEXT,                 -- semantic band the measurement holds across: 'driver>=R570; cuda_toolkit==12.8; sm_120; os=native-win'
+  measured_date TEXT,
+  measured_note TEXT,
+  verified      INTEGER DEFAULT 0
+);
+
+-- Per-modality correctness gate spec (diffusion/speech break). The golden, declared.
+CREATE TABLE IF NOT EXISTS recipe_golden (
+  id          INTEGER PRIMARY KEY,
+  recipe_id   INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  modality    TEXT NOT NULL CHECK (modality IN
+                ('numeric','perceptual','wer','audio-fingerprint','file-hash')),
+  spec_json   TEXT,                   -- {"prompt":"2+2=","n_tokens":4,"atol":1e-2} | {"seed":42,"metric":"ssim","threshold":0.97}
+  golden_ref  TEXT,                   -- path/hash of the human-blessed reference (NEVER auto-overwritten)
+  note        TEXT
+);
+
+-- Declared compensators (the no-skip standard, at the KNOWLEDGE level). Execution is action-side.
+CREATE TABLE IF NOT EXISTS recipe_compensators (
+  id            INTEGER PRIMARY KEY,
+  recipe_id     INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  step          TEXT NOT NULL,        -- the irreversible op this undoes
+  undo_cmd      TEXT,                 -- the named undo (NULL allowed ONLY when compensatable='non-compensatable')
+  post_state    TEXT,                 -- HONEST post-rollback state ('my entry removed IF value unchanged; else halt-and-ask')
+  owner         TEXT,                 -- executor-module | human
+  compensatable TEXT NOT NULL CHECK (compensatable IN ('auto','human-gated','non-compensatable')),
+  note          TEXT
+);
+
+-- The pins the RESOLVABILITY floor checks; bridges knowledge<->action. (dead-cu128-URL break)
+CREATE TABLE IF NOT EXISTS recipe_artifacts (
+  id            INTEGER PRIMARY KEY,
+  recipe_id     INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  kind          TEXT CHECK (kind IN ('wheel','docker-image','git-ref','archive','release-asset','model-weights')),
+  ref           TEXT NOT NULL,        -- URL | image@sha256 | git url+ref
+  sha256        TEXT,
+  store_expect  TEXT CHECK (store_expect IN ('index','mirror','local-vendored')),  -- only mirror/local-vendored count as reproducible
+  abi_tuple     TEXT,                 -- python_abi / torch_build_tag / cuda_tag — for abi_equal constraints
+  resolvable_ok INTEGER,              -- last resolvability probe (HEAD / manifest-inspect / pip-dry-run)
+  checked_date  TEXT,
+  note          TEXT
+);
+
+-- Cross-KB seam: a recipe (esp. a training batch-producer) -> training-knowledge technique(s).
+CREATE TABLE IF NOT EXISTS recipe_techniques (
+  id             INTEGER PRIMARY KEY,
+  recipe_id      INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+  kb             TEXT NOT NULL DEFAULT 'training-knowledge',
+  technique_slug TEXT NOT NULL,        -- -> training-knowledge techniques.slug (the forward ref's source of truth)
+  technique_name TEXT,                 -- denormalized for display
+  technique_cat  TEXT,                 -- the KB#4 lane (peft-methods / diffusion-sdxl-lora / ...)
+  note           TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_rtech_recipe ON recipe_techniques(recipe_id);
+
+CREATE INDEX IF NOT EXISTS idx_recipes_engine    ON recipes(engine_slug);
+CREATE INDEX IF NOT EXISTS idx_recipes_kind      ON recipes(recipe_kind);
+CREATE INDEX IF NOT EXISTS idx_rtargets_recipe   ON recipe_targets(recipe_id);
+CREATE INDEX IF NOT EXISTS idx_rbaselines_recipe ON recipe_baselines(recipe_id);
+CREATE INDEX IF NOT EXISTS idx_rartifacts_recipe ON recipe_artifacts(recipe_id);
+
+-- Convenience view: a recipe's headline (kind, backend, axis, baseline + pin counts, resolvability)
+CREATE VIEW IF NOT EXISTS v_recipes AS
+  SELECT r.slug, r.name, r.recipe_kind, r.backend_kind, r.measured_axis,
+         r.engine_slug, r.verified, r.resolvable_ok,
+         (SELECT COUNT(*) FROM recipe_baselines b WHERE b.recipe_id=r.id) AS n_baselines,
+         (SELECT COUNT(*) FROM recipe_artifacts  a WHERE a.recipe_id=r.id) AS n_pins
+  FROM recipes r;

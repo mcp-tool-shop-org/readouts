@@ -25,7 +25,7 @@ The deny rule is checked against the directory a search starts from, not each fi
 
 ### A one-slash permission path anchors at the settings source, not the filesystem root · `load-bearing` · gotcha
 **In a Claude Code permission rule, `Read(/home/…)` with one leading slash is anchored at the settings source, so it does not deny that absolute path; an absolute path is written `//home/…`.**
-Measured: with `Read(/home/agent/b2probe/**)`, every Grep (root, above and inside) listed the sentinels on 2.1.197 and 2.1.280. The permissions documentation states the anchoring rule.
+Measured: with `Read(/home/<user>/b2probe/**)`, every Grep (root, above and inside) listed the sentinels on 2.1.197 and 2.1.280. The permissions documentation states the anchoring rule.
 - **Applies to:** Claude Code 2.1.197 and 2.1.280 · **Metric:** every Grep leaked with the one-slash form · **Confidence:** high · **Rig relevance:** 5/5
 - **Design implication:** Lint deny rules: an absolute path must start with `//` (or `~/` for home).
 - **Verify:** verdict=confirmed | via live re-probe 2026-10-20 (b2-pin.jsonl, b2-cur.jsonl); Claude Code permissions documentation read 2026-10-20, 2026-10-20

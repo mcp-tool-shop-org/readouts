@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+from dataclasses import dataclass
 import datetime as dt
 import glob
 import json
@@ -119,6 +120,276 @@ FLAG_RULES = [
 COMPILE_TIMEOUT = 300
 RUN_TIMEOUT = 20
 EXE = ".exe" if os.name == "nt" else ""
+DEFAULT_SANDBOX_IMAGE = f"rust:{TOOLCHAIN}-slim"
+SANDBOX_CHOICES = ("auto", "bwrap", "docker", "none")
+
+# Minimal environment allowlist for child processes. Host secrets (such as
+# OPENROUTER_API_KEY) and all other non-allowlisted variables are stripped.
+_BASE_ENV_KEYS = ("PATH",)
+_WINDOWS_ENV_KEYS = ("SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT")
+_TOOLCHAIN_ENV_KEYS = ("RUSTUP_HOME", "CARGO_HOME")
+_PYTHON_ENV_KEYS = ("PYTHONUTF8", "PYTHONIOENCODING", "DOCKER_HOST", "COMPILE_ORACLE_SANDBOX_IMAGE")
+
+
+def scrubbed_env(
+    tmp_dir: str | None = None,
+    *,
+    include_toolchain: bool = True,
+    include_python: bool = False,
+    base_env: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """Build a minimal allowlisted environment for child processes.
+
+    Strips OPENROUTER_API_KEY and every non-allowlisted host variable so neither
+    compile-time macros (`env!`) nor compiled binaries can read host secrets.
+    """
+    src = os.environ if base_env is None else base_env
+    allowed_keys = list(_BASE_ENV_KEYS)
+    if os.name == "nt":
+        allowed_keys.extend(_WINDOWS_ENV_KEYS)
+    if include_toolchain:
+        allowed_keys.extend(_TOOLCHAIN_ENV_KEYS)
+    if include_python:
+        allowed_keys.extend(_PYTHON_ENV_KEYS)
+
+    env: dict[str, str] = {}
+    for key in allowed_keys:
+        val = src.get(key)
+        if val is not None:
+            env[key] = val
+
+    if include_toolchain:
+        home = os.path.expanduser("~")
+        if "RUSTUP_HOME" not in env:
+            cand = os.path.join(home, ".rustup")
+            if os.path.isdir(cand):
+                env["RUSTUP_HOME"] = cand
+        if "CARGO_HOME" not in env:
+            cand = os.path.join(home, ".cargo")
+            if os.path.isdir(cand):
+                env["CARGO_HOME"] = cand
+
+    if tmp_dir:
+        env["TMPDIR"] = tmp_dir
+        env["TEMP"] = tmp_dir
+        env["TMP"] = tmp_dir
+    else:
+        for key in ("TMPDIR", "TEMP", "TMP"):
+            val = src.get(key)
+            if val is not None:
+                env[key] = val
+
+    return env
+
+
+@dataclass(frozen=True)
+class SandboxConfig:
+    backend: str | None = None  # "bwrap", "docker", or None
+    image: str = DEFAULT_SANDBOX_IMAGE
+    allow_unsandboxed: bool = False
+    require_sandbox: bool = False
+    bwrap_bin: str | None = None
+    docker_bin: str | None = None
+
+
+def _docker_available(docker_bin: str) -> bool:
+    try:
+        r = subprocess.run(
+            [docker_bin, "info"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5,
+            env=scrubbed_env(include_toolchain=False, include_python=True),
+        )
+        return r.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def detect_sandbox(preferred: str = "auto") -> tuple[str | None, str | None]:
+    """Detect an available OS sandbox backend (`bwrap` or `docker`)."""
+    if preferred == "none":
+        return None, None
+    if preferred in ("auto", "bwrap"):
+        if sys.platform.startswith("linux"):
+            bwrap = shutil.which("bwrap")
+            if bwrap:
+                return "bwrap", bwrap
+        if preferred == "bwrap":
+            return None, None
+    if preferred in ("auto", "docker"):
+        docker = shutil.which("docker")
+        if docker and _docker_available(docker):
+            return "docker", docker
+    return None, None
+
+
+def resolve_sandbox(
+    preferred: str = "auto",
+    image: str | None = None,
+    allow_unsandboxed: bool = False,
+    require_sandbox: bool = False,
+) -> SandboxConfig:
+    backend, binary = detect_sandbox(preferred)
+    resolved_image = image or os.environ.get("COMPILE_ORACLE_SANDBOX_IMAGE") or DEFAULT_SANDBOX_IMAGE
+    return SandboxConfig(
+        backend=backend,
+        image=resolved_image,
+        allow_unsandboxed=allow_unsandboxed,
+        require_sandbox=require_sandbox,
+        bwrap_bin=binary if backend == "bwrap" else None,
+        docker_bin=binary if backend == "docker" else None,
+    )
+
+
+def _sandbox_unavailable_message(action: str) -> str:
+    return (
+        f"SANDBOX REQUIRED: refusing unsandboxed {action} because no OS sandbox backend "
+        f"(bwrap or docker) is available. Install bubblewrap (Linux) or start Docker, "
+        f"or pass --allow-unsandboxed for trusted manual local checks."
+    )
+
+
+def wrap_bwrap(
+    cmd: list[str],
+    work: str,
+    ro_paths: list[str],
+    env: dict[str, str],
+    bwrap_bin: str = "bwrap",
+) -> list[str]:
+    """Wrap a command in bubblewrap with unshared network/mount/PID namespaces."""
+    work_abs = os.path.abspath(work)
+    wrapped = [
+        bwrap_bin,
+        "--unshare-net",
+        "--unshare-pid",
+        "--unshare-ipc",
+        "--unshare-uts",
+        "--die-with-parent",
+        "--new-session",
+        "--clearenv",
+        "--proc", "/proc",
+        "--dev", "/dev",
+        "--tmpfs", "/tmp",
+    ]
+    for sys_dir in ("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/opt"):
+        if os.path.exists(sys_dir):
+            wrapped += ["--ro-bind", sys_dir, sys_dir]
+    seen: set[str] = set()
+    for p in ro_paths:
+        if p and os.path.exists(p):
+            ap = os.path.abspath(p)
+            if ap not in seen and ap != work_abs:
+                seen.add(ap)
+                wrapped += ["--ro-bind", ap, ap]
+    wrapped += ["--bind", work_abs, work_abs, "--chdir", work_abs]
+    for k, v in sorted(env.items()):
+        wrapped += ["--setenv", k, v]
+    wrapped.append("--")
+    wrapped.extend(cmd)
+    return wrapped
+
+
+def _rewrite_for_container(arg: str, mounts: list[tuple[str, str]]) -> str:
+    """Rewrite host paths in an argument to container mount paths."""
+    for host_root, container_root in mounts:
+        if arg == host_root:
+            return container_root
+        prefix = host_root + os.sep
+        if arg.startswith(prefix):
+            rel = arg[len(prefix):].replace("\\", "/")
+            return f"{container_root}/{rel}"
+        if "=" in arg:
+            k, v = arg.split("=", 1)
+            if v == host_root:
+                return f"{k}={container_root}"
+            if v.startswith(prefix):
+                rel = v[len(prefix):].replace("\\", "/")
+                return f"{k}={container_root}/{rel}"
+    return arg
+
+
+def wrap_docker(
+    cmd: list[str],
+    work: str,
+    ro_paths: list[str],
+    env: dict[str, str],
+    image: str = DEFAULT_SANDBOX_IMAGE,
+    docker_bin: str = "docker",
+) -> list[str]:
+    """Wrap a command in a network-disabled, read-only, capability-dropped Docker container."""
+    work_abs = os.path.abspath(work)
+    wrapped = [
+        docker_bin, "run", "--rm",
+        "--network=none",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--read-only",
+        "--pids-limit=256",
+        "--memory=2g",
+        "--tmpfs", "/tmp:rw,noexec,nosuid,size=256m",
+        "-w", "/work",
+        "-v", f"{work_abs}:/work:rw",
+    ]
+    mounts: list[tuple[str, str]] = [(work_abs, "/work")]
+    seen: set[str] = {work_abs}
+    dep_idx = 0
+    for p in ro_paths:
+        if p and os.path.exists(p):
+            ap = os.path.abspath(p)
+            if ap not in seen:
+                seen.add(ap)
+                target = f"/deps/{dep_idx}"
+                dep_idx += 1
+                wrapped += ["-v", f"{ap}:{target}:ro"]
+                mounts.append((ap, target))
+    # Longest host path first so nested paths rewrite accurately.
+    mounts.sort(key=lambda pair: len(pair[0]), reverse=True)
+
+    # Inside the container, keep container's own PATH/RUSTUP_HOME/CARGO_HOME and set scratch tmp.
+    container_env = {
+        k: v for k, v in env.items()
+        if k not in ("PATH", "RUSTUP_HOME", "CARGO_HOME", "TMPDIR", "TEMP", "TMP")
+        and k not in _WINDOWS_ENV_KEYS
+    }
+    container_env["TMPDIR"] = "/work"
+    container_env["TEMP"] = "/work"
+    container_env["TMP"] = "/work"
+    for k, v in sorted(container_env.items()):
+        wrapped += ["-e", f"{k}={v}"]
+
+    rewritten = list(cmd)
+    if rewritten and os.path.basename(rewritten[0]).lower() in ("rustc", "rustc.exe"):
+        rewritten[0] = "rustc"
+        if len(rewritten) > 1 and rewritten[1] == f"+{TOOLCHAIN}":
+            del rewritten[1]
+    rewritten = [_rewrite_for_container(a, mounts) for a in rewritten]
+
+    wrapped.append(image)
+    wrapped.extend(rewritten)
+    return wrapped
+
+
+def _prepare_execution(
+    cmd: list[str],
+    work: str,
+    ro_paths: list[str],
+    env: dict[str, str],
+    sandbox: SandboxConfig,
+) -> tuple[list[str], dict[str, str]]:
+    if sandbox.backend == "bwrap":
+        return (
+            wrap_bwrap(cmd, work, ro_paths, env, bwrap_bin=sandbox.bwrap_bin or "bwrap"),
+            scrubbed_env(tmp_dir=work, include_toolchain=False),
+        )
+    if sandbox.backend == "docker":
+        return (
+            wrap_docker(cmd, work, ro_paths, env, image=sandbox.image, docker_bin=sandbox.docker_bin or "docker"),
+            scrubbed_env(tmp_dir=work, include_toolchain=False, include_python=True),
+        )
+    return cmd, env
 
 
 def slugify(s: str) -> str:  # byte-identical to load_db.py
@@ -139,7 +410,14 @@ def tool(name: str) -> str:
 
 
 def rustc_version() -> str:
-    r = subprocess.run([tool("rustc"), f"+{TOOLCHAIN}", "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(
+        [tool("rustc"), f"+{TOOLCHAIN}", "--version"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=scrubbed_env(include_toolchain=True),
+    )
     v = (r.stdout or "").strip()
     if r.returncode != 0 or not v.startswith(REQUIRED_VERSION_PREFIX):
         print(f"ORACLE BROKEN: expected {REQUIRED_VERSION_PREFIX.strip()}..., got {v or r.stderr.strip()}", file=sys.stderr)
@@ -359,7 +637,8 @@ process.stdout.write(JSON.stringify(out));
     if not node:
         return {"error": "node not found"}
     r = subprocess.run([node, "-e", js, path, json.dumps(call) if call else "null"],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=RUN_TIMEOUT)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=RUN_TIMEOUT,
+                       env=scrubbed_env(tmp_dir=os.path.dirname(path), include_toolchain=False))
     if r.returncode != 0:
         return {"error": (r.stderr or "node failed").strip()[:400]}
     try:
@@ -368,7 +647,9 @@ process.stdout.write(JSON.stringify(out));
         return {"error": "node printed no JSON"}
 
 
-def run_check(chk: dict, ext: dict) -> dict:
+def run_check(chk: dict, ext: dict, sandbox: SandboxConfig | None = None) -> dict:
+    if sandbox is None:
+        sandbox = resolve_sandbox("auto")
     res = {"ok": False, "expect": chk.get("expect"), "note": ""}
     expect = chk.get("expect")
     edition = str(chk.get("edition") or "2024")
@@ -422,18 +703,27 @@ def run_check(chk: dict, ext: dict) -> dict:
         res["note"] = "MALFORMED CHECK: " + "; ".join(problems)
         return res
 
+    wasm = target != "host"
+    if sandbox.backend is None:
+        if sandbox.require_sandbox:
+            res["note"] = _sandbox_unavailable_message("compilation/execution")
+            return res
+        if expect == "runs" and not wasm and not sandbox.allow_unsandboxed:
+            res["note"] = _sandbox_unavailable_message("host binary execution")
+            return res
+
     work = tempfile.mkdtemp(prefix="rk-oracle-")
     try:
         src_path = os.path.join(work, "main.rs")
         with open(src_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(src)
-        cmd = [tool("rustc"), f"+{TOOLCHAIN}", "--edition", edition, "--crate-name", "snippet",
+        rustc_bin = tool("rustc")
+        cmd = [rustc_bin, f"+{TOOLCHAIN}", "--edition", edition, "--crate-name", "snippet",
                "--color", "never"]
         if ctype == "test":
             cmd.append("--test")
         else:
             cmd += ["--crate-type", ctype]
-        wasm = target != "host"
         if wasm:
             cmd += ["--target", target]
         if ctype in ("bin", "test"):
@@ -442,16 +732,37 @@ def run_check(chk: dict, ext: dict) -> dict:
         else:
             out = None
             cmd += ["--out-dir", work]
+        compile_ro_paths: list[str] = []
         if deps:
             built = ext[set_name]["targets"][target]
             for ddir in built["deps_dirs"]:
                 cmd += ["-L", f"dependency={ddir}"]
+                compile_ro_paths.append(ddir)
             for d in deps:
-                cmd += ["--extern", f"{d}={built['externs'][d]}"]
+                ext_path = built["externs"][d]
+                cmd += ["--extern", f"{d}={ext_path}"]
+                compile_ro_paths.append(os.path.dirname(ext_path))
         cmd += flags + [src_path]
         res["rustc_flags"] = flags
+        compile_env = scrubbed_env(tmp_dir=work, include_toolchain=True)
+        for env_key in ("RUSTUP_HOME", "CARGO_HOME"):
+            if env_key in compile_env:
+                compile_ro_paths.append(compile_env[env_key])
+        rustc_dir = os.path.dirname(os.path.realpath(rustc_bin))
+        if rustc_dir:
+            compile_ro_paths.append(rustc_dir)
+        compile_cmd, compile_proc_env = _prepare_execution(cmd, work, compile_ro_paths, compile_env, sandbox)
         try:
-            r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=COMPILE_TIMEOUT)
+            r = subprocess.run(
+                compile_cmd,
+                cwd=work,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=COMPILE_TIMEOUT,
+                env=compile_proc_env,
+            )
         except subprocess.TimeoutExpired:
             res["note"] = f"rustc timed out after {COMPILE_TIMEOUT}s"
             return res
@@ -533,8 +844,22 @@ def run_check(chk: dict, ext: dict) -> dict:
             return res
 
         if expect == "runs":
+            if sandbox.backend is None and not sandbox.allow_unsandboxed:
+                res["note"] = _sandbox_unavailable_message("host binary execution")
+                return res
+            run_env = scrubbed_env(tmp_dir=work, include_toolchain=False)
+            run_cmd, run_proc_env = _prepare_execution([out], work, [], run_env, sandbox)
             try:
-                p = subprocess.run([out], cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=RUN_TIMEOUT)
+                p = subprocess.run(
+                    run_cmd,
+                    cwd=work,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=RUN_TIMEOUT,
+                    env=run_proc_env,
+                )
             except subprocess.TimeoutExpired:
                 res["note"] = f"binary timed out after {RUN_TIMEOUT}s"
                 return res
@@ -569,7 +894,15 @@ def lane_checks(lane: dict) -> list[tuple[str, str, int, dict]]:
     return items
 
 
-def check_lane_file(path: str, only: str | None, ext: dict, workers: int) -> list[dict]:
+def check_lane_file(
+    path: str,
+    only: str | None,
+    ext: dict,
+    workers: int,
+    sandbox: SandboxConfig | None = None,
+) -> list[dict]:
+    if sandbox is None:
+        sandbox = resolve_sandbox("auto")
     with open(path, encoding="utf-8") as fh:
         lane = json.load(fh)
     lslug = lane.get("laneSlug") or os.path.splitext(os.path.basename(path))[0]
@@ -577,7 +910,7 @@ def check_lane_file(path: str, only: str | None, ext: dict, workers: int) -> lis
              if not only or only.lower() in (t[0] + " " + t[1]).lower()]
     results = []
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-        futs = {pool.submit(run_check, chk, ext): (slug, name, i, chk) for slug, name, i, chk in items}
+        futs = {pool.submit(run_check, chk, ext, sandbox): (slug, name, i, chk) for slug, name, i, chk in items}
         for fut in cf.as_completed(futs):
             slug, name, i, chk = futs[fut]
             try:
@@ -603,10 +936,27 @@ def print_results(results: list[dict]) -> int:
     return fails
 
 
+def _sandbox_from_args(args) -> SandboxConfig:
+    if args.allow_unsandboxed and args.require_sandbox:
+        print("ORACLE BROKEN: --allow-unsandboxed cannot be combined with --require-sandbox", file=sys.stderr)
+        sys.exit(2)
+    sandbox = resolve_sandbox(
+        preferred=args.sandbox,
+        image=args.sandbox_image,
+        allow_unsandboxed=args.allow_unsandboxed,
+        require_sandbox=args.require_sandbox,
+    )
+    if sandbox.require_sandbox and sandbox.backend is None:
+        print(_sandbox_unavailable_message("oracle execution"), file=sys.stderr)
+        sys.exit(2)
+    return sandbox
+
+
 def cmd_check(args) -> int:
+    sandbox = _sandbox_from_args(args)
     rustc_version()
     ext = load_externs()
-    results = check_lane_file(args.lane, args.only, ext, args.workers)
+    results = check_lane_file(args.lane, args.only, ext, args.workers, sandbox=sandbox)
     fails = print_results(results)
     if args.json:
         with open(args.json, "w", encoding="utf-8", newline="\n") as fh:
@@ -615,6 +965,7 @@ def cmd_check(args) -> int:
 
 
 def cmd_run(args) -> int:
+    sandbox = _sandbox_from_args(args)
     version = rustc_version()
     ext = load_externs()
     wave_dir = os.path.abspath(args.wave_dir)
@@ -625,7 +976,7 @@ def cmd_run(args) -> int:
     all_results = []
     for p in lanes:
         print(f"› {os.path.basename(p)}")
-        res = check_lane_file(p, None, ext, args.workers)
+        res = check_lane_file(p, None, ext, args.workers, sandbox=sandbox)
         print_results(res)
         all_results.extend(res)
     date = args.date or dt.date.today().isoformat()
@@ -649,6 +1000,7 @@ def cmd_run(args) -> int:
 
 
 def cmd_file(args) -> int:
+    sandbox = _sandbox_from_args(args)
     rustc_version()
     ext = load_externs()
     with open(args.snippet, encoding="utf-8") as fh:
@@ -662,7 +1014,7 @@ def cmd_file(args) -> int:
         chk["oracle_set"] = args.oracle
     if args.stdout is not None:
         chk["stdout"] = args.stdout
-    r = redact_result(run_check(chk, ext))
+    r = redact_result(run_check(chk, ext, sandbox=sandbox))
     print(json.dumps({k: v for k, v in r.items() if k != "stderr_head"}, indent=2))
     if not r["ok"] and r.get("stderr_head"):
         print(r["stderr_head"])
@@ -685,6 +1037,30 @@ def cmd_redact(args) -> int:
     return 0
 
 
+def _add_sandbox_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--sandbox",
+        default="auto",
+        choices=SANDBOX_CHOICES,
+        help="OS sandbox backend for rustc and host execution (default: auto -> bwrap, then docker)",
+    )
+    parser.add_argument(
+        "--sandbox-image",
+        default=None,
+        help=f"Docker image when --sandbox=docker (default: $COMPILE_ORACLE_SANDBOX_IMAGE or {DEFAULT_SANDBOX_IMAGE})",
+    )
+    parser.add_argument(
+        "--allow-unsandboxed",
+        action="store_true",
+        help="Explicit opt-in to run expect='runs' host binaries without an OS sandbox (trusted local checks only)",
+    )
+    parser.add_argument(
+        "--require-sandbox",
+        action="store_true",
+        help="Fail closed (exit 2) unless an OS sandbox backend (bwrap or docker) is available",
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -695,11 +1071,13 @@ def main() -> int:
     c.add_argument("--only")
     c.add_argument("--json")
     c.add_argument("--workers", type=int, default=4)
+    _add_sandbox_args(c)
     r = sub.add_parser("run")
     r.add_argument("wave_dir")
     r.add_argument("--out")
     r.add_argument("--date")
     r.add_argument("--workers", type=int, default=6)
+    _add_sandbox_args(r)
     f = sub.add_parser("file")
     f.add_argument("snippet")
     f.add_argument("--expect", required=True, choices=sorted(EXPECTS))
@@ -712,6 +1090,7 @@ def main() -> int:
     f.add_argument("--stdout")
     f.add_argument("--flag", action="append")
     f.add_argument("--oracle", default=None, choices=sorted(ORACLE_SETS))
+    _add_sandbox_args(f)
     rd = sub.add_parser("redact", help="strip machine-local paths from existing result files")
     rd.add_argument("files", nargs="+")
     args = ap.parse_args()

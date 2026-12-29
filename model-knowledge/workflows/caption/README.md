@@ -2,7 +2,7 @@
 
 Reusable captioning graphs, harvested from the Comfy-Agent captioner dialog (2026-08-19) and
 verified by a confirmation run on Comfy Cloud. Provenance and run receipts:
-`../../dialogs/comfy-agent/` (captioner rounds 01–03); wave receipt:
+archived internal Comfy-Agent dialog records (captioner rounds 01–03); wave receipt:
 `../../waves/wave-08-cloud-caption-measured/`. The graph is **headless-clean** (validates
 green, no UI-only nodes) and runs unmodified on Comfy Cloud or a local ComfyUI with the kijai
 Florence-2 pack.

@@ -11,8 +11,8 @@ Reuses the EXACT proven #151 Z-Image graph (UNETLoader nvfp4 + lumina2 CLIP + ae
 """
 import json, time, urllib.request, os, shutil
 HOST = "http://127.0.0.1:8188"; CID = "datagen_stdstyl"
-DST = r"E:\AI\training\dataset_stdstyl\10_neutralset"
-COMFY_OUT = r"E:\AI-Models\ComfyUI_windows_portable\ComfyUI\output"
+DST = r"<workspace>\training\dataset_stdstyl\10_neutralset"
+COMFY_OUT = r"<models-dir>\ComfyUI_windows_portable\ComfyUI\output"
 os.makedirs(DST, exist_ok=True)
 TRIGGER = "stdstyl"
 # 16 varied, non-canon subjects with distinct silhouettes (NOT held-out: ship/locomotive/portrait are reserved for A/B).

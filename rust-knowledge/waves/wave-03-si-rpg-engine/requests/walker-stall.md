@@ -4,7 +4,7 @@ Walker stall: why the T4 product walker loses a quantum's travel. si-rpg-engine 
 
 **Engine state.**
 - `48890ef` was cloned from GitHub into scratch and re-checked-out with LF line endings, so `solver/src/rapier_law.rs` hashes the same as GitHub's raw file (`53fcc1a5…`).
-- Nothing was built or run inside `E:/AI/si-rpg-engine`, and no tracked file changed. The only commands there were `git log`, `git status`, `git branch --show-current` and `git cat-file`; that clone does not contain `48890ef` and stays on `main` at `2c2631f`.
+- Nothing was built or run inside `<workspace>/si-rpg-engine`, and no tracked file changed. The only commands there were `git log`, `git status`, `git branch --show-current` and `git cat-file`; that clone does not contain `48890ef` and stays on `main` at `2c2631f`.
 
 **Scratch.** `$S = <scratchpad>/walker-stall`, a session scratch directory that is not kept in this repo. Raw outputs are in `$S/out/`.
 
@@ -301,7 +301,7 @@ python -c "import random,math; ..."                                          # d
 OTHERS=1 ./target/release/walker.exe run 0 0 10000 ../out/tmp.tsv F 2> ../out/others.txt   # untouched bodies, per quantum
 # upstream
 gh api -H "Accept: application/vnd.github.raw" "repos/dimforge/rapier/contents/src/control/character_controller.rs?ref=v0.36.0"   # and ref=master
-# oracle (run from E:/AI/readouts/rust-knowledge)
+# oracle (run from <workspace>/readouts/rust-knowledge)
 python scripts/compile_oracle.py file $S/oracle_walker_stall.rs --expect runs --edition 2021 --deps rapier3d_f64 --stdout "$(cat $S/out/oracle-expected.txt)"
 ```
 
