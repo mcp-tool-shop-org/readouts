@@ -1,0 +1,307 @@
+{
+  "wave": 17,
+  "date": "2026-12-26",
+  "title": "Wave 17 — Charter Worlds v1.0.0 GA & Canon Validator Gates, Facet 2027 GLB Realism Slice 1, & Armature v0.12.0 Symbolic SO(3) Motion Compiler",
+  "domain_scope": "Deterministic Web Player #boot-enter-btn startup gating + fail-closed canon-corpus validation (charter-worlds v1.0.0 GA 9317cf8 & canon validator 76cfdc2), Facet 2027 GLB Realism Slice 1 Gates S1-S5 + Warp/Open3D high-to-low baking + dual master/KTX2 packaging (facet PR #42 b546e87), and Armature v0.12.0 symbolic SO(3) procedural motion distillation & CUBICSPLINE/.pmbank compilation (armature PR #55 81deff7).",
+  "agent_count": 1,
+  "verifier_note": "Primary-source verified directly against charter-worlds v1.0.0 (9317cf8, PR #58, OIDC Release run 51873944725), downstream canon-corpus validator (76cfdc2, CI run 51859934080), facet v0.12.4/v0.13.0 (d5e21dc) + PR #42 (b546e87), and armature v0.11.0/v0.12.0 (81deff7, PR #55, rehearsal run 51880290702, live OIDC run 51884957050).",
+  "lanes": [
+    {
+      "laneSlug": "motion-verify",
+      "title": "Deterministic Web Player Startup Readiness & Fail-Closed Canon Corpus Validation",
+      "recipes": [
+        {
+          "slug": "charter-worlds-v100-ga-boot-readiness-and-canon-gates",
+          "name": "Disable Entry Controls Until Boot/Lazy Controller Wiring Completes & Enforce Fail-Closed Canon Corpus Exit Codes",
+          "kind": "qa_gate",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Interactive browser entry buttons rendered in static HTML must stay disabled until their click handler and optional lazy runtime controller finish registering (with Playwright secondary contexts calling bringToFront()), and upstream lore/canon validators must exit non-zero on dangling edges, depends_on drift, missing in-repo canon files, or unallowlisted provenance refs.",
+          "summary": "In charter-worlds v1.0.0 GA (9317cf8, PR #58), fast Playwright runners occasionally clicked #boot-enter-btn before main.ts registered its click listener and optional lazy RPG controller. Keeping #boot-enter-btn disabled in src/player/index.html until src/player/main.ts finishes wiring — paired with page.bringToFront() across secondary Playwright contexts in test/e2e/studio-smoke.pw.ts — eliminated the startup flake and carried all 10/10 CI checks (Node 22/24, CodeQL actions/JS-TS/Python, Dependency Review, Chromium, Firefox, macOS WebKit) to a clean OIDC npm @latest=1.0.0 release (run 51873944725, shasum 8c18bc774965e7175dc315d3a13b7f6b385b30e6). In parallel, downstream canon-corpus validation (76cfdc2) hardened canon/schemas/validate.py to fail closed (exit 1) on dangling target_id edges, depends_on drift (unless repaired in place by --write-deps), missing in-repo canon/* files, and unallowlisted provenance references while verifying per-layer MIT/CC-BY-4.0 SPDX headers across 115/115 canon records (8/8 pytest tests in tests/test_validate.py).",
+          "design_implication": "Never ship clickable static boot overlays ahead of async module initialization, and never let corpus validators log warnings while exiting 0 ahead of downstream adapters.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "10/10 GitHub Actions checks green on charter-worlds PR #58 and 8/8 pytest + validate-canon CI green on downstream canon-corpus validation.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "charter-worlds v1.0.0 GA (9317cf8, OIDC Release run 51873944725) and downstream canon-corpus validation (76cfdc2, CI run 51859934080).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT code across charter-worlds and canon-validator software/tools; CC-BY-4.0 for lore/schemas per root NOTICE.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on charter-worlds v1.0.0 (9317cf8) and downstream canon-corpus validation (76cfdc2).",
+          "purposes": [
+            {
+              "purpose_slug": "flake-free-webgl-boot-and-fail-closed-canon-ci",
+              "purpose_name": "Deterministic Web Player startup gating and fail-closed canon validation CI",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates pre-listener browser E2E flakes and warning-only canon validator passes."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "boot_button_initial_state",
+              "value": "disabled in static HTML; enabled only after click listener + lazy controller init resolve",
+              "unit": "state",
+              "required": true,
+              "note": "Prevents early Playwright or user clicks from dropping silently."
+            },
+            {
+              "name": "canon_validator_exit_policy",
+              "value": "exit 1 on dangling target_id, depends_on drift, missing in-repo canon/* ref, or unallowlisted provenance ref",
+              "unit": "exit_code",
+              "required": true,
+              "note": "Separates verified in-repo canon/* files from allowlisted historical provenance prefixes."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Playwright clicks #boot-enter-btn and times out waiting for the player canvas to leave the boot screen.",
+              "cause": "Static HTML rendered the button enabled before main.ts finished async controller setup and attached the click listener.",
+              "remediation": "Mark #boot-enter-btn disabled in index.html, remove disabled only after listener and controller initialization complete, and call bringToFront() when switching secondary browser contexts.",
+              "severity": "blocker",
+              "recipe_field": "boot_button_initial_state"
+            },
+            {
+              "symptom": "Broken canon links or drifted depends_on graphs pass CI silently and crash downstream CanonAdapter ingestion.",
+              "cause": "Validator printed warnings and exited 0 instead of failing closed.",
+              "remediation": "Return exit 1 on any unresolved target_id, depends_on drift (unless --write-deps fixed it), missing in-repo canon/* file, or unallowlisted external path.",
+              "severity": "blocker",
+              "recipe_field": "canon_validator_exit_policy"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "cross-browser-ci-and-canon-corpus-validation",
+              "harness": "charter-worlds PR #58 CI (10 checks) + OIDC Release run 51873944725 + validate-canon CI run 51859934080",
+              "result": "10/10 charter-worlds CI checks green, npm @latest=1.0.0 live, 115/115 canon records & 8/8 pytest green",
+              "threshold": "100% CI checks green + 0 silent exit-0 validator defects",
+              "accepted": true,
+              "note": "Verified on 2026-12-26."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "charter-worlds/charter-worlds v1.0.0 GA (PR #58, commit 9317cf8)",
+              "url": "https://github.com/charter-worlds/charter-worlds/releases/tag/v1.0.0",
+              "claim": "Graduates charter-worlds to v1.0.0 GA (@latest on npm via OIDC run 51873944725) with deterministic #boot-enter-btn startup readiness and 10/10 green CI.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "rigging",
+      "title": "Facet 2027 GLB Realism Slice 1: OpenGL +Y Normals, MikkTSpace Tangents, Warp Raycast Baking, & Dual KTX2 Delivery",
+      "recipes": [
+        {
+          "slug": "facet-2027-slice1-opengl-normals-mikktspace-warp-bake-and-ktx2-dual-pack",
+          "name": "Enforce OpenGL +Y Normals, IEC 61966-2-1 Linear Luminance, Final-UV MikkTSpace TANGENT, Warp/Open3D High-to-Low Baking, & Dual Master/KTX2 GLB Packing",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Production glTF 2.0 character and prop delivery requires consistent OpenGL +Y normal polarity, IEC 61966-2-1 linear luminance before Rec.709 PBR checks, final-UV OpenGL +Y MikkTSpace TANGENT (VEC4) with lockstep mirrored-UV seam splitting, reachable bufferView compaction, closed-manifold KHR_materials_volume guards, dual-mesh high-to-low raycast baking (Warp CUDA BVH / Open3D Embree), and lossless PNG master plus Khronos UASTC+RDO+Zstd-18 KTX2 dual packing.",
+          "summary": "Merged in mcp-tool-shop-org/facet PR #42 (b546e87, building on v0.12.4 5-stage semantic_binding_v1 / 478-pt LiteRT FaceMesh V2 / JALI FACE_PMBANK_v1 and v0.13.0 two-room vertical slice): (1) Gate S1 fixes OpenGL +Y Sobel green-channel sign (ny = +gy * strength) across hero_face_detail.py, pbr_material_pack.py, room_compiler.py, and ship_rig.py; (2) Gate S5 linearizes sRGB per IEC 61966-2-1 before Rec.709 roughness/cavity/dielectric checks; (3) Gate S2 exports final-UV OpenGL +Y MikkTSpace TANGENT (VEC4) across Blender stages, rotates TANGENT.xyz while preserving handedness w in normalize_mesh.py, and adds pure-Python tools/mikktspace_tangents.py with single v_opengl = 1 - v_gltf flip and lockstep mirrored-UV seam splitting; (4) Gate S4 adds tools/glb_compact.py pruning orphaned bufferViews/accessors/textures/images and stripping invalid byteOffset on bufferView-less sparse accessors; (5) Gate S3 refuses KHR_materials_volume (thicknessFactor > 0) on non-manifold shells and locks neck-seam facial morphs across pre-split head primitives; (6) tools/reconstruct_mesh.py adds --save-highpoly + smooth vertex-normal AO with ashawkey/cubvh pinned at da26f94b in PIPELINE_STACK.json, feeding tools/bake_high_to_low_warp.py (Warp wp.Mesh CUDA BVH + Open3D Embree CPU fallback, 3D-welded xatlas, 4-hop dual-normal double-wall filter, 2x2 SSAA +Y normals + TPDF dither, AO, bent normals, curvature, thickness, EXT_texture_webp/PNG transfer, EDT dilation); and (7) tools/dual_glb_pack.py emits lossless core-PNG *_master.glb plus Khronos ktx UASTC+RDO+Zstd-18 *_ktx2.glb (KHR_texture_basisu, PSNR check, _CLOTH_PIN/_WIND_WEIGHT survival).",
+          "design_implication": "Always keep a lossless *_master.glb archival twin beside every KTX2 runtime GLB, validate tangents/normals/volume shells before export, and verify packed KTX2 assets in both gltf-validator and real downstream engines (Godot 4.7.stable + Blender 5.2.0 Cycles EXR).",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "1,610 total / 1,553 hermetic tests (1,548 passed, 5 skipped, 9 new T133 tests under normal, -O, and PYTHONOPTIMIZE=2) plus real-asset Godot/Blender/gltf-validator sweeps.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #42 (b546e87) verified on drell_knight, mage_1024_cascade TRELLIS.2, and warden_hero.",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling with pinned MIT cubvh (da26f94b), Apache-2.0 NVIDIA Warp, MIT Open3D, and Apache-2.0 Khronos KTX-Software.",
+          "vram_gb": "8",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on facet PR #42 (b546e87, 6/6 CI/CodeQL green).",
+          "purposes": [
+            {
+              "purpose_slug": "gltf2-2027-pbr-realism-high-to-low-bake-and-ktx2-delivery",
+              "purpose_name": "Engine-ready glTF 2.0 character & prop PBR baking with MikkTSpace tangents and KTX2 VRAM compression",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Cuts GPU texture VRAM by 75.0% while holding 36.96-46.38 dB min PSNR and 0 gltf-validator errors."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "normal_and_tangent_convention",
+              "value": "OpenGL +Y Sobel normals (ny = +gy * strength) + final-UV OpenGL +Y MikkTSpace TANGENT (VEC4) with single v_opengl = 1 - v_gltf flip",
+              "unit": "coordinate_space",
+              "required": true,
+              "note": "Prevents inverted lighting reliefs and mirrored-UV tangent seam artifacts in Godot and Blender."
+            },
+            {
+              "name": "ktx2_dual_pack_profile",
+              "value": "lossless core-PNG *_master.glb + Khronos ktx UASTC + RDO + Zstd-18 *_ktx2.glb (KHR_texture_basisu in extensionsUsed & extensionsRequired)",
+              "unit": "encoding",
+              "required": true,
+              "note": "Preserves _CLOTH_PIN/_WIND_WEIGHT attributes and checks ktx extract --transcode rgba8 PSNR."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Normal maps look inverted under directional light or show dark seam lines across mirrored UV halves in Godot/Blender.",
+              "cause": "DirectX -Y green-channel polarity or missing/unrotated MikkTSpace TANGENT attributes after mesh normalization.",
+              "remediation": "Enforce OpenGL +Y Sobel polarity (Gate S1), export/compute final-UV MikkTSpace TANGENT with single V-flip and mirrored-UV seam splitting (Gate S2), and rotate TANGENT.xyz while keeping handedness w during normalization.",
+              "severity": "blocker",
+              "recipe_field": "normal_and_tangent_convention"
+            },
+            {
+              "symptom": "GLB files bloat with orphaned buffers, fail gltf-validator on sparse byteOffset, or render black refractions on open shells.",
+              "cause": "Dead bufferViews left after re-baking, byteOffset emitted on bufferView-less sparse accessors, or KHR_materials_volume enabled on open meshes.",
+              "remediation": "Run tools/glb_compact.py (Gate S4) and refuse KHR_materials_volume thicknessFactor > 0 on non-closed/non-manifold shells (Gate S3).",
+              "severity": "blocker",
+              "recipe_field": "ktx2_dual_pack_profile"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "real-asset-bake-ktx2-psnr-vram-and-engine-import",
+              "harness": "pytest T133 + gltf-validator + Godot 4.7.stable KTX2 import + Blender 5.2.0 Cycles 32-bit float EXR audit",
+              "result": "75.0% GPU VRAM cut; min PSNR 46.38 dB (drell_knight), 39.28 dB (mage_1024_cascade, 966,229->27,998 tris, 99.41% outer-wall hit), 36.96 dB (warden_hero, 79 bones, 42 morphs); 0 gltf-validator errors; Godot err=0; Cycles EXR 0 NaN/Inf",
+              "threshold": "0 gltf-validator errors, Godot err=0, 0 Cycles NaN/Inf, >=35 dB min PSNR",
+              "accepted": true,
+              "note": "Measured on facet PR #42 (b546e87)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #42 (Slice 1, commit b546e87)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/42",
+              "claim": "Implements Gates S1-S5, tools/mikktspace_tangents.py, tools/glb_compact.py, tools/bake_high_to_low_warp.py, tools/dual_glb_pack.py, and T133 verification across drell_knight, mage_1024_cascade, and warden_hero.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet v0.13.0 (PR #41, commit d5e21dc)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/releases/tag/v0.13.0",
+              "claim": "Ships two-room parametric vertical slice, aperture-preserving compound colliders, and Charter Worlds dual-collision co-registration live on PyPI and npm.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-gen",
+      "title": "Armature v0.12.0 Symbolic SO(3) Procedural Motion Distillation & CUBICSPLINE/.pmbank Compiler",
+      "recipes": [
+        {
+          "slug": "armature-v0120-symbolic-so3-motion-distillation-and-cubicspline-pmbank",
+          "name": "Distill Reference Clips into Geodesic SO(3) Symbolic Motion Specs and Compile to glTF 2.0 CUBICSPLINE & 1,584 B .pmbank",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Geodesic SO(3) Frechet-mean + shared-phase Fourier, adaptive cubic Hermite, and spring-damper distillation converts dense reference mocap into compact, immutably tunable symbolic motion specs that compile directly to glTF 2.0 Appendix C CUBICSPLINE animation tracks and 0x0086 1,584 B .pmbank binaries under pre-download commercial license gating.",
+          "summary": "Shipped in mcp-tool-shop-org/armature v0.12.0 (PR #55 81deff7, building on v0.11.0 PR #54 569adf9 Zero-Clip GLB collision scanning, 24-bone Verlet coat drape, coupled SO(3)xR^3 HEMA wrist-cone IK, and 7-format .pmbank inspection): tools/armature_core/procedural.py and the armature procedural CLI enforce Gate PROCEDURAL (pre-download/pre-inference commercial license check across RULED_COMPONENTS and MOCAP_COMPONENT_LICENSES), fit dense clips via fit_clip_to_procedural() into geodesic SO(3) Frechet-mean + shared-phase Fourier / adaptive cubic Hermite / spring-damper ProceduralMotionSpec representations checked by verify_procedural_fidelity(), support immutable symbolic tuning (tune_procedural_spec() for cadence, stride, swing amplitude, spine lean, and arm elevation), and compile to glTF 2.0 Appendix C CUBICSPLINE tracks (compile_procedural_to_gltf()) and 0x0086 1,584 B .pmbank binaries (compile_procedural_to_pmbank()). Rehearsal workflow_dispatch run 51880290702 and live OIDC release run 51884957050 both completed green (verify, npm, pypi), publishing armature-studio==0.12.0 on PyPI (wheel sha256 2d1506f79f03f2bed98d5083b2c813f4d816f7146fbfa4cde4a3534b0bd931a4) and @mcptoolshop/armature-studio@0.12.0 on npm @latest (shasum e699cf6c5803409d4759bac1a43bf6aa87b7c71e, superseding cancelled v0.11.0 live run 51862387989).",
+          "design_implication": "Distill verified mocap clips once into symbolic SO(3) specs and adjust cadence, stride, or lean parametrically without re-running diffusion/mocap lifts, while gating downstream repo pins on completed PyPI/npm OIDC publication.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Deterministic pure-Python compiler verified across armature PR #55 CI (run 51873009188) and release rehearsal (run 51880290702).",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/armature v0.12.0 (81deff7, PR #55, rehearsal run 51880290702).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed armature-studio; Gate PROCEDURAL blocks non-commercial mocap components prior to download or inference.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on armature PR #55 (81deff7) and rehearsal run 51880290702.",
+          "purposes": [
+            {
+              "purpose_slug": "parametric-so3-motion-distillation-and-compact-pmbank-compile",
+              "purpose_name": "Parametric SO(3) motion distillation, immutable gait/posture tuning, and CUBICSPLINE/.pmbank export",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Replaces opaque baked keyframes with tunable 1,584 B .pmbank and glTF 2.0 CUBICSPLINE outputs."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "so3_distillation_basis",
+              "value": "geodesic SO(3) Frechet-mean + shared-phase Fourier / adaptive cubic Hermite / spring-damper",
+              "unit": "representation",
+              "required": true,
+              "note": "Avoids Euler gimbal wrap and quaternion sign-flip discontinuities."
+            },
+            {
+              "name": "license_and_output_gate",
+              "value": "Gate PROCEDURAL commercial check -> glTF 2.0 Appendix C CUBICSPLINE + 0x0086 1,584 B .pmbank",
+              "unit": "contract",
+              "required": true,
+              "note": "Enforces commercial-clean provenance before download/inference."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Downstream consumer pins armature-studio==0.11.0 or 0.12.0 immediately after tag push and fails pip/npm resolution.",
+              "cause": "v0.11.0 live OIDC workflow run 51862387989 was cancelled and v0.12.0 OIDC run 51884957050 runs ~40 min of clean-room verification before uploading to PyPI/npm.",
+              "remediation": "Verify live registry versions on PyPI (armature-studio) and npm (@mcptoolshop/armature-studio) after the OIDC publish job succeeds before updating downstream pins.",
+              "severity": "major",
+              "recipe_field": "license_and_output_gate"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "armature-v0120-ci-and-release-rehearsal-parity",
+              "harness": "armature PR #55 CI run 51873009188 + release rehearsal run 51880290702",
+              "result": "PR #55 CI, CodeQL, Pages, release rehearsal run 51880290702, and live OIDC publish run 51884957050 all green; armature-studio==0.12.0 live on PyPI & @mcptoolshop/armature-studio@0.12.0 live on npm @latest",
+              "threshold": "0 test failures under normal and -O plus clean wheel/sdist/npm clean-room verification",
+              "accepted": true,
+              "note": "Verified on 2026-12-26."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/armature v0.12.0 (PR #55, commit 81deff7)",
+              "url": "https://github.com/mcp-tool-shop-org/armature/releases/tag/v0.12.0",
+              "claim": "Adds tools/armature_core/procedural.py (Gate PROCEDURAL, geodesic SO(3) distillation, tune_procedural_spec, compile_procedural_to_gltf, compile_procedural_to_pmbank) and passes release rehearsal run 51880290702.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/armature v0.11.0 (PR #54, commit 569adf9)",
+              "url": "https://github.com/mcp-tool-shop-org/armature/releases/tag/v0.11.0",
+              "claim": "Ships Sprint 91 Zero-Clip GLB scanner, 24-bone Verlet coat drape, coupled SO(3)xR^3 HEMA wrist-cone IK, and unified 7-format .pmbank inspector.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

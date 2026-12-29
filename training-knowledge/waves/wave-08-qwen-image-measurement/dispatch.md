@@ -21,8 +21,8 @@ The studio's Phase-1 style-LoRA run (`tallow_fen_style_v1`) end-to-end on the RT
 
 ## Provenance
 
-Run config `E:/AI/training/tallow_fen_style_v1.yaml`; dataset packages `tp-20260609-201716-4744`
-(v1) / `tp-20260610-030434-413e` (v2); A/B + probes + strength sweep under `E:/AI/training/ab_tallow/`;
+Run config `<workspace>/training/tallow_fen_style_v1.yaml`; dataset packages `tp-20260609-201716-4744`
+(v1) / `tp-20260610-030434-413e` (v2); A/B + probes + strength sweep under `<workspace>/training/ab_tallow/`;
 trajectory baseline in `vector-caliper/baselines/qwen-lora-tallow-fen-v1.json`. PRs:
 style-dataset-lab #25 (merged), studio kickoff `KICKOFF-qwen-style-lora.md` Phase 1.
 

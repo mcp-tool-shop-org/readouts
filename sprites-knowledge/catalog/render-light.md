@@ -1,13 +1,12 @@
 # Render & lighting
 _Blender headless render: camera-parented rig, color-management/tonemap per character value, render passes, outline/toon._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-9 recipes · 7 recommended · 3 measured-on-rig.
+8 recipes · 6 recommended · 2 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
 | 1 | Blender 5.0.1 headless 8-direction camera-parented light rig | blender | game-sprite | ▣ measured | ✅ yes | 5 | 5 | ✓ |
 | 1 | Studio HDRI ambient fill (Studio Kontrast 04, CC0) | blender | game-sprite | ▣ measured | ✅ yes | 5 | 4 | ✓ |
-| 1 | Tonemap per character value: AgX for dark, Standard for bright | blender | game-sprite | ▣ measured | ✅ yes | 5 | 5 | · |
 | 2 | Blender headless multi-direction render rig (--background + --python) | blender | game-sprite | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Color-management discipline: Standard/Raw (not AgX) for sprite albedo | blender | both | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Inverse-hull (backface solidify) outline for toon sprites | blender | both | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
@@ -20,7 +19,7 @@ _Blender headless render: camera-parented rig, color-management/tonemap per char
 ### Blender 5.0.1 headless 8-direction camera-parented light rig · `recommended` · ▣ measured
 **A camera-parented 3-point + shadowless lens-fill rig orbiting with an ortho camera gives 8 identically-lit directional renders; runs unmodified on Blender 5.0.1.**
 render_views.py imports the GLB, builds an ORTHO camera at pitch 30 parented to an orbit pivot, and parents Key/Fill/Rim Area lights + a shadowless camera-coincident LensFill to the camera so every yaw step is lit identically. Energies auto-scale with size^2. EEVEE, film_transparent, 8 yaws (front..front_left). Verified the bpy API on Blender 5.0.1: engine enum 'BLENDER_EEVEE' is valid in 5.0 (EEVEE-Next reclaimed that id; 'BLENDER_EEVEE_NEXT' is gone), AgX/gamma/exposure/glTF-import/Area-light-shadow all present.
-- **For the pipeline:** Blender 5.0.1 is the studio's sprite renderer (installed at E:/AI-Models/blender-5.0.1-windows-x64). The camera-parented rig is the fix for dark back/side views. Render in Blender (commercial-clean) — never nvdiffrast.
+- **For the pipeline:** Blender 5.0.1 is the studio's sprite renderer (installed at <models-dir>/blender-5.0.1-windows-x64). The camera-parented rig is the fix for dark back/side views. Render in Blender (commercial-clean) — never nvdiffrast.
 - **Engine:** blender · **Applies to:** game-sprite · **Base:** n/a · **Kind:** technique
 - **Validated under:** Blender 5.0.1 headless on RTX 5090; 8 views ~7s; API probed 2026-06-07.
 - **Output license:** commercial **yes** (license: Blender is GPL; rendered output is yours (commercial-clean))
@@ -39,7 +38,7 @@ render_views.py imports the GLB, builds an ORTHO camera at pitch 30 parented to 
 
 ### Studio HDRI ambient fill (Studio Kontrast 04, CC0) · `recommended` · ▣ measured
 **A CC0 studio HDRI gives better directional form than flat-gray ambient; the flat-ambient fallback still works for a first look.**
-render_views.py loads an environment HDRI (Studio Kontrast 04, Poly Haven, CC0) at strength 0.8 and rotates it with camera yaw for direction-independent fill; falls back to flat gray (strength 3.0) if absent. The HDRI improves shadow/form modeling but, being a bright neutral studio map, adds little saturation to an already-light subject. Installed at E:/AI-Models/hdri/studio_kontrast_04_4k.exr (path fixed F:->E: in render_views.py).
+render_views.py loads an environment HDRI (Studio Kontrast 04, Poly Haven, CC0) at strength 0.8 and rotates it with camera yaw for direction-independent fill; falls back to flat gray (strength 3.0) if absent. The HDRI improves shadow/form modeling but, being a bright neutral studio map, adds little saturation to an already-light subject. Installed at <models-dir>/hdri/studio_kontrast_04_4k.exr (path fixed F:->E: in render_views.py).
 - **For the pipeline:** Use the HDRI for delivery-quality form; it is commercial-clean (CC0) and input-only. For punch, pair with the Standard tonemap (above), not just brighter light.
 - **Engine:** blender · **Applies to:** game-sprite · **Base:** n/a · **Kind:** technique
 - **Validated under:** Rendered with + without HDRI, looked-at on the rig 2026-06-07.
@@ -47,24 +46,6 @@ render_views.py loads an environment HDRI (Studio Kontrast 04, Poly Haven, CC0) 
 - **Fit:** rig 5/5 · studio 4/5
 - **Verify:** Poly Haven confirms Studio Kontrast 04 is CC0 (by Grzegorz Wronkowski). Local install path, strength values, and the looked-at comparison are rig-specific and uncontradicted.
 - **Sources:** [Poly Haven — Studio Kontrast 04 (CC0 HDRI)](https://polyhaven.com/a/studio_kontrast_04) — CC0-licensed studio HDRI used for ambient fill.
-
-### Tonemap per character value: AgX for dark, Standard for bright · `recommended` · ▣ measured
-**AgX + raised exposure washes out bright/light characters; Standard (or Filmic) + exposure 0 restores their saturation. Choose the view transform per character value.**
-render_views.py defaulted to AgX view transform + view-exposure 1.5 (chosen to lift dark back textures off black). On a bright silver-armored character that overshoots into a chalky, desaturated look. A 4-way A/B (AgX+1.5 / AgX+0 / Standard+0 / Filmic+0) on the same render showed the colors are fully present in the texture — AgX+exposure was the wash. Standard+0 restored real metallic contrast + warm accents, closest to the SDXL source. Added a --view-transform CLI flag.
-- **For the pipeline:** Expose view_transform as a per-character knob: dark-armored villains keep AgX+1.5 (rescues dark backs from black); bright/light characters use Standard or Filmic at exposure 0. A light saturation/levels pass is the final polish (TRELLIS bakes albedo a touch flatter than the input).
-- **Engine:** blender · **Applies to:** game-sprite · **Base:** n/a · **Kind:** technique
-- **Validated under:** 4-variant render compared + looked-at on the rig 2026-06-07.
-- **Output license:** commercial **yes** (license: n/a)
-- **Fit:** rig 5/5 · studio 5/5
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Sprites look washed-out / chalky / desaturated | AgX view transform + raised exposure desaturates highlights on a bright subject | --view-transform Standard --view-exposure 0 (Filmic for a middle ground) |  |
-
-- **Verify:** No page states this rig's specific 4-way AgX/Standard/Filmic A/B result for one character. Consistent with, not contradicted by, Blender's documented AgX highlight-rolloff/desaturation behavior.
-- **Sources:** [Blender AgX / Standard view transforms](https://docs.blender.org/manual/en/latest/render/color_management/index.html) — AgX is a filmic transform that desaturates toward white; Standard is linear-to-sRGB.
 
 ### Blender headless multi-direction render rig (--background + --python) · `recommended` · ▸ reproduced
 **Blender renders any number of fixed camera directions to PNG with zero GUI, driven entirely by a Python script over the CLI — the load-bearing automation layer of a sprite studio.**

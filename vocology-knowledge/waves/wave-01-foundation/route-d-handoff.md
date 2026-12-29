@@ -31,6 +31,6 @@ Study-swarm finding 31: so-vits-svc takes F0 from the *source recording*, not MI
 
 ## Pointers
 
-- A implementation: `E:\AI\ai-jam-sessions\src\vocal\`
+- A implementation: `<workspace>\ai-jam-sessions\src\vocal\`
 - Research: [`dispatch.md`](dispatch.md) C5, finding 31
 - Model-knowledge audio: Chatterbox is TTS, not SVC

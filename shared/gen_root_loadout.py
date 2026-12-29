@@ -19,7 +19,8 @@ OUT = os.path.join(ROOT, ".claude", "loadout")
 def est(path):
     if not os.path.exists(path):
         return 0, 0
-    t = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        t = fh.read()
     return max(0, len(t) // 4), t.count("\n") + 1
 
 
@@ -28,7 +29,8 @@ def kb_keywords(kb_dir):
     idx = os.path.join(kb_dir, ".claude", "loadout", "index.json")
     kws = set()
     if os.path.exists(idx):
-        d = json.load(open(idx, encoding="utf-8"))
+        with open(idx, encoding="utf-8") as fh:
+            d = json.load(fh)
         for e in d.get("entries", []):
             for k in e.get("keywords", []):
                 kws.add(k)
@@ -85,7 +87,8 @@ def main():
                         "avg_task_load_est": core + ondemand, "avg_task_load_observed": None},
              "entries": entries}
     os.makedirs(OUT, exist_ok=True)
-    json.dump(index, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump(index, fh, ensure_ascii=False, indent=2)
     print(f"root loadout: {len(entries)} entries ({kbs} knowledge base(s)). -> .claude/loadout/index.json")
 
 

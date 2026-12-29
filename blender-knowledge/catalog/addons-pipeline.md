@@ -1,37 +1,19 @@
 # Add-ons & ecosystem
 _The 4.2 Extensions platform, bundled pipeline add-ons, the bpy add-on API, enabling add-ons headlessly, and the GPL licensing caveat for shipped add-ons._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
 
-17 recipes · 15 solid.
+7 recipes · 6 solid.
 
 | Recipe | Blender | Currency | ✓ | What |
 |--------|-------|----------|---|------|
-| Autodesk Bifrost — build/modify graphs | 4.5 LTS | ✅ solid | · | Left-to-right typed procedural graph for geometry compounds. |
 | Blender 4.2 Extensions platform — what changed | 4.2+ (extensions platform GA); 4.1 and earlier use the old Add-ons panel | ✅ solid | ✓ | Blender 4.2 LTS (July 2024) replaced the old Add-ons section in Preferences with |
 | Bundled pipeline add-ons in Blender 4.2 — what moved where | 4.2+ for the split; Node Wrangler on extensions.blender.org requires 4.2.0 minimum | ✅ solid | ✓ | Several workflow-critical add-ons changed status in Blender 4.2. glTF 2.0 and OB |
 | Enabling add-ons headlessly in --background --python scripts | addon_utils.enable() works in 4.x (same API as 3.x). blender --command extension install-file is 4.2+ only. | ✅ solid | ✓ | When Blender runs in headless mode (blender --background --python script.py), ad |
-| Flamenco job types / manager blenderArgs -b | 4.5 LTS | ✅ solid | · | Studio render manager compiles Blend jobs with -b. |
-| Flamenco manager configuration | 4.5 LTS | ✅ solid | · | Manager config for Flamenco workers/jobs. |
 | GPL licensing caveat — what it means for a studio using or shipping add-ons | All Blender versions — GPL has applied since Blender went open-source | ✅ solid | ✓ | Any Python file that imports bpy is legally a derivative work of Blender (GPL-2. |
-| GenioPlus — 8-dir turntable sprite analog | 4.5 LTS | ✅ solid | · | 8-direction sprite sheets; camera orbits. |
-| Houdini SOP networks — procedural graph analog | 4.5 LTS | ✅ solid | · | Wired procedural geometry graph generate→modify→display. |
-| Pixar Tractor tractor-spool -c | 4.5 LTS | ✅ solid | · | Spool a single CLI command to farm blades. |
-| Substance 3D Designer — graph view | 4.5 LTS | ✅ solid | · | Node graph + exposed params → reusable SBSAR. |
-| Thinkbox Deadline — SubmitCommandLineJob | 4.5 LTS | ✅ solid | · | Farm wraps headless executable + frame range into tasks. |
-| Vector vs raster in game art — Sunstrike | 4.5 LTS | ✅ solid | · | Author vector, export bitmaps/sprite sheets/SDF. |
 | blender_manifest.toml — the extension manifest format | 4.2+ only — blender_manifest.toml is not read by Blender 4.1 or earlier | ✅ solid | ✓ | Extensions in Blender 4.2+ are described by a blender_manifest.toml file in the  |
 | bpy add-on API: register/unregister and the minimal operator pattern | 4.x (pattern unchanged from 3.x; bl_info optional when manifest present in 4.2+) | ✅ solid | ✓ | Blender add-ons and extensions both use the same bpy Python API internally. An _ |
 | Studio distribution: local extension repository + portable Blender build | Local repository support: Blender 4.2+. Portable builds + BLENDER_USER_RESOURCES: all Blender 3.x/4.x | ▸ plausible | ✓ | Blender 4.2 introduces support for custom (local) extension repositories — a dir |
-| Useful current extensions for a game-asset batch pipeline | All listed target Blender 4.2+; ACT also supports 3.x | ▸ plausible | · | As of 2025-2026, extensions.blender.org hosts several verified game-pipeline add |
 
 ## Detail
-
-### Autodesk Bifrost — build/modify graphs · `✅ solid` · Blender 4.5 LTS
-**Left-to-right typed procedural graph for geometry compounds.**
-- **How:** Adjacent DCC graph craft; ≠ Realize Instances→glTF sprite bake.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Autodesk Bifrost — build/modify graphs](https://help.autodesk.com/cloudhelp/2026/ENU/Bifrost-Common/files/Bifrost_Common_build_a_graph_html.html) — Bifrost graph analog
 
 ### Blender 4.2 Extensions platform — what changed · `✅ solid` · Blender 4.2+ (extensions platform GA); 4.1 and earlier use the old Add-ons panel
 **Blender 4.2 LTS (July 2024) replaced the old Add-ons section in Preferences with an Extensions section and launched extensions.blender.org as the official distribution hub. Extensions use a blender_manifest.toml file instead of (or alongside) the old bl_info dict. The old bundled add-ons were split: functionality promoted to Blender core (e.g., some Cycles nodes), popular ones migrated to extensions.blender.org as individual installs, and the rest shipped as a downloadable 'Legacy Add-ons Bundle'. Any pre-4.2 install guide that says 'drop a.py or.zip into the add-ons folder via Preferences > Add-ons > Install' is now stale — the UI path is Preferences > Extensions > Install from Disk.**
@@ -77,22 +59,6 @@ The `-r user_default` specifies the local repository (use `blender --command ext
 - **Verify (solid):** Pattern confirmed by Blender developer tracker (T66924), Preferences Operators API docs (bpy.ops.preferences), and a real headless install script from HuggingFace StdGEN space. | cross-family (deepseek-v3.1): confirmed — Accurate headless enable patterns using addon_utils.enable() and the persistent enable methods. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [bpy.ops.preferences — Blender Python API](https://docs.blender.org/api/current/bpy.ops.preferences.html) — addon_enable() and addon_install() operator signatures ; [Headless addon install script (StdGEN / HuggingFace)](https://huggingface.co/spaces/hyz317/StdGEN/blame/6f8045fd0df8fbc08cf155b13232481af379c9e4/blender/install_addon.py) — Working headless install pattern: addon_install + addon_enable + save_userpref via --background --python ; [Extensions Command Line Arguments — Blender Manual](https://docs.blender.org/manual/en/latest/advanced/command_line/extension_arguments.html) — blender --command extension install-file syntax for 4.2+
 
-### Flamenco job types / manager blenderArgs -b · `✅ solid` · Blender 4.5 LTS
-**Studio render manager compiles Blend jobs with -b.**
-- **How:** Offline batch of turnaround blends; limit: shared-storage≠orbit logic.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Flamenco job types / manager blenderArgs -b](https://flamenco.blender.org/usage/job-types/) — Flamenco -b jobs
-
-### Flamenco manager configuration · `✅ solid` · Blender 4.5 LTS
-**Manager config for Flamenco workers/jobs.**
-- **How:** Companion to job-types; pin 4.x blends.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Flamenco manager configuration](https://flamenco.blender.org/usage/manager-configuration/) — Flamenco manager
-
 ### GPL licensing caveat — what it means for a studio using or shipping add-ons · `✅ solid` · Blender All Blender versions — GPL has applied since Blender went open-source
 **Any Python file that imports bpy is legally a derivative work of Blender (GPL-2.0-or-later). This means all add-on CODE must be GPL-compatible. However, the ASSETS created with Blender or its add-ons are not affected — rendered frames, exported meshes, textures, and game assets belong to the studio under whatever license they choose. The GPL only governs the add-on source code itself.**
 - **How:** Three scenarios for a studio: 1. Using third-party GPL add-ons (e.g., from extensions.blender.org): no restrictions on using them commercially. The GPL covers the add-on code, not your output. You can use unlimited seats — GPL prohibits seat-licensing restrictions. 2. Writing in-house add-ons that stay inside the studio: internal tools that are never distributed outside the organization are NOT subject to GPL disclosure. The GPL copyleft only triggers on *distribution*. You can keep a proprietary internal extension as long as you never ship it outside the studio. 3. Distributing add-ons to customers or other studios: the GPL requires you to provide source code to anyone you distribute the add-on to. You can charge for it (you're 'charging for the service of delivering the software'), but you cannot prevent redistribution or modification by the recipient. Bottom line: the studio's rendered output, game assets,.blend scenes, and exported meshes are YOURS, fully proprietary. Only the.py files that import bpy fall under GPL when distributed.
@@ -100,54 +66,6 @@ The `-r user_default` specifies the local repository (use `blender --command ext
 - **For Studio:** For in-house pipeline add-ons: keep them internal (never distribute) and GPL does not require disclosure. Document internal tools as 'GPL-2.0-or-later (not distributed)' to make the intent explicit. For tools you might open-source later, author them GPL from day one and host on extensions.blender.org.
 - **Verify (solid):** GPL derivative-work principle confirmed by multiple sources: cgmarket.net add-on license post, Blender Foundation FAQ, devtalk.blender.org GPL thread. 'Internal use doesn't trigger disclosure' is standard GPL interpretation per FSF guidance. | cross-family (deepseek-v3.1): confirmed — Accurate explanation of GPL implications for add-ons, including internal use vs distribution scenarios. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [What License Should You Use for Blender Add-ons? — CGMarket Blog](https://blog.cgmarket.net/blender-addon-license/) — Importing bpy makes code GPL derivative; output assets are not covered; commercial use of add-ons is unrestricted ; [License — Blender Foundation](https://www.blender.org/about/license/) — Blender is GPL-2.0-or-later; the license page clarifies add-on status ; [How to Make Your Blender Add-on GPL Compliant — Superhive Docs](https://support.superhivemarket.com/article/294-how-to-make-your-blender-addon-gpl-compliant) — Practical compliance guide for commercial add-on developers
-
-### GenioPlus — 8-dir turntable sprite analog · `✅ solid` · Blender 4.5 LTS
-**8-direction sprite sheets; camera orbits.**
-- **How:** 8-dir turntable analog for sprite orbit craft.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [GenioPlus — 8-dir turntable sprite analog](https://genioplus.com/en/workspace/3d-to-sprite) — 8-dir turntable
-
-### Houdini SOP networks — procedural graph analog · `✅ solid` · Blender 4.5 LTS
-**Wired procedural geometry graph generate→modify→display.**
-- **How:** Holds for GN with DCC limits; not bpy 8-dir farm substitute.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Houdini SOP networks — procedural graph analog](https://www.sidefx.com/docs/houdini/nodes/sop/) — Houdini SOP analog
-
-### Pixar Tractor tractor-spool -c · `✅ solid` · Blender 4.5 LTS
-**Spool a single CLI command to farm blades.**
-- **How:** Adjacent farm CLI batch; limit: prman≠EEVEE/Cycles choice.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Pixar Tractor tractor-spool -c](https://renderman.atlassian.net/wiki/spaces/TRA/pages/22184276/tractor-spool) — Tractor spool
-
-### Substance 3D Designer — graph view · `✅ solid` · Blender 4.5 LTS
-**Node graph + exposed params → reusable SBSAR.**
-- **How:** Procedural graph mindset; texture≠mesh GN sprite bake.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Substance 3D Designer — graph view](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/workspace/graph-view/the-graph-view) — Substance graph analog
-
-### Thinkbox Deadline — SubmitCommandLineJob · `✅ solid` · Blender 4.5 LTS
-**Farm wraps headless executable + frame range into tasks.**
-- **How:** Holds for queueing blender -b -P; limit: pools≠orbit script.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Thinkbox Deadline — SubmitCommandLineJob](https://docs.thinkboxsoftware.com/products/deadline/10.4/1_User%20Manual/manual/command-line-arguments-jobs.html) — Deadline CLI jobs
-
-### Vector vs raster in game art — Sunstrike · `✅ solid` · Blender 4.5 LTS
-**Author vector, export bitmaps/sprite sheets/SDF.**
-- **How:** GP/Freestyle authoring-time vector; output raster PNG atlas.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Vector vs raster in game art — Sunstrike](https://sunstrikestudios.com/en/blog/vector_vs_raster_in_game_art/) — Vector→raster game practice
 
 ### blender_manifest.toml — the extension manifest format · `✅ solid` · Blender 4.2+ only — blender_manifest.toml is not read by Blender 4.1 or earlier
 **Extensions in Blender 4.2+ are described by a blender_manifest.toml file in the root of the extension.zip. It replaces the old bl_info dict for extensions distributed via extensions.blender.org or local repos. Legacy add-ons (still using bl_info) are also supported in 4.2+ via the legacy install path but will not appear in extensions.blender.org.**
@@ -203,12 +121,4 @@ BLENDER_USER_RESOURCES=/studio/blender/portable blender --background --python pi
 - **For Studio:** Canonical headless pipeline pattern: one portable Blender build in version control, BLENDER_USER_RESOURCES pointed into it, all studio extensions pre-enabled in committed userpref.blend. New render nodes need only a directory copy. No per-node setup, no internet dependency.
 - **Verify (plausible):** Local repository feature confirmed by the extensions platform beta blog and community coverage. BLENDER_USER_RESOURCES env var confirmed in Blender 4.2 release notes discussion; verify exact name against current docs.blender.org/manual (was blocked by 403 during this research session). | cross-family (deepseek-v3.1): confirmed — Correct description of local repository support in 4.2+ and portable build configuration using BLENDER_USER_RESOURCES. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [Extensions Platform Beta Release — Blender Developers Blog](https://code.blender.org/2024/05/extensions-platform-beta-release/) — Mentions portable installation and custom bundling of extensions as pipeline features of 4.2 ; [4.2 LTS — Blender (release page)](https://www.blender.org/download/releases/4-2/) — Pipeline integration improvements including portable install and environment variable support
-
-### Useful current extensions for a game-asset batch pipeline · `▸ plausible` · Blender All listed target Blender 4.2+; ACT also supports 3.x
-**As of 2025-2026, extensions.blender.org hosts several verified game-pipeline add-ons worth knowing. These are extensions (not legacy add-ons), compatible with Blender 4.2+, available for headless batch use via their operators.**
-- **How:** Picks with practical notes: **1. ACT — Asset Creation Toolset** (mrven / MIT/GPL): Batch FBX/glTF export for Unity/UE/Godot, origin alignment, UV tools, renaming. Has a long release history (github.com/mrven/Blender-Asset-Creation-Toolset). Headless: bpy.ops.act.batch_export() pattern. Supports Blender 3.0–5.0+. **2. Game Asset Optimizer**: One-click LOD generation, mesh decimation, dual UV unwrapping, batch optimization presets (CAD Import, Game Asset, VR Optimized, Custom). Good for preparing hi-poly sculpts for engine import. **3. BatchForge / EasyMesh Batch Exporter**: Batch export with per-object origin control, game-engine naming conventions (LOD0/LOD1 suffixes), texture resizing per LOD. Both on extensions.blender.org. **4. Super Duper Batch Exporter**: Auto LOD on export via decimate modifier; Unreal/Unity auto-detect LOD on import. Streamlined single-operator batch export. Install any of these via Preferences > Extensions (online) or blender --command extension install-file for offline. Enable headlessly with addon_utils.enable('act', persistent=True) (module name varies — check the extension id in its blender_manifest.toml).
-- **Gotchas:** License: most game pipeline extensions on extensions.blender.org are GPL-2.0-or-later (required by the platform). Some (ACT) carry dual MIT/GPL notice. Check each extension's manifest.; Module names for addon_utils.enable() must match the 'id' field in blender_manifest.toml, NOT the display name — verify by inspecting the installed extension's toml.; Batch exporters that use bpy.ops internally need 'EXEC_DEFAULT' context in headless scripts, or they will error with 'context is incorrect'.; Extensions on extensions.blender.org are reviewed but not audited for security — treat unfamiliar extensions the same as any open-source code before integrating into an automated pipeline.
-- **For Studio:** ACT or BatchForge cover the core game-asset-to-engine export loop (FBX/glTF, origin alignment, LOD naming). Pre-bake these into a portable Blender studio build. For Godot-targeted pipeline, glTF via native exporter is sufficient without any add-on; ACT adds per-object batch control on top.
-- **Verify (plausible):** Extensions confirmed on extensions.blender.org search results (June 2025 search). ACT confirmed at github.com/mrven/Blender-Asset-Creation-Toolset with 2025.x releases. Full headless operator names not independently verified — confirm by inspecting each extension's source. | cross-family (deepseek-v3.1): unverified — Cannot verify the current status and availability of these specific extensions on extensions.blender.org as of 2025-2026. [only 0 of 1 juror(s) confirmed [unverified]]
-- **Sources:** [Game Asset Optimizer — Blender Extensions](https://extensions.blender.org/add-ons/asset-optimizer/) — LOD generation, batch optimization presets, available on extensions.blender.org ; [ACT: Game Asset Creation Toolset releases — GitHub](https://github.com/mrven/Blender-Asset-Creation-Toolset/releases) — Actively maintained batch FBX/glTF exporter for Unity/UE/Godot; 2025.x releases confirm 4.x support ; [EasyMesh Batch Exporter — Blender Extensions](https://extensions.blender.org/add-ons/easymesh-batch-exporter/) — LOD hierarchy export, automatic texture resizing, game-engine naming conventions
 

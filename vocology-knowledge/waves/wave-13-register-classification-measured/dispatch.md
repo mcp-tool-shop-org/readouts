@@ -2,7 +2,7 @@
 
 **KB** `vocology-knowledge` · **dispatched** 2026-09-14 · **1** lane · trigger: a correction. An external research pass concluded that audio-only register classification is "contested, highly unreliable" and that a passaggio cannot be gated from audio. That conclusion was reached without the papers that measure it. This wave lands what the measurements actually say.
 
-**Consumer:** `E:/AI/ai-jam-sessions` — the audio inspector's tier-1 deterministic gates. Wave 7 locked f0 in cents and onsets in milliseconds as gate-grade numbers and put the spectrogram picture at tier 3. Register was left open. This wave closes the question of whether register can be a gate at all.
+**Consumer:** `<workspace>/ai-jam-sessions` — the audio inspector's tier-1 deterministic gates. Wave 7 locked f0 in cents and onsets in milliseconds as gate-grade numbers and put the spectrogram picture at tier 3. Register was left open. This wave closes the question of whether register can be a gate at all.
 
 **Headline.** It can. Two 2025 studies classify register from audio alone with no sensor, no EGG and no laryngoscopy, and both report high accuracy: a DE-tuned XGBoost over 14 TSFEL temporal features at 97.60% on 350 files, and an SVM over mel-spectrogram texture at 0.94 on held-out male pop. **The method is not the weak point — the ground truth is.** Both studies label by ear from pedagogy texts, so what is measured is agreement with trained annotators, not laryngeal state. Nothing in the 2024–2026 record validates an audio-only register classifier against EGG. That is the gap, and it is a different gap from the one the external pass named.
 

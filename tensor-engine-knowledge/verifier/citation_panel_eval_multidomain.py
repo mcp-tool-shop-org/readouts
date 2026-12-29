@@ -17,8 +17,8 @@ QUANTITY-EXCEPTION prompt (promoted), so this also confirms the shipped verifier
 39-case regression reuses pinned verdicts (refined panel from wave-12; NLI doc from waves 10-11).
 Needs torch+transformers (unsloth-env) AND llama-swap up (:9090).
 
-  set HF_HOME=E:\\AI-Models\\hf-cache
-  E:\\AI\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_multidomain.py
+  set HF_HOME=<models-dir>\\hf-cache
+  <workspace>\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_multidomain.py
 """
 import json, os, hashlib, importlib.util
 
@@ -28,7 +28,7 @@ DATE = "2026-06-03"
 spec = importlib.util.spec_from_file_location("nli_verify", os.path.join(HERE, "nli_verify.py"))
 nli = importlib.util.module_from_spec(spec); spec.loader.exec_module(nli)
 os.environ.pop("OFFLOAD_VERIFY_SYS_FILE", None)  # use offload's PROMOTED default (wave-12 refined prompt)
-ofspec = importlib.util.spec_from_file_location("offload", os.environ.get("OFFLOAD_SCRIPT", "E:/AI-Models/studio-local/offload.py"))
+ofspec = importlib.util.spec_from_file_location("offload", os.environ.get("OFFLOAD_SCRIPT", "<models-dir>/studio-local/offload.py"))
 offload = importlib.util.module_from_spec(ofspec); ofspec.loader.exec_module(offload)
 
 MULTI = json.load(open(os.path.join(HERE, "citations-multidomain.json"), encoding="utf-8"))

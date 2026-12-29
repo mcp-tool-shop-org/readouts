@@ -1,7 +1,7 @@
 # Musical vs speech prosody
 _Duration, F0, and prosody differences that break speech-TTS copied onto lyrics_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
-15 findings · 14 verified (abstract-supported accept).
+14 findings · 14 verified (abstract-supported accept).
 
 | Finding | Authors · year | Claim | ✓ |
 |---------|----------------|-------|---|
@@ -19,7 +19,6 @@ _Duration, F0, and prosody differences that break speech-TTS copied onto lyrics_
 | UniVoice | Zheng, Xue, Ren, Ding, Liu & Chen · 2026 | Naïve shared melody conditioning causes gradient conflict (speech PER 12.31%/singing 23.45% vs 5.26%/16.22% with factorization). | ✓ |
 | VocalMelodyComposer v2: Bimodal Jazz-Soul Phrasing, Meyer-Huron Chorus Hooks, and Gospel-Jazz Turnaround Harmony | Local RTX 5090 Empirical Study + Gemini 4 Carbon (Practice Run 10B) · 2026 | Replacing square 0.38-0.72 s Viterbi note grids (dur CV=0.28) with VocalMelodyComposer v2 bimodal phrasing (0.250-0.325 s swung pickups launching into 1.000-1.850 s anchors, dur CV=0.634, 7.4x ratio, 15-st span), signature +7/+8 st Meyer-Huron Chorus leaps, full-octave Verse-to-Chorus register bloom, upgraded Gospel-Jazz harmony (V7#5b9 half-cadences, Bar 8 Dorian IV13 guide-tone lift, bVImaj9 Chorus lift), and sustained-only note_type=3 melismas (0.50-0.65 s) beat our 3-for-3 v1 Champion blind in Practice Run 10B (celeste_10b_v2_pure_fm9 WINNER: MixPQ 8.028, MixCE 7.634, PQ Cohesion Delta +1.201, NARPA 90.0%, r=0.965, std=38.6c). | ✓ |
 | XiaoiceSing | Lu, Wu, Luan, Tan & Zhou · 2020 | Residual log-F0 around MIDI notes won 97.3% A/B vs independent LSTM F0 (RMSE 10.45 vs 13.74 Hz). | ✓ |
-| VISinger | Zhang, Cong, Xue, Xie, Zhu & Bi · 2022 | Oracle VITS with speech-style duration is off-key and unintelligible on singing; VISinger uses frame-level prior + phoneme-to-note duration ratio. | · |
 
 ## Detail
 
@@ -120,11 +119,4 @@ _Duration, F0, and prosody differences that break speech-TTS copied onto lyrics_
 - **Identifier:** `arXiv:2006.06261`
 - **Verify:** ar5iv full text of arXiv:2006.06261: Table 2 gives F0 RMSE 10.45 vs baseline 13.74 Hz; abstract gives the 97.3% A/B rate, and the baseline is named as a separate LSTM-based F0 model. Authors and year exact.
 - **Sources:** [XiaoiceSing](https://arxiv.org/abs/2006.06261)
-
-### VISinger · `directional`
-**Oracle VITS with speech-style duration is off-key and unintelligible on singing; VISinger uses frame-level prior + phoneme-to-note duration ratio.**
-- **Implication:** Speech-TTS free duration fails because rhythm is score-locked.
-- **Identifier:** `arXiv:2110.08813`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [VISinger](https://arxiv.org/abs/2110.08813)
 
