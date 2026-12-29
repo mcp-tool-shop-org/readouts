@@ -1,6 +1,6 @@
 Floor-cast miss: why the character's first downward cast sometimes finds no floor. si-rpg-engine main `93a2d1e` (F2's law), rapier3d-f64 0.35.3 with `enhanced-determinism`, parry3d-f64 0.30.2. This is the second question of the squeeze-launch request (`squeeze-launch.md`). Measured 2026-09-26.
 
-**Host and tools.** As `squeeze-launch.md`: Windows 11 Pro, x86_64; rustc and cargo 1.98.1; node v22.22.3. The engine is cloned from GitHub into scratch; nothing in `E:/AI/si-rpg-engine` was touched.
+**Host and tools.** As `squeeze-launch.md`: Windows 11 Pro, x86_64; rustc and cargo 1.98.1; node v22.22.3. The engine is cloned from GitHub into scratch; nothing in `<workspace>/si-rpg-engine` was touched.
 
 **Scratch.** `$S = <scratchpad>/squeeze-launch`.
 - `flatwalk.mjs` is outcome 4b's flat walk as `harness/outcome.test.js` builds it at `93a2d1e`: the product walker alone on the product floor, driven at 0.4 units/s for 10,000 quanta, at the origin or at (1e6, 0, 1e6). It records the law's calls with `recorder.mjs`.

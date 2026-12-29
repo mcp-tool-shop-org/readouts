@@ -305,34 +305,6 @@ fn main() {
 }
 ```
 
-## Handle cpal WASAPI xruns and device changes in error callback
-**The cpal WASAPI backend forwards discontinuities as ErrorKind::Xrun and device removals as DeviceNotAvailable or StreamInvalidated on the error callback.**
-
-*Check 1: cpal error callback handles ErrorKind* · `compiles` · edition 2024 · host · bin · deps: cpal · jam dependency set · **✔ oracle pass**
-```rust
-use cpal::{Error, ErrorKind};
-use cpal::traits::{DeviceTrait, HostTrait};
-fn main() {
-    let host = cpal::default_host();
-    if let Some(device) = host.default_output_device() {
-        let config = device.default_output_config().unwrap().config();
-        let _stream = device.build_output_stream::<f32, _, _>(
-            config,
-            move |_data: &mut [f32], _info: &cpal::OutputCallbackInfo| {},
-            move |err: Error| {
-                match err.kind() {
-                    ErrorKind::Xrun => {}
-                    ErrorKind::DeviceNotAvailable => {}
-                    ErrorKind::StreamInvalidated => {}
-                    _ => {}
-                }
-            },
-            None,
-        );
-    }
-}
-```
-
 ## Send events to audio callback via lock-free rtrb or ringbuf queue
 **Both rtrb and ringbuf provide single-producer single-consumer queues that are lock-free and allocate only on construction, making them safe for real-time audio callbacks.**
 

@@ -23,9 +23,10 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TypeVar
 
-ROOT = Path(__file__).resolve().parent.parent
-SHARED = ROOT / "shared"
 FUZZ_DIR = Path(__file__).resolve().parent
+_BASE = FUZZ_DIR.parent
+ROOT = _BASE if (_BASE / "shared").is_dir() else _BASE.parent
+SHARED = ROOT / "shared"
 
 for _p in (str(ROOT), str(SHARED)):
     if _p not in sys.path:

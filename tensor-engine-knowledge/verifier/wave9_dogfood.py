@@ -19,7 +19,7 @@ import json, os, sys, subprocess, importlib.util, re, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATE = "2026-06-03"
-OFFLOAD = os.environ.get("OFFLOAD_SCRIPT", "E:/AI-Models/studio-local/offload.py")
+OFFLOAD = os.environ.get("OFFLOAD_SCRIPT", "<models-dir>/studio-local/offload.py")
 RESEARCH = os.path.join(HERE, "..", "waves", "wave-09-verifier-hardening", "research-raw.md")
 
 _spec = importlib.util.spec_from_file_location("offload", OFFLOAD)

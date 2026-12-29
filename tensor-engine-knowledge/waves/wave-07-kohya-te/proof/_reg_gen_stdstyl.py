@@ -10,8 +10,8 @@ Same 16 subjects as the train set; clearly NON-cyanotype (full color), no paper 
 """
 import json, time, urllib.request, os, shutil
 HOST = "http://127.0.0.1:8188"; CID = "reggen_stdstyl"
-DST = r"E:\AI\training\reg_stdstyl\10_object"
-COMFY_OUT = r"E:\AI-Models\ComfyUI_windows_portable\ComfyUI\output"
+DST = r"<workspace>\training\reg_stdstyl\10_object"
+COMFY_OUT = r"<models-dir>\ComfyUI_windows_portable\ComfyUI\output"
 os.makedirs(DST, exist_ok=True)
 SUBJECTS = [
     "a teapot", "a sitting fox", "a bicycle", "a potted cactus",
