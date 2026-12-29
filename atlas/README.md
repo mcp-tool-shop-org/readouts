@@ -1,28 +1,14 @@
 # readouts: how it works
 
-Mapped at 2026-12-29 from commit aa81fe7 by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 7359fc3 by Atlas 1.28.0.
 
 ## What this is
 
 21 parts, mostly Python (172 files), HTML (57), Rust (6), JavaScript (4), CSS (3), PowerShell (2), TypeScript (2) and Astro (1). Work enters through 3 doors; the busiest is verify, which reaches 3 parts. It deploys a site to GitHub Pages.
 
-## What changed since 2026-12-25 (4530d64)
+## What changed since 2026-12-29 (aa81fe7)
 
-- docker-knowledge now imports shared.
-- model-knowledge now imports shared.
-- tensor-engine-knowledge now imports shared.
-- And 4 more new imports between parts.
-- Deploy site to GitHub Pages now also starts on a pull request to main touching 3 paths.
-- Deploy site to GitHub Pages now also runs site/scripts/verify-site.mjs.
-- verify's pull request trigger now also names `**/*.css` and `**/*.html`.
-- And 1 more change to a door.
-- <workspace>/training/dataset_stdstyl/10_neutralset is now written by tensor-engine-knowledge/waves/wave-07-kohya-te/proof/_dataset_gen_stdstyl.py.
-- <workspace>/training/reg_stdstyl/10_object is now written by tensor-engine-knowledge/waves/wave-07-kohya-te/proof/_reg_gen_stdstyl.py.
-- rust-knowledge/verification/* is now written by rust-knowledge/scripts/assemble_lanes.py.
-- And 19 more new writers and readers of places.
-- docs is no longer a part.
-- agent-tooling-knowledge/scripts/regen.py is new and belongs to no part, so atlas check fails on it against the previous map.
-- 91 files added, 82 removed and 385 changed content, across 19 parts.
+Nothing structural changed since 2026-12-29; 44 files changed content.
 
 ## What comes in
 

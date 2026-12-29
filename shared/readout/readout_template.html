@@ -108,8 +108,14 @@
 
   function safeUrl(u){
     const s=String(u==null?'':u).trim();
-    if(!s||/[\s"'\x00-\x1f\x7f]/.test(s))return '';
-    try{const p=new URL(s);return (p.protocol==='http:'||p.protocol==='https:')&&p.hostname?s:''}catch(_){return ''}
+    if(!/^https?:\/\//i.test(s)||/[<>"'\s\x00-\x1f\x7f]/.test(s))return '';
+    try{
+      const p=new URL(s);
+      if((p.protocol==='https:'||p.protocol==='http:')&&p.hostname){
+        return s.replace(/[<>"']/g,encodeURIComponent);
+      }
+    }catch(_){}
+    return '';
   }
   function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
   function meterEl(n){
