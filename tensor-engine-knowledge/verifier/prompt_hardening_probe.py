@@ -20,7 +20,7 @@ import json, os, hashlib, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATE = "2026-06-03"
-OFFLOAD = os.environ.get("OFFLOAD_SCRIPT", "E:/AI-Models/studio-local/offload.py")
+OFFLOAD = os.environ.get("OFFLOAD_SCRIPT", "<models-dir>/studio-local/offload.py")
 SEATS = ["qwen3-14b", "mistral-nemo-12b", "granite-3.3-8b"]   # the wave-9 per-family panel
 
 _spec = importlib.util.spec_from_file_location("offload", OFFLOAD)

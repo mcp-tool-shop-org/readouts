@@ -11,7 +11,7 @@ SOURCES = {
    "needs no CUDA toolkit, cmake, or Visual Studio. Extract the binary zip and the matching cudart pack into "
    "the same folder. Pick the CUDA-12 build, never CUDA-13, because 13.x crashes the sm_120 MMQ kernel and "
    "silently falls back to cuBLAS which runs about five times slower."),
- "design": ("Saint's Mile is a frontier JRPG rendered as a Rust terminal interface using ratatui and "
+ "design": ("Dustward Trail is a frontier JRPG rendered as a Rust terminal interface using ratatui and "
    "crossterm. Combat is a standoff system where positioning and initiative matter more than raw stats. "
    "Convoy and relay mechanics move supplies between settlements while bandits and weather threaten the route."),
 }

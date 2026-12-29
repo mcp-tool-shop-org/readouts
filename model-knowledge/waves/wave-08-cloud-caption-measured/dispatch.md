@@ -119,7 +119,7 @@ The loader hard-fails (nothing committed) if an update slug matches no row.
 
 - Method: 3-round Comfy-Agent captioner dialog (rounds 01–03 archived verbatim with replies and
   pull receipts in archived internal Comfy-Agent dialog records), advisor-side verification over the official API/MCP,
-  plus the same-day local `plain-sight` build receipts (E:/AI/plain-sight, v0.1.0 `fdd49b3`).
+  plus the same-day local `plain-sight` build receipts (<workspace>/plain-sight, v0.1.0 `fdd49b3`).
 - Verification receipt for this wave: [verification.md](verification.md) — measured vs
   agent-reported split, the live re-pulls performed at ingest, and the two corrections to our
   own KB (credit-free claim; ~1.3 → ~1.8 arithmetic).

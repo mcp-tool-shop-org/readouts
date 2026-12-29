@@ -1,7 +1,7 @@
 # Native audio and MIDI host
 _cpal output on WASAPI, lock-free event delivery to the audio callback, midir input timestamps mapped onto the law clock._ · tier **si-jam-sessions** · wave 5 · 2026-09-25 · [‹ catalog index](README.md)
 
-14 recipes · 14 verified · 14 compiler-checked.
+13 recipes · 13 verified · 13 compiler-checked.
 
 | Recipe | Rust | Currency | ✓ | Code | What |
 |--------|------|----------|---|------|------|
@@ -16,7 +16,6 @@ _cpal output on WASAPI, lock-free event delivery to the audio callback, midir in
 | Request cpal BufferSize::Fixed on WASAPI shared-mode output | cpal 0.18.2 | ✅ solid | ✓ | ✔ | cpal’s WASAPI backend always creates shared-mode streams, and BufferSize::Fixed only reque |
 | Use OutputCallbackInfo playback timestamp for latency alignment | cpal 0.18.2 | ✅ solid | ✓ | ✔ | cpal output callbacks receive an OutputCallbackInfo whose timestamp contains a callback in |
 | Enumerate midir WinMM input ports by interface ID | midir 0.11.0 | ▸ plausible | ✓ | ✔ | MidiInput::ports returns a vector of MidiInputPort values on Windows via the WinMM midiInG |
-| Handle cpal WASAPI xruns and device changes in error callback | cpal 0.18.2 | ✗ wrong | ✓ | ✔ | The cpal WASAPI backend forwards discontinuities as ErrorKind::Xrun and device removals as |
 | Send events to audio callback via lock-free rtrb or ringbuf queue | rtrb 0.4.0, ringbuf 0.5.2 | ▸ plausible | ✓ | ✔ | Both rtrb and ringbuf provide single-producer single-consumer queues that are lock-free an |
 | Wrap oscillator callback in assert_no_alloc with cpal equilibrium buffer | assert_no_alloc 1.1.2, cpal 0.18.2 | ▸ plausible | ✓ | ✔ | assert_no_alloc aborts or warns if the audio callback allocates, and cpal pre-fills the ou |
 
@@ -208,23 +207,6 @@ _cpal output on WASAPI, lock-free event delivery to the audio callback, midir in
 - **Sources** (✓ supported · ✗ not supported · · unchecked):
   - ✓ [midir 0.11.0 src/common.rs](https://docs.rs/crate/midir/0.11.0/source/src/common.rs) (2026) — MidiInput::ports returns a Vec<MidiInputPort> and port_name returns the port name string.
   - ✓ [midir 0.11.0 src/backend/winmm/mod.rs](https://docs.rs/crate/midir/0.11.0/source/src/backend/winmm/mod.rs) (2026) — On Windows, ports_internal enumerates devices by calling midiInGetNumDevs and midiInGetDevCapsW.
-
-### Handle cpal WASAPI xruns and device changes in error callback
-`✗ wrong` · ✓ verified · ✔ compiles as claimed · Rust cpal 0.18.2
-
-**The cpal WASAPI backend forwards discontinuities as ErrorKind::Xrun and device removals as DeviceNotAvailable or StreamInvalidated on the error callback.**
-
-- **How:** Provide an error callback to build_output_stream. Match on err.kind(): ErrorKind::Xrun for glitches, ErrorKind::DeviceNotAvailable when the endpoint is unplugged, and ErrorKind::StreamInvalidated when the default device changes.
-- **Gotchas:** ErrorKind::Xrun is only emitted on the input path in cpal 0.18.2; output underruns are not explicitly flagged as Xrun in the WASAPI backend.
-- **In si-jam-sessions:** Bears on host reliability; route ErrorKind::Xrun and DeviceNotAvailable to the law's error log so replay can remain deterministic.
-- **Code checks** ([source](host-audio-and-midi.code.md#handle-cpal-wasapi-xruns-and-device-changes-in-error-callback)):
-  - *Check 1: cpal error callback handles ErrorKind* · `compiles` · edition 2024 · host · bin · deps: cpal · jam dependency set · **✔ oracle pass**
-
-- **Verifier (wrong):** CORRECTED: 'StreamInvalidated when the default device changes' is wrong. MS Learn: AUDCLNT_E_RESOURCES_INVALIDATED fires when the stream is suspended, an exclusive/offload stream disconnects, a packaged app is quiesced, or a protected-output stream closes -- not on default-device change. · cpal's error-code mapping is exact, and Xrun-input-only gotcha is confirmed (process_output has zero Xrun logic). But 'StreamInvalidated when the default device changes' is wrong per MS Learn; see corrections. · [operator 2026-09-25: CONSUMED PIN: si-jam-sessions docs/PHASE-0.md @ e3cc85e, pin 7 (host-audio-and-midi): cpal 0.18.2 WASAPI shared mode, input-only xrun reports; rtrb SPSC; no allocation on the callback; WinMM 1 ms, clocks anchored. An edit to this recipe is a lock change: raise it with si-jam-sessions before it lands.]
-- **Compiler:** 1/1 checks pass under rustc 1.98.1 (48a229cea 2026-09-01)
-- **Sources** (✓ supported · ✗ not supported · · unchecked):
-  - ✓ [cpal 0.18.2 src/host/wasapi/stream.rs](https://docs.rs/crate/cpal/0.18.2/source/src/host/wasapi/stream.rs) (2026) — In process_input, the WASAPI stream emits ErrorKind::Xrun when the AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY flag is set.
-  - ✓ [cpal 0.18.2 src/host/wasapi/mod.rs](https://docs.rs/crate/cpal/0.18.2/source/src/host/wasapi/mod.rs) (2026) — Windows error codes AUDCLNT_E_DEVICE_INVALIDATED and AUDCLNT_E_ENDPOINT_CREATE_FAILED map to ErrorKind::DeviceNotAvailable, and AUDCLNT_E_RESOURCES_INVALIDATED maps to ErrorKind::StreamInvalidated.
 
 ### Send events to audio callback via lock-free rtrb or ringbuf queue
 `▸ plausible` · ✓ verified · ✔ compiles as claimed · Rust rtrb 0.4.0, ringbuf 0.5.2

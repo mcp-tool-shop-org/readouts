@@ -1,7 +1,7 @@
 # Lyric-to-note alignment
 _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 · 2026-12-19 · [‹ catalog index](README.md)
 
-32 findings · 25 verified (abstract-supported accept).
+25 findings · 25 verified (abstract-supported accept).
 
 | Finding | Authors · year | Claim | ✓ |
 |---------|----------------|-------|---|
@@ -30,13 +30,6 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 | When Does a Sung Tone Start? | Sundberg & Bauer-Huppmann · 2007 | Sung tone onset is the vowel: accompanists most commonly synchronised their piano attacks with the singers' vowel onsets. Measured on commercial CD recordings of art songs performed by international vocal artists with piano. Lead and lag do occur, apparently for expressive purposes, and vary greatly by song - smallest at fast tempo, longest at slow tempo. UNVERIFIED: the specific '-100 to +300 ms' consonant-to-beat range is not in the abstract and the full text could not be retrieved (paywalled); do not quote that number without the paper in hand. | ✓ |
 | When are initial consonants articulated in choral performance? | Hauck · 2020 | Analog: music pedagogy - initial consonants are nearly always anticipated (articulated ahead of the beat to which they are assigned), with the amount of anticipation shaped by the consonant's 'lengthenability' and by its surroundings; exceptions noted for the plosive [kh] and occasionally the second consonant of a cluster. Measured on six recordings of Bach BWV 227/5 and four of Schubert's An die Sonne (German choral repertoire). The paper does not measure vowel-on-beat placement - that finding belongs to Sundberg & Bauer-Huppmann 2007, not to Hauck. | ✓ |
 | Whole-Word GTSinger note_type=3 Slur Binding Eliminates Hyphenated BPE Sub-Word G2P Corruption | Neon XHigh, Carbon (Dogfood-Lab Vocal Monograph II) · 2026 | Splitting multi-syllable or melismatic English lyrics into hyphenated sub-word tokens (e.g. 'How pre-cious') caused SemBridge's BPE text tokenizer to mis-phonemize 'pre' + 'cious' as 'preach-ees' at 1:06 (caught blind by AI Studio). Binding intact orthographic words across multi-note slurs via GTSinger continuation tokens ('precious' note_type=2 + 'precious' note_type=3) with pre-beat consonant P-center synchronization achieved 0.0% Whisper large-v3 WER across 20/20 random seeds on Verse 2 Phrase 3 and 0.0% WER across all 16 phrases of the 4-verse master. | ✓ |
-| CTC forced alignment API tutorial | Zhang & Hira / torchaudio · docs | Analog: modern CTC FA from frame emissions → token/word spans via `forced_align` + merge; blank treatment for duration is ambiguous/peaky. Holds as CTC-FA sibling to Stoller. Limit: speech FA on Wav2Vec2 emissions; not score-conditioned MIDI lock. | · |
-| Connectionist Temporal Classification | Graves, Fernández, Gomez & Schmidhuber · 2006 | Analog: CTC labels unsegmented sequences by summing blank/repeat paths (many-to-one, U≤T); no pre-segmentation. Holds for naming the CTC lyrics-to-audio family (Stoller ACCEPT). Limit: CTC transcript paths ≠ lyrics-to-MIDI note grid / vowel-on-beat score-lock. | · |
-| End-to-end Lyrics Alignment | Stoller, Durand & Ewert · 2019 | CTC lyrics-to-audio alignment (~0.35 s mean word error) is not lyrics-to-MIDI. | · |
-| How Does This Thing Work? (aeneas TTS+DTW) | Pettarin / readbeyond · docs | Analog: FA via TTS synth + Sakoe-Chiba DTW on MFCC → text↔audio sync map. Holds when structures match (monotonic sync). Limit: ebook/caption speech FA; no MIDI note hard constraint; melisma/repeats break clean transfer. | · |
-| Kaldi: HMM topology and alignments | Kaldi Project · docs | Analog: Viterbi forced path yields per-frame transition-ids given transcript (MFA substrate). Holds for naming HMM-FA mechanism under MFA/Gentle. Limit: speech GMM/HMM phone paths; sung duration/melisma not in the topology. | · |
-| Sequence Modeling with CTC | Hannun / Distill · 2017 | Analog: CTC alignments are monotonic many-to-one; blank merges; output cannot exceed input length. Holds for why CTC FA recovers audio spans, not MIDI note onsets. Limit: speech/handwriting framing; peaky blanks ≠ vowel-nucleus contract. | · |
-| Synchronising speech segments with musical beats in Mandarin and English singing | Zhang & Zhu · 2021 | English vowel beats sit near mid-vowel; sonorant onsets take earlier beats than stops/fricatives. | · |
 
 ## Detail
 
@@ -54,7 +47,7 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 - **Verify:** arXiv abstract verbatim: 'a mean absolute error of 0.071 seconds for lyrics alignment' (CER <18%) on a Mandarin POLYPHONIC pop dataset. Whisper fine-tuned on monophonic Mandarin singing. Sung data, not speech.
 - **Sources:** [Adapting pretrained speech model for Mandarin lyrics transcription and alignment](https://arxiv.org/abs/2311.12488)
 
-### Alveolar t/d <SP> Chopping, -ing Two-Token Split Degradation & SirWillPerkins E4 Bridge Ceiling · `directional`
+### Alveolar t/d <SP> Chopping, -ing Two-Token Split Degradation & SirWillPerkins E4 Bridge Ceiling · `load-bearing`
 **Blind Gemini 4 Carbon audit of Porch Light Still On v2 (crit_5f93e957e476, 5.8/10) falsified two over-broad Sprint 32 diction rules and exposed a Bridge register limit: (a) extending 130 ms <SP> micro-rests to ordinary alveolar stops (t/d before vowels) chopped the legato refrain ('porch light <SP> on') into rigid pitch-stepping and dropped the final -t on 'Heavy coat <SP> on'; (b) splitting duplicated slurred '-ing' words into 'Shake'+'ing' sounded like 'Shake-in'; and (c) pushing SirWillPerkins to E4 (MIDI 64) in the Bridge triggered metallic upper-register formant grain, whereas lower-mid chest lines (MIDI 54-61) sounded warm and organic.**
 - **Implication:** Restrict 130 ms <SP> micro-rests strictly to sibilants (-s/-ce/-sh/-z) and explicit commas/semicolons ('set, and'), never split '-ing' words across two notes or tokens, and keep SirWillPerkins peak melodies at <= D4 (MIDI 62, e.g. G Major) for natural chest-mix resonance.
 - **Identifier:** `rnd:2026-12-18-wave21-diction-micro-rest-and-register-falsifications`
@@ -107,7 +100,7 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 **Analog: speech forced alignment. MFA is documented as a CLI for forced alignment of SPEECH datasets using Kaldi, driven by a pronunciation dictionary plus a pretrained acoustic model; the validator trains 'a simple monophone model' within Kaldi. The specific 'GMM/HMM' wording appears nowhere in the current docs - it is an inference from Kaldi monophone/triphone training, so cite it as Kaldi-based rather than as documented GMM/HMM. It does not transfer cleanly to singing: see the MFA troubleshooting caveat and the NHSS 25.30 vs 103.90 ms word-boundary measurement.**
 - **Implication:** Leave MFA speech→singing caveats unverified as transfer.
 - **Identifier:** `McAuliffe, Gunter, Wagner & Sonderegger, Interspeech 2026 (MFA v3.4.2 docs); original McAuliffe, Socolof, Mihuc, Wagner & Sonderegger, Interspeech 2017`
-- **Verify:** README verbatim: MFA is 'a command line utility for performing forced alignment of speech datasets using Kaldi'. Release v3.4.2 (2026-08-20); cite is McAuliffe et al., Interspeech 2026 (orig. 2017), not 2024.
+- **Verify:** CORRECTED: Analog: speech forced alignment. MFA is documented as a CLI for forced alignment of SPEECH datasets using Kaldi, driven by a pronunciation dictionary plus a pretrained acoustic model; the validator trains 'a simple monophone model' within Kaldi. The specific 'GMM/HMM' wording appears nowhere in the current docs - it is an inference from Kaldi monophone/triphone training, so cite it as Kaldi-based rather than as documented GMM/HMM. It does not transfer cleanly to singing: see the MFA troubleshooting caveat and the NHSS 25.30 vs 103.90 ms word-boundary measurement. · year: 2026 · citation_id: McAuliffe, Gunter, Wagner & Sonderegger, Interspeech 2026 (MFA v3.4.2 docs); original McAuliffe, Socolof, Mihuc, Wagner & Sonderegger, Interspeech 2017 · README verbatim: MFA is 'a command line utility for performing forced alignment of speech datasets using Kaldi'. Release v3.4.2 (2026-08-20); cite is McAuliffe et al., Interspeech 2026 (orig. 2017), not 2024.
 - **Sources:** [Montreal Forced Aligner user guide](https://montreal-forced-aligner.readthedocs.io/en/stable/user_guide/index.html)
 
 ### NHSS · `load-bearing`
@@ -128,7 +121,7 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 **DiffSingerVariance runs a dual linguistic-encode path. When predict_dur is true it uses word encode mode: word_div is built from the indices of vowel phones (g2p.IsVowel) and word_dur is the SUM of the phone durations inside each vowel-anchored group. When predict_dur is false it uses phoneme encode mode and feeds ph_dur directly. Correction: word_dur is derived from ph_dur, NOT from note spans - both branches start from the same PaddedPhoneDurations, so the split is word-level vs phone-level granularity for the linguistic encoder, not predicted vs editor-fixed phone timing.**
 - **Implication:** Predicted vs fixed phone timing paths.
 - **Identifier:** `github:DiffSingerVariance`
-- **Verify:** Source read: 'if predict_dur is true, use word encode mode' -> PaddedWordDivAndDur(phrase, ph_dur, g2p.IsVowel); else 'phoneme encode mode' -> ph_dur. Vowel grouping confirmed, but word_dur SUMS ph_dur, not note spans.
+- **Verify:** CORRECTED: DiffSingerVariance runs a dual linguistic-encode path. When predict_dur is true it uses word encode mode: word_div is built from the indices of vowel phones (g2p.IsVowel) and word_dur is the SUM of the phone durations inside each vowel-anchored group. When predict_dur is false it uses phoneme encode mode and feeds ph_dur directly. Correction: word_dur is derived from ph_dur, NOT from note spans - both branches start from the same PaddedPhoneDurations, so the split is word-level vs phone-level granularity for the linguistic encoder, not predicted vs editor-fixed phone timing. · Source read: 'if predict_dur is true, use word encode mode' -> PaddedWordDivAndDur(phrase, ph_dur, g2p.IsVowel); else 'phoneme encode mode' -> ph_dur. Vowel grouping confirmed, but word_dur SUMS ph_dur, not note spans.
 - **Sources:** [OpenUtau DiffSingerVariance predict_dur](https://github.com/stakira/OpenUtau/blob/master/OpenUtau.Core/DiffSinger/DiffSingerVariance.cs)
 
 ### RFC 5905 NTPv4 · `load-bearing`
@@ -156,7 +149,7 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 **Measured on 20 songs from the MIREX singing corpus (Mandarin). Mandarin SPEECH vowel proportion is 51.6-74.6%; duplicating that ratio in synthesis would force 2.5-5 s consonants on a 10 s sung syllable, 'which is physically unachievable'. In the sung data the extra length goes to the rime: the nucleus lengthens the most, codas follow, and onset duration rises only slightly while its proportion falls. Onset ceilings are category-specific: affricate/fricative consonant onsets max 0.28 s (max syllable 2.11 s, N=284), while approximant onsets max 0.40 s (N=793) - so '~0.28 s' is not a global onset ceiling. Also note the coda is not frozen: the paper reports the nasal coda's proportion always RISES as the syllable or rime lengthens.**
 - **Implication:** Freeze onset/coda in a short band; leftover note length goes to the nucleus.
 - **Identifier:** `SpeechProsody 2020`
-- **Verify:** Zhang & Wang, Speech Prosody 2020, verbatim: 'consonants need to be lengthened to 2.5s - 5s in a 10-second syllable'; 'the longest consonant only reaches 0.28s'. But 0.28 s is RQ1 consonants only; approximants reach 0.40 s. 20 MIREX songs.
+- **Verify:** CORRECTED: Measured on 20 songs from the MIREX singing corpus (Mandarin). Mandarin SPEECH vowel proportion is 51.6-74.6%; duplicating that ratio in synthesis would force 2.5-5 s consonants on a 10 s sung syllable, 'which is physically unachievable'. In the sung data the extra length goes to the rime: the nucleus lengthens the most, codas follow, and onset duration rises only slightly while its proportion falls. Onset ceilings are category-specific: affricate/fricative consonant onsets max 0.28 s (max syllable 2.11 s, N=284), while approximant onsets max 0.40 s (N=793) - so '~0.28 s' is not a global onset ceiling. Also note the coda is not frozen: the paper reports the nasal coda's proportion always RISES as the syllable or rime lengthens. · Zhang & Wang, Speech Prosody 2020, verbatim: 'consonants need to be lengthened to 2.5s - 5s in a 10-second syllable'; 'the longest consonant only reaches 0.28s'. But 0.28 s is RQ1 consonants only; approximants reach 0.40 s. 20 MIREX songs.
 - **Sources:** [Segment Duration and Proportion in Mandarin Singing](https://www.isca-archive.org/speechprosody_2020/zhang20c_speechprosody.pdf)
 
 ### SongTrans · `load-bearing`
@@ -198,14 +191,14 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 **Sung tone onset is the vowel: accompanists most commonly synchronised their piano attacks with the singers' vowel onsets. Measured on commercial CD recordings of art songs performed by international vocal artists with piano. Lead and lag do occur, apparently for expressive purposes, and vary greatly by song - smallest at fast tempo, longest at slow tempo. UNVERIFIED: the specific '-100 to +300 ms' consonant-to-beat range is not in the abstract and the full text could not be retrieved (paywalled); do not quote that number without the paper in hand.**
 - **Implication:** Put the vowel nucleus on the MIDI beat; park onset consonants in the preceding gap.
 - **Identifier:** `DOI:10.1016/j.jvoice.2006.01.003`
-- **Verify:** Crossref resolves the DOI exactly: Sundberg & Bauer-Huppmann, J Voice 21:285-293, May 2007. Abstract confirms accompanists sync to the singer's VOWEL onset. Paywalled - the '-100/+300 ms' range is unverifiable.
+- **Verify:** CORRECTED: Sung tone onset is the vowel: accompanists most commonly synchronised their piano attacks with the singers' vowel onsets. Measured on commercial CD recordings of art songs performed by international vocal artists with piano. Lead and lag do occur, apparently for expressive purposes, and vary greatly by song - smallest at fast tempo, longest at slow tempo. UNVERIFIED: the specific '-100 to +300 ms' consonant-to-beat range is not in the abstract and the full text could not be retrieved (paywalled); do not quote that number without the paper in hand. · Crossref resolves the DOI exactly: Sundberg & Bauer-Huppmann, J Voice 21:285-293, May 2007. Abstract confirms accompanists sync to the singer's VOWEL onset. Paywalled - the '-100/+300 ms' range is unverifiable.
 - **Sources:** [When Does a Sung Tone Start?](https://doi.org/10.1016/j.jvoice.2006.01.003)
 
 ### When are initial consonants articulated in choral performance? · `load-bearing`
 **Analog: music pedagogy - initial consonants are nearly always anticipated (articulated ahead of the beat to which they are assigned), with the amount of anticipation shaped by the consonant's 'lengthenability' and by its surroundings; exceptions noted for the plosive [kh] and occasionally the second consonant of a cluster. Measured on six recordings of Bach BWV 227/5 and four of Schubert's An die Sonne (German choral repertoire). The paper does not measure vowel-on-beat placement - that finding belongs to Sundberg & Bauer-Huppmann 2007, not to Hauck.**
 - **Implication:** Vowel-on-beat; consonants anticipate.
 - **Identifier:** `Hauck 2020`
-- **Verify:** Hauck, Music Performance Research v10, 2020. Verbatim: consonants 'nearly always anticipated...ahead of the beat to which they are assigned', with lengthenability/surroundings effects. Vowel-on-beat is NOT measured here.
+- **Verify:** CORRECTED: Analog: music pedagogy - initial consonants are nearly always anticipated (articulated ahead of the beat to which they are assigned), with the amount of anticipation shaped by the consonant's 'lengthenability' and by its surroundings; exceptions noted for the plosive [kh] and occasionally the second consonant of a cluster. Measured on six recordings of Bach BWV 227/5 and four of Schubert's An die Sonne (German choral repertoire). The paper does not measure vowel-on-beat placement - that finding belongs to Sundberg & Bauer-Huppmann 2007, not to Hauck. · Hauck, Music Performance Research v10, 2020. Verbatim: consonants 'nearly always anticipated...ahead of the beat to which they are assigned', with lengthenability/surroundings effects. Vowel-on-beat is NOT measured here.
 - **Sources:** [When are initial consonants articulated in choral performance?](https://musicperformanceresearch.org/wp-content/uploads/2020/12/MPR-0145-Hauck-copyedited_FINAL.pdf)
 
 ### Whole-Word GTSinger note_type=3 Slur Binding Eliminates Hyphenated BPE Sub-Word G2P Corruption · `load-bearing`
@@ -214,53 +207,4 @@ _Vowel-on-beat, phoneme×MIDI×duration, melisma and onset timing_ · wave 27 ·
 - **Identifier:** `rnd:2026-12-17-whole-word-slur-g2p-alignment`
 - **Verify:** Verified 2026-12-17 across 20/20 seeds on v2_p3 and 16/16 phrases of 4-verse Amazing Grace at 0.0% Whisper WER.
 - **Sources:** [Whole-Word GTSinger note_type=3 Slur Binding Eliminates Hyphenated BPE Sub-Word G2P Corruption](https://github.com/dogfood-lab/dogfood-vocals)
-
-### CTC forced alignment API tutorial · `directional`
-**Analog: modern CTC FA from frame emissions → token/word spans via `forced_align` + merge; blank treatment for duration is ambiguous/peaky. Holds as CTC-FA sibling to Stoller. Limit: speech FA on Wav2Vec2 emissions; not score-conditioned MIDI lock.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://docs.pytorch.org/audio/stable/tutorials/ctc_forced_alignment_api_tutorial.html`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [CTC forced alignment API tutorial](https://docs.pytorch.org/audio/stable/tutorials/ctc_forced_alignment_api_tutorial.html)
-
-### Connectionist Temporal Classification · `directional`
-**Analog: CTC labels unsegmented sequences by summing blank/repeat paths (many-to-one, U≤T); no pre-segmentation. Holds for naming the CTC lyrics-to-audio family (Stoller ACCEPT). Limit: CTC transcript paths ≠ lyrics-to-MIDI note grid / vowel-on-beat score-lock.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `http://www.cs.toronto.edu/~graves/icml_2006.pdf`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Connectionist Temporal Classification](http://www.cs.toronto.edu/~graves/icml_2006.pdf)
-
-### End-to-end Lyrics Alignment · `directional`
-**CTC lyrics-to-audio alignment (~0.35 s mean word error) is not lyrics-to-MIDI.**
-- **Implication:** Synthesis from MIDI should stay score-constrained, not unconstrained-aligner-driven.
-- **Identifier:** `arXiv:1902.06797`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [End-to-end Lyrics Alignment](https://arxiv.org/abs/1902.06797)
-
-### How Does This Thing Work? (aeneas TTS+DTW) · `directional`
-**Analog: FA via TTS synth + Sakoe-Chiba DTW on MFCC → text↔audio sync map. Holds when structures match (monotonic sync). Limit: ebook/caption speech FA; no MIDI note hard constraint; melisma/repeats break clean transfer.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://raw.githubusercontent.com/readbeyond/aeneas/master/wiki/HOWITWORKS.md`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [How Does This Thing Work? (aeneas TTS+DTW)](https://raw.githubusercontent.com/readbeyond/aeneas/master/wiki/HOWITWORKS.md)
-
-### Kaldi: HMM topology and alignments · `directional`
-**Analog: Viterbi forced path yields per-frame transition-ids given transcript (MFA substrate). Holds for naming HMM-FA mechanism under MFA/Gentle. Limit: speech GMM/HMM phone paths; sung duration/melisma not in the topology.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://www.kaldi-asr.org/doc/hmm.html`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Kaldi: HMM topology and alignments](https://www.kaldi-asr.org/doc/hmm.html)
-
-### Sequence Modeling with CTC · `directional`
-**Analog: CTC alignments are monotonic many-to-one; blank merges; output cannot exceed input length. Holds for why CTC FA recovers audio spans, not MIDI note onsets. Limit: speech/handwriting framing; peaky blanks ≠ vowel-nucleus contract.**
-- **Implication:** STUDY-041 FA/CTC analog hold-with-limit. Fail-transfers 6–8 omitted.
-- **Identifier:** `https://distill.pub/2017/ctc`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Sequence Modeling with CTC](https://distill.pub/2017/ctc)
-
-### Synchronising speech segments with musical beats in Mandarin and English singing · `directional`
-**English vowel beats sit near mid-vowel; sonorant onsets take earlier beats than stops/fricatives.**
-- **Implication:** Fire the English nucleus slightly after note-on.
-- **Identifier:** `arXiv:2106.10045`
-- **Verify:** no external verdict — not yet swept
-- **Sources:** [Synchronising speech segments with musical beats in Mandarin and English singing](https://arxiv.org/abs/2106.10045)
 

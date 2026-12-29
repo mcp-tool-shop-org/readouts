@@ -10,19 +10,19 @@ Starter workflow .json files fetched from Comfy-Org/workflow_templates
 
 ## Wave 1 — Foundation — best current models per domain (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +52 models · +168 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +51 models · +177 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 2 — Wave 2 (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +35 models · +94 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +28 models · +78 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 3 — Wave 3 (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 12 agents · synthesized · +21 models · +50 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 12 agents · synthesized · +19 models · +48 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
@@ -58,67 +58,67 @@ _caption + comfy — EMPIRICAL provenance class: measured on this account (billi
 
 ## Wave 9 — Local TTS append from DR-001 (Qwen3-TTS/Kokoro/Chatterbox already present — five new audio rows, all unverified) (2026-08-30)
 
-_audio — local TTS models from the 2026-08-30 DR-001 pack; no duplicate of Chatterbox, Qwen3-TTS, or Kokoro-82M · 1 agents · synthesized · +5 models · +9 sources_
+_audio — local TTS models from the 2026-08-30 DR-001 pack; no duplicate of Chatterbox, Qwen3-TTS, or Kokoro-82M · 1 agents · synthesized · +4 models · +8 sources_
 
 **Verifier:** JOB-R-014 retrieval-check. verified=1 only where overall=confirmed: Fun-CosyVoice 3.0 0.5B, IndexTTS-2.5, F5-TTS (official ckpt), piper1-gpl. Pocket TTS stays unverified (weight SPDX unconfirmed). saghul/local-tts stays extra. Remainder 🛑 operator prism.
 
 ## Wave 10 — Wave 10 — STUDY-005 reopen: Alice distill + FLUX.1-dev NC contrast (shortlist mostly already present) (2026-09-06)
 
-_image-base, video — commercial-first reopen; Pocket TTS 127 untouched · 3 agents · synthesized · +2 models · +2 sources_
+_image-base, video — commercial-first reopen; Pocket TTS 127 untouched · 3 agents · synthesized · +0 models · +0 sources_
 
 **Verifier:** STUDY-015 from STUDY-005 Verifier ✅. Omitted already-in-DB shortlist (Z-Image, Qwen-Image/-Edit, ControlNet Union, FLUX.2-klein, Wan2.2, TRELLIS.2, TripoSG, Qwen3, FLUX.1-Kontext). A2 LoRA-via-LF + A8 elastic-GPU omitted (unverified). Pocket 127 stays verified=0. New rows default unverified (empty verdicts).
 
 ## Wave 11 — Wave 11 — STUDY-030 IMAGE deepen (papers + HF cards + license/VRAM holds; no new models) (2026-09-07)
 
-_image-base — open IMAGE deepen; commercial-safe HF; license/VRAM honesty; Pocket 127 untouched · 3 agents · synthesized · +0 models · +13 sources_
+_image-base — open IMAGE deepen; commercial-safe HF; license/VRAM honesty; Pocket 127 untouched · 3 agents · synthesized · +0 models · +16 sources_
 
 **Verifier:** STUDY-030 Verifier ✅. Scholar 8/8 papers. Practitioner 8/8 HF (commercial-safe + FLUX.2-dev NC contrast). Analogist 1–6 hold; #7–#8 fail-transfer omitted. No new model rows (HDM deepen-local only). Pocket 127 untouched. FLUX.2-dev commercial flip: 0. Named models invented: 0.
 
 ## Wave 12 — Wave 12 — STUDY-031 VIDEO deepen (papers + Wan/LTX cards + KV/cinematic holds; no new models; A14B-32GB invent: 0) (2026-09-07)
 
-_video — open VIDEO deepen; Wan TI2V-5B/Distill ≤32GB; A14B/S2V ≥80GB peers; LTX conditional; Pocket 127 untouched · 3 agents · synthesized · +0 models · +10 sources_
+_video — open VIDEO deepen; Wan TI2V-5B/Distill ≤32GB; A14B/S2V ≥80GB peers; LTX conditional; Pocket 127 untouched · 3 agents · synthesized · +0 models · +22 sources_
 
 **Verifier:** STUDY-031 Verifier ✅. Scholar 8/8. Practitioner 7 verified + A14B card verified without consumer-VRAM-offload clause. Analogist 1–6 hold; #7–#8 fail-transfer omitted. No new model rows. Pocket 127 untouched. A14B-32GB invent: 0. Named models invented: 0.
 
 ## Wave 13 — Wave 13 — STUDY-032 3D deepen (papers + MIT/Hunyuan cards + NC-dep/game-ready holds; no new models) (2026-09-07)
 
-_3d — open 3D deepen; TRELLIS/Hi3DGen/TripoSG MIT ≤32GB; Hunyuan conditional contrast; NC dep poison; Pocket 127 untouched · 3 agents · synthesized · +0 models · +13 sources_
+_3d — open 3D deepen; TRELLIS/Hi3DGen/TripoSG MIT ≤32GB; Hunyuan conditional contrast; NC dep poison; Pocket 127 untouched · 3 agents · synthesized · +0 models · +22 sources_
 
 **Verifier:** STUDY-032 Verifier ✅. Scholar 8/8. Practitioner 8/8 (Hunyuan conditional — no permissive flip). Analogist 1–6 hold; #7–#8 fail-transfer omitted. No new model rows. Pocket 127 untouched. Named models invented: 0.
 
 ## Wave 14 — Wave 14 — STUDY-033 LLM/VLM/caption deepen (no TTS; JoyCaption Apache invent: 0; no quant-as-card-text) (2026-09-07)
 
-_llm, caption — CapRL/Qwen/Florence/Gemma deepen; JoyCaption Llama not Apache; Pocket 127 untouched; TTS invent: 0 · 3 agents · synthesized · +0 models · +14 sources_
+_llm, caption — CapRL/Qwen/Florence/Gemma deepen; JoyCaption Llama not Apache; Pocket 127 untouched; TTS invent: 0 · 3 agents · synthesized · +0 models · +21 sources_
 
 **Verifier:** STUDY-033 Verifier ✅. Scholar 8/8. Practitioner 8/8 soft notes (quant phrase not on card; JoyCaption Apache invent: 0). Analogist 1–6 hold; #7–#8 fail-transfer omitted. No new models. Pocket 127 untouched. TTS invent: 0.
 
 ## Wave 15 — Wave 15 — STUDY-050 IMAGE leftover deepen (Pocket 127 stays; models invented: 0) (2026-09-07)
 
-_image-edit / image-control — RF/DiT edit-control beyond STUDY-030; license/VRAM deepen; Pocket 127 stays verified=0; models invented: 0; no Apache on NC · 3 agents · synthesized · +0 models · +16 sources_
+_image-edit / image-control — RF/DiT edit-control beyond STUDY-030; license/VRAM deepen; Pocket 127 stays verified=0; models invented: 0; no Apache on NC · 3 agents · synthesized · +0 models · +22 sources_
 
 **Verifier:** STUDY-050 Verifier ✅. Scholar 8/8. Practitioner 8/8. Analogist 1–6 hold; #7–#8 fail-transfer omitted. Pocket 127 stays verified=0. Models invented: 0. Do not invent Apache on NC (Kontext). Extras-only land (no new model rows).
 
 ## Wave 16 — Wave 16 — STUDY-051 VIDEO VRAM honesty (A14B-32GB invent: 0; Pocket stays) (2026-09-07)
 
-_video — Wan/Hunyuan VRAM honesty beyond STUDY-031; A14B ≥80GB refuse; offload≠fit; GGUF labels unverified; Pocket 127 stays; A14B-32GB invent: 0 · 3 agents · synthesized · +0 models · +11 sources_
+_video — Wan/Hunyuan VRAM honesty beyond STUDY-031; A14B ≥80GB refuse; offload≠fit; GGUF labels unverified; Pocket 127 stays; A14B-32GB invent: 0 · 3 agents · synthesized · +0 models · +21 sources_
 
 **Verifier:** STUDY-051 Verifier ✅. Scholar 8/8. Practitioner hold (A14B ≥80GB refuse; GGUF GB table unverified). Analogist 1–6 hold; #7–#8 fail-transfer omitted. A14B-32GB invent: 0. Pocket 127 stays. Extras-only.
 
 ## Wave 17 — Wave 17 — STUDY-052 3D TRELLIS/Hunyuan deepen (Hunyuan flip: 0; Pocket stays) (2026-09-07)
 
-_3d — TRELLIS MIT vs Hunyuan Community beyond STUDY-032; Hunyuan flip: 0; no invent Hunyuan Apache; Pocket 127 stays · 3 agents · synthesized · +0 models · +16 sources_
+_3d — TRELLIS MIT vs Hunyuan Community beyond STUDY-032; Hunyuan flip: 0; no invent Hunyuan Apache; Pocket 127 stays · 3 agents · synthesized · +0 models · +22 sources_
 
 **Verifier:** STUDY-052 Verifier ✅. Scholar 8/8. Practitioner 8/8. Analogist 1–6 hold; #7–#8 fail-transfer omitted. Hunyuan flip: 0. Pocket 127 stays. Do not invent Hunyuan Apache. Extras-only.
 
 ## Wave 18 — Wave 18 — STUDY-053 caption/VLM deepen (TTS invent: 0; JoyCaption Apache invent: 0) (2026-09-07)
 
-_caption — deepen beyond STUDY-033; TTS invent: 0; JoyCaption Llama Community not Apache; Pocket 127 stays · 3 agents · synthesized · +0 models · +14 sources_
+_caption — deepen beyond STUDY-033; TTS invent: 0; JoyCaption Llama Community not Apache; Pocket 127 stays · 3 agents · synthesized · +0 models · +22 sources_
 
 **Verifier:** STUDY-053 Verifier ✅. Scholar 8/8. Practitioner 8/8. Analogist 1–6 hold; #7–#8 fail-transfer omitted. TTS invent: 0. JoyCaption Apache invent: 0. Pocket 127 stays. Extras-only.
 
 ## Wave 19 — Wave 19 - promoted from rnd: nemotron-3.5-lightning needs its context raised under Claude Code (2026-10-20)
 
-_llm (rnd promotion) · hands-on · synthesized · +0 models · +1 sources_
+_llm (rnd promotion) · hands-on · synthesized · +0 models · +3 sources_
 
 **Verifier:** Promotion, not a research swarm. The run counts were re-read by the R&D seat on 2026-10-20 against the atlas-mcp-utility shakedown reports recovered read-only from the atlas-pilot sandbox (receipts named with their SHA-256 in verification.md). The default-context result is a halted shakedown, stated as such. The fill-check figures have no surviving record and are recorded as unverified. No second model family.
 
