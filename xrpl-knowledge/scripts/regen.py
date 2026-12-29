@@ -30,7 +30,7 @@ Standards compliance (.claude/rules/workflow-standards.md), 0-3:
   UNCERTAINTY_GATED_HUMANS 3 — produces only private in-repo artifacts; publishing is a separate human-gated
     decision (the monorepo's standing publish hold), never triggered here.
 """
-import subprocess, sys, os, shutil, sqlite3
+import argparse, subprocess, sys, os, shutil, sqlite3
 try:
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 except Exception:
@@ -48,6 +48,9 @@ STEPS = [
     ("index    (DB -> readout/index.{html,md,json})", [PY, "../shared/gen_index.py"]),
     ("reports  (DB -> readout/waves+verification.{html,md})", [PY, "../shared/gen_reports.py"]),
     ("loadout  (DB -> .claude/loadout/index.json)", [PY, "scripts/gen_loadout.py"]),
+]
+
+ROOT_STEPS = [
     ("root     (-> ../.claude/loadout/index.json)", [PY, "../shared/gen_root_loadout.py"]),
     ("root idx (-> ../index.{html,md,json})",       [PY, "../shared/gen_root_index.py"]),
 ]
@@ -60,13 +63,23 @@ def run(label, cmd):
         sys.exit(f"✗ FAILED at: {label}  ({' '.join(cmd)})")
 
 
-def main():
-    for label, cmd in STEPS:
+def should_skip_root(argv=None):
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--skip-root", action="store_true", help="Skip root index/loadout rebuilds and root validation.")
+    args = parser.parse_args(argv)
+    return args.skip_root or os.environ.get("READOUTS_SKIP_ROOT", "").strip().lower() in ("1", "true", "yes")
+
+
+def main(argv=None):
+    skip_root = should_skip_root(argv)
+    steps = STEPS if skip_root else STEPS + ROOT_STEPS
+    for label, cmd in steps:
         run(label, cmd)
     al = shutil.which("ai-loadout")
     print("\n› validate (ai-loadout)")
     if al:
-        for idx in [".claude/loadout/index.json", "../.claude/loadout/index.json"]:
+        idxs = [".claude/loadout/index.json"] if skip_root else [".claude/loadout/index.json", "../.claude/loadout/index.json"]
+        for idx in idxs:
             subprocess.run([al, "validate", idx], env=ENV)
     else:
         print("  (ai-loadout not on PATH — skipping validate; run it manually)")

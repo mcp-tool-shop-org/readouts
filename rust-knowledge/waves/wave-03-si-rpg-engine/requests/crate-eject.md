@@ -4,7 +4,7 @@ Issue #114. si-rpg-engine `main` at `19cf8c89a04c8d972168e91a5a8c82e3ba8e2a23` (
 
 **Host and tools.** Windows 11 Pro 10.0.26340, x86_64. rustc 1.98.1 (48a229cea 2026-09-01), node v22.22.3.
 
-**Engine state.** The engine was cloned from the local repository into scratch and checked out detached at `19cf8c8`. Nothing in `E:/AI/si-rpg-engine` was read, built, run, or changed. That checkout stays on `dispatch-t7c` at `b9cf38f`. This host's wasm was not written to `fixtures/solver.sha256`. The uninstrumented build's digest here is `9ff6d183d8c76ead2a3b37ab59df3bf1f7336f654d854d6bf186e47e98b46f3e`.
+**Engine state.** The engine was cloned from the local repository into scratch and checked out detached at `19cf8c8`. Nothing in `<workspace>/si-rpg-engine` was read, built, run, or changed. That checkout stays on `dispatch-t7c` at `b9cf38f`. This host's wasm was not written to `fixtures/solver.sha256`. The uninstrumented build's digest here is `9ff6d183d8c76ead2a3b37ab59df3bf1f7336f654d854d6bf186e47e98b46f3e`.
 
 **Scratch.** `<scratchpad>/crate-eject`. `probe.mjs` runs `considerWorld` on `fixtures/bench/room.json`. `replay-analyze.mjs` replays the finding's witness. `trace-release.mjs` reads a scratch instrumentation of `integrate`: the crate's velocity before the character-impulse pass, after it, and after `world.step()`. On the release quantum that instrumentation matches the uninstrumented replay bit for bit. `controls.mjs` repeats the release from the saved pre-release state.
 

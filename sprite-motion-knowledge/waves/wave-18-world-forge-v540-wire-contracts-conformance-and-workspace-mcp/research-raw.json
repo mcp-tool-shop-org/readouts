@@ -1,0 +1,271 @@
+{
+  "wave": 18,
+  "date": "2026-12-26",
+  "title": "Wave 18 — World Forge v5.4.0 Zero-Dep Wire Envelopes, 4-Tier Semantic Mapping & Conformance, Opt-In Workspace MCP, & 65.9% Vite Bundle Split",
+  "domain_scope": "Zero-dependency ProjectBundle/KitBundleCore envelopes + pure-TS SHA-256 computeWorldRevision + bounded opt-in --workspace LRU MCP with Zod v4 outputSchema (@world-forge/schema & @world-forge/mcp 5.4.0), 4-tier SemanticMappingPolicy + thin @ai-rpg-engine/content-schema conformance verifier + clean ExportResult.debug + O_NOFOLLOW exporter hardening (@world-forge/export-{ai-rpg,godot,unreal} 5.4.0), and -65.9% lazy Vite editor bundle split + ADR-0001 multi-tab wf-autosave recovery (@world-forge/editor 5.4.0).",
+  "agent_count": 1,
+  "verifier_note": "Primary-source verified directly against mcp-tool-shop-org/world-forge PR #112 (dd5152ed73cd92056a723b2d668ecb0734dfeed0), GitHub Release v5.4.0, OIDC Release run 51885516603, and live npm registry metadata for all 7 @world-forge/*@5.4.0 packages.",
+  "lanes": [
+    {
+      "laneSlug": "motion-arch",
+      "title": "World Forge v5.4.0 Shared Wire Contracts, Bounded Workspace MCP, & Lazy Editor Architecture",
+      "recipes": [
+        {
+          "slug": "world-forge-v540-zero-dep-wire-envelopes-and-bounded-workspace-mcp",
+          "name": "Ship Zero-Dep Wire Envelopes & Pure-TS SHA-256 Revisions in Schema and Layer Opt-In Bounded LRU --workspace Tools in MCP",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Wire envelope parsing, synchronous SHA-256 revision hashing, diffing, slicing, and transactional edits belong in a zero-dependency schema package (no UI-store or node:* imports), while stateful MCP workflows should remain an opt-in bounded in-memory LRU mode beside a default stateless read-only server with Zod v4 outputSchema and truthful static tool annotations.",
+          "summary": "Shipped in @world-forge/schema@5.4.0 and @world-forge/mcp@5.4.0 (PR #112 dd5152e, OIDC run 51885516603): @world-forge/schema provides ProjectBundle v1 (.wfproject.json) and KitBundleCore v1 (.wfkit.json) envelopes (classifyWorldForgeEnvelope, unwrapWorldProjectEnvelope, hasWorldProjectEvidence), synchronous pure-TypeScript UTF-8 SHA-256 computeWorldRevision(project) ('sha256:<64-hex>', zero node:* imports), diffWorldProjects(before, after), transactional applyWorldOperations(project, ops, { expectedRevision, validate }), and cursor-paginated getWorldSlice(project, query). @world-forge/mcp preserves its 7 default stateless read-only tools and adds opt-in --workspace (6 bounded in-memory session tools: open_world, get_world_slice, apply_world_operations, diff_workspace, export_workspace, close_workspace; max 16 LRU workspaces, zero disk/subprocess/network I/O) with Zod v4 outputSchema, typed structuredContent, maxToolInputElements caps, and truthful static MCP annotations across all 13 tools.",
+          "design_implication": "Never drag Zustand editor stores or node:crypto into shared wire-schema packages, and keep stateful MCP sessions opt-in, LRU-bounded, revision-checked (expectedRevision), and truthfully annotated.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "4,330 Vitest tests + tsc --build --force passing across all 7 workspace packages in PR #112.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/world-forge v5.4.0 (dd5152e, PR #112, OIDC run 51885516603).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed TypeScript packages published under @world-forge/*@5.4.0.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on world-forge v5.4.0 (dd5152e) and live npm @world-forge/{schema,mcp}@5.4.0.",
+          "purposes": [
+            {
+              "purpose_slug": "revisioned-zero-dep-world-wire-contracts-and-workspace-mcp",
+              "purpose_name": "Browser/Node-portable revisioned world editing and bounded stateful MCP sessions",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Enables safe optimistic-concurrency agent editing without exposing disk or subprocess I/O."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "revision_and_concurrency_contract",
+              "value": "pure-TS UTF-8 SHA-256 computeWorldRevision ('sha256:<64-hex>') + applyWorldOperations expectedRevision guard",
+              "unit": "contract",
+              "required": true,
+              "note": "Rejects stale concurrent edits deterministically across browser and Node runtimes."
+            },
+            {
+              "name": "workspace_mcp_bounds",
+              "value": "opt-in --workspace: 6 session tools, max 16 in-memory LRU workspaces, zero disk/subprocess/network I/O, Zod v4 outputSchema across all 13 tools",
+              "unit": "bounds",
+              "required": true,
+              "note": "Preserves default 7-tool stateless zero-I/O surface while bounding stateful memory usage."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Downstream browser consumers fail to bundle shared envelope helpers or drag in editor UI state.",
+              "cause": "Envelope serializers lived inside @world-forge/editor and imported Zustand stores or node:crypto.",
+              "remediation": "Keep ProjectBundle/KitBundleCore classification, pure-TS SHA-256 hashing, diffing, and transactional ops inside zero-dep @world-forge/schema.",
+              "severity": "blocker",
+              "recipe_field": "revision_and_concurrency_contract"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "workspace-vitest-and-oidc-pack-verification",
+              "harness": "npm run verify + node scripts/check-pack.mjs + OIDC Release run 51885516603",
+              "result": "4,330 Vitest tests pass; all 7 @world-forge/*@5.4.0 packages live on npm @latest with RESULT CLEAN tarballs",
+              "threshold": "100% Vitest pass + 0 node:* imports in schema + clean OIDC publish",
+              "accepted": true,
+              "note": "Verified on 2026-12-26."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/world-forge v5.4.0 (PR #112, commit dd5152e)",
+              "url": "https://github.com/mcp-tool-shop-org/world-forge/releases/tag/v5.4.0",
+              "claim": "Ships @world-forge/schema@5.4.0 zero-dep wire envelopes/pure-TS SHA-256 revisions and @world-forge/mcp@5.4.0 opt-in --workspace LRU tools with Zod v4 outputSchema.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "slug": "world-forge-v540-lazy-editor-bundle-split-and-multitab-autosave-adr",
+          "name": "Lazy-Load Modals & Exporters for 65.9% Vite Entry Reduction and Enforce Multi-Tab wf-autosave Collision & 3-Slot Recovery",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Splitting runtime modal layers and exporter imports drops complex browser studio editors below Vite's 500 kB chunk ceiling (-65.9%), while ADR-0001 multi-tab wf-autosave collision detection, 3-slot recovery history, and raw-rescue export prevent silent work loss across browser tabs.",
+          "summary": "Shipped in @world-forge/editor@5.4.0 (PR #112 dd5152e): lazy-loading ModalLayer.tsx and exporter entry points cut the main Vite bundle by 65.9% (1,333.79 kB -> 454.87 kB, 117.52 kB gzip; all chunks < 500 kB, zero Vite warnings). Paired with HTML5 AssetPanel -> Canvas drag-and-drop (application/x-wf-asset, Ctrl+Z undoable), live ScenePreview thumbnails + MissingAssetNotice repair prompts, pointer-free keyboard authoring (+ New Zone, + New Spawn, numeric X/Y/W/H grid inputs, prefers-reduced-motion), mounted LAYOUT_TEMPLATES / DIALOGUE_TEMPLATES / batchPlaceEntities, and hardened multi-tab persistence (docs/adr/0001-browser-persistence-and-recovery-contract.md, 3-slot recovery history restoration, cross-tab wf-autosave collision detection & takeover, raw-rescue download, resetWorkspaceForProjectSwitch). Verified across 50/50 Playwright Chromium E2E specs and shipcheck audit (28/28).",
+          "design_implication": "Code-split runtime modal/exporter trees rather than static type imports, pair keyboard-first spatial forms with canvas interaction, and codify cross-tab storage collision and recovery rules in an explicit ADR.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "50/50 Playwright Chromium E2E specs (1280x720) + 4,330 Vitest + 28/28 shipcheck audit green.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/world-forge @world-forge/editor@5.4.0 (dd5152e, PR #112).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed React/Vite browser studio editor.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on world-forge PR #112 (dd5152e) and @world-forge/editor@5.4.0.",
+          "purposes": [
+            {
+              "purpose_slug": "sub-500kb-vite-studio-editor-and-crash-safe-persistence",
+              "purpose_name": "Sub-500 kB Vite studio editor delivery with pointer-free authoring and multi-tab recovery safety",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates Vite chunk warnings and multi-tab localStorage overwrite hazards."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "vite_chunk_budget",
+              "value": "454.87 kB main entry (117.52 kB gzip, -65.9% from 1,333.79 kB); all chunks < 500 kB via lazy ModalLayer + exporters",
+              "unit": "kilobytes",
+              "required": true,
+              "note": "Zero Vite chunk-size warnings."
+            },
+            {
+              "name": "persistence_recovery_contract",
+              "value": "ADR-0001: 3-slot recovery history, cross-tab wf-autosave collision detection & takeover, raw-rescue download, resetWorkspaceForProjectSwitch",
+              "unit": "contract",
+              "required": true,
+              "note": "Prevents silent loss or stale cross-project state leakage."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Opening the editor in two tabs silently overwrites autosave state or leaks old project modals across switches.",
+              "cause": "Unversioned localStorage writes without cross-tab ownership checks or centralized project-switch state resets.",
+              "remediation": "Implement cross-tab wf-autosave collision detection with explicit takeover, 3-slot history restore, raw-rescue download, and resetWorkspaceForProjectSwitch.",
+              "severity": "blocker",
+              "recipe_field": "persistence_recovery_contract"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "vite-bundle-size-and-playwright-e2e-suite",
+              "harness": "Vite production build + npm run test:e2e (Playwright Chromium 1280x720)",
+              "result": "454.87 kB main chunk (-65.9%, 117.52 kB gzip, 0 warnings); 50/50 Playwright E2E specs pass",
+              "threshold": "<500 kB all chunks + 100% Playwright E2E pass",
+              "accepted": true,
+              "note": "Measured on world-forge v5.4.0 (dd5152e)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/world-forge PR #112 (commit dd5152e)",
+              "url": "https://github.com/mcp-tool-shop-org/world-forge/pull/112",
+              "claim": "Achieves 65.9% Vite entry reduction (1,333.79 kB -> 454.87 kB), 50/50 Playwright E2E, pointer-free authoring, and ADR-0001 multi-tab persistence.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-verify",
+      "title": "World Forge v5.4.0 Semantic Mapping Policy, ContentPack Conformance, & Symlink-Safe Exporters",
+      "recipes": [
+        {
+          "slug": "world-forge-v540-semantic-mapping-policy-conformance-and-exporter-hardening",
+          "name": "Enforce 4-Tier SemanticMappingPolicy, Thin ContentPack Conformance Verification, Clean ExportResult.debug, & O_NOFOLLOW Exporter Containment",
+          "kind": "qa_gate",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Game-world exporters should gate lossy semantic approximations behind an explicit 4-tier SemanticMappingPolicy, verify exported ContentPacks via a thin conformance check against the engine's canonical content-schema (keeping debug metadata off the ContentPack), and harden file-writing exporters with O_NOFOLLOW/lstat containment and format-specific control-character escaping.",
+          "summary": "Shipped in @world-forge/export-ai-rpg, @world-forge/export-godot, @world-forge/export-unreal, and @world-forge/renderer-2d v5.4.0 (PR #112 dd5152e): @world-forge/export-ai-rpg introduces scoped 4-tier SemanticMappingPolicy (legacy default and strict fail-closed preset across 7 SEMANTIC_MAPPING_IDS, CLI --semantic-policy / --allow-approximation / --drop-approximation), adds @world-forge/export-ai-rpg/conformance (checkContentPackConformance, --conformance) verifying validateGameContent, loadContent, computeContentHash parity, and ALLOWED_PACK_KEYS cleanliness against @ai-rpg-engine/content-schema, moves profile:'debug' metadata off ContentPack onto ExportResult.debug / debug.json, and reconciles docs/c0-alignment/export-table.{md,json} with downstream ai-rpg-engine v4.2.0 bootContentPack + hazardBlocksEntry alignment. Sibling exporters add automatic .wfproject.json CLI unwrapping, .tres/.cfg control-character escaping, O_NOFOLLOW/lstat symlink & TOCTOU containment, strict on-disk Signature.files checks, and finite positive coordinate/dimension guards in renderer-2d — verified by 5/5 real-engine dogfood suites.",
+          "design_implication": "Never embed debug telemetry inside canonical ContentPack payloads or silently approximate authored constraints under strict mode; validate against the engine's own schema package and guard all filesystem exporters against symlinks and control-character injection.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "5/5 real-engine dogfood smoke suites (multi-target, multi-mode, unreal-smoke, ai-rpg-smoke incl. Engine.deserialize(), godot-smoke) green on dd5152e.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/world-forge v5.4.0 (dd5152e, PR #112, OIDC run 51885516603).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed TypeScript exporter and renderer packages.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on world-forge v5.4.0 (dd5152e) and npm @world-forge/export-{ai-rpg,godot,unreal}@5.4.0.",
+          "purposes": [
+            {
+              "purpose_slug": "fail-closed-semantic-export-conformance-and-safe-engine-emission",
+              "purpose_name": "Fail-closed semantic policy export, ContentPack schema conformance, and symlink-safe engine emission",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Prevents silent semantic distortion, debug-key leakage, and symlink/control-char export defects."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "semantic_mapping_and_conformance_gate",
+              "value": "4-tier SemanticMappingPolicy (legacy|strict across 7 SEMANTIC_MAPPING_IDS) + @world-forge/export-ai-rpg/conformance (--conformance) + ExportResult.debug separation",
+              "unit": "gate",
+              "required": true,
+              "note": "Keeps ContentPack ALLOWED_PACK_KEYS clean and verifies computeContentHash parity."
+            },
+            {
+              "name": "exporter_io_hardening",
+              "value": "O_NOFOLLOW/lstat symlink & TOCTOU containment + .tres/.cfg control-char escaping + strict on-disk Signature.files check",
+              "unit": "guard",
+              "required": true,
+              "note": "Applies across Godot and Unreal export pipelines."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Exported debug builds fail downstream ALLOWED_PACK_KEYS validation or silently invert authored world semantics.",
+              "cause": "Debug metadata was written onto ContentPack itself and lossy approximations had no fail-closed strict preset.",
+              "remediation": "Emit debug telemetry on ExportResult.debug / debug.json only and gate exports with --semantic-policy strict --conformance.",
+              "severity": "blocker",
+              "recipe_field": "semantic_mapping_and_conformance_gate"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "real-engine-dogfood-matrix-and-conformance",
+              "harness": "npm run dogfood (multi-target, multi-mode, unreal-smoke, ai-rpg-smoke incl. Engine.deserialize(), godot-smoke)",
+              "result": "5/5 real-engine dogfood smoke suites pass + 4,330 Vitest pass + all 7 tarballs RESULT CLEAN",
+              "threshold": "5/5 real-engine suites pass + 0 ALLOWED_PACK_KEYS violations",
+              "accepted": true,
+              "note": "Measured on world-forge v5.4.0 (dd5152e)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/world-forge v5.4.0 (PR #112, commit dd5152e)",
+              "url": "https://github.com/mcp-tool-shop-org/world-forge/releases/tag/v5.4.0",
+              "claim": "Ships 4-tier SemanticMappingPolicy, @world-forge/export-ai-rpg/conformance, ExportResult.debug separation, and O_NOFOLLOW/control-char hardened Godot & Unreal exporters.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

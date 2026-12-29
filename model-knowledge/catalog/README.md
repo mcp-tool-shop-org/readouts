@@ -28,21 +28,21 @@ Top `recommended`, commercial-`yes` picks per domain, priority order. `✓` = re
 | Local LLM + vision | 1 | [CapRL-InternVL3.5-8B](llm.md) | Apache 2.0 | 16.0 | 5 | 2 | ✓ |
 | Local LLM + vision | 1 | [Qwen3-VL (8B / 32B)](llm.md) | Apache 2.0 | 8.0 | 5 | 4 | ✓ |
 | Local LLM + vision | 1 | [Qwen3.6-27B](llm.md) | Apache 2.0 | 18.0 | 5 | 5 | ✓ |
-| Captioning & tagging | 1 | [JoyCaption Beta One](caption.md) | Apache-2.0 | 8.0 | 5 | 4 | ✓ |
 | Captioning & tagging | 1 | [WD EVA02-Large Tagger v3](caption.md) | Apache-2.0 | 2.0 | 5 | 2 | ✓ |
-| Captioning & tagging | 2 | [CapRL-InternVL3.5-8B](caption.md) | Apache-2.0 | 18.0 | 4 | 5 | ✓ |
+| Captioning & tagging | 2 | [InternVL3.5-8B](caption.md) | Apache-2.0 | 9.0 | 4 | 5 | ✓ |
+| Captioning & tagging | 2 | [MiniCPM-V 4.5](caption.md) | Apache-2.0 | 9.0 | 4 | 5 | ✓ |
 | ComfyUI + workflows | 1 | [ComfyUI](comfy.md) | GPL-3.0 | 4.0 | 5 | 5 | ✓ |
 
 ## Domains
 
-- [Image — base models](image-base.md) — Text-to-image base checkpoints (24 models)
-- [Image — editing](image-edit.md) — Instruction / in-context image editing (10 models)
+- [Image — base models](image-base.md) — Text-to-image base checkpoints (21 models)
+- [Image — editing](image-edit.md) — Instruction / in-context image editing (9 models)
 - [Image — control & utility](image-control.md) — ControlNet/IP-Adapter, inpaint, upscalers, detailers, LoRA training (11 models)
-- [Video generation](video.md) — Text/image-to-video models (22 models)
-- [3D asset generation](3d.md) — Image/text-to-3D mesh + texture (14 models)
-- [Audio generation](audio.md) — Music, SFX/foley, TTS/voice (27 models)
+- [Video generation](video.md) — Text/image-to-video models (21 models)
+- [3D asset generation](3d.md) — Image/text-to-3D mesh + texture (11 models)
+- [Audio generation](audio.md) — Music, SFX/foley, TTS/voice (26 models)
 - [Local LLM + vision](llm.md) — Ollama text/code/reasoning + vision/captioning (10 models)
-- [Captioning & tagging](caption.md) — VLM captioners + booru taggers for dataset building (11 models)
+- [Captioning & tagging](caption.md) — VLM captioners + booru taggers for dataset building (7 models)
 - [ComfyUI + workflows](comfy.md) — ComfyUI runtime, custom nodes, workflow sources (1 models)
 
 ## Legend

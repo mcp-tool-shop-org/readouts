@@ -7,16 +7,22 @@ DB-only. NEVER hand-edit catalog/*.md — every file here is regenerated from th
   catalog/<lane>.md   one page per lane: table + every recipe in full, code checks with the compiler's verdict
   catalog/engine.md   every recipe that names a place in si-rpg-engine, grouped by tier and lane
 """
+from collections import defaultdict
 import glob
 import json
 import os
 import re
 import sqlite3
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "rust.db")
 OUT = os.path.join(ROOT, "catalog")
+SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if SHARED not in sys.path:
+    sys.path.insert(0, SHARED)
+from safe_paths import safe_output_path
 
 CUR = {"solid": "✅ solid", "plausible": "▸ plausible", "shaky": "⚠ shaky", "stale": "⛔ stale", "wrong": "✗ wrong"}
 COMPILE = {"pass": "✔ compiles as claimed", "fail": "✘ compiler disagrees", "none": "· no code check"}
@@ -90,10 +96,12 @@ def check_caption(c) -> str:
     return f"*Check {c['idx'] + 1}: {cell(c['label']) or 'untitled'}* · " + " · ".join(bits) + f" · **{verdict}**{note}"
 
 
-def write_lane(c, cat, wave, date):
-    rows = c.execute(
-        "SELECT * FROM recipes WHERE category_id=? ORDER BY verified DESC, (currency='solid') DESC, name",
-        (cat["id"],)).fetchall()
+def write_lane(c, cat, wave, date, *, rows=None, checks_by_recipe=None, sources_by_recipe=None):
+    if rows is None:
+        rows = c.execute(
+            "SELECT * FROM recipes WHERE category_id=? ORDER BY verified DESC, (currency='solid') DESC, name",
+            (cat["id"],),
+        ).fetchall()
     ver = sum(1 for t in rows if t["verified"])
     L = [f"# {cat['name']}",
          f"_{cat['description']}_ · tier **{cat['tier']}** · wave {wave} · {date} · [‹ catalog index](README.md)\n",
@@ -118,7 +126,11 @@ def write_lane(c, cat, wave, date):
             L.append(f"- **Gotchas:** {t['gotchas']}")
         if t["engine_note"]:
             L.append(f"- **In {NOTE_TARGET.get(cat['tier'], 'si-rpg-engine')}:** {t['engine_note']}")
-        checks = c.execute("SELECT * FROM checks WHERE recipe_id=? ORDER BY idx", (t["id"],)).fetchall()
+        checks = (
+            checks_by_recipe.get(t["id"], ())
+            if checks_by_recipe is not None
+            else c.execute("SELECT * FROM checks WHERE recipe_id=? ORDER BY idx", (t["id"],)).fetchall()
+        )
         if checks:
             # The lane page stays lean for the loadout router: one line per check. The full source of
             # every check lives on the lane's code page, loaded only when someone needs the code.
@@ -130,8 +142,14 @@ def write_lane(c, cat, wave, date):
             L.append(f"- **Verifier ({cell(t['currency'])}):** {t['verify_note']}")
         if t["compile_note"]:
             L.append(f"- **Compiler:** {t['compile_note']}")
-        srcs = c.execute("SELECT title,url,claim,year,verified FROM sources WHERE recipe_id=? ORDER BY id",
-                         (t["id"],)).fetchall()
+        srcs = (
+            sources_by_recipe.get(t["id"], ())
+            if sources_by_recipe is not None
+            else c.execute(
+                "SELECT title, url, claim, year, verified FROM sources WHERE recipe_id=? ORDER BY id",
+                (t["id"],),
+            ).fetchall()
+        )
         if srcs:
             L.append("- **Sources** (✓ supported · ✗ not supported · · unchecked):")
             for s in srcs:
@@ -139,7 +157,7 @@ def write_lane(c, cat, wave, date):
                 claim = f" — {cell(s['claim'])}" if s["claim"] else ""
                 L.append(f"  - {src_mark(s['verified'])} [{cell(s['title'] or 'source')}]({s['url']}){year}{claim}")
         L.append("")
-    with open(os.path.join(OUT, cat["slug"] + ".md"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
 
 
@@ -149,16 +167,23 @@ def anchor(name: str) -> str:
     return a.replace(" ", "-")
 
 
-def write_code(c, cat, wave, date):
+def write_code(c, cat, wave, date, *, rows=None, checks_by_recipe=None):
     """<lane>.code.md — every check's full source, grouped by recipe, with the oracle's verdict."""
-    rows = c.execute("SELECT * FROM recipes WHERE category_id=? ORDER BY verified DESC, (currency='solid') DESC, name",
-                     (cat["id"],)).fetchall()
+    if rows is None:
+        rows = c.execute(
+            "SELECT * FROM recipes WHERE category_id=? ORDER BY verified DESC, (currency='solid') DESC, name",
+            (cat["id"],),
+        ).fetchall()
     L = [f"# {cat['name']} — code checks",
          f"Every check below was run by the pinned compiler (rustc 1.98.1) through `scripts/compile_oracle.py`; "
          f"its verdict is on the caption. Wave {wave} · {date} · [‹ lane page]({cat['slug']}.md) · "
          f"[catalog index](README.md)\n"]
     for t in rows:
-        checks = c.execute("SELECT * FROM checks WHERE recipe_id=? ORDER BY idx", (t["id"],)).fetchall()
+        checks = (
+            checks_by_recipe.get(t["id"], ())
+            if checks_by_recipe is not None
+            else c.execute("SELECT * FROM checks WHERE recipe_id=? ORDER BY idx", (t["id"],)).fetchall()
+        )
         if not checks:
             continue
         L.append(f"## {t['name']}")
@@ -170,11 +195,11 @@ def write_code(c, cat, wave, date):
             if ch["expected_stdout"]:
                 L.append(f"Expected output: `{cell(ch['expected_stdout'])[:200]}`")
             L.append("")
-    with open(os.path.join(OUT, cat["slug"] + ".code.md"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.code.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
 
 
-def write_engine(c, cats):
+def write_engine(c, cats, *, recipes_by_cat=None):
     """engine.md is a small index; each tier's engine notes live on engine-<tier>.md (router-sized pages)."""
     idx = ["# si-rpg-engine notes — every recipe that names a place in the engine",
            "Generated from `rust.db`. NEVER hand-edited. [‹ catalog index](README.md)\n",
@@ -189,8 +214,16 @@ def write_engine(c, cats):
              f"Generated from `rust.db`. NEVER hand-edited. [‹ engine notes index](engine.md) · [catalog index](README.md)\n"]
         n = 0
         for cat in tier_cats:
-            rows = c.execute("SELECT name, engine_note, verified FROM recipes WHERE category_id=? AND "
-                             "COALESCE(TRIM(engine_note),'')<>'' ORDER BY name", (cat["id"],)).fetchall()
+            if recipes_by_cat is not None:
+                rows = sorted(
+                    (r for r in recipes_by_cat.get(cat["id"], ()) if (r["engine_note"] or "").strip(" ")),
+                    key=lambda r: r["name"] or "",
+                )
+            else:
+                rows = c.execute(
+                    "SELECT name, verified, engine_note FROM recipes WHERE category_id=? AND trim(coalesce(engine_note,''))!='' ORDER BY name",
+                    (cat["id"],),
+                ).fetchall()
             if not rows:
                 continue
             L.append(f"## [{cat['name']}]({cat['slug']}.md)\n")
@@ -201,7 +234,7 @@ def write_engine(c, cats):
         if not n:
             continue
         page = f"engine-{tier}.md"
-        with open(os.path.join(OUT, page), "w", encoding="utf-8", newline="\n") as fh:
+        with open(safe_output_path(OUT, tier, "engine-{slug}.md"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(L) + "\n")
         idx.append(f"| {title} | {n} | [{page}]({page}) |")
         written.append(page)
@@ -213,24 +246,45 @@ def write_engine(c, cats):
 def main():
     con = sqlite3.connect(DB)
     con.row_factory = sqlite3.Row
-    c = con.cursor()
-    wave = c.execute("SELECT MAX(wave_number) FROM waves").fetchone()[0] or 0
-    dr = c.execute("SELECT value FROM meta WHERE key='updated'").fetchone()
-    date = dr[0] if dr else ""
-    cats = c.execute("SELECT * FROM categories ORDER BY sort").fetchall()
-    os.makedirs(OUT, exist_ok=True)
+    try:
+        c = con.cursor()
+        wave = c.execute("SELECT MAX(wave_number) FROM waves").fetchone()[0] or 0
+        dr = c.execute("SELECT value FROM meta WHERE key='updated'").fetchone()
+        date = dr[0] if dr else ""
+        cats = c.execute("SELECT * FROM categories ORDER BY sort").fetchall()
+        all_recipes = c.execute(
+            "SELECT * FROM recipes ORDER BY verified DESC, (currency='solid') DESC, name"
+        ).fetchall()
+        all_checks = c.execute("SELECT * FROM checks ORDER BY recipe_id, idx").fetchall()
+        all_sources = c.execute(
+            "SELECT recipe_id, title, url, claim, year, verified FROM sources ORDER BY recipe_id, id"
+        ).fetchall()
+        by_lane = {r["slug"]: r for r in c.execute("SELECT * FROM v_by_lane")}
+        flagged = c.execute("SELECT * FROM v_flagged").fetchall()
+    finally:
+        con.close()
 
-    total = c.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]
-    ver = c.execute("SELECT COALESCE(SUM(verified),0) FROM recipes").fetchone()[0]
-    n_checks = c.execute("SELECT COUNT(*) FROM checks").fetchone()[0]
-    n_pass = c.execute("SELECT COUNT(*) FROM checks WHERE oracle_ok=1").fetchone()[0]
+    recipes_by_cat = defaultdict(list)
+    for r in all_recipes:
+        recipes_by_cat[r["category_id"]].append(r)
+    checks_by_recipe = defaultdict(list)
+    for ch in all_checks:
+        checks_by_recipe[ch["recipe_id"]].append(ch)
+    sources_by_recipe = defaultdict(list)
+    for s in all_sources:
+        sources_by_recipe[s["recipe_id"]].append(s)
+
+    os.makedirs(OUT, exist_ok=True)
+    total = len(all_recipes)
+    ver = sum(r["verified"] or 0 for r in all_recipes)
+    n_checks = len(all_checks)
+    n_pass = sum(1 for ch in all_checks if ch["oracle_ok"] == 1)
     idx = ["# Catalog — Rust for building si-rpg-engine\n",
            f"Generated from `rust.db` · wave {wave} · {date}. NEVER hand-edited — regenerated from the DB.\n",
            f"{total} recipes · {ver} verified · {n_checks} code checks, {n_pass} passing under the pinned compiler "
            f"(rustc 1.98.1). Two independent verdicts per recipe: **currency** from an adversarial retrieval verifier "
            f"(a different model than the author, reasoning-stripped) and **compile** from the compiler itself. "
            f"`verified` needs both. The engine-facing index is [engine.md](engine.md).\n"]
-    by_lane = {r["slug"]: r for r in c.execute("SELECT * FROM v_by_lane")}
     for tier, title in TIERS:
         idx += [f"## {title}\n", "| Lane | Recipes | Solid | Verified | Code ✔ | Code ✘ |", "|---|---|---|---|---|---|"]
         for cat in [k for k in cats if k["tier"] == tier]:
@@ -241,7 +295,6 @@ def main():
             idx.append(f"| [{cell(cat['name'])}]({cat['slug']}.md) | {r['recipes']} | {r['solid']} | {r['verified']} | "
                        f"{r['compiled']} | {r['compile_failed']} |")
         idx.append("")
-    flagged = c.execute("SELECT * FROM v_flagged").fetchall()
     idx += ["## Flagged — needs care (never silently trusted)\n"]
     if flagged:
         idx += ["| Tier | Lane | Recipe | Currency | Code | Status | Note |", "|---|---|---|---|---|---|---|"]
@@ -268,21 +321,21 @@ def main():
     keep = {"README.md", "engine.md"}
     lanes = codes = 0
     for cat in cats:
-        if c.execute("SELECT 1 FROM recipes WHERE category_id=? LIMIT 1", (cat["id"],)).fetchone():
-            write_lane(c, cat, wave, date)
+        cat_recipes = recipes_by_cat.get(cat["id"])
+        if cat_recipes:
+            write_lane(None, cat, wave, date, rows=cat_recipes,
+                       checks_by_recipe=checks_by_recipe, sources_by_recipe=sources_by_recipe)
             keep.add(cat["slug"] + ".md")
             lanes += 1
-            if c.execute("SELECT 1 FROM checks k JOIN recipes r ON r.id=k.recipe_id WHERE r.category_id=? LIMIT 1",
-                         (cat["id"],)).fetchone():
-                write_code(c, cat, wave, date)
+            if any(checks_by_recipe.get(r["id"]) for r in cat_recipes):
+                write_code(None, cat, wave, date, rows=cat_recipes, checks_by_recipe=checks_by_recipe)
                 keep.add(cat["slug"] + ".code.md")
                 codes += 1
-    engine_pages = write_engine(c, cats)
+    engine_pages = write_engine(None, cats, recipes_by_cat=recipes_by_cat)
     keep.update(engine_pages)
     for path in glob.glob(os.path.join(OUT, "*.md")):
         if os.path.basename(path) not in keep:
             os.remove(path)
-    con.close()
     print(f"catalog/ regenerated: {lanes} lane pages + {codes} code pages + engine.md with "
           f"{len(engine_pages)} tier page(s) + README.md")
 

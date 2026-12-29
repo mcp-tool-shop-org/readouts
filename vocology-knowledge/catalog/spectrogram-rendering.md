@@ -35,14 +35,14 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **Layers stack like a graphics application: spectrogram at the back, notes and onsets in front.**
 - **Implication:** Overlaying the piano roll and beat grid on the spectrogram is the established MIR idiom.
 - **Identifier:** `Sonic Visualiser reference 4.5`
-- **Verify:** Reference sect 1.1 verbatim: layers 'stacked on top of one another like layers in a graphics application', 'a spectrogram layer at the back', notes/onsets 'in front'. Sole author Chris Cannam; doc (c) 2006-2020, not 2024.
+- **Verify:** CORRECTED: authors: Cannam · year: 2020 · Reference sect 1.1 verbatim: layers 'stacked on top of one another like layers in a graphics application', 'a spectrogram layer at the back', notes/onsets 'in front'. Sole author Chris Cannam; doc (c) 2006-2020, not 2024.
 - **Sources:** [Sonic Visualiser: A Brief Reference (4.5) - layers](https://www.sonicvisualiser.org/doc/reference/4.5/en/)
 
 ### Sonic Visualiser: A Brief Reference (4.5) - log-frequency spectrogram axis · `load-bearing`
 **The log-frequency spectrogram replaces the numeric y-axis with a stylised piano keyboard, every octave's C shaded.**
 - **Implication:** Draw a keyboard strip with C shading instead of Hz ticks.
 - **Identifier:** `Sonic Visualiser reference 4.5`
-- **Verify:** Reference v4.5 sect 6.3 verbatim: 'a stylised piano keyboard as its vertical scale, with the C in each octave shaded in grey.' Claim exact. But the sole author is Chris Cannam and the doc is (c) 2006-2020, not 2024.
+- **Verify:** CORRECTED: authors: Cannam · year: 2020 · Reference v4.5 sect 6.3 verbatim: 'a stylised piano keyboard as its vertical scale, with the C in each octave shaded in grey.' Claim exact. But the sole author is Chris Cannam and the doc is (c) 2006-2020, not 2024.
 - **Sources:** [Sonic Visualiser: A Brief Reference (4.5) - log-frequency spectrogram axis](https://www.sonicvisualiser.org/doc/reference/4.5/en/)
 
 ### Vision - developer documentation · `load-bearing`

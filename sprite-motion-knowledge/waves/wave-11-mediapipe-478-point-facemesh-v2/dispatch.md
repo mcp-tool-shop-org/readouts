@@ -1,0 +1,9 @@
+# Wave 11 — MediaPipe Face Landmarker V2 (478-Point Face Mesh) Contracts, Upstream C++/Python Traps, & Facet `hero_face_hands` Seam
+
+**KB #9 `sprite-motion-knowledge` · dispatched 2026-12-25 · primary-source verification against upstream `google-ai-edge/mediapipe` C++/Python/OBJ sources, official Model Cards, and `mcp-tool-shop-org/facet` `v0.12.3`.**
+Verification receipt: [`verification.md`](verification.md). Raw verified output: [`research-raw.json`](research-raw.json).
+
+Archives the primary-source architecture, upstream C++/Python traps, and Apache-2.0 CPU/NPU (`0 MiB` RTX 5090 VRAM) studio integration seams for Google MediaPipe's **478-point face mesh** (`FaceLandmarker` V2, `face_landmarker.task` `~3.76 MB` FP16):
+
+1. **Apache-2.0 `FaceLandmarker` V2 -> `facet` `hero_face_hands` Facial Rig Driver & Upstream Trap Guards (`rigging`):** Maps the unified `256x256x3 -> 478x3` (`1,434`-float) mesh + `52`-element HUND MLP-Mixer blendshape head onto `facet`'s `FACE_NODE_NAMES = ("jaw", "socket_eye_l", "socket_eye_r")` and `MORPH_TARGET_NAMES = ("blink_l", "blink_r", "jaw_open", "smile", "frown", "brow_up")`, while guarding against three raw-source traps: subject-vs-viewer L/R eye naming inversion (`face_mesh_connections.py` vs `tensors_to_face_landmarks_graph.cc:106-177`), aspect-skewed weak-perspective `z` `(x*W, y*H, z*W)` + eyelid-averaged planar iris `z` (`L160-182`), and the `52`-element `kBlendshapeNames` off-by-one where index `0` `"_neutral"` displaces missing `"tongueOut"` (`face_blendshapes_graph.cc:88-143`).
+2. **Commercial-Clean Replacement for Non-Commercial InsightFace in `character-turnaround` (`identity-preserve`):** Uses `FaceLandmarker` V2's Apache-2.0 `36`-vertex `FACEMESH_FACE_OVAL` + periorbital/lip contours and `4x4` metric centimeter Procrustes PnP yaw angle `psi` to drive `cos(psi)` foreshortening-graded face-preservation masks on humanoid turnarounds (`|yaw| <= 60 deg`) without non-commercial InsightFace weights.

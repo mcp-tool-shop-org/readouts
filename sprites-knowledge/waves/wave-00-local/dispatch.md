@@ -21,4 +21,4 @@ This wave is not a study swarm — it is the **measured-on-rig** seed: recipes t
 - `lanczos-512-to-64-foot-anchored` — auto-crop → union-bbox → foot-anchor → Lanczos → unsharp → contact sheet; 8× 64px game sprites, consistent framing.
 
 ## Receipts
-Work tree: `E:/AI/trellis-work/` (input, mesh, preview, sprites, `_OUTBOX/generic-mage-knight/`). Code: `mcp-tool-shop-org/trellis-sprite-pipeline` (`generate_mesh_v3.py`, `pipeline.py`, `render_views.py`, `downsample_sprites.py`). Full recipe context in memory `trellis2-5090-recipe.md`.
+Work tree: `<workspace>/trellis-work/` (input, mesh, preview, sprites, `_OUTBOX/generic-mage-knight/`). Code: `mcp-tool-shop-org/trellis-sprite-pipeline` (`generate_mesh_v3.py`, `pipeline.py`, `render_views.py`, `downsample_sprites.py`). Full recipe context in memory `trellis2-5090-recipe.md`.

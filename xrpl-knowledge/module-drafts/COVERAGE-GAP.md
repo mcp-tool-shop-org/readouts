@@ -1,5 +1,5 @@
 # xrpl-lab coverage gap — sourced from xrpl-knowledge
-Generated from `xrpl.db` + `E:\AI\xrpl-lab\modules`. The KB is the curriculum source; a high-value capability no module teaches is a candidate module.
+Generated from `xrpl.db` + `<workspace>\xrpl-lab\modules`. The KB is the curriculum source; a high-value capability no module teaches is a candidate module.
 
 **xrpl-lab today: 28 modules** across tracks amm, audit, capstone, dex, foundations, identity, nfts, payments, reserves, tokens.
 

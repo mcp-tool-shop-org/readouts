@@ -1,7 +1,7 @@
 # Training evaluation & validation methodology
 _How to attest a trained adapter with receipts. Diffusion STYLE eval (CMMD/HPSv2/PickScore/LPIPS + ai-eyes A/B, not DreamBooth subject metrics); LLM eval via pinned lm-eval-harness + a bias-controlled DIFFERENT-FAMILY judge. Never a bare FID/CLIP scalar. Eval tool-as-software->tensor-engine._ · wave 20 · 2026-10-20 · [‹ catalog index](README.md)
 
-57 techniques · 13 recommended · 5 measured-on-rig. Narrative + plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+24 techniques · 13 recommended · 5 measured-on-rig. Narrative + plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Technique | Method | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|-----------|--------|---------|----------|------|-----|--------|---|
@@ -22,53 +22,20 @@ _How to attest a trained adapter with receipts. Diffusion STYLE eval (CMMD/HPSv2
 | 6 | ai-eyes A/B rubric as the bias-controlled visual arbiter (order-swap + criterion-split) | diffusion-human-model-arbiter | diffusion | · community | ✅ yes | 4 | 5 | ✓ |
 | 9 | A panel of small judges (PoLL) matches or beats single judges on most QA sets | evaluation | text | paper |  | 3 | 4 | ✓ |
 | 9 | Adding a persona to the system prompt doesn't improve factual accuracy | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | AlpacaEval | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | AlpacaEval annotator protocol (same repo §Evaluators) | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Amulet: Putting Complex Multi-Turn Conversations on the Stand with LLM Juries | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Bradley–Terry model | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | CLIP+MLP Aesthetic Predictor | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | CMMD README CLI eval stack (google-research) | eval | both | paper | check | 4 | 4 | · |
-| 9 | Clean First, Align Later: Benchmarking Preference Data Cleaning for Reliable LLM Alignment | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Cohen's kappa | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Diffusers adapter scale 0–1 checkpoint grid | eval | both | docs | check | 4 | 4 | · |
-| 9 | DreamSim | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | EleutherAI lm-evaluation-harness pinned LLM eval | eval | both | docs | check | 4 | 4 | · |
 | 9 | FELM: a segment-labelled factuality benchmark (non-commercial licence) | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | FastChat LLM Judge / MT-Bench | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | HPSv2 human preference scorer (Wu et al. 2023) | eval | both | paper | check | 4 | 4 | · |
-| 9 | HPSv3 | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Human Preference Score v2 | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | ImageReward learned T2I preference reward (Xu et al. 2023) | eval | both | paper | check | 4 | 4 | · |
-| 9 | Inter-rater reliability | evaluation | both | paper | check | 3 | 3 | · |
 | 9 | JudgeLM: swap augmentation improves order consistency; more data improves agreement | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | Judging LLM-as-a-Judge (MT-Bench / Arena) | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges | evaluation | both | paper | check | 3 | 3 | · |
 | 9 | LLM judges favour models similar to themselves; CAPA measures mistake overlap | evaluation | text | paper |  | 3 | 4 | ✓ |
 | 9 | LLMs make correlated errors, more so for larger, more accurate models | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | LPIPS / PerceptualSimilarity | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Pick-a-Pic open user preference pairs (Kirstain et al. 2023) | eval | both | paper | check | 4 | 4 | · |
-| 9 | Pre-SPEC pre-specified eval endpoints | eval | both | paper | check | 4 | 4 | · |
-| 9 | Prometheus 2: An Open Source Language Model Specialized in Evaluating Other Language Models | evaluation | both | paper | check | 3 | 3 | · |
 | 9 | Prometheus 2: separately trained pointwise and pairwise judges, merged by weight, beat joint training | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | Prometheus: Inducing Fine-grained Evaluation Capability in Language Models | evaluation | both | paper | check | 3 | 3 | · |
 | 9 | REALMistake: LLM error detectors have low recall on natural errors | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | Rating Scales in UX (Likert biases) | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | Reliability without Validity — LLM-as-judge audit | eval | both | paper | check | 4 | 4 | · |
-| 9 | Reliability without Validity: A Systematic, Large-Scale Evaluation of LLM-as-a-Judge Models Across Agreement, Consistency, and Bias | evaluation | both | paper | check | 3 | 3 | · |
-| 9 | SSCD copy-detection | evaluation | both | paper | check | 3 | 3 | · |
 | 9 | Self-Taught Evaluators: synthetic modified-instruction negatives train a strong judge | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | Spaced repetition / sequenced curriculum hold-with-limit | dataset | both | docs | check | 4 | 4 | · |
-| 9 | sklearn common pitfalls — train/test leakage | eval | both | docs | check | 4 | 4 | · |
-| 9 | sklearn train/test leakage + learning-curve overfit checks | eval | both | docs | check | 4 | 4 | · |
 
 ## Detail
 
 ### Diffusion style-fidelity eval panel — MEASURED (CLIP-sim + CMMD, n=20) on the wave-4 SDXL LoRAs · `recommended` · ▣ measured
 **A CLIP-image-similarity + CMMD harness scored the 6 wave-4 SDXL LoRAs against the training-style set (n=20/config, 10 held-out subjects x 2 seeds). It quantifies style fidelity and CORRECTED two looked-at reads: DoRA gives NO measurable fidelity gain over LoRA (within noise — not the n=3 'crispest' eyeball), and LoKr is measurably LOWER fidelity (0.673 vs 0.734, ~3.5 SEM) — a real size-vs-fidelity tradeoff, not 'comparable.'**
 Method: CLIP ViT-B/32 image embeddings; reference = the 16-image stdstyl cyanotype set; style fidelity = mean cosine of each generation to the reference style centroid; CMMD = CLIP-MMD (median-heuristic bandwidth sigma=0.541) between each config's gen set and the reference set. Grid = 10 held-out subjects x 2 seeds per LoRA (native configs via sdxl_gen_img.py; lycoris configs via the training-sampler --network_weights+--sample_at_first path, since the gen script's lycoris create-from-weights is broken on this 3.4.0/sd-scripts combo). RESULT (CLIP-sim / CMMD, n=20): DoRA 0.7388/0.1613, LoRA 0.7339/0.1610, AdamW8bit 0.7332/0.1740, Prodigy600 0.7215/0.1795, Prodigy400 0.6972/0.1981, LoKr 0.6734/0.2198. FINDINGS: (1) the top four cluster within the noise floor (SEM~0.017 vs inter-config gaps ~0.005) -> optimizer/network choice is ~fidelity-neutral for SDXL style-LoRA; the real differentiators are perf + size (wave 4). (2) LoKr alone is measurably lower (~3.5 SEM) -> 6MB/20x-smaller costs real style fidelity. (3) Prodigy 400<600 (~1 SEM) -> undertraining direction holds. METHODOLOGY LESSON: n=3 mis-ranked DoRA (sampling artifact); ~n>=15 needed to separate close configs.
-- **For the pipeline:** Score every candidate style-LoRA with this harness before claiming quality (it caught a looked-at over-claim on first use). Use n>=15; CLIP-sim to the style centroid ~>=0.70 reads as in-style for this set (illustrative, calibrate per style). Gate retrains on it. The harness lives at E:/AI/training/_eval_panel3.py.
+- **For the pipeline:** Score every candidate style-LoRA with this harness before claiming quality (it caught a looked-at over-claim on first use). Use n>=15; CLIP-sim to the style centroid ~>=0.70 reads as in-style for this set (illustrative, calibrate per style). Gate retrains on it. The harness lives at <workspace>/training/_eval_panel3.py.
 - **Method:** lora · **Applies to:** diffusion · **Base:** SDXL · **Kind:** eval-method
 - **Seed:** 42 · **Runs:** 20 · **Search:** n=20 per config, 10 held-out subjects x 2 seeds
 - **Validated under:** RTX 5090; CLIP ViT-B/32; ref=16-img stdstyl cyanotype set; CLIP-sim-to-style-centroid + CMMD (sigma=0.541); 6 wave-4 SDXL LoRAs. 2026-06-07.
@@ -587,113 +554,6 @@ Across 162 personas and 4 model families, adding a persona to the system prompt 
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [When "A Helpful Assistant" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models (Zheng et al.)](https://arxiv.org/abs/2311.10054) — Abstract. ; [rnd: dataset recipes for critic jury roles](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-dataset-recipes-for-critic-jury-roles-designing-roles-by-dat.md) — The bench entry this row is promoted from.
 
-### AlpacaEval · `situational` · paper
-**Pairwise auto-evaluator vs reference; default **length-controlled win-rates**; annotator **`is_randomize_output_order`** against position bias; win-rate = mean preference foil (not invent thresholds).**
-STUDY-055 deepen — Pairwise auto-evaluator vs reference; default **length-controlled win-rates**; annotator **`is_randomize_output_order`** against position bias; win-rate = mean
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [AlpacaEval](https://github.com/tatsu-lab/alpaca_eval) — Pairwise auto-evaluator vs reference; default **length-controlled win-rates**; annotator **`is_randomize_output_order`** against position bias; win-rate = mean preference foil (not invent thresholds).
-
-### AlpacaEval annotator protocol (same repo §Evaluators) · `situational` · paper
-**On-page metrics table defines **Human agreement**, **Bias/Variance**, **Proba. prefer longer** for judge foil quality (describes evaluator, not invent studio gates).**
-STUDY-055 deepen — On-page metrics table defines **Human agreement**, **Bias/Variance**, **Proba. prefer longer** for judge foil quality (describes evaluator, not invent studio ga
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [AlpacaEval annotator protocol (same repo §Evaluators)](https://github.com/tatsu-lab/alpaca_eval#evaluators) — On-page metrics table defines **Human agreement**, **Bias/Variance**, **Proba. prefer longer** for judge foil quality (describes evaluator, not invent studio gates).
-
-### Amulet: Putting Complex Multi-Turn Conversations on the Stand with LLM Juries · `situational` · paper
-**Multi-turn preference judging; runs **R1/R2 then swapped** to mitigate position bias; juries of LLM/RM judges — explicit AB/BA contrastive protocol for bias-controlled arbiter.**
-STUDY-055 deepen — Multi-turn preference judging; runs **R1/R2 then swapped** to mitigate position bias; juries of LLM/RM judges — explicit AB/BA contrastive protocol for bias-con
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Amulet: Putting Complex Multi-Turn Conversations on the Stand with LLM Juries](https://arxiv.org/abs/2505.20451) — Multi-turn preference judging; runs **R1/R2 then swapped** to mitigate position bias; juries of LLM/RM judges — explicit AB/BA contrastive protocol for bias-controlled arbiter.
-
-### Bradley–Terry model · `situational` · paper
-**Analog: pairwise preference outcomes → latent strengths. Holds for contrastive A/B human foil protocols over absolute scalar invent. Limit: BT math ≠ FID/CLIP lone ship gate.**
-STUDY-055 deepen — Analog: pairwise preference outcomes → latent strengths. Holds for contrastive A/B human foil protocols over absolute scalar invent. Limit: BT math ≠ FID/CLIP l
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Bradley–Terry model](https://en.wikipedia.org/wiki/Bradley%E2%80%93Terry_model) — Analog: pairwise preference outcomes → latent strengths. Holds for contrastive A/B human foil protocols over absolute scalar invent. Limit: BT math ≠ FID/CLIP lone ship gate.
-
-### CLIP+MLP Aesthetic Predictor · `situational` · paper
-**Average “how much people like” aesthetic foil from CLIP embeds; LAION-bucket viz — **no acceptance threshold on page → flag**.**
-STUDY-055 deepen — Average “how much people like” aesthetic foil from CLIP embeds; LAION-bucket viz — **no acceptance threshold on page → flag**.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [CLIP+MLP Aesthetic Predictor](https://github.com/christophschuhmann/improved-aesthetic-predictor) — Average “how much people like” aesthetic foil from CLIP embeds; LAION-bucket viz — **no acceptance threshold on page → flag**.
-
-### CMMD README CLI eval stack (google-research) · `situational` · paper
-**Distributional image-gen metric CLI (CLIP ViT-L/14@336) — portable peer to bare FID**
-STUDY-035 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Rethinking FID / CMMD](https://arxiv.org/abs/2401.09603) — CMMD vs FID failure modes. ; [CMMD README](https://github.com/google-research/google-research/tree/master/cmmd) — python -m cmmd.main ref_dir eval_dir CLI.
-
-### Clean First, Align Later: Benchmarking Preference Data Cleaning for Reliable LLM Alignment · `situational` · paper
-**Benchmarks LLM-as-judge (and RM/heuristic) preference-label cleaning with human foil on noisy feedback — preference-judge data hygiene before DPO-class stages.**
-STUDY-055 deepen — Benchmarks LLM-as-judge (and RM/heuristic) preference-label cleaning with human foil on noisy feedback — preference-judge data hygiene before DPO-class stages
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Clean First, Align Later: Benchmarking Preference Data Cleaning for Reliable LLM](https://arxiv.org/abs/2509.23564) — Benchmarks LLM-as-judge (and RM/heuristic) preference-label cleaning with human foil on noisy feedback — preference-judge data hygiene before DPO-class stages.
-
-### Cohen's kappa · `situational` · paper
-**Analog: inter-rater agreement **chance-corrected** (κ accounts for expected agreement). Holds for judge↔human foil reporting beyond raw %-agree. Limit: categorical κ ≠ inventing a style CMMD threshold.**
-STUDY-055 deepen — Analog: inter-rater agreement **chance-corrected** (κ accounts for expected agreement). Holds for judge↔human foil reporting beyond raw %-agree. Limit: categori
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Cohen's kappa](https://en.wikipedia.org/wiki/Cohen%27s_kappa) — Analog: inter-rater agreement **chance-corrected** (κ accounts for expected agreement). Holds for judge↔human foil reporting beyond raw %-agree. Limit: categorical κ ≠ inventing a style CMMD threshold
-
-### Diffusers adapter scale 0–1 checkpoint grid · `situational` · docs
-**cross_attention_kwargs scale / set_adapters for LoRA strength grids — inference eval knob**
-STUDY-035 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Diffusers Load adapters](https://huggingface.co/docs/diffusers/main/en/using-diffusers/loading_adapters) — scale 0–1 LoRA strength for eval grids.
-
-### DreamSim · `situational` · paper
-**Mid/high-level perceptual distance on diffusion **NIGHTS triplets** (human similarity judgments); distance = cosine between embeds; retrieval ranking by distance.**
-STUDY-055 deepen — Mid/high-level perceptual distance on diffusion **NIGHTS triplets** (human similarity judgments); distance = cosine between embeds; retrieval ranking by distanc
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [DreamSim](https://github.com/ssundaram21/dreamsim) — Mid/high-level perceptual distance on diffusion **NIGHTS triplets** (human similarity judgments); distance = cosine between embeds; retrieval ranking by distance.
-
-### EleutherAI lm-evaluation-harness pinned LLM eval · `situational` · docs
-**Pinned task configs/few-shot/PEFT LoRA model_args — portable LLM eval stack**
-STUDY-035 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [lm-evaluation-harness README](https://github.com/EleutherAI/lm-evaluation-harness) — Pinned public prompts; peft= in model_args.
-
 ### FELM: a segment-labelled factuality benchmark (non-commercial licence) · `situational` · paper
 **FELM has 847 questions and 4,427 segment-level factuality labels. The dataset is CC BY-NC-SA 4.0 (its code is MIT), so it is for internal evaluation only.**
 FELM has 847 questions and 4,427 segment-level factuality labels. The dataset is CC BY-NC-SA 4.0 (its code is MIT), so it is for internal evaluation only.
@@ -704,74 +564,6 @@ FELM has 847 questions and 4,427 segment-level factuality labels. The dataset is
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [FELM (hkust-nlp)](https://github.com/hkust-nlp/felm) — README lines 35-38 and 110-119. ; [rnd: three follow-up studies for critic recipes](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-three-follow-up-studies-for-critic-recipes-hard-pairs-two-pl.md) — The bench entry this row is promoted from.
 
-### FastChat LLM Judge / MT-Bench · `situational` · paper
-**LLM-as-judge: single-answer 1–10 grading; **pairwise-baseline** / **pairwise-all** winrate modes; human↔GPT-4 agreement notebook on MT-bench judgments.**
-STUDY-055 deepen — LLM-as-judge: single-answer 1–10 grading; **pairwise-baseline** / **pairwise-all** winrate modes; human↔GPT-4 agreement notebook on MT-bench judgments.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [FastChat LLM Judge / MT-Bench](https://github.com/lm-sys/FastChat/blob/main/fastchat/llm_judge/README.md) — LLM-as-judge: single-answer 1–10 grading; **pairwise-baseline** / **pairwise-all** winrate modes; human↔GPT-4 agreement notebook on MT-bench judgments.
-
-### G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment · `situational` · paper
-**Framework for LLM NLG eval with reported Spearman correlation to humans; notes LLM-evaluator biases — human-alignment gate for automated judges.**
-STUDY-055 deepen — Framework for LLM NLG eval with reported Spearman correlation to humans; notes LLM-evaluator biases — human-alignment gate for automated judges.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment](https://arxiv.org/abs/2303.16634) — Framework for LLM NLG eval with reported Spearman correlation to humans; notes LLM-evaluator biases — human-alignment gate for automated judges.
-
-### HPSv2 human preference scorer (Wu et al. 2023) · `situational` · paper
-**HPDv2 pairs + HPSv2 scorer for T2I preference — beyond bare CLIP-sim**
-STUDY-035 Scholar deepen — 2306.09341.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [HPSv2](https://arxiv.org/abs/2306.09341) — Human preference score v2 for T2I.
-
-### HPSv3 · `situational` · paper
-**Beyond HPSv2: VLM preference scorer + **HPDv3** pairwise comparisons (1.17M annotated pairs); `reward(prompts, image_paths)` API (no studio cutoffs invent).**
-STUDY-055 deepen — Beyond HPSv2: VLM preference scorer + **HPDv3** pairwise comparisons (1.17M annotated pairs); `reward(prompts, image_paths)` API (no studio cutoffs invent).
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [HPSv3](https://github.com/MizzenAI/HPSv3) — Beyond HPSv2: VLM preference scorer + **HPDv3** pairwise comparisons (1.17M annotated pairs); `reward(prompts, image_paths)` API (no studio cutoffs invent).
-
-### Human Preference Score v2 · `situational` · paper
-**Analog: preference scorer grounded in human preference pairs (HPDv2). Holds as contrastive human-foil lane for T2I eval (alongside PickScore/ImageReward). Limit: HPSv2 ≠ inventing studio ship gates.**
-STUDY-055 deepen — Analog: preference scorer grounded in human preference pairs (HPDv2). Holds as contrastive human-foil lane for T2I eval (alongside PickScore/ImageReward).
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Human Preference Score v2](https://arxiv.org/abs/2306.09341) — Analog: preference scorer grounded in human preference pairs (HPDv2). Holds as contrastive human-foil lane for T2I eval (alongside PickScore/ImageReward). Limit: HPSv2 ≠ inventing studio ship gates.
-
-### ImageReward learned T2I preference reward (Xu et al. 2023) · `situational` · paper
-**Learned reward on human T2I preferences — third preference-eval axis**
-STUDY-035 Scholar deepen — 2304.05977.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [ImageReward](https://arxiv.org/abs/2304.05977) — Learned human preference reward for T2I.
-
-### Inter-rater reliability · `situational` · paper
-**Analog: agreement among raters as a reliability construct (kappa / ICC / α families). Holds: LLM-judge panels need IRR vs human foil, not solo score. Limit: IRR stats ≠ diffusion LoRA recipe invent.**
-STUDY-055 deepen — Analog: agreement among raters as a reliability construct (kappa / ICC / α families). Holds: LLM-judge panels need IRR vs human foil, not solo score. Limit: IRR
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Inter-rater reliability](https://en.wikipedia.org/wiki/Inter-rater_reliability) — Analog: agreement among raters as a reliability construct (kappa / ICC / α families). Holds: LLM-judge panels need IRR vs human foil, not solo score. Limit: IRR stats ≠ diffusion LoRA recipe invent.
-
 ### JudgeLM: swap augmentation improves order consistency; more data improves agreement · `situational` · paper
 **Swap augmentation raised JudgeLM-7B's order consistency from 73.45% to 78.89%. Going from 3.5K to 100K training examples raised agreement from 75.87 to 83.71 (7B) and 85.38 to 90.06 (33B).**
 Swap augmentation raised JudgeLM-7B's order consistency from 73.45% to 78.89%. Going from 3.5K to 100K training examples raised agreement from 75.87 to 83.71 (7B) and 85.38 to 90.06 (33B).
@@ -781,36 +573,6 @@ Swap augmentation raised JudgeLM-7B's order consistency from 73.45% to 78.89%. G
 - **Fit:** rig 3/5 · studio 4/5
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [JudgeLM: Fine-tuned Large Language Models are Scalable Judges (Zhu et al.)](https://arxiv.org/abs/2310.17631) — Table 5 and the data-scaling table. ; [rnd: dataset recipes for critic jury roles](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-dataset-recipes-for-critic-jury-roles-designing-roles-by-dat.md) — The bench entry this row is promoted from.
-
-### Judging LLM-as-a-Judge (MT-Bench / Arena) · `situational` · paper
-**Analog: LLM judges show position/verbosity/self-enhancement biases; agreement with humans must be verified. Holds: **judge ≠ automatic human substitute**. Limit: chat MT-Bench ≠ T2I preference panels.**
-STUDY-055 deepen — Analog: LLM judges show position/verbosity/self-enhancement biases; agreement with humans must be verified. Holds: **judge ≠ automatic human substitute**.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Judging LLM-as-a-Judge (MT-Bench / Arena)](https://arxiv.org/abs/2306.05685) — Analog: LLM judges show position/verbosity/self-enhancement biases; agreement with humans must be verified. Holds: **judge ≠ automatic human substitute**. Limit: chat MT-Bench ≠ T2I preference panels.
-
-### Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena · `situational` · paper
-**Documents LLM-judge **position/verbosity/self-enhancement** biases; verifies agreement with **human** preferences via MT-Bench + Chatbot Arena — foundational different-family judge foil (order-control craft, not a new scalar invent).**
-STUDY-055 deepen — Documents LLM-judge **position/verbosity/self-enhancement** biases; verifies agreement with **human** preferences via MT-Bench + Chatbot Arena — foundational di
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685) — Documents LLM-judge **position/verbosity/self-enhancement** biases; verifies agreement with **human** preferences via MT-Bench + Chatbot Arena — foundational different-family judge foil (order-control
-
-### Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges · `situational` · paper
-**Only largest judges reasonably align; still differ from humans; urges metrics beyond percent agreement — judge-vs-human honesty without inventing ship gates.**
-STUDY-055 deepen — Only largest judges reasonably align; still differ from humans; urges metrics beyond percent agreement — judge-vs-human honesty without inventing ship gates.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges](https://arxiv.org/abs/2406.12624) — Only largest judges reasonably align; still differ from humans; urges metrics beyond percent agreement — judge-vs-human honesty without inventing ship gates.
 
 ### LLM judges favour models similar to themselves; CAPA measures mistake overlap · `situational` · paper
 **LLM-as-a-judge scores favour models similar to the judge, and model mistakes grow more similar with capability. CAPA measures chance-adjusted overlap of mistakes.**
@@ -832,44 +594,6 @@ Across 350+ LLMs, on one leaderboard dataset (HELM), two models that both err ag
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [Correlated Errors in Large Language Models (Kim et al.)](https://arxiv.org/abs/2506.07962) — Abstract: 'on one leaderboard dataset, models agree 60% of the time when both models err'. ; [rnd: dataset recipes for critic jury roles](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-dataset-recipes-for-critic-jury-roles-designing-roles-by-dat.md) — The bench entry this row is promoted from.
 
-### LPIPS / PerceptualSimilarity · `situational` · paper
-**Perceptual distance (higher = more different); BAPPS **2AFC** human foil (ref + two distorted; pick closer) + **JND**; CLI `lpips_2imgs` / `lpips_2dirs`.**
-STUDY-055 deepen — Perceptual distance (higher = more different); BAPPS **2AFC** human foil (ref + two distorted; pick closer) + **JND**; CLI `lpips_2imgs` / `lpips_2dirs`.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [LPIPS / PerceptualSimilarity](https://github.com/richzhang/PerceptualSimilarity) — Perceptual distance (higher = more different); BAPPS **2AFC** human foil (ref + two distorted; pick closer) + **JND**; CLI `lpips_2imgs` / `lpips_2dirs`.
-
-### Pick-a-Pic open user preference pairs (Kirstain et al. 2023) · `situational` · paper
-**Open user-preference pairs underlying PickScore — pairwise preference eval**
-STUDY-035 Scholar deepen — 2305.01569.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Pick-a-Pic](https://arxiv.org/abs/2305.01569) — Open T2I user preference dataset.
-
-### Pre-SPEC pre-specified eval endpoints · `situational` · paper
-**Declare endpoints before seeing candidate data — acceptance threshold discipline**
-STUDY-035 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Pre-SPEC clinical-trial stats](https://doi.org/10.1186/s12916-020-01706-7) — Endpoints declared before candidate data.
-
-### Prometheus 2: An Open Source Language Model Specialized in Evaluating Other Language Models · `situational` · paper
-**Direct assessment **and** pairwise ranking; highest human/GPT-4 agreement among open judges tested — dual-protocol open judge craft.**
-STUDY-055 deepen — Direct assessment **and** pairwise ranking; highest human/GPT-4 agreement among open judges tested — dual-protocol open judge craft.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Prometheus 2: An Open Source Language Model Specialized in Evaluating Other Lang](https://arxiv.org/abs/2405.01535) — Direct assessment **and** pairwise ranking; highest human/GPT-4 agreement among open judges tested — dual-protocol open judge craft.
-
 ### Prometheus 2: separately trained pointwise and pairwise judges, merged by weight, beat joint training · `situational` · paper
 **Merging separately trained pointwise and pairwise judges by weight reached 0.670 Pearson and 79.15% pairwise accuracy, against 0.595 and 75.29% for joint training (averaged columns).**
 Merging separately trained pointwise and pairwise judges by weight reached 0.670 Pearson and 79.15% pairwise accuracy, against 0.595 and 75.29% for joint training (averaged columns).
@@ -879,16 +603,6 @@ Merging separately trained pointwise and pairwise judges by weight reached 0.670
 - **Fit:** rig 3/5 · studio 4/5
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [Prometheus 2: An Open Source Language Model Specialized in Evaluating Other Language Models (Kim et al.)](https://arxiv.org/abs/2405.01535) — Table 5. ; [rnd: dataset recipes for critic jury roles](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-dataset-recipes-for-critic-jury-roles-designing-roles-by-dat.md) — The bench entry this row is promoted from.
-
-### Prometheus: Inducing Fine-grained Evaluation Capability in Language Models · `situational` · paper
-**Open evaluator LLM with custom rubrics; high Pearson with human evaluators on Feedback Collection — open judge alternative to proprietary-only scoring.**
-STUDY-055 deepen — Open evaluator LLM with custom rubrics; high Pearson with human evaluators on Feedback Collection — open judge alternative to proprietary-only scoring.
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Prometheus: Inducing Fine-grained Evaluation Capability in Language Models](https://arxiv.org/abs/2310.08491) — Open evaluator LLM with custom rubrics; high Pearson with human evaluators on Feedback Collection — open judge alternative to proprietary-only scoring.
 
 ### REALMistake: LLM error detectors have low recall on natural errors · `situational` · paper
 **On REALMistake, LLM error detectors including GPT-4 and Claude 3 detected naturally occurring LLM errors at very low recall, far below humans, and majority voting across models and prompts did not help. The Hugging Face dataset card gives cc-by-sa-4.0.**
@@ -900,45 +614,6 @@ On REALMistake, LLM error detectors including GPT-4 and Claude 3 detected natura
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [Evaluating LLMs at Detecting Errors in LLM Responses (Kamoi et al.; REALMistake)](https://arxiv.org/abs/2404.03602) — Abstract: detect errors at very low recall; Appendix A.2: majority vote does not improve. ; [rnd: three follow-up studies for critic recipes](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-three-follow-up-studies-for-critic-recipes-hard-pairs-two-pl.md) — The bench entry this row is promoted from.
 
-### Rating Scales in UX (Likert biases) · `situational` · paper
-**Analog: Likert/semantic scales carry acquiescence / social-desirability bias. Holds for HCI preference protocol design (forced choice / foil over soft agree). Limit: UX surveys ≠ Comfy batch eval harness.**
-STUDY-055 deepen — Analog: Likert/semantic scales carry acquiescence / social-desirability bias. Holds for HCI preference protocol design (forced choice / foil over soft agree).
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Rating Scales in UX (Likert biases)](https://www.nngroup.com/articles/rating-scales/) — Analog: Likert/semantic scales carry acquiescence / social-desirability bias. Holds for HCI preference protocol design (forced choice / foil over soft agree). Limit: UX surveys ≠ Comfy batch eval harn
-
-### Reliability without Validity — LLM-as-judge audit · `situational` · paper
-**Large multi-judge audit: exact-match overstates agreement; need chance-corrected kappa/alpha, AB+BA swaps, retest, contrasting benchmarks.**
-Large multi-judge audit: exact-match overstates agreement; need chance-corrected kappa/alpha, AB+BA swaps, retest, contrasting benchmarks.
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** eval-method
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Reliability without Validity — LLM-as-judge audit](https://arxiv.org/abs/2606.19544) — Large multi-judge audit: exact-match overstates agreement; need chance-corrected kappa/alpha, AB+BA swaps, retest, contrasting benchmarks.
-
-### Reliability without Validity: A Systematic, Large-Scale Evaluation of LLM-as-a-Judge Models Across Agreement, Consistency, and Bias · `situational` · paper
-**Exact-match overstates ability; use chance-corrected **Cohen’s κ** / related; multi-protocol audit incl. bias — catalog “Reliability without Validity” deepen.**
-STUDY-055 deepen — Exact-match overstates ability; use chance-corrected **Cohen’s κ** / related; multi-protocol audit incl. bias — catalog “Reliability without Validity” deepen
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [Reliability without Validity: A Systematic, Large-Scale Evaluation of LLM-as-a-J](https://arxiv.org/abs/2606.19544) — Exact-match overstates ability; use chance-corrected **Cohen’s κ** / related; multi-protocol audit incl. bias — catalog “Reliability without Validity” deepen.
-
-### SSCD copy-detection · `situational` · paper
-**Self-supervised fingerprint for copy/overfit foil; README states for `sscd_disc_mixup`, DISC pairs with cosine **>0.75** are copies at **90% precision** (vendor claim on-page — not a studio ship gate invent).**
-STUDY-055 deepen — Self-supervised fingerprint for copy/overfit foil; README states for `sscd_disc_mixup`, DISC pairs with cosine **>0.75** are copies at **90% precision**
-- **For the pipeline:** STUDY-055. Judge ≠ human substitute; no ship-gate invent.
-- **Method:** evaluation · **Applies to:** both · **Base:** SDXL|Flux|Qwen|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-055 deepen
-- **Fit:** rig 3/5 · studio 3/5
-- **Verify:** STUDY-055 deepen
-- **Sources:** [SSCD copy-detection](https://github.com/facebookresearch/sscd-copy-detection) — Self-supervised fingerprint for copy/overfit foil; README states for `sscd_disc_mixup`, DISC pairs with cosine **>0.75** are copies at **90% precision** (vendor claim on-page — not a studio ship gate
-
 ### Self-Taught Evaluators: synthetic modified-instruction negatives train a strong judge · `situational` · paper
 **Self-Taught Evaluators lifted Llama-3-70B-Instruct from 75.4 to 88.3 on RewardBench (88.7 with majority vote). Negatives from modified instructions scored 83.8, against 80.7 for directly prompted bad responses.**
 Self-Taught Evaluators lifted Llama-3-70B-Instruct from 75.4 to 88.3 on RewardBench (88.7 with majority vote). Negatives from modified instructions scored 83.8, against 80.7 for directly prompted bad responses.
@@ -948,31 +623,4 @@ Self-Taught Evaluators lifted Llama-3-70B-Instruct from 75.4 to 88.3 on RewardBe
 - **Fit:** rig 3/5 · studio 4/5
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [Self-Taught Evaluators (Wang et al.)](https://arxiv.org/abs/2408.02666) — Abstract; section 6.2. ; [rnd: dataset recipes for critic jury roles](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-dataset-recipes-for-critic-jury-roles-designing-roles-by-dat.md) — The bench entry this row is promoted from.
-
-### Spaced repetition / sequenced curriculum hold-with-limit · `situational` · docs
-**Isolate fundamentals before mixing — anti-bleed curriculum analogy; limit ≠ invent caption-tag recipes.**
-STUDY-035 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** dataset · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Spaced repetition](https://en.wikipedia.org/wiki/Spaced_repetition) — Sequenced fundamentals before mixing.
-
-### sklearn common pitfalls — train/test leakage · `situational` · docs
-**Never fit transforms on the test set; split first. Holds for held-out eval + train_eval_overlap_checked.**
-Never fit transforms on the test set; split first. Holds for held-out eval + train_eval_overlap_checked.
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** eval-method
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [sklearn common pitfalls — train/test leakage](https://scikit-learn.org/stable/common_pitfalls.html) — Never fit transforms on the test set; split first. Holds for held-out eval + train_eval_overlap_checked.
-
-### sklearn train/test leakage + learning-curve overfit checks · `situational` · docs
-**Split before fit; high train/low val ⇒ overfit; checkpoint≠last — hold-with-limit**
-STUDY-035 Practitioner/Analogist Verifier ✅.
-- **For the pipeline:** STUDY-035 Verifier ✅. WD thresholds only as card-scraped.
-- **Method:** eval · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-035 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [sklearn common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html) — Split first; never fit on test. ; [sklearn learning curves](https://scikit-learn.org/stable/modules/learning_curve.html) — Train/val gap signals overfitting.
 

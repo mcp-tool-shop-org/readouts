@@ -1,7 +1,7 @@
 # Score ingest inside a wasm law: SMF, MusicXML, ABC
 _Parsing score bytes with no files or clocks: midly, quick-xml, roxmltree, musicxml, abc-parser; one PPQ; canonical re-encoding._ · tier **si-jam-sessions** · wave 5 · 2026-09-25 · [‹ catalog index](README.md)
 
-11 recipes · 10 verified · 11 compiler-checked.
+9 recipes · 9 verified · 9 compiler-checked.
 
 | Recipe | Rust | Currency | ✓ | Code | What |
 |--------|------|----------|---|------|------|
@@ -12,10 +12,8 @@ _Parsing score bytes with no files or clocks: midly, quick-xml, roxmltree, music
 | Reject out-of-range MidiChannel meta-event under midly strict | midly 0.5.3 (alloc + strict), edition 2024 | ✅ solid | ✓ | ✔ | midly 0.5.3 strict rejects a MidiChannel meta-event (type 0x20) whose data byte exceeds 0x |
 | Reject track-count mismatch under midly strict | midly 0.5.3 (alloc + strict), edition 2024 | ✅ solid | ✓ | ✔ | midly 0.5.3 strict rejects an SMF whose header track-count hint does not match the number  |
 | Reject truncated MTrk chunk under midly strict | midly 0.5.3 (alloc + strict), edition 2024 | ✅ solid | ✓ | ✔ | midly 0.5.3 strict rejects an SMF whose MTrk chunk length exceeds the remaining file bytes |
-| Export SMPTE refusal and error-kind mapping from wasm32 strict cdylib | midly 0.5.3 (alloc + strict), edition 2024, wasm32-unknown-unknown | ✗ wrong | ✓ | ✔ | midly 0.5.3 strict compiles and runs in a wasm32-unknown-unknown cdylib; a raw extern "C"  |
 | Handle midly parsing errors and strict mode | 1.98.1 | ▸ plausible | ✓ | ✔ | midly categorizes errors into `ErrorKind::Invalid` (fatal) and `ErrorKind::Malformed` (non |
 | Select a MusicXML parsing crate | 1.98.1 | ▸ plausible | ✓ | ✔ | quick-xml 0.42 provides a `no_std` pull parser, roxmltree 0.21 provides a read-only DOM (r |
-| Parse ABC notation with abc-parser | 1.98.1 | ✗ wrong | · | ✔ | The `abc-parser` 0.4.0 crate parses ABC text into a `TuneBook` AST using PEG, supporting n |
 
 ## Detail
 
@@ -141,26 +139,6 @@ _Parsing score bytes with no files or clocks: midly, quick-xml, roxmltree, music
   - ✓ [midly 0.5.3 src/smf.rs](https://docs.rs/crate/midly/0.5.3/source/src/smf.rs) (2026) — In Chunk::read, when raw.split_checked(len as usize) returns None and the strict feature is enabled, the parser returns err_malformed with message "reached eof before chunk ended".
   - ✓ [midly 0.5.3 src/error.rs](https://docs.rs/crate/midly/0.5.3/source/src/error.rs) (2026) — ErrorKind::Malformed carries a static message describing non-fatal corruption detected by strict mode.
 
-### Export SMPTE refusal and error-kind mapping from wasm32 strict cdylib
-`✗ wrong` · ✓ verified · ✔ compiles as claimed · Rust midly 0.5.3 (alloc + strict), edition 2024, wasm32-unknown-unknown
-
-**midly 0.5.3 strict compiles and runs in a wasm32-unknown-unknown cdylib; a raw extern "C" export reads SMF bytes and returns 0 for Ok, 1 for Invalid, 2 for Malformed, and 3 for SMPTE Timecode timing, without panicking.**
-
-- **How:** Write a #![no_std] cdylib with a bump allocator and panic handler. Expose #[unsafe(no_mangle)] pub extern "C" fn ingest() -> u64. Match Smf::parse result: Ok with Timing::Timecode => 3, Ok otherwise => 0, Err with Invalid => 1, Err with Malformed => 2.
-- **Gotchas:** wasm32-unknown-unknown has no default allocator; you must supply a #[global_allocator] and a #[panic_handler]. Keep the export panic-free and return only u64.
-- **In si-jam-sessions:** Signed lock (si-jam-sessions docs/PHASE-0.md @ e3cc85e): the wasm32 cdylib export must parse SMF bytes with midly strict and return a u64 status code. SMPTE-timed files are refused with status 3. ErrorKind::Invalid maps to 1 and ErrorKind::Malformed maps to 2.
-- **Code checks** ([source](midi-notation-ingest.code.md#export-smpte-refusal-and-error-kind-mapping-from-wasm32-strict-cdylib)):
-  - *Check 1: wasm strict export returns 1 for Invalid* · `runs` · edition 2024 · wasm32-unknown-unknown · cdylib · deps: midly · jam-strict dependency set · node calls ingest() · **✔ oracle pass**
-  - *Check 2: wasm strict export returns 2 for Malformed* · `runs` · edition 2024 · wasm32-unknown-unknown · cdylib · deps: midly · jam-strict dependency set · node calls ingest() · **✔ oracle pass**
-  - *Check 3: wasm strict export returns 3 for SMPTE timing* · `runs` · edition 2024 · wasm32-unknown-unknown · cdylib · deps: midly · jam-strict dependency set · node calls ingest() · **✔ oracle pass**
-
-- **Verifier (wrong):** CORRECTED: FALSE AS WRITTEN: division high byte 0x80 makes Timing::read negate i8::MIN, panicking (primitive.rs:495) in strict and non-strict alike; the recipe's own wasm export hangs, not returns 1/2/3. Fix: inspect the raw division word's bit 15 and refuse as status 3 before calling Smf::parse. · Reproduced independently: byte 0x80 in the division field makes Timing::read (primitive.rs:495) negate i8::MIN and panic, in both strict and non-strict. The wasm ingest() export doesn't trap on it either - it hangs (20s timeout, no return). · [operator 2026-09-25: LATER MEASUREMENT: the recipe's `loop {}` panic handler never returns (the verifier's 0x80 run hung). These trap, so the host sees a RuntimeError: a handler calling core::arch::wasm32::unreachable(), or none, linking std unnamed (`extern crate std as _;`, panic=abort) (verification/measurements/2026-09-25-midly-timecode-0x80.json).]
-- **Compiler:** 3/3 checks pass under rustc 1.98.1 (48a229cea 2026-09-01)
-- **Sources** (✓ supported · ✗ not supported · · unchecked):
-  - ✓ [midly 0.5.3 src/primitive.rs](https://docs.rs/crate/midly/0.5.3/source/src/primitive.rs) (2026) — Timing::read returns Timing::Timecode when bit 15 of the timing word is set, parsing fps and subframe from the lower bits.
-  - ✓ [midly 0.5.3 src/error.rs](https://docs.rs/crate/midly/0.5.3/source/src/error.rs) (2026) — midly defines exactly two error kinds: ErrorKind::Invalid for fatal errors and ErrorKind::Malformed for non-fatal strict-mode errors.
-  - ✓ [midly 0.5.3 src/lib.rs](https://docs.rs/crate/midly/0.5.3/source/src/lib.rs) (2026) — The strict feature causes the parser to reject uncompliant data, throwing errors of the kind ErrorKind::Malformed.
-
 ### Handle midly parsing errors and strict mode
 `▸ plausible` · ✓ verified · ✔ compiles as claimed · Rust 1.98.1
 
@@ -194,21 +172,4 @@ _Parsing score bytes with no files or clocks: midly, quick-xml, roxmltree, music
 - **Sources** (✓ supported · ✗ not supported · · unchecked):
   - ✓ [musicxml 1.1.2 src/lib.rs](https://docs.rs/crate/musicxml/1.1.2/source/src/lib.rs) (2026) — In a no_std environment, you can parse MusicXML data directly by calling read_score_data_partwise with a Vec<u8>.
   - ✓ [quick-xml 0.42.0 src/lib.rs](https://docs.rs/crate/quick-xml/0.42.0/source/src/lib.rs) (2026) — quick-xml is a low level XML pull-reader where buffer allocation/clearing is left to user.
-
-### Parse ABC notation with abc-parser
-`✗ wrong` · · not verified · ✔ compiles as claimed · Rust 1.98.1
-
-**The `abc-parser` 0.4.0 crate parses ABC text into a `TuneBook` AST using PEG, supporting notes, tuplets, and repeats, but lacks chord symbols and macros.**
-
-- **How:** Call `abc_parser::abc::tune_book(text)` to get a `TuneBook`. Iterate over `tunes`, then `body.lines`, matching on `TuneLine::Music` to extract `MusicSymbol::Note`.
-- **Gotchas:** ABC lengths are expressed as `f32` (e.g., `Length(0.5)`). These floats must be converted to exact integer ticks at the fixed PPQ, rejecting any that lose precision.
-- **In si-jam-sessions:** Because ABC lengths are floats in this crate, the law must strictly verify that `(length * base_ticks).round() == (length * base_ticks)` to prevent floating-point non-determinism from leaking into the state.
-- **Code checks** ([source](midi-notation-ingest.code.md#parse-abc-notation-with-abc-parser)):
-  - *Check 1: Parse ABC tune book* · `runs` · edition 2024 · wasm32-unknown-unknown · cdylib · deps: abc_parser · jam dependency set · node calls parse_abc() · **✔ oracle pass**
-
-- **Verifier (wrong):** README/datatypes confirm parsing + Length(f32). engine_note's '(length*base_ticks).round()==...' is impossible: Length has no Mul impl (E0369) and a private field (E0616) -- confirmed via compile-oracle counter-example. · [operator 2026-09-25: CONSUMED AS A REFUSAL: si-jam-sessions docs/PHASE-0.md @ e3cc85e, pin 6 (midi-notation-ingest) takes this recipe's refuted guard as its evidence that abc-parser 0.4.0 keeps durations as f32, and parses ABC durations as exact rationals instead. An edit to this recipe is a lock change: raise it with si-jam-sessions before it lands.]
-- **Compiler:** 1/1 checks pass under rustc 1.98.1 (48a229cea 2026-09-01)
-- **Sources** (✓ supported · ✗ not supported · · unchecked):
-  - ✓ [abc-parser 0.4.0 README.md](https://docs.rs/crate/abc-parser/0.4.0/source/README.md) (2026) — abc-parser parses ABC text into Rust data structures using PEG, but lacks support for Chord Symbols and Macros.
-  - ✓ [abc-parser 0.4.0 src/datatypes/mod.rs](https://docs.rs/crate/abc-parser/0.4.0/source/src/datatypes/mod.rs) (2026) — Lengths are expressed as a newtype wrapper for f32 `Length(f32)`.
 

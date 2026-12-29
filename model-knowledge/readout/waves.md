@@ -1,6 +1,6 @@
 # readouts — model-knowledge · wave dispatches
 
-> The research log: how this KB was built, wave by wave. 23 waves · generated 2026-12-18.
+> The research log: how this KB was built, wave by wave. 23 waves · generated 2026-12-28.
 
 ## Wave 0 — Local downloaded workflows (2026-06-02)
 
@@ -10,19 +10,19 @@ Starter workflow .json files fetched from Comfy-Org/workflow_templates
 
 ## Wave 1 — Foundation — best current models per domain (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +52 models · +179 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +51 models · +177 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 2 — Wave 2 (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +35 models · +96 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 14 agents · synthesized · +28 models · +78 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
 ## Wave 3 — Wave 3 (2026-06-02)
 
-_all (image, control, video, 3d, audio, llm, comfy) · 12 agents · synthesized · +21 models · +52 sources_
+_all (image, control, video, 3d, audio, llm, comfy) · 12 agents · synthesized · +19 models · +48 sources_
 
 **Verifier:** Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle (existence/license/specs). Family-different prism/roleos path deferred to a later wave.
 
@@ -46,25 +46,25 @@ _cross-domain cloud-feasibility axis (video, audio, 3d, caption, control) + new 
 
 ## Wave 7 — Cloud audio measured — Comfy-Agent dialog receipts (the Motif front-end) (2026-08-19)
 
-_audio + comfy — EMPIRICAL provenance class: measured on this account (billing feed, pulled workflow records, decoded FLAC headers, LUFS manifests), plus agent-reported live-catalog facts marked as such · 2 agents · synthesized · +0 models · +6 sources_
+_audio + comfy — EMPIRICAL provenance class: measured on this account (billing feed, pulled workflow records, decoded FLAC headers, LUFS manifests), plus agent-reported live-catalog facts marked as such · 2 agents · synthesized · +0 models · +1 sources_
 
-**Verifier:** NOT a web-retrieval swarm: a 5-round dialog with the Comfy Cloud in-app agent (live-catalog access), every load-bearing claim re-verified from this rig over the official API — jobs re-billed from the account feed, graphs re-pulled by workflow_id, outputs re-downloaded and FLAC-header-decoded, LUFS manifests read. Two agent claims corrected by measurement (stems decode 44.1 kHz, not 48; SFX v2 silently lost its duration input); two KB claims corrected by the agent's catalog access (ACE-Step license string not surfaced by the catalog; Chatterbox now ON cloud, superseding wave-6 'unknown'). Claims that remain single-source (agent catalog browsing, not independently measured) are labeled 'agent-reported 2026-08-19' in their notes and stay advisory until re-measured. Receipts: model-knowledge/dialogs/comfy-agent/ rounds 01-05.
+**Verifier:** NOT a web-retrieval swarm: a 5-round dialog with the Comfy Cloud in-app agent (live-catalog access), every load-bearing claim re-verified from this rig over the official API — jobs re-billed from the account feed, graphs re-pulled by workflow_id, outputs re-downloaded and FLAC-header-decoded, LUFS manifests read. Two agent claims corrected by measurement (stems decode 44.1 kHz, not 48; SFX v2 silently lost its duration input); two KB claims corrected by the agent's catalog access (ACE-Step license string not surfaced by the catalog; Chatterbox now ON cloud, superseding wave-6 'unknown'). Claims that remain single-source (agent catalog browsing, not independently measured) are labeled 'agent-reported 2026-08-19' in their notes and stay advisory until re-measured. Receipts: archived internal Comfy-Agent dialog rounds 01-05.
 
 ## Wave 8 — Cloud caption measured — Comfy-Agent captioner thread receipts (+ the local native-transformers pin) (2026-08-19)
 
-_caption + comfy — EMPIRICAL provenance class: measured on this account (billing feed re-pulled at ingest, graph pulled by workflow_id and archived both forms, caption artifact on disk) and on this rig (plain-sight v0.1.0 commit fdd49b3, HF license API re-pulled at ingest), plus agent-reported live-catalog facts marked as such · 2 agents · synthesized · +0 models · +6 sources_
+_caption + comfy — EMPIRICAL provenance class: measured on this account (billing feed re-pulled at ingest, graph pulled by workflow_id and archived both forms, caption artifact on disk) and on this rig (plain-sight v0.1.0 commit fdd49b3, HF license API re-pulled at ingest), plus agent-reported live-catalog facts marked as such · 2 agents · synthesized · +0 models · +1 sources_
 
-**Verifier:** NOT a web-retrieval swarm: a 3-round dialog with the Comfy Cloud in-app agent (2026-08-19, thread closed both sides), every load-bearing claim re-verified from this rig — billing feed re-pulled LIVE at ingest (job 26a78ccd = 6.732932 gpu-sec, rtx_pro_6000), archived api-format graph matched widget-for-widget against the ordered spec, editor-format graph passed mechanical link-node cross-reference (7 nodes / 7 links), caption artifact on disk (454 bytes, 5 sentences), florence-community/Florence-2-large HF license tag re-pulled LIVE at ingest (mit, 441k downloads), plain-sight DEFAULT_MODEL_ID grepped from source at commit fdd49b3. TWO corrections to our own KB landed by this wave: (1) waves 1/3 'credit-FREE on the cloud GPU' is FALSE — cloud Florence-2 bills active GPU-sec like any OSS job; (2) the intake's derived '~1.3 credits/caption' did not survive verification — 6.73 gpu-sec at the wave-6 verified ~0.266 cr/GPU-sec rate is ~1.8 credits (arithmetic slip caught at ingest; gpu_seconds is the authoritative figure). Claims sourced only from the agent's catalog browsing (one-image-per-job, no-8B-VLM-packs absence claims) are labeled 'agent-reported 2026-08-19' and stay advisory until re-measured. Receipts: model-knowledge/dialogs/comfy-agent/ captioner rounds 01-03.
+**Verifier:** NOT a web-retrieval swarm: a 3-round dialog with the Comfy Cloud in-app agent (2026-08-19, thread closed both sides), every load-bearing claim re-verified from this rig — billing feed re-pulled LIVE at ingest (job 26a78ccd = 6.732932 gpu-sec, rtx_pro_6000), archived api-format graph matched widget-for-widget against the ordered spec, editor-format graph passed mechanical link-node cross-reference (7 nodes / 7 links), caption artifact on disk (454 bytes, 5 sentences), florence-community/Florence-2-large HF license tag re-pulled LIVE at ingest (mit, 441k downloads), plain-sight DEFAULT_MODEL_ID grepped from source at commit fdd49b3. TWO corrections to our own KB landed by this wave: (1) waves 1/3 'credit-FREE on the cloud GPU' is FALSE — cloud Florence-2 bills active GPU-sec like any OSS job; (2) the intake's derived '~1.3 credits/caption' did not survive verification — 6.73 gpu-sec at the wave-6 verified ~0.266 cr/GPU-sec rate is ~1.8 credits (arithmetic slip caught at ingest; gpu_seconds is the authoritative figure). Claims sourced only from the agent's catalog browsing (one-image-per-job, no-8B-VLM-packs absence claims) are labeled 'agent-reported 2026-08-19' and stay advisory until re-measured. Receipts: archived internal Comfy-Agent dialog captioner rounds 01-03.
 
 ## Wave 9 — Local TTS append from DR-001 (Qwen3-TTS/Kokoro/Chatterbox already present — five new audio rows, all unverified) (2026-08-30)
 
-_audio — local TTS models from the 2026-08-30 DR-001 pack; no duplicate of Chatterbox, Qwen3-TTS, or Kokoro-82M · 1 agents · synthesized · +5 models · +9 sources_
+_audio — local TTS models from the 2026-08-30 DR-001 pack; no duplicate of Chatterbox, Qwen3-TTS, or Kokoro-82M · 1 agents · synthesized · +4 models · +8 sources_
 
 **Verifier:** JOB-R-014 retrieval-check. verified=1 only where overall=confirmed: Fun-CosyVoice 3.0 0.5B, IndexTTS-2.5, F5-TTS (official ckpt), piper1-gpl. Pocket TTS stays unverified (weight SPDX unconfirmed). saghul/local-tts stays extra. Remainder 🛑 operator prism.
 
 ## Wave 10 — Wave 10 — STUDY-005 reopen: Alice distill + FLUX.1-dev NC contrast (shortlist mostly already present) (2026-09-06)
 
-_image-base, video — commercial-first reopen; Pocket TTS 127 untouched · 3 agents · synthesized · +2 models · +2 sources_
+_image-base, video — commercial-first reopen; Pocket TTS 127 untouched · 3 agents · synthesized · +0 models · +0 sources_
 
 **Verifier:** STUDY-015 from STUDY-005 Verifier ✅. Omitted already-in-DB shortlist (Z-Image, Qwen-Image/-Edit, ControlNet Union, FLUX.2-klein, Wan2.2, TRELLIS.2, TripoSG, Qwen3, FLUX.1-Kontext). A2 LoRA-via-LF + A8 elastic-GPU omitted (unverified). Pocket 127 stays verified=0. New rows default unverified (empty verdicts).
 
