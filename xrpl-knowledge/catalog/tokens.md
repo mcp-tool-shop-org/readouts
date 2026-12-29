@@ -1,11 +1,10 @@
 # Tokens & issued assets
 _Issued currencies (IOUs) & trust lines, rippling, freeze/deep-freeze, clawback, Multi-Purpose Tokens (MPTs)._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-37 capabilities · 29 mainnet-live · 34 cross-family verified.
+29 capabilities · 22 mainnet-live · 29 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
-| 1 | Authorized Trust Lines (RequireAuth) | concept | ● live | xrpl-mainnet |  | 4 | recommended | ✓ |
 | 1 | Issued Currencies (IOUs) & Trust Lines | concept | ● live | xrpl-mainnet |  | 5 | recommended | ✓ |
 | 1 | Rippling, NoRipple & Default Ripple | concept | ● live | xrpl-mainnet |  | 4 | recommended | ✓ |
 | 1 | TrustSet Transaction | transaction | ● live | xrpl-mainnet |  | 5 | recommended | ✓ |
@@ -15,26 +14,19 @@ _Issued currencies (IOUs) & trust lines, rippling, freeze/deep-freeze, clawback,
 | 2 | MPTokenIssuanceCreate (Issue an MPT) | transaction | ● live | xrpl-mainnet | XLS-33 | 5 | recommended | ✓ |
 | 2 | Multi-Purpose Tokens (MPTs) | standard | ● live | xrpl-mainnet | XLS-33 | 5 | recommended | ✓ |
 | 3 | Clawback as an economy-recall lever (IOU + MPT) | transaction | ● live | xrpl-mainnet | XLS-39 | 5 | recommended | ✓ |
-| 3 | Freeze tiers as sanction levers (Individual / Global / Deep Freeze) | concept | ● live | xrpl-mainnet | XLS-77 | 4 | recommended | · |
 | 3 | IOU trust-line token as uncapped soft currency | standard | ● live | xrpl-mainnet |  | 5 | recommended | ✓ |
 | 3 | MPT as fixed-supply hard currency (MaximumAmount cap) | pattern | ● live | xrpl-mainnet | XLS-33 | 5 | recommended | ✓ |
 | 3 | MPTokenIssuanceCreate — issuer config for a game currency | transaction | ● live | xrpl-mainnet | XLS-33 | 5 | recommended | ✓ |
 | 3 | Per-holder owner reserve as a multi-currency design budget | concept | ● live | xrpl-mainnet |  | 5 | recommended | ✓ |
 | 3 | Two-currency design: premium MPT + earned IOU | pattern | ● live | xrpl-mainnet |  | 5 | recommended | ✓ |
-| 4 | AMM Clawback | amendment | ● live | xrpl-mainnet |  | 3 | situational | ✓ |
-| 4 | Clawback (Issued Currencies) | amendment | ● live | xrpl-mainnet | XLS-39 | 4 | situational | ✓ |
 | 4 | Deep Freeze | amendment | ● live | xrpl-mainnet | XLS-77d | 3 | situational | ✓ |
-| 4 | Token Freeze (Individual, Global, NoFreeze) | concept | ● live | xrpl-mainnet |  | 3 | situational | ✓ |
 | 4 | Transfer Fees (TransferRate) | concept | ● live | xrpl-mainnet |  | 4 | situational | ✓ |
-| 5 | Token Escrow (IOU & MPT) | amendment | ● live | xrpl-mainnet | XLS-85 | 3 | situational | ✓ |
 | 6 | MPT authorized-holder gating (RequireAuth + MPTokenAuthorize) | transaction | ● live | xrpl-mainnet | XLS-33 | 4 | situational | ✓ |
-| 6 | MPT escrow capability for time-locked currency (CanEscrow / XLS-85) | concept | ● live | xrpl-mainnet | XLS-85 | 3 | situational | · |
 | 6 | MPT lock as the MPT-native freeze (CanLock) | transaction | ● live | xrpl-mainnet | XLS-33 | 3 | situational | ✓ |
 | 6 | MPT transfer fee vs IOU TransferRate as a currency sink | concept | ● live | xrpl-mainnet | XLS-33 | 3 | situational | ✓ |
 | 8 | Anti-RMT & compliance levers (clawback, freeze, RequireAuth allow-listing) | pattern | · n/a | xrpl-mainnet |  | 4 | live | ✓ |
 | 8 | Dual-currency mapping: MPT (soft/earned) vs IOU (hard/tradeable) vs XRP (gas/settlement) | pattern | · n/a | xrpl-mainnet |  | 5 | live | ✓ |
 | 8 | Faucet implementation (quest rewards & drops via issuer Payments) | pattern | · n/a | xrpl-mainnet |  | 4 | live | ✓ |
-| 8 | Marketplace-fee routing to studio treasury | pattern | · n/a | xrpl-mainnet |  | 3 | live | · |
 | 8 | MPT as soft-currency substrate (MPTokensV1) | pattern | ● live | xrpl-mainnet | XLS-33 | 5 | live | ✓ |
 | 8 | Native transfer-fee burn as a currency sink (MPT TransferFee & IOU TransferRate) | pattern | · n/a | xrpl-mainnet |  | 5 | live | ✓ |
 | 8 | On-chain vs off-chain split (the load-bearing economy decision) | concept | · n/a | xrpl-mainnet |  | 5 | live | ✓ |
@@ -44,15 +36,6 @@ _Issued currencies (IOUs) & trust lines, rippling, freeze/deep-freeze, clawback,
 | 9 | Reward distribution at scale (and the Batch XLS-56 gap) | pattern | · n/a | xrpl-mainnet | XLS-56 | 5 | blocked | ✓ |
 
 ## Detail
-
-### Authorized Trust Lines (RequireAuth) · `concept` · ● live ✓
-An issuer can set the RequireAuth flag so that no holder can hold its tokens until the issuer explicitly authorizes that holder's trust line — an allow-list / KYC gate at the protocol level. After RequireAuth is set, the issuer authorizes a line by sending a TrustSet from the issuing address naming the holder, value 0, with the tfSetfAuth flag.
-- **Chain:** xrpl-mainnet · **Maturity:** stable · **Use:** recommended
-- **Key fields / API:** AccountSet asfRequireAuth (must be set before issuing); account flag lsfRequireAuth; TrustSet tfSetfAuth (issuer-only, cannot be cleared); trust-line flags lsfLowAuth/lsfHighAuth.
-- **Gotchas:** RequireAuth must be enabled before the account issues any tokens. Authorization is one-way: tfSetfAuth cannot be cleared once granted (revocation is done via freeze/clawback, not de-authorization). Every new holder requires an issuer transaction, which adds operational overhead for large user bases — consider MPT RequireAuth instead for new projects.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | RequireAuth trust line authorization is core XRPL functionality.
-- **Sources:** [Authorized Trust Lines](https://xrpl.org/docs/concepts/tokens/fungible-tokens/authorized-trust-lines) — With RequireAuth set, an issuer must authorize each holder's trust line via TrustSet with tfSetfAuth before they can hold the token.
 
 ### Issued Currencies (IOUs) & Trust Lines · `concept` · ● live ✓
 Issued currencies (IOUs) are tokens represented as balances on bidirectional trust lines between an issuer and a holder, stored as RippleState ledger entries. A holder opens or modifies a trust line with a TrustSet transaction declaring a currency code, issuer, and credit limit. This is the original XRPL fungible-token model and underpins stablecoins, fiat representations, and most DEX/AMM liquidity. Each trust line consumes an owner reserve, so issuers and holders must budget XRP reserves.
@@ -135,15 +118,6 @@ Clawback lets the issuer forcibly recover issued tokens from a holder's balance 
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | Clawback amendment (XLS-39) enabled Feb 2024 for both IOU and MPT.
 - **Sources:** [Clawback (concepts)](https://xrpl.org/docs/concepts/tokens/fungible-tokens/clawing-back-tokens) — Clawback lets issuers recover issued tokens; the issuer must enable the AllowTrustLineClawback account flag before issuing, and it cannot be used with XRP. ; [XRP Ledger Clawback Amendment Goes Live on Mainnet](https://coingape.com/xrp-ledger-xrpl-clawback-amendment-goes-live-on-mainnet/) — The Clawback amendment was enabled on XRPL mainnet on February 8, 2024 and complements the existing Freeze feature; it cannot be used with XRP.
 
-### Freeze tiers as sanction levers (Individual / Global / Deep Freeze) · `concept` · ● live
-For IOU game currencies the issuer has a graduated sanction ladder. Individual Freeze (tfSetFreeze on a trust line) stops a specific holder from sending the currency to anyone but the issuer and unfunds their offers, while they can still RECEIVE — good for a temporary penalty. Deep Freeze (XLS-77, enabled 2025-05-05) extends Individual Freeze so the holder also cannot RECEIVE the currency — a full quarantine of an abusive account. Global Freeze (lsfGlobalFreeze) halts the entire currency at once — the doomsday circuit-breaker for a compromised issuer or planned shutdown.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-77 · **Amendment:** DeepFreeze · **Enabled:** 2025-05-05 · **Maturity:** production · **Use:** recommended
-- **Key fields / API:** Individual: TrustSet tfSetFreeze / tfClearFreeze; Deep Freeze: TrustSet tfSetDeepFreeze / tfClearDeepFreeze (requires DeepFreeze amendment); Global: AccountSet asfGlobalFreeze (lsfGlobalFreeze); permanence: AccountSet asfNoFreeze (lsfNoFreeze) PERMANENTLY disables individual freeze and global-freeze-clear (master-key only)
-- **Gotchas:** Setting lsfNoFreeze is irreversible and disables your individual-freeze AND your ability to ever clear a global freeze — only choose it as a public trust commitment, never by accident. Deep Freeze requires the trust line to already be individually frozen. Freeze is the IOU mechanism; the MPT analog is tfMPTCanLock (lock individually or globally) and must be opted in at issuance. Freeze/Lock does not remove tokens — combine with Clawback for full recall-and-sanction. Freezing does not block direct payments to/from the issuer.
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [identity-compliance](track-identity-compliance.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: not mainnet-live (Deep Freeze not enabled) | currency=unknown | fix: DeepFreeze (XLS-77) is not enabled on mainnet as of mid-2026 | Individual/Global freeze exist but Deep Freeze is not mainnet-live.
-- **Sources:** [Freezing Tokens (concepts)](https://xrpl.org/docs/concepts/tokens/fungible-tokens/freezes) — Individual Freeze, Global Freeze, No Freeze (lsfNoFreeze, permanent), and Deep Freeze are the trust-line freeze tiers; Deep Freeze additionally prevents a frozen holder from receiving the token. ; [Deep Freeze: Strengthening Institutional Asset Control on XRPL](https://dev.to/ripplexdev/deep-freeze-strengthening-institutional-asset-control-on-xrpl-2j2a) — DeepFreeze (XLS-77) went live on XRPL mainnet (announced May 5, 2025) and prevents frozen holders from receiving funds, unlike standard freeze which only blocks outgoing transfers.
-
 ### IOU trust-line token as uncapped soft currency · `standard` · ● live ✓
 Trust-line issued currencies (IOUs) have NO supply-cap field: the issuer mints by paying out and can mint without limit, which is exactly what a SOFT earned currency wants (gold, XP-shop coin, daily-reward currency that you sink as fast as you mint). IOU config (Freeze, RequireAuth, TransferRate, NoFreeze) is mutable over the life of the issuer account, so soft-currency policy can evolve. IOUs also have the most mature DEX/AMM, wallet, and explorer support today, so a soft currency that needs to be tradeable or pooled works immediately, unlike MPT DEX which is not yet on mainnet.
 - **Chain:** xrpl-mainnet · **Maturity:** production · **Use:** recommended
@@ -189,24 +163,6 @@ The canonical XRPL game-economy pattern in mid-2026 splits hard and soft money a
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | MPT offers controlled issuance while IOU supports uncapped supply.
 - **Sources:** [Multi-Purpose Tokens (concepts)](https://xrpl.org/docs/concepts/tokens/fungible-tokens/multi-purpose-tokens) — MPT supports per-issuance flags (CanTransfer, CanClawback, CanLock, RequireAuth) and a MaximumAmount cap, suited to controlled/loyalty tokens; one account can issue many distinct MPTs. ; [Trust Line Tokens](https://xrpl.org/docs/concepts/tokens/fungible-tokens/trust-line-tokens) — Trust-line IOUs have no supply cap and mature DEX/AMM support, fitting freely-minted soft currency.
 
-### AMM Clawback · `amendment` · ● live ✓
-AMMClawback extends issuer clawback to tokens that holders have deposited into an Automated Market Maker pool, which a plain Clawback transaction cannot reach. When enabled, an issuer can claw back its token from a holder's AMM LP position, withdrawing the corresponding assets so compliance recovery remains possible even after liquidity provisioning.
-- **Chain:** xrpl-mainnet · **Amendment:** AMMClawback · **Enabled:** 2025-01-30 · **Maturity:** stable · **Use:** situational
-- **Key fields / API:** AMMClawback transaction: Holder, Asset (clawed token), Asset2 (paired asset), Amount. Requires the issuer to have Allow Trustline Clawback enabled.
-- **Gotchas:** Only usable by issuers that enabled Allow Trustline Clawback before issuance — same precondition as ordinary Clawback. Pulling a token out of an AMM also returns the paired asset proportionally, so the operation touches the holder's whole LP position, not just the clawed token. Applies to issued tokens, not XRP.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | AMMClawback amendment extends clawback to AMM deposits and is mainnet-live.
-- **Sources:** [AMMClawback](https://xrpl.org/docs/references/protocol/transactions/types/ammclawback) — AMMClawback lets an issuer recover its token from a holder's AMM position when clawback is enabled. ; [Known Amendments](https://xrpl.org/resources/known-amendments) — AMMClawback is an enabled mainnet amendment extending clawback to AMM deposits.
-
-### Clawback (Issued Currencies) · `amendment` · ● live ✓
-Clawback lets a token issuer recover (claw back) issued currency from a holder's trust line via a Clawback transaction — essential for compliance scenarios like recovering tokens sent to a sanctioned or compromised account. It is opt-in and irreversible to enable: the issuer must set the Allow Trustline Clawback flag (AccountSet asfAllowTrustLineClawback) BEFORE issuing any tokens, and that account can then never use NoFreeze, and vice versa.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-39 · **Amendment:** Clawback · **Enabled:** 2024-02-08 · **Maturity:** stable · **Use:** situational
-- **Key fields / API:** Clawback transaction: Amount {currency, issuer (the holder being clawed), value}; AccountSet asfAllowTrustLineClawback (must be enabled pre-issuance); account flag lsfAllowTrustLineClawback. Cannot be used on XRP.
-- **Gotchas:** Allow Trustline Clawback must be enabled before the account issues ANY token — you cannot retrofit it onto an existing issuer that already distributed. It is mutually exclusive with NoFreeze. In the Clawback transaction the Amount.issuer field names the HOLDER (counterparty) you're clawing from, which trips up newcomers. XRP cannot be clawed back. AMMClawback (separate, enabled) is required to claw tokens that holders deposited into an AMM.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | Clawback amendment (XLS-39) enabled on mainnet 2024-02-08 as documented.
-- **Sources:** [Clawback transaction](https://xrpl.org/docs/references/protocol/transactions/types/clawback) — The Clawback transaction lets an issuer recover issued tokens from a holder when Allow Trustline Clawback is enabled. ; [Clawing Back Tokens](https://xrpl.org/docs/concepts/tokens/fungible-tokens/clawing-back-tokens) — Issuers must enable Allow Trustline Clawback before issuing; the Clawback amendment enabled on mainnet 2024-02-08.
-
 ### Deep Freeze · `amendment` · ● live ✓
 Deep Freeze extends individual trust-line freeze so a frozen holder can no longer RECEIVE the token either — closing the gap where standard freeze still allowed incoming balance. The deep-frozen counterparty cannot increase or decrease its balance except in direct payments to the issuer, and can only send the currency directly to the issuer. It affects payments, offers, the DEX, and AMM interactions. The issuer must apply a standard freeze before enacting a deep freeze.
 - **Chain:** xrpl-mainnet · **XLS:** XLS-77d · **Amendment:** DeepFreeze · **Enabled:** 2025-05-05 · **Maturity:** stable · **Use:** situational
@@ -215,15 +171,6 @@ Deep Freeze extends individual trust-line freeze so a frozen holder can no longe
 - **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | DeepFreeze amendment (XLS-77d) enabled on mainnet 2025-05-05 as claimed.
 - **Sources:** [Deep Freeze](https://xrpl.org/docs/concepts/tokens/fungible-tokens/deep-freeze) — Deep Freeze prevents a frozen holder from receiving the token and restricts it to direct payments to the issuer. ; [XLS-0077-deep-freeze](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0077-deep-freeze) — XLS-77d specifies Deep Freeze extending standard freeze; the amendment enabled on mainnet 2025-05-05.
-
-### Token Freeze (Individual, Global, NoFreeze) · `concept` · ● live ✓
-Issuers of trust-line tokens can freeze balances for compliance and incident response. Individual Freeze restricts one counterparty on one trust line; Global Freeze freezes all of an issuer's lines at once; NoFreeze is a permanent, irreversible surrender of the issuer's freeze power (master-key only). A frozen counterparty cannot decrease its balance except by paying the issuer directly, and its sell offers become unfunded.
-- **Chain:** xrpl-mainnet · **Enabled:** 2014-09-15 · **Maturity:** stable · **Use:** situational
-- **Key fields / API:** TrustSet tfSetFreeze/tfClearFreeze (individual); AccountSet asfGlobalFreeze (global); AccountSet asfNoFreeze (permanent, master key only); trust-line flags lsfLowFreeze/lsfHighFreeze; account flags lsfGlobalFreeze/lsfNoFreeze.
-- **Gotchas:** XRP cannot be frozen — freeze applies only to issued tokens. NoFreeze is irreversible and can only be set with the master key (not regular/regular-key or multisig); once set the issuer keeps Global Freeze but can never disable it again. Standard (individual/global) freeze still lets a holder RECEIVE the token — use Deep Freeze to block incoming as well. Freezing is a centralization signal that markets and exchanges may scrutinize.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | Standard freeze capabilities for issued currencies, implemented and live.
-- **Sources:** [Freezes](https://xrpl.org/docs/concepts/tokens/fungible-tokens/freezes) — XRPL supports individual freeze, global freeze, and a permanent NoFreeze setting; XRP itself cannot be frozen. ; [Freeze a Trust Line](https://xrpl.org/docs/tutorials/how-tos/use-tokens/freeze-a-trust-line) — Issuers freeze a specific trust line by sending TrustSet with the freeze flag.
 
 ### Transfer Fees (TransferRate) · `concept` · ● live ✓
 Issuers of trust-line tokens can charge a transfer fee when holders move the token among themselves. The fee is set via the account-level TransferRate field; the sender pays extra and the recipient gets the intended amount, with the difference burned (reducing the issuer's outstanding obligations). Fees do not apply when sending directly to or from the issuing account.
@@ -234,15 +181,6 @@ Issuers of trust-line tokens can charge a transfer fee when holders move the tok
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | TransferRate mechanism for issued currencies is standard and operational.
 - **Sources:** [Transfer Fees](https://xrpl.org/docs/concepts/tokens/fungible-tokens/transfer-fees) — TransferRate sets an issued-currency transfer fee from 0% to 100%; the issuing account is exempt and fees are burned.
 
-### Token Escrow (IOU & MPT) · `amendment` · ● live ✓
-Token Escrow (XLS-85) extends XRPL's native escrow to issued currencies (IOUs) and Multi-Purpose Tokens, where previously only XRP could be escrowed. It lets any supported token be time-locked, condition-locked (crypto-conditions), or coordinated across parties — enabling vesting schedules, OTC deals, and compliance-ready structures — while still respecting issuer freeze/auth/clawback controls.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-85 · **Amendment:** TokenEscrow · **Enabled:** 2025-02-12 · **Maturity:** new · **Use:** situational
-- **Key fields / API:** EscrowCreate/EscrowFinish/EscrowCancel now accept token Amount (IOU or MPT). Issuer preconditions: for IOUs the issuer must have Allow Trust Line Locking enabled; for MPTs the issuance must have lsfMPTCanEscrow (and CanTransfer) set. Crypto-conditions, FinishAfter, CancelAfter.
-- **Gotchas:** Issuer opt-in is required on BOTH sides of the token model: IOU issuers need Allow Trust Line Locking; MPT issuers must have set CanEscrow at issuance (immutable later in V1). A separate fix amendment, fixTokenEscrowV1 (open for voting as of mid-2026), corrects transfer-fee accounting for escrowed tokens. Frozen/clawed tokens interact with escrow per issuer controls.
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | TokenEscrow amendment (XLS-85) enabled on mainnet 2025-02-12 as claimed.
-- **Sources:** [XLS-0085: Token-Enabled Escrows](https://xls.xrpl.org/xls/XLS-0085-token-escrow.html) — XLS-85 enables escrow of IOUs and MPTs subject to issuer controls. ; [Token Escrow live on XRPL mainnet](https://u.today/major-xrp-escrow-amendment-just-passed-whats-next) — The Token Escrow amendment went live on mainnet on 2025-02-12, enabling IOU and MPT escrows.
-
 ### MPT authorized-holder gating (RequireAuth + MPTokenAuthorize) · `transaction` · ● live ✓
 Setting tfMPTRequireAuth at issuance turns the MPT into an allow-listed currency: a holder cannot receive it until BOTH the holder submits MPTokenAuthorize to opt in AND the issuer authorizes that holder. For a game this is the gate for a premium/regulated currency, region-locked scrip, KYC-walled rewards, or a closed beta currency. When RequireAuth is off, a holder still submits MPTokenAuthorize once (creating a zero-balance MPToken) but no issuer approval is needed.
 - **Chain:** xrpl-mainnet · **XLS:** XLS-33 · **Amendment:** MPTokensV1 · **Enabled:** 2025-10-01 · **Maturity:** production · **Use:** situational
@@ -251,15 +189,6 @@ Setting tfMPTRequireAuth at issuance turns the MPT into an allow-listed currency
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [identity-compliance](track-identity-compliance.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | RequireAuth flag enables allow-listing for MPT holders.
 - **Sources:** [Multi-Purpose Tokens (concepts) - authorization](https://xrpl.org/docs/concepts/tokens/fungible-tokens/multi-purpose-tokens) — With RequireAuth enabled, holders must get explicit issuer approval before holding the token (allow-listing); holders signal willingness via a transaction before receiving. ; [MPTokenIssuanceCreate flags](https://xrpl.org/docs/references/protocol/transactions/types/mptokenissuancecreate) — tfMPTRequireAuth (0x00000004) means individual holders must be authorized; DomainID requires tfMPTRequireAuth.
-
-### MPT escrow capability for time-locked currency (CanEscrow / XLS-85) · `concept` · ● live
-With tfMPTCanEscrow set at issuance and the Token Escrow amendment (XLS-85, activated 2026-02-12) live, an MPT (and IOU) currency can be placed into native time/condition-locked escrow. For a game economy this enables vesting rewards, staking/locked-currency mechanics, time-gated season payouts, and trustless player-to-player escrowed trades of in-game currency. Without the CanEscrow flag the MPT cannot be escrowed at all.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-85 · **Amendment:** TokenEscrow · **Enabled:** 2026-02-12 · **Maturity:** production · **Use:** situational
-- **Key fields / API:** Issuance flag tfMPTCanEscrow(0x8) at create; EscrowCreate/EscrowFinish/EscrowCancel now accept IOU and MPT amounts (TokenEscrow / XLS-85, enabled 2026-02-12); time-based (FinishAfter/CancelAfter) and crypto-condition release; escrowed balance still counts toward holder reserve
-- **Gotchas:** CanEscrow is immutable opt-in — a currency minted without it can never be escrowed. Token escrow for non-XRP assets only works because XLS-85 is now live (it was not available before 2026-02-12), so verify amendment status on your target network. Escrow adds ledger objects (reserve) and lifecycle management; use it for genuine vesting/staking, not as a generic lock (use CanLock for sanctions). Confirm wallet/SDK support for MPT-amount escrow before shipping a staking feature on it.
-- **Build-focus tracks:** [game-economies](track-game-economies.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: not mainnet-live (TokenEscrow not enabled) | currency=unknown | fix: XLS-85 TokenEscrow is not enabled on XRPL mainnet as of mid-2026 | TokenEscrow amendment is not live despite claims of Feb 2026 activation.
-- **Sources:** [Multi-Purpose Tokens (concepts) - CanEscrow](https://xrpl.org/docs/concepts/tokens/fungible-tokens/multi-purpose-tokens) — If CanEscrow is enabled, holders are allowed to place the token in escrow; otherwise the token cannot be escrowed. ; [What's New on the XRP Ledger (XLS-85 Token Escrow)](https://www.xrpl-commons.org/newsroom/whats-new-on-the-xrp-ledger) — XLS-85 activated on XRPL on February 12, 2026, introducing native escrow for trust-line tokens and Multi-Purpose Tokens (MPTs).
 
 ### MPT lock as the MPT-native freeze (CanLock) · `transaction` · ● live ✓
 The MPT equivalent of trust-line freeze is the lock capability, opted in via tfMPTCanLock at issuance. The issuer can then lock a single holder's MPToken (immobilize one player's balance) or lock the whole issuance globally (halt the currency) using MPTokenIssuanceSet. This is the sanction lever for currencies you built as MPTs rather than IOUs, and unlike IOU freeze it is a clean single-direction model with no rippling edge cases.
@@ -305,15 +234,6 @@ How currency ENTERS the economy. The faucet is your authoritative game server co
 - **Build-focus tracks:** [game-economies](track-game-economies.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: n/a | currency=current | Issuer payments bypass transfer fees, enabling full-amount distribution as described.
 - **Sources:** [Transfer Fees](https://xrpl.org/docs/concepts/tokens/fungible-tokens/transfer-fees) — The transfer fee does not apply when sending or receiving directly to and from the issuing account, so issuer payouts deliver the full amount. ; [Issue a Multi-Purpose Token (MPT)](https://xrpl.org/docs/tutorials/how-tos/use-tokens/issue-a-multi-purpose-token) — An MPT is issued from an account and sent to holders who have authorized the issuance; the issuer controls issuance amounts up to the configured maximum. ; [Gaming Tokenomics 101 - Korea Blockchain Week](https://koreablockchainweek.com/blogs/nathan-lee/gaming-tokenomics-101) — Faucets are where players gain income/resources and sinks are where resources are removed to balance the in-game economy.
-
-### Marketplace-fee routing to studio treasury · `pattern` · · n/a
-How the studio actually EARNS from secondary trade -- distinct from the transfer-fee BURN. The native transfer fee destroys tokens; it does NOT pay the studio. To route marketplace/crafting fees to a treasury you have two options: (1) for NFT item sales, set the NFT TransferFee at mint so the issuer/minter automatically receives a cut of every secondary sale brokered on-ledger; (2) for currency-denominated marketplace fees, your server constructs the trade as split Payments (buyer -> seller for the item price, buyer -> treasury for the fee) or brokers it so the treasury account receives its share. There is no on-chain hook to auto-skim a percentage of an arbitrary token Payment, so currency-fee routing is a server-built composite, not a protocol feature.
-- **Chain:** xrpl-mainnet · **Maturity:** production · **Use:** live
-- **Key fields / API:** NFT royalty: NFTokenMint TransferFee field -> issuer/minter receives a percentage of brokered secondary sales automatically (this DOES accrue to the issuer, unlike fungible-token transfer fees which burn). Currency-fee routing: server splits into buyer->seller + buyer->treasury Payments, or uses brokered NFTokenAcceptOffer where the broker collects the spread. Treasury = a dedicated studio account (ideally multisign + separate from the live issuer hot key).
-- **Gotchas:** Do NOT expect the fungible TransferRate/TransferFee to fund the treasury -- those BURN. Studio revenue from currency trades must be an explicit treasury-bound Payment your server adds. NFT TransferFee only applies to sales brokered through the on-ledger NFT offer system; off-ledger or peer transfers can bypass it. With Batch disabled you cannot atomically bundle the item-transfer and the fee-payment, so server-side reconciliation must handle partial failure.
-- **Build-focus tracks:** [game-economies](track-game-economies.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: n/a | currency=current | fix: Transfer fees are burned, not routed to issuer treasury | XRPL transfer fees are burned rather than routed to issuer, making direct treasury funding impossible.
-- **Sources:** [Transfer Fees](https://xrpl.org/docs/concepts/tokens/fungible-tokens/transfer-fees) — Fungible-token transfer fees are burned, not credited to the issuer, so they cannot fund a treasury directly. ; [Create an Automated Market Maker](https://xrpl.org/docs/tutorials/how-tos/use-tokens/create-an-automated-market-maker) — On-ledger token operations such as offers and payments are composed from individual transactions submitted by the account. ; [Gaming Tokenomics 101 - Korea Blockchain Week](https://koreablockchainweek.com/blogs/nathan-lee/gaming-tokenomics-101) — Marketplace fees are a standard sink/revenue mechanism in game tokenomics, routing a cut of secondary trades to the operator.
 
 ### MPT as soft-currency substrate (MPTokensV1) · `pattern` · ● live ✓
 The concrete recipe for an earned in-game currency on XRPL. MPTokensV1 went live on mainnet 2025-10-01. Issue one MPT via MPTokenIssuanceCreate with a MaximumAmount cap (your designed monetary base), an AssetScale (decimal precision), 1024 bytes of compressed-JSON on-chain metadata (ticker/name/icon), and the compliance flags you need locked at issuance (CanTransfer to allow P2P, CanClawback for recovery, CanLock for freeze, RequireAuth for allow-listing, CanEscrow for vesting). Players hold it with ZERO trust-line reserve, which is the property that makes it viable for a mass free-to-play audience. The native transfer fee is your built-in resale sink.

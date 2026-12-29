@@ -1,0 +1,10 @@
+# Wave 10 — Facet v0.12.3 Provenance Manifest (`PIPELINE_STACK.json`), Upstream Rig-Deformation Preflight, & Immutable Release Contract
+
+**KB #9 `sprite-motion-knowledge` · dispatched 2026-12-25 · primary-source rig-verified release & provenance engineering synthesis.**
+Verification receipt: [`verification.md`](verification.md). Raw verified output: [`research-raw.json`](research-raw.json).
+
+Archives the permanent upstream engineering contracts shipped in `mcp-tool-shop-org/facet` **`v0.12.3`** (`fd7b708b311be6be6676574dfedd743dbb8a5666`, PRs `#38`/`#39`, Release run `51748610727`, 15-wave dogfood swarm `swarm-1798158556-441f` with `121` findings fixed / `0` open and `1,573` total / `1,516` hermetic tests):
+
+1. **Portable `PIPELINE_STACK.json` + `--check-env` Exit-4 ANDON Auditor (`motion-licensing`):** Pins 5 commercial-clean Hugging Face checkpoints by 64-hex SHA-256 + 40-hex commit revision, quarantines `briaai/RMBG-2.0` (`CC-BY-NC-4.0`) and `talmolab/sleap` (`SLEAP-Modified-BSD3-NonCommercial`), enforces separate code-vs-weights SPDX auditing and `os_subprocess_only` GPL-3.0 isolation (`UniRig`, `GEM-X`), and detects workstation/CI drift via `tools/pipeline_stack_audit.py --check-env` / `--strict-env`.
+2. **Upstream Zero-Clip Rig-Deformation Preflight (`motion-verify`):** `tools/charter_preflight.py --check-rig-deformation` audits world-space joint-pivot containment, back-to-back Dual-Contouring double-wall skin-weight agreement, metallic armor plate weight coherence, and synthetic `45 deg` hinge-bend LBS triangle-edge stretch before downstream `armature` animation.
+3. **Immutable GitHub Release Pure Tag-Push & 5-Site Self-Check Contract (`motion-arch`):** Documents `facet-mcp` / `facet-measure` `--version` & `--self-check [--json]` probes, 5-site synchronized version testing (`pyproject.toml`, `package.json`, `bin/facet.js`, `server.json`, `tools/record_mcp.py`), and the GitHub Immutable Releases `HTTP 422` failure mode caused by pre-creating manual release stubs ahead of `release.yml`.

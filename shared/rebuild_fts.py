@@ -34,6 +34,10 @@ import sqlite3
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SHARED_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SHARED_DIR not in sys.path:
+    sys.path.insert(0, _SHARED_DIR)
+from sqlite_utils import quote_ident  # noqa: E402
 
 DELETE_RE = re.compile(r'cur\.execute\(\s*"DELETE FROM (\w+_fts)"\s*\)')
 INSERT_RE = re.compile(r'"""(INSERT INTO \w+_fts\(rowid,.*?)"""', re.S)
@@ -55,24 +59,27 @@ def pick_db(kb: str) -> str | None:
 def alignment(db: str) -> tuple[str, str, int, int, int] | None:
     """(base, fts, base_rows, joined, mismatched) — or None if the KB has no FTS."""
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-    con.text_factory = lambda b: b.decode("utf-8", "replace")
-    tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    fts = next((t for t in sorted(tabs) if t.endswith("_fts")), None)
-    if not fts or fts[:-4] not in tabs:
-        con.close()
-        return None
-    base = fts[:-4]
-    n = con.execute(f"SELECT COUNT(*) FROM {base}").fetchone()[0]
-    joined = con.execute(
-        f"SELECT COUNT(*) FROM {fts} x JOIN {base} e ON e.id = x.rowid").fetchone()[0]
     try:
-        wrong = con.execute(
-            f"SELECT COUNT(*) FROM {fts} x JOIN {base} e ON e.id = x.rowid "
-            f"WHERE x.slug IS NOT e.slug").fetchone()[0]
-    except sqlite3.OperationalError:
-        wrong = 0
-    con.close()
-    return base, fts, n, joined, wrong
+        con.text_factory = lambda b: b.decode("utf-8", "replace")
+        tabs = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        fts = next((t for t in sorted(tabs) if t.endswith("_fts")), None)
+        if not fts or fts[:-4] not in tabs:
+            return None
+        base = fts[:-4]
+        qbase = quote_ident(base)
+        qfts = quote_ident(fts)
+        n = con.execute(f"SELECT COUNT(*) FROM {qbase}").fetchone()[0]
+        joined = con.execute(
+            f"SELECT COUNT(*) FROM {qfts} x JOIN {qbase} e ON e.id = x.rowid").fetchone()[0]
+        try:
+            wrong = con.execute(
+                f"SELECT COUNT(*) FROM {qfts} x JOIN {qbase} e ON e.id = x.rowid "
+                f"WHERE x.slug IS NOT e.slug").fetchone()[0]
+        except sqlite3.OperationalError:
+            wrong = 0
+        return base, fts, n, joined, wrong
+    finally:
+        con.close()
 
 
 def rebuild(kb: str, db: str) -> str:
@@ -83,10 +90,12 @@ def rebuild(kb: str, db: str) -> str:
     if not dm or not im:
         return "loader FTS statements not found — not rebuilt"
     con = sqlite3.connect(db)
-    con.execute(f"DELETE FROM {dm.group(1)}")
-    con.execute(im.group(1))
-    con.commit()
-    con.close()
+    try:
+        con.execute(f"DELETE FROM {quote_ident(dm.group(1))}")
+        con.execute(im.group(1))
+        con.commit()
+    finally:
+        con.close()
     return "rebuilt"
 
 

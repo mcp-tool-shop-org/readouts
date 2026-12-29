@@ -1,13 +1,5 @@
 """Unit tests for shared readout and root generators + profile detection.
 
-Covers:
-  - shared/readout_profiles.py
-  - shared/gen_index.py
-  - shared/gen_readout.py
-  - shared/gen_reports.py
-  - shared/gen_root_index.py
-  - shared/gen_root_loadout.py
-
 Standard library only. Writes exclusively inside temporary directories.
 """
 
@@ -25,7 +17,8 @@ from pathlib import Path
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
-REPO_ROOT = TESTS_DIR.parent
+_BASE = TESTS_DIR.parent
+REPO_ROOT = _BASE if (_BASE / "shared").is_dir() else _BASE.parent
 SHARED_DIR = REPO_ROOT / "shared"
 for _p in (str(REPO_ROOT), str(SHARED_DIR), str(TESTS_DIR)):
     if _p not in sys.path:
@@ -82,7 +75,6 @@ class TestPerKBGenerators(unittest.TestCase):
         self.assertEqual(idx_json["totals"]["engines"], 3)
         self.assertEqual(idx_json["totals"]["verified"], 2)
         self.assertEqual(idx_json["totals"]["sources"], 4)
-        # Empty domain (empty-domain) must be omitted
         self.assertEqual(idx_json["totals"]["domains"], 2)
         self.assertEqual([d["slug"] for d in idx_json["domains"]], ["inference", "training"])
         self.assertEqual(len(idx_json["install_first"]), 1)
@@ -96,14 +88,13 @@ class TestPerKBGenerators(unittest.TestCase):
         self.assertNotIn("<script>alert(1)</script>", idx_html)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", idx_html)
         self.assertIn("&lt;Engine&gt; &amp; Co", idx_html)
-        # JSON island must escape "</" as "<\/"
         m = re.search(r'<script id="readouts-index" type="application/json">(.*?)</script>', idx_html, re.S)
         self.assertIsNotNone(m)
+        assert m is not None
         self.assertNotIn("</script>", m.group(1))
         island = json.loads(m.group(1).replace("<\\/", "</"))
         self.assertEqual(island["kb"], "tensor-engine-knowledge")
 
-        # comm_label helper
         self.assertEqual(gen_index.comm_label("yes"), "commercial")
         self.assertEqual(gen_index.comm_label("conditional"), "conditional")
         self.assertEqual(gen_index.comm_label("no"), "non-commercial")
@@ -112,7 +103,8 @@ class TestPerKBGenerators(unittest.TestCase):
     def test_gen_readout_all_domains_build_one_and_unknown_domain(self) -> None:
         template = self.root / "readout_template.html"
         template.write_text(
-            "<!doctype html><html><head><title>__KB_NAME__ — __DOMAIN_NAME__</title></head>"
+            "<!doctype html><html><head><title>__KB_NAME__ — __DOMAIN_NAME__</title>"
+            "<style>__TOKENS_CSS__</style></head>"
             "<body><p>__DOMAIN_DESC__</p><img src='__LOGO_URI__'>"
             "<span>__KB_WAVES__ __GENERATED__</span>"
             "<script id='readout-data' type='application/json'>__READOUT_DATA__</script>"
@@ -131,16 +123,14 @@ class TestPerKBGenerators(unittest.TestCase):
 
         inf_html = (self.kb / "readout" / "readout-inference.html").read_text(encoding="utf-8")
         self.assertIn("tensor-engine-knowledge", inf_html)
-        # Extract JSON island payload and check ranking, best_for, sources, and </ escaping
         self.assertNotIn("Primary verified entry.</script>", inf_html)
         self.assertIn("Primary verified entry.<\\/script>", inf_html)
         self.assertIn('"rank": 1', inf_html)
         self.assertIn('"purpose": "Local Chat"', inf_html)
         self.assertIn('"url": "https://example.invalid/alpha"', inf_html)
-
         self.assertTrue((self.kb / "readout" / "readout-training.html").is_file())
 
-        with fixtures.chdir(self.kb):
+        with fixtures.chdir(self.kb), mock.patch.object(gen_readout, "TEMPLATE", str(template)):
             with self.assertRaises(SystemExit) as ctx:
                 gen_readout.build_one("nonexistent-domain", db_path, prof)
             self.assertIn("unknown domain 'nonexistent-domain'", str(ctx.exception))
@@ -169,13 +159,11 @@ class TestPerKBGenerators(unittest.TestCase):
         self.assertIn("1 resolve · 1 unchecked", ver_html)
         self.assertIn("Corrected license note", ver_html)
         self.assertIn("Gamma Trainer", ver_html)
-        # HTTP unresolved source rendered as link; internal path rendered as <code>, not <a href>
         self.assertIn('href="https://example.invalid/dead-link"', ver_html)
         self.assertIn("<code>waves/wave-01/research-raw.json</code>", ver_html)
         self.assertNotIn('href="waves/wave-01/research-raw.json"', ver_html)
         self.assertIn("2/3 engines verified", ver_md)
 
-        # Source bucket sum guard: inject an unaccounted verified value (e.g. 2)
         con = sqlite3.connect(self.kb / "engines.db")
         con.execute("INSERT INTO sources(engine_id, url, verified, wave_id) VALUES (10, 'https://example.invalid/bad', 2, 1)")
         con.commit()
@@ -203,9 +191,7 @@ class TestRootGenerators(unittest.TestCase):
             db_name="findings.db",
             with_sidecar=True,
         )
-        # Add a 0-byte sibling DB that sorts alphabetically BEFORE engines.db
         (self.kb_profiled / "aaa_empty.db").write_bytes(b"")
-        # Add a non-KB folder that should be ignored
         (self.root / "docs").mkdir()
         (self.root / "README.md").write_text("# readouts\n\nMonorepo README.\n", encoding="utf-8")
 
@@ -213,11 +199,9 @@ class TestRootGenerators(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_gen_root_index_handles_profiled_profileless_shadow_and_fallback(self) -> None:
-        # pick_db skips 0-byte sibling
         picked = gen_root_index.pick_db(str(self.kb_profiled))
         self.assertTrue(picked.endswith("engines.db"))
 
-        # clip truncates cleanly at word boundary
         self.assertEqual(gen_root_index.clip("short text", 20), "short text")
         self.assertEqual(gen_root_index.clip("alpha beta gamma delta", 12), "alpha beta…")
 
@@ -229,14 +213,12 @@ class TestRootGenerators(unittest.TestCase):
         self.assertEqual(idx["totals"]["knowledge_bases"], 2)
         self.assertEqual(idx["totals"]["entries"], 5)
         self.assertEqual(idx["totals"]["verified"], 5)
-        self.assertEqual(idx["totals"]["sources"], 6)  # 4 from sources + 2 from finding_sources
+        self.assertEqual(idx["totals"]["sources"], 6)
         self.assertEqual(idx["totals"]["domains"], 3)
         self.assertEqual(idx["totals"]["waves"], 3)
 
         by_kb = {k["kb"]: k for k in idx["knowledge_bases"]}
-        # Profiled KB has readout/index.html
         self.assertEqual(by_kb["tensor-engine-knowledge"]["index_html"], "tensor-engine-knowledge/readout/index.html")
-        # Profile-less KB lacks readout/index.html -> falls back to folder + catalog/README.md + loadout
         self.assertEqual(by_kb["vocology-knowledge"]["index_html"], "vocology-knowledge/")
         self.assertEqual(by_kb["vocology-knowledge"]["index_md"], "vocology-knowledge/catalog/README.md")
         self.assertEqual(by_kb["vocology-knowledge"]["index_json"], "vocology-knowledge/.claude/loadout/index.json")

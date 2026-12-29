@@ -15,7 +15,8 @@ from pathlib import Path
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
-REPO_ROOT = TESTS_DIR.parent
+_BASE = TESTS_DIR.parent
+REPO_ROOT = _BASE if (_BASE / "shared").is_dir() else _BASE.parent
 SHARED_DIR = REPO_ROOT / "shared"
 for _p in (str(REPO_ROOT), str(SHARED_DIR), str(TESTS_DIR)):
     if _p not in sys.path:
@@ -49,7 +50,6 @@ class TestRebuildFTS(unittest.TestCase):
         db = self.kb_a / "engines.db"
         self.assertEqual(rebuild_fts.alignment(str(db)), ("engines", "engines_fts", 3, 3, 0))
 
-        # Unjoinable rowids (sequential 1..3 vs ids 10..12)
         con = sqlite3.connect(db)
         con.execute("DELETE FROM engines_fts")
         con.execute("INSERT INTO engines_fts(slug, name, summary) SELECT slug, name, summary FROM engines")
@@ -57,7 +57,6 @@ class TestRebuildFTS(unittest.TestCase):
         con.close()
         self.assertEqual(rebuild_fts.alignment(str(db)), ("engines", "engines_fts", 3, 0, 0))
 
-        # Shifted rowids (wrong slugs)
         con = sqlite3.connect(db)
         con.execute("DELETE FROM engines_fts")
         con.executemany(
@@ -72,7 +71,6 @@ class TestRebuildFTS(unittest.TestCase):
         con.close()
         self.assertEqual(rebuild_fts.alignment(str(db)), ("engines", "engines_fts", 3, 3, 2))
 
-        # DB with no FTS table returns None
         no_fts_db = self.root / "no_fts.db"
         con = sqlite3.connect(no_fts_db)
         con.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, slug TEXT)")
@@ -102,7 +100,6 @@ class TestRebuildFTS(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("BROKEN — join returns nothing", out)
         self.assertIn("1 KB(s) with a broken index.", out)
-        # DB must remain broken because --check does not modify
         self.assertEqual(rebuild_fts.alignment(str(db_a)), ("engines", "engines_fts", 3, 0, 0))
 
     def test_repair_unjoinable_and_shifted_dbs_returns_zero(self) -> None:
@@ -142,7 +139,6 @@ class TestRebuildFTS(unittest.TestCase):
         con = sqlite3.connect(db_a)
         con.execute("UPDATE engines SET summary = 'Freshly edited summary token_xyz' WHERE id = 10")
         con.commit()
-        # Before --force, FTS does not contain token_xyz
         hits_before = con.execute("SELECT COUNT(*) FROM engines_fts WHERE engines_fts MATCH 'token_xyz'").fetchone()[0]
         con.close()
         self.assertEqual(hits_before, 0)
@@ -165,7 +161,6 @@ class TestRebuildFTS(unittest.TestCase):
         con.commit()
         con.close()
 
-        # Overwrite load_db.py without the expected DELETE/INSERT statements
         (self.kb_a / "scripts" / "load_db.py").write_text("# no FTS SQL here\n", encoding="utf-8")
 
         rc, out = self._run_main([])

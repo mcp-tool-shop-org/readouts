@@ -1,4 +1,4 @@
-"""Unit tests for verify.py — all 12 corpus integrity checks and CLI contract.
+"""Unit tests for verify.py — corpus integrity checks and CLI contract.
 
 Standard library only. Uses isolated temporary SQLite monorepo fixtures.
 """
@@ -16,7 +16,8 @@ from pathlib import Path
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
-REPO_ROOT = TESTS_DIR.parent
+_BASE = TESTS_DIR.parent
+REPO_ROOT = _BASE if (_BASE / "shared").is_dir() else _BASE.parent
 for _p in (str(REPO_ROOT), str(TESTS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -90,7 +91,6 @@ class TestVerifyChecks(_VerifyTestBase):
         self.assertEqual((level, check), ("PASS", "FTS rowid alignment"))
 
         db = self.root / "tensor-engine-knowledge" / "engines.db"
-        # Case 1: unjoinable rowids (1..3 vs base ids 10..12)
         con = sqlite3.connect(db)
         con.execute("DELETE FROM engines_fts")
         con.execute("INSERT INTO engines_fts(slug, name, summary) SELECT slug, name, summary FROM engines")
@@ -100,7 +100,6 @@ class TestVerifyChecks(_VerifyTestBase):
         self.assertEqual((level, check), ("FAIL", "FTS rowid alignment"))
         self.assertIn("0/3 rowids join", detail)
 
-        # Case 2: rowids join, but slugs are shifted/swapped
         con = sqlite3.connect(db)
         con.execute("DELETE FROM engines_fts")
         con.executemany(
@@ -135,7 +134,6 @@ class TestVerifyChecks(_VerifyTestBase):
         level, check, _ = self._run_check(verify.check_verified_is_external)
         self.assertEqual((level, check), ("PASS", "verified is external"))
 
-        # Insert a verified row with no ledger or wave verdict
         db = self.root / "tensor-engine-knowledge" / "engines.db"
         con = sqlite3.connect(db)
         con.execute(
@@ -149,24 +147,23 @@ class TestVerifyChecks(_VerifyTestBase):
         self.assertEqual((level, check), ("FAIL", "verified is external"))
         self.assertIn("self-reported-engine", detail)
 
-    def test_check_source_flag_independent_pass_and_warn(self) -> None:
+    def test_check_source_flag_independent_pass_and_fail(self) -> None:
         level, check, _ = self._run_check(verify.check_source_flag_independent)
         self.assertEqual((level, check), ("PASS", "source flag is independent"))
 
-        # Populate >=50 non-NULL sources whose verified flag mirrors parent's verified=1
         db = self.root / "tensor-engine-knowledge" / "engines.db"
         con = sqlite3.connect(db)
         con.execute("DELETE FROM sources")
         con.executemany(
-            "INSERT INTO sources(engine_id, url, verified, wave_id) VALUES (?, ?, ?, ?)",
-            [(10, f"https://example.invalid/s{i}", 1, 1) for i in range(55)],
+            "INSERT INTO sources(engine_id, url, claim, verified, wave_id) VALUES (?, ?, ?, ?, ?)",
+            [(10, f"https://example.invalid/s{i}", "Claim", 1, 1) for i in range(55)],
         )
         con.commit()
         con.close()
 
         level, check, detail = self._run_check(verify.check_source_flag_independent)
-        self.assertEqual((level, check), ("WARN", "source flag is independent"))
-        self.assertIn("55/55 match the parent exactly", detail)
+        self.assertEqual((level, check), ("FAIL", "source flag is independent"))
+        self.assertIn("55/55 match parent", detail)
 
     def test_check_meta_wave_pass_and_fail(self) -> None:
         level, check, _ = self._run_check(verify.check_meta_wave)
@@ -212,7 +209,6 @@ class TestVerifyChecks(_VerifyTestBase):
         self.assertIn("stale", detail)
 
     def test_check_dead_links_pass_and_fail(self) -> None:
-        # External, anchor, Windows path, and site/ links should not fail
         (self.root / "notes.md").write_text(
             "[web](https://example.invalid) [anchor](#top) [win](C:\\rig\\file.txt) "
             "[good](README.md)\n",
@@ -247,7 +243,7 @@ class TestVerifyChecks(_VerifyTestBase):
         self.assertEqual((level, check), ("WARN", "every entry has a source"))
         self.assertIn("tensor-engine-knowledge: 1", detail)
 
-    def test_check_duplicate_slugs_pass_and_warn(self) -> None:
+    def test_check_duplicate_slugs_pass_and_fail(self) -> None:
         level, check, _ = self._run_check(verify.check_duplicate_slugs)
         self.assertEqual((level, check), ("PASS", "no collision-forked slugs"))
 
@@ -261,8 +257,8 @@ class TestVerifyChecks(_VerifyTestBase):
         con.close()
 
         level, check, detail = self._run_check(verify.check_duplicate_slugs)
-        self.assertEqual((level, check), ("WARN", "no collision-forked slugs"))
-        self.assertIn("tensor-engine-knowledge: 1", detail)
+        self.assertEqual((level, check), ("FAIL", "no collision-forked slugs"))
+        self.assertIn("1 forked", detail)
 
 
 class TestVerifyCLI(_VerifyTestBase):
@@ -281,11 +277,10 @@ class TestVerifyCLI(_VerifyTestBase):
 
     def test_clean_run_text_and_json_and_results_reset(self) -> None:
         rc1, out1 = self._run_main([])
-        self.assertEqual(rc1, 0)
-        self.assertIn("12 checks — 0 failing, 0 warning", out1)
+        self.assertEqual(rc1, 0, out1)
+        self.assertIn(f"{len(verify.CHECKS)} checks — 0 failing, 0 warning", out1)
         self.assertIn("Clean.", out1)
 
-        # Second invocation must not accumulate stale results
         rc2, out2 = self._run_main(["--json"])
         self.assertEqual(rc2, 0)
         rows = [json.loads(line) for line in out2.strip().splitlines()]
@@ -297,36 +292,18 @@ class TestVerifyCLI(_VerifyTestBase):
             self.assertNotIn("code", row)
 
     def test_warn_default_vs_strict_and_json_fields(self) -> None:
-        # Introduce a WARN-only defect (collision-forked slug) and keep index.json/README synced
+        # Introduce a WARN-only defect: duplicate (entity, url) source row (STATE_DUPLICATE_SOURCE_URL)
         db = self.root / "tensor-engine-knowledge" / "engines.db"
         con = sqlite3.connect(db)
         con.execute(
-            """INSERT INTO engines(id, slug, name, category_id, verified, wave_id, summary)
-               VALUES (20, 'alpha-engine-2', 'Alpha Fork', 1, 0, 1, 'Forked')"""
-        )
-        con.execute(
-            "INSERT INTO sources(engine_id, url, verified, wave_id) VALUES (20, 'https://example.invalid/f', NULL, 1)"
-        )
-        con.execute(
-            "INSERT INTO engines_fts(rowid, slug, name, summary) VALUES (20, 'alpha-engine-2', 'Alpha Fork', 'Forked')"
+            "INSERT INTO sources(engine_id, url, claim, verified, wave_id) VALUES (10, 'https://example.invalid/alpha', 'Dup claim', 1, 1)"
         )
         con.commit()
         con.close()
 
-        # Sync index.json + README.md so only the WARN triggers
-        idx_path = self.root / "index.json"
-        data = json.loads(idx_path.read_text(encoding="utf-8"))
-        data["knowledge_bases"][0]["entries"] = 4
-        idx_path.write_text(json.dumps(data), encoding="utf-8")
-        readme = self.root / "README.md"
-        readme.write_text(
-            readme.read_text(encoding="utf-8").replace("3 engines", "4 engines").replace("3/3 verified", "3/4 verified"),
-            encoding="utf-8",
-        )
-
         rc_default, out_default = self._run_main([])
-        self.assertEqual(rc_default, 0)
-        self.assertIn("STATE_SLUG_FORKED", out_default)
+        self.assertEqual(rc_default, 0, out_default)
+        self.assertIn("STATE_DUPLICATE_SOURCE_URL", out_default)
         self.assertIn("warnings are known and recorded", out_default)
 
         rc_strict, out_strict = self._run_main(["--strict"])
@@ -338,8 +315,8 @@ class TestVerifyCLI(_VerifyTestBase):
         rows = [json.loads(line) for line in out_json_strict.strip().splitlines()]
         warn_rows = [r for r in rows if r["level"] == "WARN"]
         self.assertEqual(len(warn_rows), 1)
-        self.assertEqual(warn_rows[0]["code"], "STATE_SLUG_FORKED")
-        self.assertEqual(warn_rows[0]["hint"], verify.CODES["no collision-forked slugs"][1])
+        self.assertEqual(warn_rows[0]["code"], "STATE_DUPLICATE_SOURCE_URL")
+        self.assertEqual(warn_rows[0]["hint"], verify.CODES["no duplicate source URLs"][1])
         self.assertIs(warn_rows[0]["retryable"], False)
 
     def test_fail_exit_code_one(self) -> None:

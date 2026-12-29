@@ -5,7 +5,7 @@ Law coverage (for T7b): how to measure which lines of the law's Rust a WASM run 
 - `llvm-cov` and `llvm-profdata` are the `llvm-tools` component of the pinned toolchain, installed for this question. Nothing else was installed: no nightly, no clang, no minicov.
 
 **Engine state.**
-- A scratch worktree (`<scratchpad>/law-coverage/engine-cov`) at `93a2d1e`, cloned from GitHub. `E:/AI/si-rpg-engine` was not touched.
+- A scratch worktree (`<scratchpad>/law-coverage/engine-cov`) at `93a2d1e`, cloned from GitHub. `<workspace>/si-rpg-engine` was not touched.
 - Its `solver/src/lib.rs` gained a three-line shim, gated on a cfg only the coverage build sets (section 2). The product build of that source still has digest `d1c29dd9…` on this host, the same as without the shim.
 
 **Scratch.** `<scratchpad>/law-coverage`:

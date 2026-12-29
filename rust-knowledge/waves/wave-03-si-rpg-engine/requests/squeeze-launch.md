@@ -3,7 +3,7 @@ Squeeze launch: why the product law launches a small box at 162.7 units a second
 **Host and tools.** Windows 11 Pro 10.0.26340, x86_64. rustc 1.98.1 (48a229cea 2026-09-01), cargo 1.98.1 (797e8a9bc 2026-08-05), node v22.22.3.
 
 **Engine state.**
-- The engine was cloned from GitHub into scratch with `core.autocrlf=false`, and `pull/75/head` was fetched for `88379d5`. Nothing in `E:/AI/si-rpg-engine` was read, built, run or changed.
+- The engine was cloned from GitHub into scratch with `core.autocrlf=false`, and `pull/75/head` was fetched for `88379d5`. Nothing in `<workspace>/si-rpg-engine` was read, built, run or changed.
 - `88379d5` walls the minds fixture's room. The coordinator's scene is `7bbed41`'s open room, so every F1 run below uses `git show 7bbed41:fixtures/behavior-minds.json` as its world, on `88379d5`'s code. The Rust law at `88379d5` is `7bbed41`'s: only `solver/build.mjs` differs under `solver/`.
 - F2 runs use `93a2d1e` with T6's rest margin (`6e41ccd`, which touches only `packages/tick/predicates.js` and its test) applied without a commit, unless a row says "plain main".
 

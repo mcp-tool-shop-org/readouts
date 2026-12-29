@@ -60,6 +60,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KB = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import assemble_lanes  # noqa: E402  (the lane contract's lint, reused as the admission rule)
+import compile_oracle  # noqa: E402  (shared env scrubbing and sandboxed oracle)
 
 API = "https://openrouter.ai/api/v1/chat/completions"
 WAVE = 4
@@ -229,7 +230,8 @@ def licence_pack() -> tuple[str, list[dict]]:
     for label, triple in (("native host (x86_64-pc-windows-msvc)", "x86_64-pc-windows-msvc"),
                           ("wasm law (wasm32-unknown-unknown)", "wasm32-unknown-unknown")):
         r = subprocess.run([cargo, "+1.98.1", "metadata", "--format-version", "1", "--filter-platform", triple],
-                           cwd=ORACLE_JAM, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                           cwd=ORACLE_JAM, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env=compile_oracle.scrubbed_env(include_toolchain=True))
         if r.returncode != 0:
             sys.exit(f"HALT: cargo metadata failed for {triple}: {r.stderr[-400:]}")
         md = json.loads(r.stdout)
@@ -514,9 +516,36 @@ def lint(lane: dict, path: str) -> list[str]:
 
 def oracle(path: str) -> list[dict]:
     out = path + ".oracle.json"
-    subprocess.run([sys.executable, os.path.join(HERE, "compile_oracle.py"), "check", path, "--json", out, "--workers", "4"],
-                   capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return json.load(open(out, encoding="utf-8")) if os.path.isfile(out) else []
+    cmd = [
+        sys.executable,
+        os.path.join(HERE, "compile_oracle.py"),
+        "check",
+        path,
+        "--json",
+        out,
+        "--workers",
+        "4",
+        "--require-sandbox",
+    ]
+    r = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=compile_oracle.scrubbed_env(
+            tmp_dir=os.path.dirname(path),
+            include_toolchain=True,
+            include_python=True,
+        ),
+    )
+    if r.returncode == 2:
+        detail = (r.stderr or r.stdout or "sandboxed compile oracle unavailable").strip()
+        sys.exit(f"HALT: {detail[:400]}")
+    if os.path.isfile(out):
+        with open(out, encoding="utf-8") as fh:
+            return json.load(fh)
+    return []
 
 
 def feedback(rnd: int, results: list[dict], lint_errors: list[str], downgraded: list[dict], lane: dict) -> str:

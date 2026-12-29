@@ -4,7 +4,7 @@ You are an adversarial retrieval verifier for one lane of a knowledge base about
 crew can build **si-rpg-engine** (a deterministic 3D simulation engine whose physics law is Rust,
 `rapier3d-f64` 0.35.3 + `enhanced-determinism`, compiled to one pinned `wasm32-unknown-unknown`
 binary with toolchain **1.98.1**). You receive ONLY the recipes, their code checks and their citations:
-`E:/AI/readouts/rust-knowledge/verification/sweep-2026-09-25/lanes/<lane>.input.json`. You do not
+`<workspace>/readouts/rust-knowledge/verification/sweep-2026-09-25/lanes/<lane>.input.json`. You do not
 receive, and must not look for, the research agent's packet or reasoning (do not open the lane's `.md`
 or the `waves/` folder). Your job is to try to falsify each recipe.
 
@@ -32,7 +32,7 @@ Load the web tools first: `ToolSearch` with `select:WebFetch,WebSearch`.
    something else is a defect (`corrected` with the mismatch in `corrections.claim`, or `refuted` if the
    prose itself is wrong). You MAY try to falsify a code claim yourself: write a counter-example file in
    your own temp directory and run
-   `python E:/AI/readouts/rust-knowledge/scripts/compile_oracle.py file <file.rs> --expect compiles|compile_fail|runs [--edition 2024] [--deps rapier3d_f64] [--error-codes E0502] [--stdout "..."]`
+   `python <workspace>/readouts/rust-knowledge/scripts/compile_oracle.py file <file.rs> --expect compiles|compile_fail|runs [--edition 2024] [--deps rapier3d_f64] [--error-codes E0502] [--stdout "..."]`
    (see the script's docstring). A counter-example the compiler accepts is decisive evidence; cite it in
    `verify_note`.
 5. **Recency**: warrant sources are dated 2021 or later, except an RFC or spec that a current official
@@ -42,7 +42,7 @@ Load the web tools first: `ToolSearch` with `select:WebFetch,WebSearch`.
 6. **Engine facts**: when `engine_note` or `how` states a fact about si-rpg-engine's code (a file,
    function, constant, flag, pin number), check it against the repository, read-only:
    `gh api repos/mcp-tool-shop-org/si-rpg-engine/contents/<path>?ref=main -H "Accept: application/vnd.github.raw"`
-   (the local checkout `E:/AI/si-rpg-engine` may be behind `main`; never write or run anything there).
+   (the local checkout `<workspace>/si-rpg-engine` may be behind `main`; never write or run anything there).
    A wrong engine fact is a defect.
 
 ## Verdict vocabulary (exactly these)
@@ -62,7 +62,7 @@ partly unfindable), `stale` (describes an older Rust / edition / crate version a
 
 ## Output — ONE file, nothing else
 
-`E:/AI/readouts/rust-knowledge/verification/sweep-2026-09-25/lanes/<lane>.json`:
+`<workspace>/readouts/rust-knowledge/verification/sweep-2026-09-25/lanes/<lane>.json`:
 
 ```json
 {
@@ -115,7 +115,7 @@ research was written by a generator outside the Claude family; that changes noth
   integer SMF-style tempo map. A note that contradicts the lock, or presents a provisional item as
   settled, is a defect.
 - **Counter-examples** for this tier link the tier's own dependency set:
-  `python E:/AI/readouts/rust-knowledge/scripts/compile_oracle.py file <file.rs> --oracle jam --deps midly --expect runs`
+  `python <workspace>/readouts/rust-knowledge/scripts/compile_oracle.py file <file.rs> --oracle jam --deps midly --expect runs`
   on the host, or `--expect compiles --target wasm32-unknown-unknown --crate-type cdylib` for the law's
   target (file mode cannot call a wasm export; a host `runs` check shows the same integer arithmetic).
   Audio and MIDI crates are host-only and have no device to run against, so claims about their runtime

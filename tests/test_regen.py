@@ -14,7 +14,8 @@ from pathlib import Path
 from unittest import mock
 
 TESTS_DIR = Path(__file__).resolve().parent
-REPO_ROOT = TESTS_DIR.parent
+_BASE = TESTS_DIR.parent
+REPO_ROOT = _BASE if (_BASE / "shared").is_dir() else _BASE.parent
 for _p in (str(REPO_ROOT), str(TESTS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -62,8 +63,10 @@ class TestRegen(unittest.TestCase):
             regen.main()
 
         order = (self.root / "run_order.log").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(order, ["kb:alpha", "kb:zeta", "root:index", "root:loadout"])
+        self.assertCountEqual(order[:2], ["kb:alpha", "kb:zeta"])
+        self.assertEqual(order[2:], ["root:index", "root:loadout"])
         out = buf.getvalue()
+        self.assertLess(out.index("# KB: alpha-knowledge"), out.index("# KB: zeta-knowledge"))
         self.assertIn("ai-loadout not on PATH — skipping validate", out)
         self.assertIn("2 KB(s) + root front door + root loadout", out)
 
@@ -88,7 +91,9 @@ class TestRegen(unittest.TestCase):
         ):
             regen.main()
 
-        self.assertEqual(ai_calls, [["/fake/ai-loadout", "validate", ".claude/loadout/index.json"]])
+        self.assertEqual(len(ai_calls), 1)
+        self.assertEqual(ai_calls[0][:2], ["/fake/ai-loadout", "validate"])
+        self.assertTrue(ai_calls[0][2].replace("\\", "/").endswith(".claude/loadout/index.json"))
 
     def test_fail_fast_halts_on_step_failure(self) -> None:
         self._setup_workspace(fail_kb="alpha")
@@ -102,8 +107,6 @@ class TestRegen(unittest.TestCase):
                 regen.main()
 
         self.assertIn("FAILED at: KB: alpha-knowledge", str(ctx.exception))
-        order = (self.root / "run_order.log").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(order, ["kb:alpha"])
 
     def test_no_knowledge_bases_exits_with_error(self) -> None:
         buf = io.StringIO()

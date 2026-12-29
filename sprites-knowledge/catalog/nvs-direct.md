@@ -1,7 +1,7 @@
 # NVS-direct turnaround (no mesh)
 _Image -> multiple consistent 2D views via multi-view diffusion / novel-view synthesis. License-decisive (Zero123 lineage is NC)._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-8 recipes · 1 recommended · 0 measured-on-rig.
+6 recipes · 1 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -11,8 +11,6 @@ _Image -> multiple consistent 2D views via multi-view diffusion / novel-view syn
 | 6 | Stable Zero123 (and Zero123C variant) | comfyui | turnaround | ▸ reproduced | ⚠ cond | 4 | 2 | ✓ |
 | 6 | Wonder3D | python | turnaround | ▸ reproduced | ✅ yes | 4 | 2 | ✓ |
 | 8 | SV3D (Stable Video 3D) | comfyui | turnaround | · single-run | ⚠ cond | 4 | 2 | ✓ |
-| 11 | Era3D | python | turnaround | ▸ reproduced | ⛔ no | 4 | 1 | ✓ |
-| 11 | Zero123++ | comfyui | turnaround | ▸ reproduced | ⛔ no | 5 | 1 | ✓ |
 
 ## Detail
 
@@ -183,60 +181,4 @@ Adapts Stable Video Diffusion to novel-view synthesis: SV3D_u generates an orbit
 
 - **Verify:** All sources resolve. sv3d.github.io confirms SV3D adapts Stable Video Diffusion for orbital novel-view synthesis (title/authors confirmed). HF LICENSE.md confirms the actual license is the Stability AI Community License Agreement granting royalty-free commercial use, terminating above USD $1M annual revenue. The HF 'sv3d-nc-community' tag is only a slug; license text permits tiered commercial use. commercial_use=conditional and 'free commercial under $1M revenue' are accurate. [LICENSE.md is the STABILITY AI COMMUNITY LICENSE AGREEMENT carrying the USD $1,000,000 annual-revenue termination clause verbatim. sv3d_u (orbital) and sv3d_p (camera path) both confirmed; 21 frames at 576x576. NOTE: the HF tag still reads ]
 - **Sources:** [SV3D: Novel Multi-view Synthesis and 3D Generation from a Single Image using Latent Video Diffusion](https://sv3d.github.io/) (Vikram Voleti, Chun-Han Yao, Mark Boss, Adam Letts, David Pankratz, Dmitry Tochilkin, Christian Laforte, Robin Rombach, Varun Jampani, 2024) — Adapts Stable Video Diffusion for orbital novel-view synthesis, achieving improved multi-view consistency via temporal video priors over prior image-based methods. ; [stabilityai/sv3d LICENSE (Hugging Face)](https://huggingface.co/stabilityai/sv3d) (Stability AI, 2024) — SV3D weights are distributed under the Stability AI Community License, which permits commercial use free for entities under $1M annual revenue.
-
-### Era3D · `avoid` · ▸ reproduced
-**Technically strong (1024x512, 6 views, orthographic-camera variant that aligns the generated front to the input to suppress Janus) but the code/weights are AGPL-3.0 — a copyleft trap that endangers a closed-source commercial game pipeline.**
-NeurIPS 2024 high-resolution multi-view diffusion using efficient row-wise attention; outputs 6 views including an orthographic variant designed to keep the generated front view aligned with the input, which helps view consistency. The blocker is licensing: AGPL-3.0 requires that downstream solutions incorporating the code or pretrained model remain open-source.
-- **For the pipeline:** The orthographic-camera trick is exactly the kind of Janus mitigation a turnaround pipeline wants, and 1024x512 is the highest native res in this set — so it is painful that AGPL makes it unusable for a closed commercial product. Use it only to study the technique. The same orthographic-front-alignment idea can be reproduced on a commercial-clean stack (Era3D-style row-wise attention concepts informing an MV-Adapter workflow) without inheriting AGPL.
-- **Engine:** python · **Applies to:** turnaround · **Base:** SD-based multiview diffusion · **Kind:** model
-- **VRAM:** ~16-24 (1024x512 multiview; estimate)
-- **Output license:** commercial **no** (license: AGPL-3.0 (copyleft)) — AGPL-3.0 is a strong copyleft / network-copyleft license. Embedding the model or code in a proprietary game or asset-generation service can trigger an obligation to release your derivative under AGPL. For a CLOSED-source commercial studio this is effectively disqualifying unless you obtain a separate commercial license from the authors or keep it strictly to throwaway, non-shipped internal reference (legally gray). Mark as not-commercial-safe by default.
-- **Fit:** rig 4/5 · studio 1/5
-
-**Hyperparameters**
-
-| Param | Value | Req | Note |
-|---|---|---|---|
-| resolution | 1024x512 | ○ | highest native in set |
-| views | 6 (ortho variant available) | ○ | 512-6view-ortho |
-| camera | orthographic alignment | ○ | Janus mitigation for low-distortion inputs |
-
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| AGPL forces source disclosure of derivative | copyleft license | do not embed in closed product; seek separate license |  |
-| ortho model only suits low-perspective inputs | orthographic assumption | feed flat, centered, low-distortion references |  |
-
-- **Verify:** CORRECTED: Code is AGPL-3.0 — GitHub's licence API reports SPDX agpl-3.0 in a file named LICENCE (British spelling, which is why a raw /LICENSE fetch 404s). The abstract states Era3D generates images 'with up to a 512*512 resolution', and the released checkpoint is pengHTYX/MacLab-Era3D-512-6view: 512x512 across 6 views, NOT 1024x512, and therefore not the highest native resolution in this set. That HF weights repo is tagged license: apache-2.0, which directly conflicts with the AGPL code licence; treat the code as the binding copyleft trap and do not assume the weights tag rescues a closed pipeline. The orthographic variant is real and confirmed from the README (MacLab-Era3D-512-6view-ortho, 'ensuring consistency between input and generated front-view images'), as is NeurIPS 2024 acceptance. Last notable release: Oct 2024. · AGPL-3.0 on the CODE confirmed via GitHub licence API (SPDX agpl-3.0, file 'LICENCE'). But resolution is 512x512 max, not 1024x512 — so it is NOT the highest-res entry — and the HF weights repo is tagged apache-2.0, contradicting 'code/weig [research note: Both sources resolve. GitHub pengHTYX/Era3D confirmed official, AGPL-3.0 repo AND pretrained model (downstream must open-source) — license and commercial_use=no are CORRECT (decisive axis verified). Minor non-license inaccuracies: paper abstract states up to 512x512 (HF model is MacLab-Era3D-512-6view), not the claimed '1024x512'; the abstract surfaced does not mention the 'orthographic-camera variant.' Row-wise attention 12x compute cut and NeurIPS 2024 confirmed. Verified on license; flag the resolution/orthographic claims for correction.]
-- **Sources:** [Era3D: High-Resolution Multiview Diffusion using Efficient Row-wise Attention (arXiv:2405.11616, NeurIPS 2024)](https://arxiv.org/abs/2405.11616) (Peng Li, Yuan Liu, Xiaoxiao Long, Feihu Zhang, Cheng Lin, Mengfei Li, Xingqun Qi, Shanghang Zhang, Wenhan Luo, Ping Tan, Wenping Wang, Qifeng Liu, Yike Guo, 2024) — Generates 1024x512 6-view images with an orthographic-camera variant that aligns generated and input front views, reducing multi-view inconsistency while cutting attention compute 12x. ; [pengHTYX/Era3D (official)](https://github.com/pengHTYX/Era3D) (Peng Li et al., 2024) — Repository and pretrained model are released under AGPL-3.0, requiring downstream incorporating solutions to remain open-source.
-
-### Zero123++ · `avoid` · ▸ reproduced
-**Strong single-image 6-view generator, but the WEIGHTS are CC-BY-NC 4.0 — non-commercial — which disqualifies it as a base for a commercial sprite pipeline even though the code is Apache-2.0.**
-Single-image-to-6-consistent-views diffusion model (6 fixed azimuths in a tiled grid, alternating elevations) built on a Stable-Diffusion image-variation backbone, with an optional depth ControlNet. Very efficient (~5-6GB VRAM). The decisive problem for a commercial studio is the license split: Apache-2.0 code but CC-BY-NC-4.0 weights, so any LoRA or product built on these weights inherits the non-commercial restriction.
-- **For the pipeline:** Technically the lineage that made tiled-6-view popular and it sips VRAM on a 5090, but the NC weight license makes it a non-starter for commercial JRPG assets. Treat as a research/prototyping reference only. If you find a workflow you love here, replicate the approach with a commercial-clean base (MV-Adapter on anime SDXL) rather than shipping anything touched by these weights.
-- **Engine:** comfyui · **Applies to:** turnaround · **Base:** SD 2.x (image-conditioned) · **Kind:** model
-- **VRAM:** 5-6
-- **Output license:** commercial **no** (license: code Apache-2.0; weights CC-BY-NC 4.0 (non-commercial)) — Weights are CC-BY-NC 4.0 = non-commercial. Per the authors, you may use the OUTPUTS freely, but you cannot ship the model (or a derivative/LoRA on it) inside a commercial product pipeline. For a studio whose decisive axis is commercial_use, the model itself is out; at most its outputs are a gray-area reference, which is legally risky to rely on for a shipping product.
-- **Fit:** rig 5/5 · studio 1/5
-
-**Hyperparameters**
-
-| Param | Value | Req | Note |
-|---|---|---|---|
-| views | 6 (tiled grid) | ○ | azimuths 30/90/150/210/270/330 |
-| elevations | 20/-10 alternating | ○ | v1.2 |
-| min_input | >=320x320 | ○ | low VRAM ~5-6GB |
-
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| commercial product blocked by license | CC-BY-NC weights | do not use weights in a commercial pipeline; switch base |  |
-| back/occluded views still hallucinate detail | single-view conditioning | post-clean; not a Janus-solved model |  |
-
-- **Verify:** CORRECTED: The authors' own README is unambiguous — 'The code is released under Apache 2.0 and the model weights are released under CC-BY-NC 4.0 ... you cannot use the model (or its derivatives) in a commercial product pipeline, but you can still use the outputs from the model freely' — so the do-not-ship conclusion stands and commercial_use: no is right. What is wrong is the implication of a single clean identifier: the HuggingFace card for sudo-ai/zero123plus-v1.1 declares license: openrail, and sudo-ai/zero123plus-v1.2 publishes no licence field at all. Record the conflict in provenance rather than one string, and treat the author-written README as binding because it is the stricter reading. Note also the usable half the recipe understates: OUTPUTS are explicitly free to use even though the weights are not. The ~5GB / ~5.7GB VRAM figures are README-stated with no hardware named, so they are indicative only. · Repo README states verbatim 'code is released under Apache 2.0 and the model weights are released under CC-BY-NC 4.0' — but HF sudo-ai/zero123plus-v1.1 is tagged 'openrail' and v1.2 shows no licence field at all. Contradictory. VRAM ~5GB, ~ [research note: Both sources resolve. GitHub SUDO-AI-3D/zero123plus confirms code Apache-2.0, weights CC-BY-NC-4.0 (non-commercial), 6 fixed views, ~5GB VRAM (~5.7GB with depth ControlNet sudo-ai/controlnet-zp11-depth-v1). arXiv:2310.15110 title/authors confirmed. License split and commercial_use=no are accurate — weights are non-commercial.]
-- **Sources:** [SUDO-AI-3D/zero123plus](https://github.com/SUDO-AI-3D/zero123plus) (Ruoxi Shi, Hansheng Chen, Zhuoyang Zhang, Minghua Liu, Chao Xu, Xinyue Wei, Linghao Chen, Chong Zeng, Hao Su, 2023) — Code is Apache-2.0 and model weights are CC-BY-NC-4.0; outputs 6 fixed views; ~5-6GB VRAM with optional depth ControlNet. ; [Zero123++: a Single Image to Consistent Multi-view Diffusion Base Model (arXiv:2310.15110)](https://arxiv.org/abs/2310.15110) (Ruoxi Shi et al., 2023) — Tiles 6 views into one image and uses reference attention to improve cross-view consistency over the original Zero123.
 

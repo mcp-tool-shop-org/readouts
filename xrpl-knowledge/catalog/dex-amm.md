@@ -1,7 +1,7 @@
 # DEX & AMM
 _Native order-book DEX, auto-bridging, pathfinding, the AMM (XLS-30), permissioned DEX._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-29 capabilities · 27 mainnet-live · 24 cross-family verified.
+23 capabilities · 23 mainnet-live · 23 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -15,7 +15,6 @@ _Native order-book DEX, auto-bridging, pathfinding, the AMM (XLS-30), permission
 | 1 | AMMDeposit single-asset (bootstrap/deepen treasury liquidity) | transaction | ● live | xrpl-mainnet | XLS-30 | 5 | recommended | ✓ |
 | 1 | AMMVote — set/govern the swap fee as studio revenue | transaction | ● live | xrpl-mainnet | XLS-30 | 4 | recommended | ✓ |
 | 1 | AMMWithdraw | transaction | ● live | xrpl-mainnet | XLS-30 | 4 | recommended | ✓ |
-| 1 | Auto-Bridging (XRP as bridge currency) | concept | ● live | xrpl-mainnet |  | 3 | recommended | ✓ |
 | 1 | Auto-bridging for cross-currency player trades | concept | ● live | xrpl-mainnet |  | 4 | recommended | ✓ |
 | 1 | LPToken (AMM liquidity-provider token) | concept | ● live | xrpl-mainnet | XLS-30 | 3 | recommended | ✓ |
 | 1 | LPToken as treasury liquidity receipt & yield instrument | concept | ● live | xrpl-mainnet | XLS-30 | 4 | recommended | ✓ |
@@ -23,16 +22,11 @@ _Native order-book DEX, auto-bridging, pathfinding, the AMM (XLS-30), permission
 | 1 | OfferCancel | transaction | ● live | xrpl-mainnet |  | 4 | recommended | ✓ |
 | 1 | OfferCreate (native order-book DEX) | transaction | ● live | xrpl-mainnet |  | 5 | recommended | ✓ |
 | 1 | Pathfinding & Cross-Currency Payments (Flow engine) | concept | ● live | xrpl-mainnet |  | 4 | recommended | ✓ |
-| 1 | Price Oracle (XLS-47) for game-token price discovery | standard | ● live | xrpl-mainnet | XLS-47 | 4 | recommended | · |
 | 1 | tfImmediateOrCancel / tfFillOrKill / tfSell (offer execution flags) | pattern | ● live | xrpl-mainnet |  | 4 | recommended | ✓ |
 | 4 | AMMBid (continuous auction slot) | transaction | ● live | xrpl-mainnet | XLS-30 | 3 | situational | ✓ |
 | 4 | AMMClawback | amendment | ● live | xrpl-mainnet |  | 3 | situational | ✓ |
 | 4 | AMMDelete | transaction | ● live | xrpl-mainnet | XLS-30 | 2 | situational | ✓ |
 | 4 | AMMVote (governable trading fee) | transaction | ● live | xrpl-mainnet | XLS-30 | 3 | situational | ✓ |
-| 5 | AMM-based DEX on XRPL literature (Cruz et al. 2023) | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Jack The Rippler XRPL DEX arbitrage literature | concept | · n/a | off-ledger |  | 3 | situational | · |
-| 5 | Permissioned DEX (XLS-81) | amendment | ● live | xrpl-mainnet | XLS-81 | 3 | situational | · |
-| 6 | Permissioned DEX (XLS-81) for regulated game economies | amendment | ● live | xrpl-mainnet | XLS-81 | 2 | situational | · |
 | 6 | AMMBid — auction slot for discounted-fee market making | transaction | ● live | xrpl-mainnet | XLS-30 | 3 | useful | ✓ |
 
 ## Detail
@@ -77,10 +71,10 @@ The architectural decision a studio actually has to make: AMM, CLOB, or both. Be
 Creates a new AMM instance for a given asset pair, transferring both seed assets from the sender into a newly created special AMM pseudo-account and issuing initial LPTokens to the creator. It also sets the pool's starting trading fee (0-1000, i.e. 0%-1%).
 - **Chain:** xrpl-mainnet · **XLS:** XLS-30 · **Amendment:** AMM · **Enabled:** 2024-03-22 · **Maturity:** stable · **Use:** recommended
 - **Key fields / API:** Amount (first asset), Amount2 (second asset), TradingFee (0-1000 = 0%-1%)
-- **Gotchas:** Costs a special high fee equal to the incremental owner reserve (currently 0.2 XRP) to deter spam - same magnitude as AccountDelete, not the normal 10-drop fee. Fails if an AMM for the pair already exists. Both IOUs need Default Ripple; neither may be another AMM's LPToken. Seed at the correct market ratio or you donate to arbitrageurs immediately. Live-fire (xrpl-lab 2.6.0, Testnet): the AMMCreate fee equals the owner reserve increment (reserve_inc, 200,000 drops on Testnet at the time). A pool funded from a single 100 XRP faucet grant fails tecUNFUNDED_AMM, because after the base reserve, the trust-line reserve and that fee only about 98.6 XRP is spendable; the module succeeded with a 25/25 pool.
+- **Gotchas:** Costs a special high fee equal to the incremental owner reserve (currently 0.2 XRP) to deter spam - same magnitude as AccountDelete, not the normal 10-drop fee. Fails if an AMM for the pair already exists. Both IOUs need Default Ripple; neither may be another AMM's LPToken. Seed at the correct market ratio or you donate to arbitrageurs immediately.
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | AMMCreate transaction exists and creates AMM instances as described under XLS-30. | wave 11: rig receipts read by R&D, 2026-10-20 (xrpl-lab docs/receipts/2.6.0-amm-live-fire); no cloud seat
-- **Sources:** [AMMCreate - XRPL.org](https://xrpl.org/docs/references/protocol/transactions/types/ammcreate) — AMMCreate creates an AMM and its special AccountRoot, takes Amount/Amount2/TradingFee, costs the incremental owner reserve (0.2 XRP), and rejects duplicate pairs. ; [xrpl-lab 2.6.0 AMM live-fire receipts (four Testnet runs and README)](https://github.com/mcp-tool-shop-org/xrpl-lab/tree/main/docs/receipts/2.6.0-amm-live-fire) — AMMCreate fee = reserve_inc; a 100 XRP pool from one faucet grant validated tecUNFUNDED_AMM (about 98.6 XRP spendable); 25/25 succeeded. ; [xrpl-lab PR #19 (2.6.0): the fixes between the live runs](https://github.com/mcp-tool-shop-org/xrpl-lab/pull/19) — The fixes resized the module's pool to 25/25 for AMMCreate and 5/5 for the deposit, and added a reserve preflight before AMMCreate.
+- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | AMMCreate transaction exists and creates AMM instances as described under XLS-30.
+- **Sources:** [AMMCreate - XRPL.org](https://xrpl.org/docs/references/protocol/transactions/types/ammcreate) — AMMCreate creates an AMM and its special AccountRoot, takes Amount/Amount2/TradingFee, costs the incremental owner reserve (0.2 XRP), and rejects duplicate pairs.
 
 ### AMMCreate (stand up the canonical game-token pool) · `transaction` · ● live ✓
 The one-time transaction that mints the studio's GOLD/XRP (or GOLD/RLUSD) automated market maker. It creates the AMM AccountRoot + AMM ledger object, funds it with the two assets you supply (which seeds the starting price = ratio of the two amounts), sets the initial trading fee, and issues the first LPTokens to the creator. There can be exactly one AMM per asset pair on the whole ledger, so the studio's first AMMCreate for GOLD/XRP is the canonical, permanent venue — pick the seed amounts and the asset pairing deliberately because the starting price and fee are yours to set here.
@@ -122,19 +116,10 @@ The mechanism that sets the GOLD pool's 0%-1% trading fee, which is the studio's
 Redeems LPTokens for a proportional share of the pooled assets plus accrued fees. Supports double-asset withdrawal (proportional) and single-asset withdrawal modes, with flags to specify by LPToken amount, by asset amount, or to fully exit. Withdrawing all LPTokens empties the pool.
 - **Chain:** xrpl-mainnet · **XLS:** XLS-30 · **Amendment:** AMM · **Enabled:** 2024-03-22 · **Maturity:** stable · **Use:** recommended
 - **Key fields / API:** Asset, Asset2, Amount, Amount2, LPTokenIn, EPrice; flags tfLPToken, tfWithdrawAll, tfOneAssetWithdrawAll, tfSingleAsset, tfTwoAsset, tfOneAssetLPToken, tfLimitLPToken
-- **Gotchas:** Single-asset withdrawals incur the same fee/slippage characteristics as single-asset deposits. Withdrawing the last LPTokens empties the AMM (then deletable via AMMDelete). Realized value reflects current pool ratio, so impermanent loss is crystallized on withdrawal. Live-fire (xrpl-lab 2.6.0, Testnet): after the sole LP withdraws everything (tfWithdrawAll) the AMM is deleted and amm_info returns actNotFound.
+- **Gotchas:** Single-asset withdrawals incur the same fee/slippage characteristics as single-asset deposits. Withdrawing the last LPTokens empties the AMM (then deletable via AMMDelete). Realized value reflects current pool ratio, so impermanent loss is crystallized on withdrawal.
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | AMMWithdraw transaction functions as described for redeeming LPTokens from pools. | wave 11: rig receipts read by R&D, 2026-10-20 (xrpl-lab docs/receipts/2.6.0-amm-live-fire); no cloud seat
-- **Sources:** [AMMWithdraw - XRPL.org](https://xrpl.org/docs/references/protocol/transactions/types/ammwithdraw) — AMMWithdraw redeems LPTokens for pooled assets via single- or double-asset modes; withdrawing all LPTokens empties the AMM. ; [xrpl-lab 2.6.0 AMM live-fire receipts (four Testnet runs and README)](https://github.com/mcp-tool-shop-org/xrpl-lab/tree/main/docs/receipts/2.6.0-amm-live-fire) — After the sole LP's tfWithdrawAll the pool was deleted and amm_info returned actNotFound.
-
-### Auto-Bridging (XRP as bridge currency) · `concept` · ● live ✓
-When two non-XRP currencies have thin direct liquidity, offer crossing automatically routes a synthetic trade through XRP (buy XRP with currency A, sell XRP for currency B) if that yields a better composite rate. It happens automatically on OfferCreate offer crossing, deepening effective liquidity across the long tail of token pairs without any extra action by the trader.
-- **Chain:** xrpl-mainnet · **Enabled:** 2012 (genesis) · **Maturity:** stable · **Use:** recommended
-- **Key fields / API:** No extra fields - applied automatically during offer crossing; relies on liquidity in both currency/XRP order books
-- **Gotchas:** Auto-bridging applies to offer crossing (OfferCreate), NOT to standard Payment transactions by default - cross-currency payments achieve similar effects through pathfinding instead. Benefit depends on XRP-pair depth; if either XRP book is shallow the synthetic route may not win.
-- **Build-focus tracks:** [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | Auto-bridging using XRP as intermediary currency is a core DEX feature that has been live on mainnet.
-- **Sources:** [Auto-Bridging - XRPL.org](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/autobridging) — Auto-bridging uses XRP as an intermediary between two token order books during OfferCreate crossing when it offers a better rate, and does not apply to standard payments by default.
+- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | AMMWithdraw transaction functions as described for redeeming LPTokens from pools.
+- **Sources:** [AMMWithdraw - XRPL.org](https://xrpl.org/docs/references/protocol/transactions/types/ammwithdraw) — AMMWithdraw redeems LPTokens for pooled assets via single- or double-asset modes; withdrawing all LPTokens empties the AMM.
 
 ### Auto-bridging for cross-currency player trades · `concept` · ● live ✓
 When a player trades two non-XRP currencies — e.g. GOLD for another game's token, or GOLD for RLUSD when no direct GOLD/RLUSD book exists — the ledger automatically synthesizes a route through XRP (GOLD->XRP->target) whenever that is cheaper than the direct book, deepening effective liquidity for thin pairs. For a game economy this means the studio only needs to seed strong GOLD/XRP liquidity (one pool + one book) and players can still trade GOLD against many currencies at a good rate, because XRP acts as the universal bridge. It happens automatically on any OfferCreate and on cross-currency Payments via the Flow pathfinding engine — no special transaction.
@@ -199,15 +184,6 @@ Cross-currency payments traverse paths of rippling (same-currency through an int
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | fix: Amendment names should be FlowCross and FlowSortStrands, not Flow | Pathfinding through FlowCross/FlowSortStrands amendments is mainnet-live and correctly described.
 - **Sources:** [Paths - XRPL.org](https://xrpl.org/docs/concepts/tokens/fungible-tokens/paths) — Paths route cross-currency payments through rippling and trading (order book/AMM) steps; ripple_path_find and path_find discover them, but rippled is not designed to find the absolute best path.
 
-### Price Oracle (XLS-47) for game-token price discovery · `standard` · ● live
-Native on-ledger price oracles (introduced in rippled 2.2.0): OracleSet creates/updates a PriceOracle ledger entry holding signed price-pair data, OracleDelete removes it, and the get_aggregate_price API returns an aggregated (mean / median / trimmed-mean) price across multiple oracle instances with a standard deviation. For a thin game token this is the safe way to do price discovery: rather than wiring shop prices, reward payouts, or sink costs to the instantaneous AMM spot (trivially manipulable in a shallow pool), publish/consume a smoothed, multi-source, age-checked reference price. The same oracle infrastructure feeds AMM-adjacent DeFi (lending, vaults) so it is the canonical truth source while the AMM/CLOB remain the trade venues.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-47 · **Amendment:** PriceOracle · **Enabled:** 2024-07 · **Maturity:** stable · **Use:** recommended
-- **Key fields / API:** {"OracleSet": "creates/updates a PriceOracle entry with PriceDataSeries (base/quote, asset price, scale)", "OracleDelete": "removes an oracle entry", "get_aggregate_price": "API: aggregated mean/median/trimmed-mean across oracles + std dev + timestamps", "ledger_entry": "PriceOracle (one per provider/document)", "freshness": "each price datum carries a timestamp — consumers must enforce max age"}
-- **Gotchas:** An oracle is only as honest as its publishers — for a game token YOU are likely the publisher, so a compromised oracle key lets an attacker set any 'price'; protect oracle-signing keys and consider multiple independent feeds + trimmed-mean to resist a single bad source. Always enforce a max-age / staleness check; a frozen oracle returning a stale price is a classic exploit vector. The oracle does not auto-derive price from your AMM — you must publish to it (e.g. a keeper that reads pool TWAP, smooths it, and OracleSets). Don't confuse the oracle (truth) with the AMM (venue).
-- **Build-focus tracks:** [game-economies](track-game-economies.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: not live | currency=unknown | fix: XLS-47 is proposed but not enabled on mainnet as of mid-2026 | PriceOracle amendment (XLS-47) remains proposed/voting, not mainnet-live.
-- **Sources:** [XLS-0047 Price Oracles — XRPLF/XRPL-Standards](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0047-PriceOracles/README.md) — XLS-47 defines a native Price Oracle that stores asset-pair pricing in a PriceOracle ledger entry via OracleSet/OracleDelete transactions for on-ledger consumers. ; [Introducing XRP Ledger version 2.2.0 — XRPL.org](https://xrpl.org/blog/2024/rippled-2.2.0) — rippled 2.2.0 introduced the PriceOracle amendment, adding native price oracle functionality to the XRP Ledger.
-
 ### tfImmediateOrCancel / tfFillOrKill / tfSell (offer execution flags) · `pattern` · ● live ✓
 Execution-control flags on OfferCreate that turn a resting limit order into a taker/market-style order. tfImmediateOrCancel (IOC) takes whatever crosses now and discards the rest (never rests). tfFillOrKill (FOK) executes only if the whole order can be filled immediately, else cancels. tfSell forces selling the entire TakerGets even if it yields more than TakerPays. fixFillOrKill corrected FOK semantics under the FlowCross engine.
 - **Chain:** xrpl-mainnet · **Amendment:** fixFillOrKill · **Enabled:** 2012 (genesis); fixFillOrKill enabled later · **Maturity:** stable · **Use:** recommended
@@ -252,40 +228,6 @@ Lets LPToken holders vote on the AMM's trading fee (0-1000 = 0%-1%). The effecti
 - **Build-focus tracks:** [game-economies](track-game-economies.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | AMMVote transaction allows fee governance with weighted average calculation as specified.
 - **Sources:** [AMMVote - XRPL.org](https://xrpl.org/docs/references/protocol/transactions/types/ammvote) — AMMVote sets a TradingFee (0-1000); the effective fee is the LP-token-weighted average of the top 8 voters, and non-holders are rejected with tecAMM_INVALID_TOKENS.
-
-### AMM-based DEX on XRPL literature (Cruz et al. 2023) · `concept` · · n/a
-Protocol-level XRPL AMM-DEX vs Ethereum AMM claims — feature-domain AMM craft
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Does not invent live amendment status. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [AMM-based DEX on the XRP Ledger](https://arxiv.org/abs/2312.13749) — XRPL AMM-DEX protocol analysis.
-
-### Jack The Rippler XRPL DEX arbitrage literature · `concept` · · n/a
-Bot measuring arbitrage on XRPL order-book DEX — market-structure evidence
-- **Chain:** off-ledger · **Maturity:** new · **Use:** situational
-- **Key fields / API:** STUDY-036 Verifier ✅; invent-enabled: 0
-- **Gotchas:** Research measurement only. No funds.
-- **Verify:** cross-family seat: pending
-- **Sources:** [Jack The Rippler](https://arxiv.org/abs/2106.16158) — Arbitrage measurement on XRPL DEX.
-
-### Permissioned DEX (XLS-81) · `amendment` · ● live
-Credential-gated order books that let regulated institutions run closed on-chain trading venues. Each permissioned DEX is tied to a Permissioned Domain (an allow-list of credentials); permissioned offers carry a DomainID and can only match other permissioned offers/payments in the same domain. Enabled on Mainnet 2026-02-18 with ~82% validator support, capping the institutional 'permissioning stack' (Permissioned Domains XLS-80, Credentials, Token Escrow).
-- **Chain:** xrpl-mainnet · **XLS:** XLS-81 · **Amendment:** PermissionedDEX · **Enabled:** 2026-02-18 · **Maturity:** new · **Use:** situational
-- **Key fields / API:** DomainID on OfferCreate/Payment (restricts to a permissioned DEX); flag tfHybrid (offer rests in both permissioned and open books, matching permissioned first); depends on the Credentials and PermissionedDomains amendments
-- **Gotchas:** CRITICAL: permissioned offers and permissioned payments CANNOT be filled by AMMs - the AMM is open-DEX only, so a DomainID transaction never touches pool liquidity. Each domain keeps separate order books per pair (isolated liquidity). Requires the Credentials + PermissionedDomains amendments. Use only for compliance-gated venues; for open retail liquidity stick to the open DEX/AMM.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=unverified | net-check: unknown | currency=unknown | Cannot verify XLS-81 PermissionedDEX activation status as of mid-2026; evidence cites future date beyond knowledge cutoff.
-- **Sources:** [Permissioned DEXes - XRPL.org](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/permissioned-dexes) — Permissioned DEXes restrict who can place/accept offers via a permissioned domain allow-list, use a DomainID and tfHybrid flag, and cannot be filled by AMMs. ; [XRP Ledger activates permissioned DEX for regulated institutions - Crypto Valley Journal](https://cryptovalleyjournal.com/hot-topics/news/xrp-ledger-activates-permissioned-dex-for-regulated-institutions/) — The Permissioned DEX (XLS-81) amendment activated on XRPL Mainnet on 2026-02-18 with about 82% validator support, completing the institutional permissioning stack.
-
-### Permissioned DEX (XLS-81) for regulated game economies · `amendment` · ● live
-Credential-gated on-ledger trading, built on XLS-80 Permissioned Domains (enabled 2026-02-04). Offers carry a DomainID tying them to a regulatory domain, and validity depends on the trader holding the right credentials (KYC, region, age). Three offer types: Open (the normal DEX), Permissioned (only credentialed accounts in the domain can place/take), and Hybrid (checks the private permissioned pool first, falls back to the open DEX). For most fun-money game tokens this is overkill — but if the studio runs a real-money, age-gated, or jurisdiction-restricted economy (regulated cash-out, restricted regions, age verification), this is the native way to enforce who may trade GOLD without running an off-ledger gatekeeper.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-81 · **Amendment:** PermissionedDEX · **Enabled:** 2026-02-18 · **Maturity:** emerging · **Use:** situational
-- **Key fields / API:** {"DomainID": "field on a permissioned offer linking it to a regulatory domain (XLS-80)", "offer_types": "Open / Permissioned / Hybrid", "Hybrid": "matches inside the permissioned domain first, then falls back to the open DEX", "gating": "trade validity requires the account hold the domain's required credentials (KYC/region/age)", "depends_on": "XLS-80 Permissioned Domains (enabled 2026-02-04)"}
-- **Gotchas:** Only needed for REGULATED / real-money economies — adding it to a casual game token just fragments liquidity and adds credential plumbing for no benefit. Permissioned offers only match other in-domain participants (except Hybrid fallback), so a small credentialed pool can be very thin. You must run/contract a credential issuer (Permissioned Domains) — the studio becomes responsible for KYC/credential issuance and revocation. Emerging feature (enabled Feb 2026): tooling and SDK support are newer than the core AMM/CLOB; verify library coverage before committing.
-- **Build-focus tracks:** [game-economies](track-game-economies.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=refuted | net-check: not live | currency=unknown | fix: XLS-81 is proposed but not enabled on mainnet as of mid-2026 | PermissionedDEX amendment (XLS-81) remains proposed/voting, not mainnet-live.
-- **Sources:** [XLS-81d Permissioned DEXes — XRPLF/XRPL-Standards Discussion #229](https://github.com/XRPLF/XRPL-Standards/discussions/229) — XLS-81 adds credential-gated trading where offers carry a DomainID and validity depends on domain membership and credentials; offer types are Open, Permissioned, and Hybrid. ; [XRP Ledger rolls out members-only DEX for regulated institutions — CoinDesk](https://www.coindesk.com/tech/2026/02/18/xrp-ledger-rolls-out-members-only-dex-for-regulated-institutions) — The XLS-81 Permissioned DEX amendment activated on 2026-02-18, enabling gated on-chain trading where only approved, credentialed participants can place and accept offers, built alongside the XLS-80 Permissioned Domains amendment.
 
 ### AMMBid — auction slot for discounted-fee market making · `transaction` · ● live ✓
 Pay LPTokens to claim a 24-hour 'auction slot' that gives the holder a discounted (down to zero) trading fee on the pool. For a game economy this is the studio's (or a contracted bot's) lever to run arbitrage and price-keeping against the GOLD pool cheaply — keep the pool's spot near the oracle reference without paying the full swap fee each round-trip. The minimum bid for an empty/expired slot is (total LPTokens outstanding x trading fee) / 25; outbidding an active holder costs at least the min plus up to 105% of the current holder's price, and refunds the displaced holder pro-rata by time remaining.

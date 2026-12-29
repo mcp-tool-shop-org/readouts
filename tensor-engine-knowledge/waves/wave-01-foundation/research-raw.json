@@ -1768,7 +1768,7 @@
             "kind": "recipe",
             "name": "llama-swap config.yaml for a 32 GB-VRAM Windows rig (TTL-based VRAM reclaim + groups)",
             "url": "https://github.com/mostlygeek/llama-swap/blob/main/README.md",
-            "note": "Front-door pattern. Define each model with a launch cmd pointing at native Windows llama-server.exe, e.g.:\nmodels: \"qwen3-14b\": { cmd: 'llama-server.exe -m D:/AI-Models/qwen3-14b-q5_k_m.gguf -ngl 99 --port ${PORT} --flash-attn --cont-batching --parallel 4', ttl: 300 } \"big-32b-offload\": { cmd: 'llama-server.exe -m D:/AI-Models/qwen3-32b-q4_k_m.gguf -ngl 60 --port ${PORT} --flash-attn', ttl: 120 } \"bge-rerank\": { cmd: 'llama-server.exe -m D:/AI-Models/bge-reranker-v2-m3.gguf --reranking --port ${PORT}', ttl: 600 }\nKey knobs: ttl unloads idle models to free the 32 GB VRAM; -ngl 99 = full GPU offload (drop it to spill big models into the 64 GB system RAM); groups: keep small models co-resident. Install via `winget install llama-swap` (native, no WSL2)."
+            "note": "Front-door pattern. Define each model with a launch cmd pointing at native Windows llama-server.exe, e.g.:\nmodels: \"qwen3-14b\": { cmd: 'llama-server.exe -m <models-dir>/qwen3-14b-q5_k_m.gguf -ngl 99 --port ${PORT} --flash-attn --cont-batching --parallel 4', ttl: 300 } \"big-32b-offload\": { cmd: 'llama-server.exe -m <models-dir>/qwen3-32b-q4_k_m.gguf -ngl 60 --port ${PORT} --flash-attn', ttl: 120 } \"bge-rerank\": { cmd: 'llama-server.exe -m <models-dir>/bge-reranker-v2-m3.gguf --reranking --port ${PORT}', ttl: 600 }\nKey knobs: ttl unloads idle models to free the 32 GB VRAM; -ngl 99 = full GPU offload (drop it to spill big models into the 64 GB system RAM); groups: keep small models co-resident. Install via `winget install llama-swap` (native, no WSL2)."
           },
           {
             "kind": "recipe",
@@ -1792,7 +1792,7 @@
             "kind": "recipe",
             "name": "TEI Blackwell embedding + rerank sidecar (Docker/WSL2)",
             "url": "https://huggingface.co/docs/text-embeddings-inference/supported_models",
-            "note": "No native Windows build — run the Blackwell CUDA Docker image under Docker Desktop/WSL2. Embeddings: `docker run --gpus all -p 8081:80 -v D:/AI-Models:/data ghcr.io/huggingface/text-embeddings-inference:cuda-<blackwell-tag> --model-id BAAI/bge-m3`. Reranker: same image with a reranker model exposes /rerank. Tune --max-batch-tokens and --max-concurrent-requests for throughput. sm_120 is experimental — use the Blackwell-specific tag (Dockerfile-cuda-blackwell-all). Wire into llama-swap (which speaks /v1/embeddings + /rerank) so retrieval shares the one front-door endpoint."
+            "note": "No native Windows build — run the Blackwell CUDA Docker image under Docker Desktop/WSL2. Embeddings: `docker run --gpus all -p 8081:80 -v <models-dir>:/data ghcr.io/huggingface/text-embeddings-inference:cuda-<blackwell-tag> --model-id BAAI/bge-m3`. Reranker: same image with a reranker model exposes /rerank. Tune --max-batch-tokens and --max-concurrent-requests for throughput. sm_120 is experimental — use the Blackwell-specific tag (Dockerfile-cuda-blackwell-all). Wire into llama-swap (which speaks /v1/embeddings + /rerank) so retrieval shares the one front-door endpoint."
           },
           {
             "kind": "recipe",
@@ -2304,62 +2304,6 @@
                 "claim": "AutoAWQ is deprecated; its functionality moved to llm-compressor, and GPTQModel is the maintained path for producing AWQ/GPTQ models for vLLM.",
                 "kind": "docs",
                 "title": "AutoAWQ — vLLM Documentation"
-              }
-            ]
-          },
-          {
-            "name": "ik_llama.cpp (SOTA quants + CPU/MoE offload fork)",
-            "slug": "ik-llama-cpp",
-            "developer": "Iwan Kawrakow (ikawrakow)",
-            "engine_type": "runtime + quant-format",
-            "language": "C/C++ (CUDA + AVX-512)",
-            "latest_version": "rolling master (MXFP4 + IQK quant kernels; 2026)",
-            "release_date": "2026 (rolling; MXFP4 constants merged Nov 2025)",
-            "license": "MIT",
-            "commercial_use": "yes",
-            "commercial_notes": "MIT (llama.cpp lineage) — permissive. Author originated many of the IQ-quant designs now upstream.",
-            "model_formats": "GGUF + extended IQK/SOTA quants; MXFP4; new IQ types ahead of upstream llama.cpp",
-            "blackwell_ready": true,
-            "multi_gpu": "pipeline/tensor-split (llama.cpp lineage)",
-            "optimization_for": "memory",
-            "platforms": "windows, linux, macos",
-            "accelerators": "cuda, cpu (AVX-512 IQK GEMM on Zen4/Sapphire Rapids+)",
-            "rig_fit": 4,
-            "studio_fit": 4,
-            "maturity_tier": "stable",
-            "status": "situational",
-            "speed_note": "The fork to watch for the 64 GB-RAM angle: best-in-class CPU+GPU MoE offload (fine-grained control over which RAM-resident tensors offload to GPU) and AVX-512 IQK kernels — lets a large MoE run partly on the Core Ultra 9 + RAM with the 5090 doing the heavy layers. Tracks MXFP4 ahead of upstream.",
-            "summary": "Iwan Kawrakow's performance-and-quant-focused fork of llama.cpp — Kawrakow authored many of the IQ-quants now in mainline, and the fork carries his newest SOTA quant types plus MXFP4 (constants merged Nov 2025) ahead of upstream. Its decisive feature for THIS rig is offload control: fine-grained selection of which RAM-held tensors run on GPU, which is exactly the knob you want to run a large MoE that overflows 32 GB by keeping experts on the 64 GB system RAM + Core Ultra 9 while the 5090 handles attention/dense layers. AVX-512 IQK GEMM kernels (Zen4 / Sapphire Rapids+) make the CPU side genuinely fast. Reach for it when a model is too big for 32 GB VRAM and you want maximum CPU+GPU hybrid throughput, or when you want the newest low-bit IQ quant before it lands upstream. Caveats: it tracks but lags mainline on some features, the Windows build is the same CMake dance as llama.cpp (build for sm_120 on CUDA 12.8), and it's a power-user fork — for the common case stock llama.cpp is simpler.",
-            "best_for": [
-              {
-                "purpose": "Large MoE that overflows 32 GB VRAM via CPU+GPU hybrid offload",
-                "use_tag": "local",
-                "fitness": 5
-              },
-              {
-                "purpose": "Bleeding-edge low-bit IQ/MXFP4 quants before upstream",
-                "use_tag": "local",
-                "fitness": 4
-              },
-              {
-                "purpose": "Fast CPU-side inference on AVX-512 (Core Ultra / Zen4)",
-                "use_tag": "local",
-                "fitness": 4
-              }
-            ],
-            "repo_url": "https://github.com/ikawrakow/ik_llama.cpp",
-            "sources": [
-              {
-                "url": "https://github.com/ikawrakow/ik_llama.cpp",
-                "claim": "llama.cpp fork with additional SOTA quants and improved performance; AVX-512 IQK GEMM kernels (Zen4/Sapphire Rapids+); user control over which RAM-resident tensors offload to GPU.",
-                "kind": "repo",
-                "title": "ikawrakow/ik_llama.cpp (GitHub)"
-              },
-              {
-                "url": "https://insiderllm.com/guides/fp4-inference-llamacpp-nvfp4-mxfp4/",
-                "claim": "MXFP4 lives in ik_llama.cpp with gguf-py constants merged Nov 2025 and kernels added since; it's the more relevant fork to watch for MXFP4.",
-                "kind": "article",
-                "title": "FP4 Just Landed in llama.cpp: NVFP4 vs MXFP4 Explained (2026)"
               }
             ]
           },
@@ -4472,74 +4416,6 @@
                 "claim": "Guide for running diffusion image GGUFs in ComfyUI via the GGUF Unet loader, placing.gguf in models/unet.",
                 "kind": "docs",
                 "title": "How to Run Diffusion Image GGUFs in ComfyUI (Unsloth docs)"
-              }
-            ]
-          },
-          {
-            "name": "SageAttention",
-            "slug": "sageattention",
-            "developer": "thu-ml (Tsinghua)",
-            "engine_type": "kernel-lib",
-            "language": "CUDA + Python (Triton fallback)",
-            "latest_version": "v2.2.x (SageAttention2++); SageAttention3 FP4-for-Blackwell in repo subdir",
-            "release_date": "2026 (v2.2.0 wheels built against PyTorch 2.11 nightly cu128, Jan 2026)",
-            "license": "Apache-2.0 (core; verify per-variant)",
-            "commercial_use": "conditional",
-            "commercial_notes": "Core repo carries an Apache Software License classifier. Some prebuilt SageAttention2++ / SageAttention3 artifacts and papers have carried research/non-commercial framing in places — for a commercial studio, confirm the exact wheel/variant's LICENSE before shipping a distributed product. Running it locally to produce assets is the low-risk case.",
-            "platforms": "windows, linux",
-            "accelerators": "cuda (Ampere/Ada/Blackwell; FP4 attention via SageAttention3 on sm_120)",
-            "model_formats": "n/a (drop-in quantized attention kernel; works under any DiT/UNet)",
-            "blackwell_ready": true,
-            "multi_gpu": "none (per-GPU kernel)",
-            "optimization_for": "latency",
-            "rig_fit": 5,
-            "studio_fit": 5,
-            "maturity_tier": "stable",
-            "status": "recommended",
-            "speed_note": "Quantized attention: 2-5x vs FlashAttention claimed; in ComfyUI practice ~30-35% faster diffusion sampling on RTX 50-series. SageAttention3 uses Blackwell FP4 tensor cores for attention.",
-            "summary": "SageAttention is the sanctioned Blackwell replacement for xformers and the universal attention accelerator that sits under everything in this lane: launch ComfyUI with --use-sage-attention for ~30-35% faster sampling at negligible quality cost. v2.2 quantizes attention (INT8/FP8) for 2-5x over FlashAttention; SageAttention3 adds microscaling-FP4 attention on Blackwell's FP4 tensor cores. On Windows + 5090 the load-bearing gotcha is wheel/torch pinning: prebuilt sm_120 wheels are built against a SPECIFIC PyTorch nightly date (e.g. 2.11.0.dev20260127 / cu128) and fail with DLL errors on any other build — match the wheel to your torch exactly or rebuild from source with the header patch. The CUDA-kernel path has had instability on some 50-series; the Triton fallback always works but may be slower. NEVER pip install xformers alongside it on a Blackwell env.",
-            "best_for": [
-              {
-                "purpose": "Universal ~30% sampling speedup under any ComfyUI diffusion workflow",
-                "use_tag": "nvidia",
-                "fitness": 5
-              },
-              {
-                "purpose": "The xformers replacement on Blackwell (xformers breaks the env)",
-                "use_tag": "windows",
-                "fitness": 5
-              },
-              {
-                "purpose": "FP4 attention on the 5090 (SageAttention3)",
-                "use_tag": "nvidia",
-                "fitness": 4
-              }
-            ],
-            "repo_url": "https://github.com/thu-ml/SageAttention",
-            "sources": [
-              {
-                "url": "https://github.com/thu-ml/SageAttention",
-                "claim": "SageAttention is quantized attention achieving 2-5x speedup vs FlashAttention without losing end-to-end metrics; setup.py carries an Apache Software License classifier; SageAttention3 (FP4) lives in sageattention3_blackwell.",
-                "kind": "repo",
-                "title": "thu-ml/SageAttention"
-              },
-              {
-                "url": "https://github.com/Comfy-Org/ComfyUI/discussions/11583",
-                "claim": "SageAttention gives ~30% faster sampling on RTX 50-series and replaces xformers, which is incompatible with Blackwell builds.",
-                "kind": "community",
-                "title": "SageAttention on RTX 50-series — ComfyUI Discussion #11583"
-              },
-              {
-                "url": "https://github.com/mobcat40/sageattention-blackwell",
-                "claim": "Prebuilt SageAttention 2.2.0 sm_120 wheels are pinned to specific PyTorch nightly dates and fail on mismatched torch; ~35% faster diffusion sampling.",
-                "kind": "repo",
-                "title": "mobcat40/sageattention-blackwell (prebuilt wheels)"
-              },
-              {
-                "url": "https://arxiv.org/abs/2505.11594",
-                "claim": "SageAttention3 introduces microscaling FP4 attention using Blackwell FP4 tensor cores.",
-                "kind": "article",
-                "title": "SageAttention3 paper (arXiv:2505.11594)"
               }
             ]
           },

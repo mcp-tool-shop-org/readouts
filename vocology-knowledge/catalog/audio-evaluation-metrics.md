@@ -36,7 +36,7 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **Onset F1 near 0.88 is an average over guitar and solo-piano datasets (IDMT-SMT-Guitar, GuitarSet, MusicNet); no sung material was evaluated, so the figure does not transfer to a singing route without caveat. SuperFlux and the proposed method are close, but the CNN detector outperforms both on 2 of the 3 sets (GuitarSet 0.930, MusicNet 0.909).**
 - **Implication:** Audio-derived onset error ships with a detector-confidence caveat and never overrides the MIDI-truth gate.
 - **Identifier:** `arXiv:2408.13734`
-- **Verify:** arXiv 2408.13734 HTML: eval sets are IDMT-SMT-Guitar, GuitarSet and MusicNet piano - NO vocal material at all. Proposed F1 .889/.912/.856 (avg ~.88); the CNN beats it on GuitarSet .930 and MusicNet .909, so 'comparably' overstates.
+- **Verify:** CORRECTED: Onset F1 near 0.88 is an average over guitar and solo-piano datasets (IDMT-SMT-Guitar, GuitarSet, MusicNet); no sung material was evaluated, so the figure does not transfer to a singing route without caveat. SuperFlux and the proposed method are close, but the CNN detector outperforms both on 2 of the 3 sets (GuitarSet 0.930, MusicNet 0.909). · arXiv 2408.13734 HTML: eval sets are IDMT-SMT-Guitar, GuitarSet and MusicNet piano - NO vocal material at all. Proposed F1 .889/.912/.856 (avg ~.88); the CNN beats it on GuitarSet .930 and MusicNet .909, so 'comparably' overstates.
 - **Sources:** [Chirp Group Delay based Onset Detection in Instruments with Fast Attack](https://arxiv.org/abs/2408.13734)
 
 ### Correlation of Frechet Audio Distance With Human Perception of Environmental Audio Is Embedding Dependant · `load-bearing`
@@ -64,14 +64,14 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **The winning VoiceMOS 2024 track-2 singing submission (T08) reached utterance-level SRCC 0.620 and system-level 0.856; the same team's post-challenge PS-SQA reaches 0.639 utterance-level and 0.888 system-level. Utterance-level prediction is far weaker than system-level in both.**
 - **Implication:** Aggregate across takes before any comparative claim.
 - **Identifier:** `arXiv:2411.11123`
-- **Verify:** arXiv 2411.11123 HTML Table 3: 0.639 utt / 0.888 sys belong to the paper's post-challenge PS-SQA, NOT the VoiceMOS 2024 track-2 winning submission (T08 = 0.620 utt / 0.856 sys). The utterance-vs-system gap holds either way.
+- **Verify:** CORRECTED: The winning VoiceMOS 2024 track-2 singing submission (T08) reached utterance-level SRCC 0.620 and system-level 0.856; the same team's post-challenge PS-SQA reaches 0.639 utterance-level and 0.888 system-level. Utterance-level prediction is far weaker than system-level in both. · arXiv 2411.11123 HTML Table 3: 0.639 utt / 0.888 sys belong to the paper's post-challenge PS-SQA, NOT the VoiceMOS 2024 track-2 winning submission (T08 = 0.620 utt / 0.856 sys). The utterance-vs-system gap holds either way.
 - **Sources:** [Pitch-and-Spectrum-Aware Singing Quality Assessment with Bias Correction and Model Fusion](https://arxiv.org/abs/2411.11123)
 
 ### RMVPE: A Robust Model for Vocal Pitch Estimation in Polyphonic Music · `load-bearing`
 **RMVPE extracts vocal pitch from polyphonic mixes without separation, stable across SNR.**
 - **Implication:** Route pitch through RMVPE when the reference is a produced mix.
 - **Identifier:** `arXiv:2306.15412`
-- **Verify:** arXiv 2306.15412: title, year and claim all hold (no source separation; 'robust across all signal-to-noise ratio (SNR) levels'). Authors are wrong - the paper is Haojie Wei, Xueke Cao, Tangpeng Dan, Yueguo Chen. No author named Wang.
+- **Verify:** CORRECTED: authors: Wei, Cao, Dan & Chen · arXiv 2306.15412: title, year and claim all hold (no source separation; 'robust across all signal-to-noise ratio (SNR) levels'). Authors are wrong - the paper is Haojie Wei, Xueke Cao, Tangpeng Dan, Yueguo Chen. No author named Wang.
 - **Sources:** [RMVPE: A Robust Model for Vocal Pitch Estimation in Polyphonic Music](https://arxiv.org/abs/2306.15412)
 
 ### SwiftF0: Fast and Accurate Monophonic Pitch Detection · `load-bearing`
