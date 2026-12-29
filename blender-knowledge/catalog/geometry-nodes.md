@@ -1,52 +1,20 @@
 # Geometry Nodes (procedural)
 _The GN modifier/editor, scattering/instancing, named attributes, the Repeat/Simulation zones (4.x), procedural props & asset variation for the game world._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
 
-24 recipes · 24 solid.
+8 recipes · 8 solid.
 
 | Recipe | Blender | Currency | ✓ | What |
 |--------|-------|----------|---|------|
-| BlenderAlchemy — VLM editing of Blender node graphs | 4.5 LTS | ✅ solid | · | VLM-guided editing including material-node connection sequences. |
-| BlenderGym — foundational model graphics editing bench | 4.5 LTS | ✅ solid | · | Code-based 3D reconstruction/editing benchmark in Blender. |
 | GN Modifier + Node Group Inputs/Outputs | 4.0+ | ✅ solid | ✓ | Add a Geometry Nodes modifier to any object, wire up Group Input → Group Output  |
-| Geometry Nodes Introduction (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | GN modifies geometry via modifier + node group; Group Input prior stack. |
-| Geometry Nodes Modifier (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | Modifier binds GN group; bake Packed/Disk; mesh/curve/text/volume. |
-| Grease Pencil Fill Tool (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | Draw Mode Fill auto-fills closed stroke areas. |
-| Grease Pencil Introduction (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | GP is 3D-space stroke object; Draw/Edit/Sculpt + materials/modifiers. |
-| Grease Pencil Material Stroke+Fill (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | Independent Stroke and Fill; Fill Solid/Gradient/Texture. |
-| Grease Pencil to Curves Node (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | GN converts each GP layer into curve instances. |
 | Greebles / Procedural Surface Detailing | 4.0+ (4.2 for Align Rotation to Vector; 4.3 for Hash Value node) | ✅ solid | ✓ | Add sci-fi or industrial micro-detail to a flat or low-poly surface by scatterin |
-| Import/Export SVG as Grease Pencil (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | SVG import/export path for Grease Pencil strokes. |
-| Infinigen Indoors — Blender procedural indoor assets | 4.5 LTS | ✅ solid | · | Blender-based procedural generator of indoor assets + constraint arrangement. |
-| Infinigen-Articulated — simulation-ready procedural assets | 4.5 LTS | ✅ solid | · | Procedural generators + Blender utilities for articulated assets with physics ex |
-| LL3M — LLMs write Blender Python for editable 3D | 4.5 LTS | ✅ solid | · | Multi-agent LLMs write interpretable bpy to generate editable assets. |
-| Line Art Modifier (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | Contours from Scene/Collection/Object into GP; needs active camera; Bake Line Ar |
 | Named Attributes — Store / Capture / Retrieve | 4.0+; Capture Attribute multi-capture added 4.2 | ✅ solid | ✓ | Three complementary nodes for reading and writing per-element data (position, co |
 | Procedural Asset Variation via Menu Switch + Seed | 4.1+ (Menu Switch added 4.1; 'extend' socket added 4.2; Hash Value 4.3+) | ✅ solid | ✓ | A single GN node group that produces multiple visually distinct outputs — differ |
-| Process expertise → Blender material node graphs | 4.5 LTS | ✅ solid | · | Compiles expert process traces into executable Blender material node graphs. |
-| PyTorchGeoNodes — differentiable GN shape programs | 4.5 LTS | ✅ solid | · | Parses Blender Geometry Nodes into differentiable PyTorch graphs for reconstruct |
 | Realize Instances + Apply Modifier for Game Engine Export | 4.0+ (Realize Instances existed earlier but glTF limitation and Store Named Attribute UV pattern are 4.x-confirmed practice) | ✅ solid | ✓ | GN instances are virtual — they share geometry data and are invisible to FBX/glT |
 | Repeat Zone (4.0) — Single-Frame Iteration | 4.0+ (new in 4.0) | ✅ solid | ✓ | A pair of boundary nodes (Repeat Input + Repeat Output) enclosing a sub-graph th |
 | Scatter/Instancing — Distribute Points on Faces → Instance on Points | 4.0+ | ✅ solid | ✓ | The canonical GN scatter pattern: place a cloud of points on a mesh surface, the |
 | Simulation Zone (3.6/4.x) — Frame-Persistent State | 3.6 (introduced); 4.0+ (stable); 4.1 Bake Node; 4.2 bake overlay | ✅ solid | ✓ | A pair of boundary nodes (Simulation Input + Simulation Output) whose body execu |
-| Wei & Bousseau — Grease Pencil sketch→3D add-on | 4.5 LTS | ✅ solid | · | Bridges GP 2D vector strokes to symmetry-driven 3D lift. |
 
 ## Detail
-
-### BlenderAlchemy — VLM editing of Blender node graphs · `✅ solid` · Blender 4.5 LTS
-**VLM-guided editing including material-node connection sequences.**
-- **How:** Node-graph editing as graphics automation surface.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [BlenderAlchemy — VLM editing of Blender node graphs](https://arxiv.org/abs/2404.17672) — VLM node-graph editing
-
-### BlenderGym — foundational model graphics editing bench · `✅ solid` · Blender 4.5 LTS
-**Code-based 3D reconstruction/editing benchmark in Blender.**
-- **How:** Evaluates systems against real Blender craft complexity.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [BlenderGym — foundational model graphics editing bench](https://arxiv.org/abs/2504.01786) — Blender graphics editing bench
 
 ### GN Modifier + Node Group Inputs/Outputs · `✅ solid` · Blender 4.0+
 **Add a Geometry Nodes modifier to any object, wire up Group Input → Group Output as the data pipe, and expose socket values to the modifier panel so artists can art-direct procedural params without opening the node editor.**
@@ -56,54 +24,6 @@ _The GN modifier/editor, scattering/instancing, named attributes, the Repeat/Sim
 - **Verify (solid):** Confirmed via Blender 4.0 release notes (developer.blender.org/docs/release_notes/4.0/geometry_nodes/) and community sources (cgcookie, artisticrender). Is Modifier + asset catalog integration is 4.0-specific and confirmed. | cross-family (deepseek-v3.1): confirmed — Correct description of GN modifier workflow with parameter exposure and 4.0+ asset modifier features. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [Everything New in Blender 4.0 — CG Cookie](https://cgcookie.com/posts/everything-new-in-blender-4-0) — Node groups marked as assets with 'Is Modifier' appear in the modifier menu; node group selector hidden by default; inputs can be forced single-value. ; [Blender Geometry Nodes Fundamentals Guide — Artisticrender](https://artisticrender.com/blender-geometry-nodes-fundamentals-guide/) — Group Input/Output structure, exposing parameters to modifier panel via socket drag or N-panel Group tab, field vs non-field socket shapes. ; [Menu Switch Node — Blender 4.1 Manual](https://docs.blender.org/manual/en/4.1/modeling/geometry_nodes/utilities/menu_switch.html) — Menu Switch outputs one of its inputs based on a dropdown; menu items defined in editor sidebar; 4.1 added 'extend' socket in 4.2.
 
-### Geometry Nodes Introduction (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**GN modifies geometry via modifier + node group; Group Input prior stack.**
-- **How:** Procedural craft on modifier stack.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Geometry Nodes Introduction (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/modeling/geometry_nodes/introduction.html) — GN introduction 4.5
-
-### Geometry Nodes Modifier (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**Modifier binds GN group; bake Packed/Disk; mesh/curve/text/volume.**
-- **How:** Procedural variation entry for sprite-adjacent props.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Geometry Nodes Modifier (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/modeling/modifiers/generate/geometry_nodes.html) — GN modifier 4.5
-
-### Grease Pencil Fill Tool (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**Draw Mode Fill auto-fills closed stroke areas.**
-- **How:** Filled silhouette regions for 2.5D sprites.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Grease Pencil Fill Tool (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/grease_pencil/modes/draw/tools/fill.html) — GP Fill tool 4.5
-
-### Grease Pencil Introduction (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**GP is 3D-space stroke object; Draw/Edit/Sculpt + materials/modifiers.**
-- **How:** 2.5D drawing surface for turnaround line craft.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Grease Pencil Introduction (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/grease_pencil/introduction.html) — GP introduction 4.5
-
-### Grease Pencil Material Stroke+Fill (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**Independent Stroke and Fill; Fill Solid/Gradient/Texture.**
-- **How:** Line+fill via material slots.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Grease Pencil Material Stroke+Fill (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/grease_pencil/materials/properties.html) — GP materials 4.5
-
-### Grease Pencil to Curves Node (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**GN converts each GP layer into curve instances.**
-- **How:** Bridge Line Art/GP into curve/mesh GN pipelines.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Grease Pencil to Curves Node (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/modeling/geometry_nodes/grease_pencil/operations/grease_pencil_to_curves.html) — GP→Curves GN
-
 ### Greebles / Procedural Surface Detailing · `✅ solid` · Blender 4.0+ (4.2 for Align Rotation to Vector; 4.3 for Hash Value node)
 **Add sci-fi or industrial micro-detail to a flat or low-poly surface by scattering pre-made greeble meshes (panels, bolts, vents, pipes) procedurally. Combine Distribute Points on Faces, Instance on Points, and Repeat Zone to build layered geometry variation without duplicating topology manually.**
 - **How:** Pattern A — Scatter greebles on a surface: Build a small library Collection of detail meshes (panel_A, bolt_ring, vent_slot). Use Collection Info (Separate Children = true, Reset Children = true) → Instance on Points. Drive Instance on Points 'Pick Instance' socket with a Hash Value node (4.3+) or a Random Value (Integer) node seeded per-point — each point gets a different greeble. Add Align Rotation to Vector node (4.2+, replaces deprecated Align Euler to Vector) to orient each instance to the surface normal (Surface Normal field from Distribute Points on Faces Normal output). Expose Density, Seed, Scale Min/Max to Group Input. Pattern B — Repeat Zone for layered paneling: start with a flat mesh → Repeat Zone (body: Extrude Mesh individual faces, then Scale Elements to shrink slightly per iteration, Iterations = 3) → produces stepped panel rings. Combine via Join Geometry (scatter result + base mesh). Pattern C — Noise-driven height variation: Named Attribute (position) → Noise Texture → Map Range → Set Position Offset to push surface geometry up/down for organic micro-bumps without a displacement modifier.
@@ -111,46 +31,6 @@ _The GN modifier/editor, scattering/instancing, named attributes, the Repeat/Sim
 - **For Studio:** Core tool for the 2.5D RPG city tileset: industrial building facades, underground corridor walls, and tech-prop surfaces all get a GN greeble pass before texture bake. One GN group per surface type (metal_panel, concrete_worn, pipe_cluster) stored as modifier assets in the project library.
 - **Verify (solid):** Align Rotation to Vector replacing Align Euler to Vector confirmed in 4.2 release notes summary. Hash Value node confirmed as 4.3 addition via 80.lv fetch. Scatter pattern confirmed solid from multiple sources. Noise-driven Set Position is a well-established 3.x/4.x pattern. | cross-family (deepseek-v3.1): confirmed — Valid greeble workflow using proper 4.x nodes including Align Rotation to Vector (4.2) and Hash Value (4.3). [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [Sci-Fi Greebles with Blender Geometry Nodes — YouTube (Dec 2024)](https://www.youtube.com/watch?v=Gj4sJp4FLX0) — Procedural sci-fi greeble system using GN scatter + instancing pattern; released December 2024 confirming 4.x currency. ; [Geometry Nodes 4.2 LTS Release Notes — Blender Developer Docs](https://developer.blender.org/docs/release_notes/4.2/geometry_nodes/) — Align Rotation to Vector replaces deprecated Align Euler to Vector; Scale Elements 4-10x faster. ; [Check Out New Geometry Nodes Coming To Blender 4.3 — 80.lv](https://80.lv/articles/blender-4-3-s-for-each-element-node-zone-upgrade) — Hash Value node added in 4.3 for stable per-element randomness.
-
-### Import/Export SVG as Grease Pencil (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**SVG import/export path for Grease Pencil strokes.**
-- **How:** Vector authoring → raster sheet still farm contract.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Import/Export SVG as Grease Pencil (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/files/import_export/grease_pencil_svg.html) — GP SVG IO 4.5
-
-### Infinigen Indoors — Blender procedural indoor assets · `✅ solid` · Blender 4.5 LTS
-**Blender-based procedural generator of indoor assets + constraint arrangement.**
-- **How:** Procedural asset library still Blender-native; 4.x craft not 5.x.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Infinigen Indoors — Blender procedural indoor assets](https://arxiv.org/abs/2406.11824) — Procedural indoor generators
-
-### Infinigen-Articulated — simulation-ready procedural assets · `✅ solid` · Blender 4.5 LTS
-**Procedural generators + Blender utilities for articulated assets with physics export.**
-- **How:** Procedural mesh/joint craft for sim-ready props.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Infinigen-Articulated — simulation-ready procedural assets](https://arxiv.org/abs/2505.10755) — Articulated procedural assets
-
-### LL3M — LLMs write Blender Python for editable 3D · `✅ solid` · Blender 4.5 LTS
-**Multi-agent LLMs write interpretable bpy to generate editable assets.**
-- **How:** Code-native procedural path aligned with bpy/GN.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [LL3M — LLMs write Blender Python for editable 3D](https://arxiv.org/abs/2508.08228) — LLM bpy procedural modelers
-
-### Line Art Modifier (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**Contours from Scene/Collection/Object into GP; needs active camera; Bake Line Art.**
-- **How:** Mesh→stroke for multi-angle sprite outlines; bake for headless.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Line Art Modifier (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/grease_pencil/modifiers/generate/line_art.html) — Line Art 4.5
 
 ### Named Attributes — Store / Capture / Retrieve · `✅ solid` · Blender 4.0+; Capture Attribute multi-capture added 4.2
 **Three complementary nodes for reading and writing per-element data (position, color, float, vector, int) tagged by string name. Essential for passing data across node boundaries, freezing a value before geometry changes, and wiring GN-generated UV maps for export.**
@@ -167,22 +47,6 @@ _The GN modifier/editor, scattering/instancing, named attributes, the Repeat/Sim
 - **For Studio:** Prop library workflow for a 2.5D RPG: each prop category (crate, barrel, console, column) gets one GN group with 3–5 Menu Switch variants + Seed. Level designers drop the modifier on any mesh, pick the state, and randomize — no extra meshes in the scene file. Combined with Realize Instances + export, each resolved variant bakes to a clean static mesh.
 - **Verify (solid):** Menu Switch node introduction at 4.1 confirmed from release notes summary and manual URL. 'extend' socket in 4.2 confirmed. Hash Value 4.3 confirmed. Dropdown in modifier panel from Menu Switch confirmed by search result extract. | cross-family (deepseek-v3.1): confirmed — Accurate Menu Switch workflow with proper 4.1+ features and variant control pattern. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [Menu Switch Node — Blender 4.1 Manual](https://docs.blender.org/manual/en/4.1/modeling/geometry_nodes/utilities/menu_switch.html) — Menu Switch outputs one of N inputs by dropdown; items defined in sidebar; only the active branch is computed. ; [Geometry Nodes 4.2 LTS Release Notes — Blender Developer Docs](https://developer.blender.org/docs/release_notes/4.2/geometry_nodes/) — Menu Switch 'extend' socket added; sockets in Repeat and Simulation zones now aligned; Scale Elements rewritten 4-10x faster. ; [Everything New in Blender 4.0 — CG Cookie](https://cgcookie.com/posts/everything-new-in-blender-4-0) — GN node groups marked as modifier assets appear in Add Modifier menu; inputs forced to single values clean up the modifier panel.
-
-### Process expertise → Blender material node graphs · `✅ solid` · Blender 4.5 LTS
-**Compiles expert process traces into executable Blender material node graphs.**
-- **How:** Procedural node-graph craft beyond static dump.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Process expertise → Blender material node graphs](https://arxiv.org/abs/2607.13318) — Material node-graph generation
-
-### PyTorchGeoNodes — differentiable GN shape programs · `✅ solid` · Blender 4.5 LTS
-**Parses Blender Geometry Nodes into differentiable PyTorch graphs for reconstruction/editing.**
-- **How:** GN node graphs as first-class procedural mesh craft.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [PyTorchGeoNodes — differentiable GN shape programs](https://arxiv.org/abs/2404.10620) — Differentiable GeoNodes-adjacent shape programs
 
 ### Realize Instances + Apply Modifier for Game Engine Export · `✅ solid` · Blender 4.0+ (Realize Instances existed earlier but glTF limitation and Store Named Attribute UV pattern are 4.x-confirmed practice)
 **GN instances are virtual — they share geometry data and are invisible to FBX/glTF exporters. Before exporting to Godot or any game engine you must collapse instances to real mesh data, then apply the modifier. Two methods: in-graph (Realize Instances node) or operator-based (Ctrl+A → Apply).**
@@ -215,12 +79,4 @@ _The GN modifier/editor, scattering/instancing, named attributes, the Repeat/Sim
 - **For Studio:** Environmental storytelling props: dripping water that accumulates, smoke that lingers in a ventilation shaft, particles that settle on a surface frame-by-frame. Mostly useful for pre-baked FX elements that get exported as vertex-animated meshes or rendered to a flipbook sheet for the Godot 2.5D pipeline. Not suited for real-time in-engine — bake and export.
 - **Verify (solid):** Introduction in 3.6 confirmed by multiple sources. Bake Node 4.1 and overlay 4.2 confirmed via 4.2 release notes summary. Sub-frame step pattern (Repeat inside Simulation) confirmed via digitalproduction.com article and search result summary. | cross-family (deepseek-v3.1): confirmed — Correct simulation zone workflow with proper 4.x bake features and frame-by-frame evaluation. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [Simulation Zone — Blender Manual (4.5 LTS)](https://docs.blender.org/manual/en/4.5/modeling/geometry_nodes/simulation/simulation_zone.html) — Canonical node reference; frame-by-frame evaluation, state persistence, bake workflow. ; [Your Own Particle System With Simulation Nodes — Digital Production](https://digitalproduction.com/2023/08/10/your-own-particle-system-with-simulation-nodes/) — Particle emitter setup inside Simulation Zone, 'age' attribute increment per frame, combining Repeat Zone for sub-frame steps. ; [Everything New in Blender 4.0 — CG Cookie](https://cgcookie.com/posts/everything-new-in-blender-4-0) — Simulation Zone (3.6) vs Repeat Zone (4.0) distinction; Repeat runs any number of times per frame, Simulation steps once per timeline frame.
-
-### Wei & Bousseau — Grease Pencil sketch→3D add-on · `✅ solid` · Blender 4.5 LTS
-**Bridges GP 2D vector strokes to symmetry-driven 3D lift.**
-- **How:** Pair with Line Art/SVG; not live headless GP.
-- **Gotchas:** Pin 4.x. Live GP headless needs bake (T85546).
-- **For Studio:** 4.x GN/GP/Line Art craft for 2.5D sprite/NPR; bake GP before blender -b.
-- **Verify (solid):** STUDY-026 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Wei & Bousseau — Grease Pencil sketch→3D add-on](https://doi.org/10.2312/exw.20251065) — GP sketch→3D
 

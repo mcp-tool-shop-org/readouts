@@ -1,7 +1,7 @@
 # Single-GPU efficiency & training-VRAM technique
 _Fitting TRAINING on one 32 GB Blackwell GPU — the binding constraint, orthogonal to method choice. The training-VRAM arithmetic (optimizer-state + gradient + activation sizing) and the decision heuristics; paged/8-bit optimizers, gradient checkpointing/accumulation, FSDP2 CPU-offload, NF4 vs fp8 training. Measured peaks->tensor-engine; inference placement->docker-knowledge._ · wave 20 · 2026-10-20 · [‹ catalog index](README.md)
 
-12 techniques · 4 recommended · 2 measured-on-rig. Narrative + plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+5 techniques · 4 recommended · 2 measured-on-rig. Narrative + plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Technique | Method | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|-----------|--------|---------|----------|------|-----|--------|---|
@@ -10,13 +10,6 @@ _Fitting TRAINING on one 32 GB Blackwell GPU — the binding constraint, orthogo
 | 2 | Gradient-checkpointing + bf16 + grad-accum — the activation-addend trio | lora | both | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Training-VRAM arithmetic: the optimizer + gradient + activation budget on one 32 GB GPU | lora | both | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 5 | FSDP2 CPUOffload full-finetune — spill params + optimizer state into 64 GB host RAM | sft | both | ▣ measured | ✅ yes | 2 | 2 | ✓ |
-| 9 | Axolotl docs — LoRA/QLoRA/DPO/GRPO surface | axolotl | llm | docs | check | 4 | 4 | · |
-| 9 | Diffusers Training LoRA — train_text_to_image_lora | lora | both | docs | check | 4 | 4 | · |
-| 9 | GoF Adapter pattern hold-with-limit (≠ ΔW) | lora | both | docs | check | 4 | 4 | · |
-| 9 | HF Trainer — TrainingArguments surface | trainer | both | docs | check | 4 | 4 | · |
-| 9 | PEFT library index — live mid-2026 surface | peft | both | docs | check | 4 | 4 | · |
-| 9 | Unsloth docs — local run+train surface | unsloth | both | docs | check | 4 | 4 | · |
-| 9 | WCR PEFT fine-tune license flow-down | lora | both | docs | check | 4 | 4 | · |
 
 ## Detail
 
@@ -190,67 +183,4 @@ The last-resort efficiency path, owned here as the decision heuristic + portable
 - **Best for:** Full (non-LoRA) finetune of a model just over the 32 GB wall (single-gpu, fit 3) ; Documented escape hatch when QLoRA is insufficient (llm, fit 3)
 - **Verify:** verdict=confirmed-with-fixes | currency=Current. FSDP1 is deprecated as of PyTorch 2.11.0+ (confirmed by PyTorch tutorial). The fully_shard + CPUOffloadPolicy() API is the live canonical form. ZeRO-Infinity is correctly cited as a contextual next-rung alternative, not a replacement. | Two fixes needed. (1) evidence_strength mismatch: the entry is tagged 'measured-on-rig' but the cited papers do not prove single-GPU CPU-offload full finetune — that is a community-reproduced inference from the FSDP API; the rig measurement lives in engine_recipe_ref per boundary rules. The evidence_strength for the citation layer of this entry should be 'reproduced-from-source'. The 'measured-on-rig' tag is acceptable only because it defers entirely to the engine_recipe_ref, but auditors will find it ambiguous without that clarification in a note. (2) engine_recipe_ref slug 'training-single-gpu-full-finetune-that-won-t-fit-in-32-gb-fsdp2-cpuoffload-into-64-gb-ram' reads as an auto-derived display name rather than a canonical recipe slug — verify it matches an actual key in the tensor-engine config_recipes index or the cross-reference will not resolve. The FSDP paper (arXiv:2304.11277) finding_supported='PARTIAL' is correctly flagged: the paper focuses on multi-GPU scaling and only mentions CPU offloading as a supported feature, not a studied contribution. The PyTorch FSDP2 tutorial URL is confirmed live with CPUOffloadPolicy mapping documented. Single-GPU use of FSDP with CPU offload is confirmed functional (PyTorch docs and community reports, including torchtune issue #1412 closed/fixed).
 - **Sources:** [PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel](https://arxiv.org/abs/2304.11277) (Yanli Zhao, Andrew Gu, Rohan Varma, Liang Luo, Chien-Chin Huang, Min Xu, Less Wright, Hamid Shojanazeri, Myle Ott, Sam Shleifer, Alban Desmaison, Can Balioglu, Pritam Damania, Bernard Nguyen, Geeta Chauhan, Yuchen Hao, Ajit Mathews, Shen Li, 2023) — FSDP shards parameters, gradients and optimizer state and supports CPU offloading, enabling training of significantly larger models than fit in device memory. ; [Getting Started with Fully Sharded Data Parallel (FSDP2)](https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html) (Wei Feng, Will Constable, Yifan Mao (PyTorch), 2024) — The FSDP2 fully_shard API supports offload_policy=CPUOffloadPolicy() (maps to FSDP1 CPUOffload.offload_params=True) and MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32); FSDP1 is deprecated. ; [DeepSpeed ZeRO-Infinity: NVMe offloading for training beyond GPU+CPU memory](https://www.deepspeed.ai/2021/03/07/zero3-offload.html) (DeepSpeed / Microsoft, 2021) — ZeRO-Infinity offloads parameters and optimizer state to NVMe, the next rung below CPU-offload when host RAM is exhausted.
-
-### Axolotl docs — LoRA/QLoRA/DPO/GRPO surface · `situational` · docs
-**Free/open LLM post-training; methods list LoRA, QLoRA, DPO/ORPO/KTO, GRPO; Apache-2.0.**
-Free/open LLM post-training; methods list LoRA, QLoRA, DPO/ORPO/KTO, GRPO; Apache-2.0.
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** axolotl · **Applies to:** llm · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** tooling
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Axolotl docs — LoRA/QLoRA/DPO/GRPO surface](https://docs.axolotl.ai/) — Free/open LLM post-training; methods list LoRA, QLoRA, DPO/ORPO/KTO, GRPO; Apache-2.0.
-
-### Diffusers Training LoRA — train_text_to_image_lora · `situational` · docs
-**Official train_text_to_image_lora.py; peft.LoraConfig on UNet (+ text encoder for SDXL).**
-Official train_text_to_image_lora.py; peft.LoraConfig on UNet (+ text encoder for SDXL).
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** lora · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** tooling
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Diffusers Training LoRA — train_text_to_image_lora](https://huggingface.co/docs/diffusers/en/training/lora) — Official train_text_to_image_lora.py; peft.LoraConfig on UNet (+ text encoder for SDXL).
-
-### GoF Adapter pattern hold-with-limit (≠ ΔW) · `situational` · docs
-**Frozen host + swappable module analogy holds for many LoRAs on one base; limit: software adapters ≠ weight-space ΔW.**
-STUDY-034 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-034 Verifier ✅. Copy Ostris YAML values only where present.
-- **Method:** lora · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-034 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Adapter design pattern](https://refactoring.guru/design-patterns/adapter) — Swappable module on frozen host; ≠ ΔW.
-
-### HF Trainer — TrainingArguments surface · `situational` · docs
-**Feature-complete PyTorch train loop with TrainingArguments (bf16/fp16, gradient_checkpointing, adamw_8bit, FSDP/DeepSpeed).**
-Feature-complete PyTorch train loop with TrainingArguments (bf16/fp16, gradient_checkpointing, adamw_8bit, FSDP/DeepSpeed).
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** trainer · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** tooling
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [HF Trainer — TrainingArguments surface](https://huggingface.co/docs/transformers/en/main_classes/trainer) — Feature-complete PyTorch train loop with TrainingArguments (bf16/fp16, gradient_checkpointing, adamw_8bit, FSDP/DeepSpeed).
-
-### PEFT library index — live mid-2026 surface · `situational` · docs
-**PEFT adapts large models by training few parameters; integrated with Transformers, Diffusers, Accelerate. Currency of library docs; no technique flip.**
-PEFT adapts large models by training few parameters; integrated with Transformers, Diffusers, Accelerate. Currency of library docs; no technique flip.
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** peft · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** tooling
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [PEFT library index — live mid-2026 surface](https://huggingface.co/docs/peft/en/index) — PEFT adapts large models by training few parameters; integrated with Transformers, Diffusers, Accelerate. Currency of library docs; no technique flip.
-
-### Unsloth docs — local run+train surface · `situational` · docs
-**Local run+train; states LoRA, QLoRA, full FT, DPO, GRPO, FP8 support.**
-Local run+train; states LoRA, QLoRA, full FT, DPO, GRPO, FP8 support.
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** unsloth · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** tooling
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Unsloth docs — local run+train surface](https://docs.unsloth.ai/) — Local run+train; states LoRA, QLoRA, full FT, DPO, GRPO, FP8 support.
-
-### WCR PEFT fine-tune license flow-down · `situational` · docs
-**LoRA adapter distribution inherits base-model license — commercial-clean PEFT needs commercial-clean base.**
-STUDY-034 Analogist Verifier ✅ hold.
-- **For the pipeline:** STUDY-034 Verifier ✅. Copy Ostris YAML values only where present.
-- **Method:** lora · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-034 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [WCR fine-tuned model license](https://wcr.legal/fine-tuned-model-license/) — Fine-tune/LoRA inherits base license.
 

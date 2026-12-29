@@ -58,12 +58,12 @@ The findings that drive a design decision. `✓` = retrieval oracle + family-dif
 
 ## Lanes
 
-- [Container & runtime layer](container-runtime.md) — Docker + NVIDIA Container Toolkit + WSL2 GPU passthrough; base images; CUDA toolkit; what changes inside a container (the "Docker" lane) (69 findings)
-- [Hardware measurement methodology](hw-measurement.md) — How to measure VRAM / PCIe / NVMe (seq + rand QD1) / pinnable-RAM truthfully — especially from inside a WSL2 GPU container (57 findings)
-- [MoE expert placement & prefetch](moe-placement.md) — Hot/warm/cold expert tiering, router-lookahead prefetch, staleness eviction, workload-representative calibration (28 findings)
+- [Container & runtime layer](container-runtime.md) — Docker + NVIDIA Container Toolkit + WSL2 GPU passthrough; base images; CUDA toolkit; what changes inside a container (the "Docker" lane) (15 findings)
+- [Hardware measurement methodology](hw-measurement.md) — How to measure VRAM / PCIe / NVMe (seq + rand QD1) / pinnable-RAM truthfully — especially from inside a WSL2 GPU container (31 findings)
+- [MoE expert placement & prefetch](moe-placement.md) — Hot/warm/cold expert tiering, router-lookahead prefetch, staleness eviction, workload-representative calibration (24 findings)
 - [Dense-model offload envelope](dense-offload.md) — Partial RAM/NVMe offload throughput, the latency-vs-throughput tension, the sub-1-tok/s refusal cliff (1 findings)
-- [Throughput & memory prediction](throughput-prediction.md) — KV/weight memory math (closed-form), roofline + measured calibration, prediction error bands, the receipt (3 findings)
-- [Honest refusal & receipts](refusal-receipt.md) — The >1 tok/s floor, contrastive refusal framing, the measured-receipt -> recalibration loop (2 findings)
+- [Throughput & memory prediction](throughput-prediction.md) — KV/weight memory math (closed-form), roofline + measured calibration, prediction error bands, the receipt (1 findings)
+- [Honest refusal & receipts](refusal-receipt.md) — The >1 tok/s floor, contrastive refusal framing, the measured-receipt -> recalibration loop (1 findings)
 
 ## Legend
 

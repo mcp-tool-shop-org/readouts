@@ -1,7 +1,7 @@
 # AI motion models
-_Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Character-animation models that propose or drive motion: video-diffusion + pose-conditioned generation, AnimateDiff, image-to-animation DiTs. LICENSE-DECISIVE (research/academic-only weights are the trap; base-model license is inherited)._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-20 recipes · 2 recommended · 0 measured-on-rig.
+8 recipes · 2 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -13,18 +13,6 @@ _Character-animation models that propose or drive motion: video-diffusion + pose
 | 8 | Champ — 3D parametric (SMPL) guided human animation | python | walk, idle, hurt — humanoid-only motion reference from SMPL body sequences | · single-run | ⚠ cond | 3 | 3 | ✓ |
 | 8 | MimicMotion — confidence-aware pose-sequence video drive | python | walk, idle, hurt — humanoid soft-body motion reference from pose sequence — NOT rigid props | · single-run | ✅ yes | 4 | 3 | ✓ |
 | 8 | Wan2.1 Image-to-Video — motion proposal source (non-rigid only) | python | idle, ambient motion, walk rough-pass — NOT rigid prop / weapon sequences | · single-run | ✅ yes | 3 | 2 | ✓ |
-| 9 | Animate Anyone 2 — env affordance / object guider (Hu et al. 2025) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | Animate Anyone 2 — environment/object affordance | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | Animate-X++ — Pose Indicator anthropomorphic anim | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | Animate-X++ — Pose Indicator for game characters (Tan et al. 2025) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | CharacterShot — pose to multi-view to 4DGS (Gao et al. 2025) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | MVAnimate — multi-view pose optimization (Sun et al. 2026) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | MultiAnimate — multi-character identity-aware pose (Zhang et al. 2026) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | RealisDance-DiT HF — controllable char anim peer | comfy | all-motion | docs | check | 4 | 4 | · |
-| 9 | RealisDance-DiT — Wan-2.1 DiT character animation | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | RealisDance-DiT — Wan-2.1 DiT character animation (Zhou et al. 2025) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 9 | Spiritus — 2D layered char + mesh-skeleton + BVH/MDM (Sun et al. 2025) | comfy | all-motion | paper | check | 4 | 4 | · |
-| 11 | UniAnimate — research/non-commercial only (AVOID for commercial game) | python | N/A — ruled out for commercial use | ▸ reproduced | ⛔ no | 0 | 0 | ✓ |
 
 ## Detail
 
@@ -197,133 +185,4 @@ Wan2.1 is an open-weight video generation model family (1.3B and 14B) from Aliba
 - **Best for:** motion-proposal (-, fit -) ; idle-reference (-, fit -) ; cloth-hair-rough-pass (-, fit -)
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed-with-fixes minimax-m3=confirmed-with-fixes] -> confirmed [confirmed by 3 of 3 juror(s) [confirmed, confirmed-with-fixes]]
 - **Sources:** [Wan: Open and Advanced Large-Scale Video Generative Models](https://arxiv.org/abs/2503.20314) (Team Wan (Alibaba Group / DAMO Academy), 2025) — Wan2.1 technical report; covers T2V (1.3B, 14B) and I2V (14B) variants; Apache 2.0 license; 1.3B T2V requires 8.19 GB VRAM. ; [Wan-Video/Wan2.1](https://github.com/Wan-Video/Wan2.1) (Wan-Video / Alibaba, 2025) — Official Wan2.1 repo under Apache 2.0; I2V 14B model in 480P and 720P variants; single-GPU offload required for 14B.
-
-### Animate Anyone 2 — env affordance / object guider (Hu et al. 2025) · `situational` · paper
-**Env affordance + object guider for held props — STUDY-058 deepen peer**
-STUDY-058 Scholar deepen.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Animate Anyone 2](https://arxiv.org/abs/2502.06145) — Env affordance + object guider for held props.
-
-### Animate Anyone 2 — environment/object affordance · `situational` · paper
-**Pose-conditioned character animation adds environment affordance plus an object guider so held props and scene context stay coherent with the driven motion.**
-Pose-conditioned character animation adds environment affordance plus an object guider so held props and scene context stay coherent with the driven motion.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Animate Anyone 2 — environment/object affordance](https://arxiv.org/abs/2502.06145) — Pose-conditioned character animation adds environment affordance plus an object guider so held props and scene context stay coherent with the driven motion.
-
-### Animate-X++ — Pose Indicator anthropomorphic anim · `situational` · paper
-**DiT Pose Indicator animates anthropomorphic/game characters without strict pose alignment; multi-task TI2V adds background dynamics.**
-DiT Pose Indicator animates anthropomorphic/game characters without strict pose alignment; multi-task TI2V adds background dynamics.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Animate-X++ — Pose Indicator anthropomorphic anim](https://arxiv.org/abs/2508.09454) — DiT Pose Indicator animates anthropomorphic/game characters without strict pose alignment; multi-task TI2V adds background dynamics.
-
-### Animate-X++ — Pose Indicator for game characters (Tan et al. 2025) · `situational` · paper
-**Pose Indicator for game/anthropomorphic characters — STUDY-058 deepen peer**
-STUDY-058 Scholar deepen.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Animate-X++](https://arxiv.org/abs/2508.09454) — Pose Indicator for game/anthropomorphic characters.
-
-### CharacterShot — pose to multi-view to 4DGS (Gao et al. 2025) · `situational` · paper
-**Pose → multi-view → 4DGS turnaround craft — STUDY-058 deepen**
-STUDY-058 Scholar deepen.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [CharacterShot](https://arxiv.org/abs/2508.07409) — Pose → multi-view → 4DGS turnaround craft.
-
-### MVAnimate — multi-view pose optimization (Sun et al. 2026) · `situational` · paper
-**Multi-view pose opt; cut texture contamination — STUDY-058 deepen peer**
-STUDY-058 Scholar deepen.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [MVAnimate](https://arxiv.org/abs/2602.08753) — Multi-view pose opt; cut texture contamination.
-
-### MultiAnimate — multi-character identity-aware pose (Zhang et al. 2026) · `situational` · paper
-**Multi-character identity-aware pose binding — STUDY-058 deepen**
-STUDY-058 Scholar deepen.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [MultiAnimate](https://arxiv.org/abs/2607.13415) — Multi-character identity-aware pose binding.
-
-### RealisDance-DiT HF — controllable char anim peer · `situational` · docs
-**Controllable char anim; ref+SMPL/HaMeR; academic disclaimer — beyond STUDY-037 AnimateDiff**
-STUDY-058 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [RealisDance-DiT HF](https://huggingface.co/theFoxofSky/RealisDance-DiT) — Controllable char anim; ref+SMPL/HaMeR; academic disclaimer.
-
-### RealisDance-DiT — Wan-2.1 DiT character animation · `situational` · paper
-**Wan-2.1 DiT baseline with minimal mods; strong on stylized characters, rare poses, and character-object interactions. License-check before shortlist.**
-Wan-2.1 DiT baseline with minimal mods; strong on stylized characters, rare poses, and character-object interactions. License-check before shortlist.
-- **For the pipeline:** STUDY-006 Verifier-verified. Spine: motion truth → polish → sheet → verify.
-- **Engine:** comfy · **Applies to:** all-motion · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-016 reopen; verified=0 until ACCEPT.
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-016 from STUDY-006 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [RealisDance-DiT — Wan-2.1 DiT character animation](https://arxiv.org/abs/2504.14977) — Wan-2.1 DiT baseline with minimal mods; strong on stylized characters, rare poses, and character-object interactions. License-check before shortlist.
-
-### RealisDance-DiT — Wan-2.1 DiT character animation (Zhou et al. 2025) · `situational` · paper
-**Wan-2.1 DiT; stylized / rare pose / object interaction — STUDY-058 deepen**
-STUDY-058 Scholar deepen.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [RealisDance-DiT](https://arxiv.org/abs/2504.14977) — Wan-2.1 DiT; stylized / rare pose / object interaction.
-
-### Spiritus — 2D layered char + mesh-skeleton + BVH/MDM (Sun et al. 2025) · `situational` · paper
-**2D layered char + mesh-skeleton + BVH/MDM — STUDY-058 deepen peer**
-STUDY-058 Scholar deepen.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Spiritus](https://arxiv.org/abs/2503.09127) — 2D layered char + mesh-skeleton + BVH/MDM.
-
-### UniAnimate — research/non-commercial only (AVOID for commercial game) · `avoid` · ▸ reproduced
-**UniAnimate (Alibaba ali-vilab) explicitly states RESEARCH/NON-COMMERCIAL USE ONLY in its README; it must be avoided for any commercial game pipeline.**
-UniAnimate (arXiv:2406.01188, ali-vilab / Alibaba, 2024) generates human video from a reference portrait and DWPose skeleton guidance. Technically capable (32-frame, high-resolution output), but the README contains an explicit disclaimer: 'This open-source model is intended for RESEARCH/NON-COMMERCIAL USE ONLY.' No permissive open-source license file was found in the repo to supersede this. For a commercial game studio this is a hard block.
-- **For the pipeline:** Do not use in the sprite pipeline. MimicMotion (Apache 2.0) or Animate-X (Apache 2.0) cover the same motion-reference use case without the non-commercial restriction.
-- **Engine:** python · **Applies to:** N/A — ruled out for commercial use · **Kind:** model
-- **VRAM:** 12-36
-- **Output license:** commercial **no** (license: Non-commercial research only (per README disclaimer; no open-source license file found)) — README explicitly states 'RESEARCH/NON-COMMERCIAL USE ONLY'; no Apache/MIT/BSD license file found to supersede this. Alibaba ali-vilab org. Use MimicMotion or Animate-X instead.
-- **Fit:** rig 0/5 · studio 0/5
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Explicitly non-commercial per README — hard block for commercial game |  |  |  |
-| No open-source license file found to permit commercial use |  |  |  |
-
-- **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed minimax-m3=confirmed] -> confirmed [confirmed by 3 of 3 juror(s) [confirmed]]
-- **Sources:** [UniAnimate: Taming Unified Video Diffusion Models for Consistent Human Image Animation](https://arxiv.org/abs/2406.01188) (Xiang Wang et al. (Alibaba, ali-vilab), 2024) — Unified video diffusion for human animation from portrait + DWPose skeleton; README explicitly restricts to research/non-commercial use only. ; [ali-vilab/UniAnimate](https://github.com/ali-vilab/UniAnimate) (Alibaba ali-vilab, 2024) — Canonical UniAnimate repo (not AlibabaResearch/UniAnimate which 404s); README states 'RESEARCH/NON-COMMERCIAL USE ONLY'; no permissive license file found.
 

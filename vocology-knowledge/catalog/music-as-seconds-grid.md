@@ -31,14 +31,14 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **ChatMusician continually pre-trains LLaMA2 on ABC notation and argues for ABC over MIDI tokens on compression rate and because MIDI tokenization introduces quantization errors and unstable rhythms. The paper never mentions Python, never measures representation validity head-to-head, and makes no claim about free audio prompts.**
 - **Implication:** Python emits chords/beats/seconds; the model fills timbre.
 - **Identifier:** `arXiv:2402.16153`
-- **Verify:** arXiv:2402.16153, Yuan et al. 2024, real. ABC-over-MIDI rationale is in s2.2 ("quantization errors and unstable rhythms when being tokenized"). But "Python" occurs 0 times in the full text, and no audio-prompt claim appears.
+- **Verify:** CORRECTED: ChatMusician continually pre-trains LLaMA2 on ABC notation and argues for ABC over MIDI tokens on compression rate and because MIDI tokenization introduces quantization errors and unstable rhythms. The paper never mentions Python, never measures representation validity head-to-head, and makes no claim about free audio prompts. · arXiv:2402.16153, Yuan et al. 2024, real. ABC-over-MIDI rationale is in s2.2 ("quantization errors and unstable rhythms when being tokenized"). But "Python" occurs 0 times in the full text, and no audio-prompt claim appears.
 - **Sources:** [ChatMusician](https://arxiv.org/abs/2402.16153)
 
 ### Intuitive Analysis of Song Structure · `load-bearing`
 **pretty_midi exists because MIDI ticks are unusable in Python; notes are pitch + start + end in seconds.**
 - **Implication:** jam-sessions ScoreNote.startSec is already the lingua franca.
 - **Identifier:** `Raffel & Ellis, 'Intuitive Analysis, Creation and Manipulation of MIDI Data With pretty_midi', 15th ISMIR 2014, Late-Breaking/Demo LBD29`
-- **Verify:** Title is mangled - the real paper is about MIDI data, not song structure. The claim itself holds: ticks make "interpretation in terms of absolute time (in seconds) difficult"; docs confirm Note(velocity, pitch, start, end) in seconds.
+- **Verify:** CORRECTED: citation_id: Raffel & Ellis, 'Intuitive Analysis, Creation and Manipulation of MIDI Data With pretty_midi', 15th ISMIR 2014, Late-Breaking/Demo LBD29 · Title is mangled - the real paper is about MIDI data, not song structure. The claim itself holds: ticks make "interpretation in terms of absolute time (in seconds) difficult"; docs confirm Note(velocity, pitch, start, end) in seconds.
 - **Sources:** [Intuitive Analysis of Song Structure](https://colinraffel.com/publications/ismir2014intuitive.pdf)
 
 ### Piano arrangements written in LilyPond by a reasoning model and accepted by machine gates · `load-bearing`
@@ -52,7 +52,7 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **REMI (Pop Music Transformer, Huang & Yang 2020) imposes a beat-bar metrical structure on the token stream and reports better rhythmic structure than grid-free Transformer baselines. The paper says nothing about singing-voice models or phoneme x MIDI x duration inputs.**
 - **Implication:** sing in 35 seconds has nothing to scale.
 - **Identifier:** `arXiv:2002.00212`
-- **Verify:** arXiv:2002.00212 is "Pop Music Transformer" (Huang & Yang, ACM MM 2020); REMI is the representation it introduces and the beat-bar-grid rationale checks out. The singing-model phoneme x MIDI x duration half is absent.
+- **Verify:** CORRECTED: REMI (Pop Music Transformer, Huang & Yang 2020) imposes a beat-bar metrical structure on the token stream and reports better rhythmic structure than grid-free Transformer baselines. The paper says nothing about singing-voice models or phoneme x MIDI x duration inputs. · arXiv:2002.00212 is "Pop Music Transformer" (Huang & Yang, ACM MM 2020); REMI is the representation it introduces and the beat-bar-grid rationale checks out. The singing-model phoneme x MIDI x duration half is absent.
 - **Sources:** [REMI](https://arxiv.org/abs/2002.00212)
 
 ### Rights: model and provider terms that leave a hymn arrangement free to dedicate CC0 · `load-bearing`
@@ -73,7 +73,7 @@ _auto-created from wave lane_ · wave 27 · 2026-12-19 · [‹ catalog index](RE
 **SMF times a sung line as integer ticks × microseconds-per-quarter, not BPM.**
 - **Implication:** startSec is the integral of that map; a duration sentence in a prompt is not a clock.
 - **Identifier:** `MMA RP-001 v1.0 'Standard MIDI Files 1.0' (96-1-4) is the normative spec; 'Standard MIDI-File Format Spec. 1.1, updated' is an unofficial IMA/David Back reformatting`
-- **Verify:** Timing claim holds verbatim: "FF 51 03 tttttt Set Tempo (in microseconds per MIDI quarter-note)"; division bits 14-0 are ticks per quarter-note. But the MMA publishes RP-001 v1.0 "Standard MIDI Files 1.0" - no MMA 1.1 exists.
+- **Verify:** CORRECTED: authors: International MIDI Association (original text distribution), updated by David Back, (c)1999 - not the MMA · citation_id: MMA RP-001 v1.0 'Standard MIDI Files 1.0' (96-1-4) is the normative spec; 'Standard MIDI-File Format Spec. 1.1, updated' is an unofficial IMA/David Back reformatting · Timing claim holds verbatim: "FF 51 03 tttttt Set Tempo (in microseconds per MIDI quarter-note)"; division bits 14-0 are ticks per quarter-note. But the MMA publishes RP-001 v1.0 "Standard MIDI Files 1.0" - no MMA 1.1 exists.
 - **Sources:** [Standard MIDI Files 1.1](https://midimusic.github.io/tech/midispec.html)
 
 ### Swung 4/4 Jazz-Blues Walking Bass & Charleston Comping Engine + 100/100 Preflight Gate on Last Call on Cellar Glass (PR #53) · `load-bearing`

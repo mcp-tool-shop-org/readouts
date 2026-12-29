@@ -3,7 +3,7 @@ Floor-cast retry (for F4): the candidate fix from `floor-cast-miss.md`, re-measu
 **Host and tools.** Windows 11 Pro, x86_64, node v22.22.3.
 
 **Engine state.**
-- The engine was cloned from GitHub into scratch; `E:/AI/si-rpg-engine` was not touched.
+- The engine was cloned from GitHub into scratch; `<workspace>/si-rpg-engine` was not touched.
 - `solver/src/kcc.rs` is byte-identical at F2 (`93a2d1e`) and at `29e1c52`, so `floor-cast-miss.md`'s retry patch applies unchanged.
 - The host digests: `29e1c52` builds to `b1edc05c…`, the same as F3's head; with the retry it builds to `892cd744…`.
 - `29e1c52` passes its JS suite 356 of 356.

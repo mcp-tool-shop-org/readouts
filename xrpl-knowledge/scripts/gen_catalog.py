@@ -12,11 +12,16 @@ catalog/README.md leads with the decisive axis (what's actually mainnet-live) th
 """
 import os
 import sqlite3
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "xrpl.db")
 OUT = os.path.join(ROOT, "catalog")
+SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if SHARED not in sys.path:
+    sys.path.insert(0, SHARED)
+from safe_paths import safe_output_path
 
 NET = {"mainnet-live": "● live", "amendment-pending": "◐ pending", "testnet-devnet": "○ devnet",
        "deprecated": "× deprecated", "n/a": "· n/a"}
@@ -101,7 +106,7 @@ def write_cat(c, cat, wave, date):
     L.append("\n## Detail\n")
     for t in rows:
         L += detail_block(c, t)
-    with open(os.path.join(OUT, cat["slug"] + ".md"), "w", encoding="utf-8") as f:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
 
@@ -144,7 +149,7 @@ def write_track(c, track, label, wave, date):
     if broader:
         L += _track_table(broader)
     L.append("\n_Each capability's full detail (key fields, gotchas, sources) lives in its feature-domain readout, linked above._\n")
-    with open(os.path.join(OUT, f"track-{track}.md"), "w", encoding="utf-8") as f:
+    with open(safe_output_path(OUT, track, "track-{slug}.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
 
