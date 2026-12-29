@@ -2,7 +2,7 @@
 
 Reusable audio graphs, harvested from the Comfy-Agent dialog (2026-08-18/19) and verified by
 confirmation runs on Comfy Cloud. Provenance, run receipts, and LUFS values:
-the private `dialogs/comfy-agent/` record (rounds 01–05). Both graphs are **headless-clean** (validate
+the archived internal Comfy-Agent dialog record (rounds 01–05). Both graphs are **headless-clean** (validate
 green, no UI-only nodes, every runtime knob is a connectable primitive) and run unmodified on
 Comfy Cloud or a local ComfyUI with the models below.
 

@@ -1,0 +1,9 @@
+# Verification Receipt — Wave 16 (AI RPG Engine v4.2.0 Pre-Swarm Deep Research Audit & Nine Kimi Consultation Rulings)
+
+**Verification mode:** Direct 7-agent primary-source inspection against `mcp-tool-shop-org/ai-rpg-engine` `v4.1.1` (`0f59a9b`), `charter-worlds/charter-worlds` `v1.0.0-rc.2` (`63bd5e6`), and `mcp-tool-shop-org/world-forge` `v5.3.0` (`f3b4eb0`), cross-examined against the external Gemini Deep Research specification (`1hz2oQ2B0MSM2G_wepj8aUiOC-ojlfW4KAGc-QJphcDc`) and independent consultation review on `2026-12-25`.
+
+| Lane | Recipe Slug | Evidence Strength | Primary Basis |
+| :--- | :--- | :--- | :--- |
+| `motion-arch` | `ai-rpg-engine-v420-bootcontentpack-context-and-shared-edge-gate-traversal` | `measured-on-rig` | Direct source audit of `packages/content-schema/src/intake.ts:294-301,909-918,1007-1126`, `packages/modules/src/{traversal-core,hazard-interpreter,combat-core,crafting-recipes,dialogue-core,trade-core}.ts` (`38`-file `1,042 KB` upward import cycle trace) at `ai-rpg-engine` `0f59a9b`. |
+| `combat-craft` | `tick-authoritative-jrpg-c2-timeline-telegraph-break-and-hysteretic-districts` | `measured-on-rig` | Direct source audit of `packages/modules/src/{engagement-core,engagement-narration,combat-tactics,combat-resources,combat-recovery,district-core,world-tick,zone-state,economy-core}.ts` at `ai-rpg-engine` `0f59a9b` + Factorio FFF-52/147 rational determinism guards. |
+| `motion-verify` | `non-mutating-event-seq-retention-vs-causal-replay-and-pure-batch-sim-cli` | `measured-on-rig` | Direct source audit of `packages/core/src/{engine,world}.ts`, `packages/ollama/src/{replay-producer,chat-experiments,chat-balance-analyzer}.ts` (`0f59a9b`), and `charter-worlds` `src/shared/snapshot-codec.ts` (`63bd5e6`, `CompressionStream('gzip')` `64 KiB` / `512 KiB` caps). |

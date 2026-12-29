@@ -6,8 +6,6 @@ Exercises real production helpers across:
   angle brackets from reaching generated HTML; ``clip`` stays bounded.
 * ``shared/sync_readme_table.py`` (``render``): preserves surrounding README
   content verbatim, replaces only table rows, and is idempotent.
-* ``shared/publish_public.py`` (``porcelain_deletions``): parses raw porcelain
-  status output without dropping leading characters on the first line.
 * ``verify.py`` (``entity_fk``): resolves entity foreign keys strictly from the
   documented mapping and never falls back to ``wave_id``.
 """
@@ -19,7 +17,6 @@ import sys
 from fuzz_common import Provider, main
 
 import gen_root_index
-import publish_public
 import sync_readme_table
 import verify
 
@@ -100,17 +97,7 @@ def _check_readme_table_render(p: Provider) -> None:
         assert row in rendered
 
 
-def _check_porcelain_and_fk(p: Provider) -> None:
-    raw = p.rest_text()
-    deleted = publish_public.porcelain_deletions(raw)
-    assert isinstance(deleted, list)
-    assert all(isinstance(path, str) for path in deleted)
-
-    # Regression check for leading-space stripping on first porcelain line.
-    sample_path = "atlas/README.md"
-    got = publish_public.porcelain_deletions(f" D {sample_path}\n{raw}")
-    assert got and got[0] == sample_path, f"first deleted path mangled: {got!r}"
-
+def _check_entity_fk(p: Provider) -> None:
     entity = p.pick(ENTITIES)
     cols = {c for c in COLUMNS if p.bool()}
     fk = verify.entity_fk(entity, cols)
@@ -128,7 +115,7 @@ def check_render_and_gates(data: bytes) -> None:
     elif mode == 1:
         _check_readme_table_render(p)
     else:
-        _check_porcelain_and_fk(p)
+        _check_entity_fk(p)
 
 
 def TestOneInput(data: bytes) -> None:

@@ -2,7 +2,8 @@
 
 Studio: mcp-tool-shop (1-human + LLM crew, commercial 2.5D JRPGs). Question: where should
 the studio ADOPT open source instead of hand-building, and fork/depend/contribute on what
-terms? Five parallel research lanes; every citation below is subject to the Step-4 gate.
+terms? Five parallel research lanes; all 34 citations below are reconciled in
+[`oss-ecosystem-citations.json`](oss-ecosystem-citations.json).
 
 ## Research grounding (the dispatch's empirical floor)
 
@@ -52,6 +53,9 @@ terms? Five parallel research lanes; every citation below is subject to the Step
 33. **kohya-ss/musubi-tuner provides Qwen-Image and Qwen-Image-Edit training, LoRA extraction, and a VLM captioner (`caption_images_by_qwen_vl.py`).** (https://github.com/kohya-ss/musubi-tuner/blob/main/docs/qwen_image.md). Implication: the strongest single adoption candidate — subsumes the studio's bespoke caption builder.
 34. **ostris/ai-toolkit publishes no tags or releases.** (https://github.com/ostris/ai-toolkit). Implication: the studio's current trainer can only be pinned by commit SHA — an open PIN_PER_STEP gap in the shipped saltroad runs.
 
-## Architectural connections (Step 5 — pending verification)
+## Architectural connections (Step 5 — citations reconciled)
 
-Held until the Step-4 gate completes. No finding above is load-bearing until verified.
+All 34 citations above (`c1`–`c34`) are recorded with canonical URLs and verification status in
+[`oss-ecosystem-citations.json`](oss-ecosystem-citations.json). Adopt upstream dependencies via
+plugin/HTTP seams rather than long-lived forks, prefer DISTS/Gram/DINO over FID/CLIP for surface
+and subject fidelity, and enforce license/NOTICE attribution checks before shipping.

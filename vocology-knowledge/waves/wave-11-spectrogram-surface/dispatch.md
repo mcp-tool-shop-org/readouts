@@ -2,7 +2,7 @@
 
 **KB** `vocology-knowledge` · **dispatched** 2026-09-07 · **5** Opus lanes · trigger: Director — study-swarm into mel spectrograms and how they can help AI visualize sound, for inclusion in AI Jam Sessions.
 
-**Consumer:** `E:/AI/ai-jam-sessions` (v2.3.0). Today the model *sees* music only as the SVG piano roll rendered from MIDI, and *hears* it only through the humans in the room. The six engines already render real audio offline; the vocal route already gates SoulX-Singer takes on timing (40 ms) and pitch (50 cents). This wave asks what a spectrogram of that rendered audio can honestly give the model, which transform, how to draw it, what it can measure, and how to build it license-safe in TypeScript.
+**Consumer:** `<workspace>/ai-jam-sessions` (v2.3.0). Today the model *sees* music only as the SVG piano roll rendered from MIDI, and *hears* it only through the humans in the room. The six engines already render real audio offline; the vocal route already gates SoulX-Singer takes on timing (40 ms) and pitch (50 cents). This wave asks what a spectrogram of that rendered audio can honestly give the model, which transform, how to draw it, what it can measure, and how to build it license-safe in TypeScript.
 
 **Headline.** The five lanes converge from different directions: a spectrogram image is a real but *coarse* channel for a vision model (orientation, localisation, gross defects), mel is the representation audio models are trained on but is arithmetically blind to a 50-cent error below 1 kHz, every number must come from a DSP tracker, and the only batteries-included JS library is AGPL. So the surface is **two things, not one**: a constant-Q picture the model looks at, and DSP numbers it reasons with — with mel as the secondary "what the model hears" panel rather than the primary surface the Director named. **(Priority revised same day — see the supersession note above the lock: the picture is tier 3, the numbers and transcription lead.)**
 
@@ -127,7 +127,7 @@
 > numbers first (the gates), transcription second (audio enters the EXISTING `scorePerformance`
 > and `renderScoredPianoRoll` stack as `MidiNoteEvent[]`), image last and optional. The revised
 > lock lives with the consumer, at
-> `E:/AI/ai-jam-sessions/docs/spectrogram-surface-study-2026-09.md`. Read L1–L8 below as the
+> `<workspace>/ai-jam-sessions/docs/spectrogram-surface-study-2026-09.md`. Read L1–L8 below as the
 > research-derived constraints they are; read the tiering there.
 
 ## Architectural lock (proposed — the Director gates it)

@@ -12,8 +12,8 @@ The LLM votes are REUSED (sha-pinned) from verifier/prompt-hardening-receipt.jso
 wave-9 against the SAME sha-pinned abstracts, so reusing them is reproducible and needs no llama-swap.
 Only the NLI seat runs here. Run with an env that has torch+transformers (the rig's unsloth-env):
 
-  set HF_HOME=E:\\AI-Models\\hf-cache
-  E:\\AI\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_nli.py
+  set HF_HOME=<models-dir>\\hf-cache
+  <workspace>\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_nli.py
 
 Reports, on the full 24-case set + the original-16 subset + the 8 hard traps:
   - NLI seat SOLO (accuracy + false-confirms; is it itself safe?)

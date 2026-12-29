@@ -1,7 +1,7 @@
 # Local LLM fine-tuning (SFT + preference + RL)
 _24-34B at Q-quant on one 32 GB GPU: QLoRA-NF4 SFT + chat templates, then the preference/RL family selected by the DATA you have — DPO/ORPO/KTO/SimPO and GRPO/RLVR. Light reverse-KL/on-policy distillation lives here too._ · wave 20 · 2026-10-20 · [‹ catalog index](README.md)
 
-21 techniques · 6 recommended · 3 measured-on-rig. Narrative + plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
+17 techniques · 6 recommended · 3 measured-on-rig. Narrative + plan: [dispatch](../waves/wave-01-foundation/dispatch.md).
 
 | ↓ | Technique | Method | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|-----------|--------|---------|----------|------|-----|--------|---|
@@ -20,12 +20,8 @@ _24-34B at Q-quant on one 32 GB GPU: QLoRA-NF4 SFT + chat templates, then the pr
 | 6 | SkyRL (WSL2) — long-horizon agentic / tool-use RL research (Tinker-compatible single-GPU backend) | rl-agentic | llm | ▸ reproduced | ⚠ cond | 1 | 1 | ✓ |
 | 6 | open-instruct / Tülu RLVR (WSL2) — reference codebase to read, then re-implement single-GPU | rl-verifiable-reward | llm | ▸ reproduced | ⚠ cond | 1 | 1 | ✓ |
 | 6 | veRL (WSL2) — single-5090 GRPO with colocated vLLM rollout + FSDP param/optimizer offload | rl-verifiable-reward | llm | ▸ reproduced | ⚠ cond | 2 | 1 | ✓ |
-| 9 | DAA differences are a blur — SFT then preference | dpo | llm | paper | check | 4 | 4 | · |
-| 9 | DAPO — open-source LLM RL at scale | rl | llm | paper | check | 4 | 4 | · |
-| 9 | HF PEFT LoRA/QLoRA + Diffusers LoRA + bnb AdamW8bit stack | lora | both | docs | check | 4 | 4 | · |
 | 9 | Just Train Twice: upweighting the first model's errors closes most of the worst-group gap | evaluation | text | paper |  | 3 | 4 | ✓ |
 | 9 | Training on easy data often matches training on hard data | evaluation | text | paper |  | 3 | 4 | ✓ |
-| 9 | Unsloth fine-tune + Blackwell RTX 50 series tooling | qlora | both | docs | check | 4 | 4 | · |
 
 ## Detail
 
@@ -417,33 +413,6 @@ An RL framework absent from wave-1 (which covers GRPO as a preference-method sel
 - **Verify:** verdict=confirmed | Recipe `training-verl-wsl2-single-5090-grpo-lora-qwen-1-5b-to-7b` provides verbatim launch command confirming all claimed hparams: adv_estimator=grpo, gpu_memory_utilization=0.4, param_offload=True, optimizer_offload=True, lora_rank=32, tensor_model_parallel_size=1. '1.5B is comfortable, 7B is the cramped ceiling' stated verbatim in recipe. WSL2-only framing confirmed. Lane efficiency is correct.
 - **Sources:** [Qwen docs — veRL training](https://qwen.readthedocs.io/en/latest/training/verl.html) (Qwen / veRL, 2026) — veRL GRPO with colocated vLLM rollout + FSDP offload; single-GPU levers (gpu_memory_utilization, param/optimizer offload, LoRA) make it fit one card.
 
-### DAA differences are a blur — SFT then preference · `situational` · paper
-**Unifies one- and two-stage DAAs under SFT-then-preference with shared beta tempering; SFT volume and two-stage setup dominate objective-family differences.**
-Unifies one- and two-stage DAAs under SFT-then-preference with shared beta tempering; SFT volume and two-stage setup dominate objective-family differences.
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** dpo · **Applies to:** llm · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [DAA differences are a blur — SFT then preference](https://arxiv.org/abs/2502.01237) — Unifies one- and two-stage DAAs under SFT-then-preference with shared beta tempering; SFT volume and two-stage setup dominate objective-family differences.
-
-### DAPO — open-source LLM RL at scale · `situational` · paper
-**Open reproduction stack for large-scale reasoning RL; complements GRPO/RLVR lane.**
-Open reproduction stack for large-scale reasoning RL; complements GRPO/RLVR lane.
-- **For the pipeline:** STUDY-009 Verifier-verified. Do not flip technique rows.
-- **Method:** rl · **Applies to:** llm · **Base:** SDXL|Flux|Qwen|Llama · **Kind:** systems
-- **Output license:** commercial **check** — STUDY-019 reopen; verified=0.
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [DAPO — open-source LLM RL at scale](https://arxiv.org/abs/2503.14476) — Open reproduction stack for large-scale reasoning RL; complements GRPO/RLVR lane.
-
-### HF PEFT LoRA/QLoRA + Diffusers LoRA + bnb AdamW8bit stack · `situational` · docs
-**Portable PEFT/Diffusers/bnb 8-bit Adam stack docs for single-GPU LoRA/QLoRA**
-STUDY-034 Practitioner Verifier ✅ stack hold.
-- **For the pipeline:** STUDY-034 Verifier ✅. Copy Ostris YAML values only where present.
-- **Method:** lora · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-034 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [PEFT LoRA conceptual guide](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora) — LoraConfig r/alpha/target_modules/use_rslora. ; [PEFT Quantization / QLoRA](https://huggingface.co/docs/peft/main/en/developer_guides/quantization) — bnb 4-bit NF4 + LoRA QLoRA path. ; [Diffusers Training LoRA](https://huggingface.co/docs/diffusers/en/training/lora) — train_text_to_image_lora.py PEFT LoraConfig. ; [bitsandbytes 8-bit optimizers](https://huggingface.co/docs/bitsandbytes/main/en/optimizers) — AdamW8bit ~75% less optimizer GPU memory.
-
 ### Just Train Twice: upweighting the first model's errors closes most of the worst-group gap · `situational` · paper
 **JTT closed 75% of the gap in worst-group accuracy between standard training and group DRO, averaged over four tasks, without group labels at training time.**
 JTT closed 75% of the gap in worst-group accuracy between standard training and group DRO, averaged over four tasks, without group labels at training time.
@@ -463,13 +432,4 @@ Models fine-tuned on easy data often performed as well as oracle models fine-tun
 - **Fit:** rig 3/5 · studio 4/5
 - **Verify:** verdict=confirmed | currency=2026-10-20 | Re-read on 2026-10-20: rig figures recomputed from rnd's committed JSON, literature figures checked against each paper's abstract or tables, by a Sonnet subagent; the R&D seat recomputed or re-fetched every correction. No second model family.
 - **Sources:** [The Unreasonable Effectiveness of Easy Training Data for Hard Tasks (Hase et al.)](https://arxiv.org/abs/2401.06751) — Abstract. ; [rnd: three follow-up studies for critic recipes](https://github.com/mcp-tool-shop-org/rnd/blob/main/entries/2026/2026-10-08-three-follow-up-studies-for-critic-recipes-hard-pairs-two-pl.md) — The bench entry this row is promoted from.
-
-### Unsloth fine-tune + Blackwell RTX 50 series tooling · `situational` · docs
-**Unsloth LoRA/QLoRA guide + official 50-series/Blackwell support for local 5090 tooling**
-STUDY-034 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-034 Verifier ✅. Copy Ostris YAML values only where present.
-- **Method:** qlora · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
-- **Output license:** commercial **check** — STUDY-034 deepen
-- **Fit:** rig 4/5 · studio 4/5
-- **Sources:** [Unsloth Fine-tuning LLMs Guide](https://docs.unsloth.ai/get-started/fine-tuning-llms-guide) — LoRA vs QLoRA; load_in_4bit starting path. ; [Fine-tuning LLMs with Blackwell, RTX 50 series & Unsloth](https://docs.unsloth.ai/blog/fine-tuning-llms-with-blackwell-rtx-50-series-and-unsloth) — 5060–5090 named; TORCH_CUDA_ARCH_LIST=12.0.
 

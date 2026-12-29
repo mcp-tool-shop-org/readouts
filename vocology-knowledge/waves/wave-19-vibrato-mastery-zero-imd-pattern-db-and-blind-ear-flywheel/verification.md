@@ -1,7 +1,7 @@
 # Wave 19 — primary-source, white-box & matched-ear verification
 
 **Dispatch:** [`dispatch.md`](dispatch.md)
-**Runner:** Direct verification against merged `dogfood-lab/dogfood-vocals` `main` (`65eb587`, PRs `#4`–`#25`, `4/4` green GitHub Actions CI across Node 22/24 & Python 3.11/3.12), `v44_blind_audits.json`, `v45_summary.json`, live SQLite FTS5 `E:/AI/rnd-local/bridge/patterns.db` critique records (`crit_c6c53e0cba26`, `crit_a026df0d30fa`, `crit_594490c2481c`), Google AI Studio blind session `1fv_zfWD_eNtwuuDFQOG0HDUUgMRDE7qv`, and Director ground-truth audition. Run 2026-12-18.
+**Runner:** Direct verification against merged `dogfood-lab/dogfood-vocals` `main` (`65eb587`, PRs `#4`–`#25`, `4/4` green GitHub Actions CI across Node 22/24 & Python 3.11/3.12), `v44_blind_audits.json`, `v45_summary.json`, live SQLite FTS5 `<workspace>/rnd-local/bridge/patterns.db` critique records (`crit_c6c53e0cba26`, `crit_a026df0d30fa`, `crit_594490c2481c`), Google AI Studio blind session `1fv_zfWD_eNtwuuDFQOG0HDUUgMRDE7qv`, and Director ground-truth audition. Run 2026-12-18.
 
 ## Result
 

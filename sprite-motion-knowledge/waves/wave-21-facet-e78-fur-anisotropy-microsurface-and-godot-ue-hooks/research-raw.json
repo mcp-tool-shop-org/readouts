@@ -1,0 +1,256 @@
+{
+  "wave": 21,
+  "date": "2026-12-26",
+  "title": "Wave 21 — Facet 2027 Realism Slice 4 (E78): Fur Anisotropy & Breakup Cards, Domain-Masked Micro-Presets, and Godot 4.7 / UE 5.5 Runtime Hooks",
+  "domain_scope": "Iterative degree-normalized parallel-transport fur anisotropy (+90 deg encoding) & 3-segment 8-vertex breakup cards (compile_fur_groom.py), domain-masked metric micro-surface presets with RGBA Alpha sheenRoughnessTexture & spec_a=255 isolation (microsurface_presets.py), and live Godot 4.7-stable per-fragment B-masked ShaderMaterial promotion + hermetic UE 5.5 Interchange descriptors (E78 PR #47 cfc65c4).",
+  "agent_count": 1,
+  "verifier_note": "Primary-source audit directly against <workspace>/facet origin/main (cfc65c43c2c88d220027ee21fe82757810fcb3f7): E78 spec (1f9b175 / branch 6910153 + Amendments 1-2), E78 report (f80f024), T137, and PR #47 CI runs (51941347081, 51941341109, 51941347094).",
+  "lanes": [
+    {
+      "laneSlug": "rigging",
+      "title": "Facet E78 Slice 4: Parallel-Transport Fur Anisotropy & 3-Segment 8-Vertex Breakup Cards",
+      "recipes": [
+        {
+          "slug": "facet-e78-parallel-transport-fur-anisotropy-and-3seg-breakup-cards",
+          "name": "Relax Fur Comb Fields via Degree-Normalized Parallel Transport (+90 deg KHR_materials_anisotropy) & Emit 3-Segment 8-Vertex Breakup Cards",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Degree-normalized geodesic parallel-transport comb relaxation preserves unit tangency across curved emitters without Euclidean length collapse, +90 deg anisotropyTexture encoding aligns perpendicular Kajiya-Kay specular bands in both Cycles and Godot 4.7, and 3-segment 8-vertex 6-triangle breakup cards preserve skeletal LBS stretch and morph root tracking when emitter normals are geodesically rotated.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #47 (cfc65c4, E78, CI 51941347081, tools/compile_fur_groom.py): (1) P1.1 (MIXED): On a curved 90 deg cylinder, 10 degree-normalized parallel-transport iterations retain 1.000000 mean pre-projection norm vs 0.987394 naive R^3 averaging (0.0 normal dot); on a stock Blender 5.2.6 LTS Cycles glTF sphere (baseColor [0.06, 0.04, 0.03]), +90 deg perpendicular anisotropyTexture encoding measures horiz - vert = +0.043335 (>= +0.008 CONFIRMED) vs unrotated -0.042741, while total diffuse+specular wing ratio 2.2034x (unrotated 0.4572x) missed >= 10.0x due to the ~0.036 Lambertian diffuse floor; and (2) P1.2 (CONFIRMED): Emits 720 (warden_hero HeroHair, 4,320 tris), 880 (obsidian_jackal dorsal/neck/haunch band after Amendment 1 paw/muzzle keep-out, 5,280 tris), and 540 (arachnid_8leg, 3,240 tris) 3-segment 8-vertex 6-triangle ALPHA_MASK cards (0 metallic/keepout roots, max weight err 3.1e-8, 1.000000 45-deg LBS stretch, 0 orphaned bufferViews, 302/302 SHA-256 survival). On the synthetic 420-card HeadSkin 32-FACS stress subproof (Amendment 2 geodesic emitter-normal rotation), root drift is 0.000000 mm and stretch 1.000000, with 37-40/420 synthetic unmasked chin/eyelid tip contacts disclosed.",
+          "design_implication": "Rotate hair fiber tangents by +90 deg when baking KHR_materials_anisotropy RG flowmaps, restrict quadruped pelt cards out of paw/muzzle zones, and gate facial morphing cards against 478-landmark keepouts and signed tip clearance.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "1,634 total / 1,577 hermetic tests (T137 -O clean) + 3 groomed corpus assets + 420-card 32-FACS HeadSkin subproof.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #47 (cfc65c4, CI 51941347081), Blender 5.2.6 LTS.",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling.",
+          "vram_gb": "8",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source audit against <workspace>/facet E78 report and T137 at cfc65c4.",
+          "purposes": [
+            {
+              "purpose_slug": "anisotropic-fur-comb-fields-and-silhouette-breakup-cards",
+              "purpose_name": "Perpendicular anisotropic fur highlights and skinned/morph-safe silhouette breakup cards",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Matches Cycles and Godot 4.7 specular highlight axes without an axis flip."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "anisotropy_fiber_rotation",
+              "value": "d_aniso = (-f_y, f_x) (+90 deg in RG, domain mask in B, anisotropyRotation = 0.0); 3-segment 8-vertex 6-tri ALPHA_MASK cards (alphaCutoff=0.38)",
+              "unit": "convention",
+              "required": true,
+              "note": "Both Blender 5.2.6 Cycles and Godot 4.7 stretch highlights along (dx, dy), requiring +90 deg rotation for perpendicular hair rings."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Quadruped fur cards protrude through claws/floor or hair highlights streak longitudinally down the hair shaft.",
+              "cause": "Unconstrained y_norm card placement roots cards on distal paws, and unrotated fiber vectors stretch highlights parallel instead of perpendicular.",
+              "remediation": "Restrict quadruped roots to 0.28<=y_norm<=0.86 dorsal/neck/haunch/tail bands and encode +90 deg rotated (-f_y, f_x) into anisotropyTexture RG.",
+              "severity": "blocker",
+              "recipe_field": "anisotropy_fiber_rotation"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e78-p1-parallel-transport-and-breakup-card-audit",
+              "harness": "T137 (-O clean) + Cycles glTF sphere + 3-asset groom + 420-card HeadSkin 32-FACS subproof",
+              "result": "1.000000 pre-norm (vs 0.987394 naive), Cycles +0.043335 vs -0.042741 (2.2034x diffuse-bounded ratio <10x MIXED); 720/880/540 cards, 0 keepout roots, 1.000000 LBS stretch, 0.000000 mm root drift (37-40/420 synthetic unmasked tip contacts disclosed)",
+              "threshold": "Pre-norm >=0.98, 400-1300 cards, 0 keepout roots, LBS <=1.25, root drift <0.10 mm, 100% SHA-256 survival",
+              "accepted": true,
+              "note": "Recorded on facet PR #47 (cfc65c4)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #47 (E78 Slice 4, commit cfc65c4)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/47",
+              "claim": "Implements tools/compile_fur_groom.py parallel-transport anisotropy and 3-segment 8-vertex breakup cards.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "repaint-eval",
+      "title": "Facet E78 Slice 4: Domain-Masked Micro-Surface Presets, RGBA Sheen Roughness, & Shared-Atlas Identity",
+      "recipes": [
+        {
+          "slug": "facet-e78-domain-masked-microsurface-rgba-sheen-and-spec-identity",
+          "name": "Mask Shared-Atlas Micro-Presets with spec_a=255 Identity, RGBA Alpha sheenRoughnessTexture, & 4x FFT Nyquist Clamping",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Multi-domain shared atlases require exact spec_a=255 (1.000000) identity defaults and 0 uint8 base/ORM/normal deltas outside target domains, RGBA Alpha channel packing for Khronos sheenRoughnessTexture, Red-channel masking for iridescenceTexture, and UV-Jacobian Nyquist clamping to prevent sub-Nyquist weave aliasing.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #47 (cfc65c4, E78 + Amendment 2, tools/microsurface_presets.py & tools/charter_preflight.py): (1) P2.1 (CONFIRMED): Dual-density 4x FFT Nyquist clamping drops cloth_matte out-of-band energy from 30.12% to 0.14% at 1.0 px/mm and holds 0.28% at 10.0 px/mm, with 100.0% RNM unit norms across 7/7 corpus GLBs; (2) P2.2 & P3 (CONFIRMED): Amendment 2 restored spec_a=255 (1.000000) default (replacing 224) and locked non-target normal/ORM texels, achieving 0/0/0 max u8 deltas and 1.000000 effective specular on shared-atlas skin and unknown, 0.000000 metal/skin sheen vs 0.161082 velvet_wool sheen with RGBA Alpha sheenRoughnessTexture (std(A)=0.147459), +0.641985 arachnid chitin iridescence delta (0.000000 non-chitin), 0 extensionsRequired, and 7/7 corpus GLBs (6 archetypes) passing charter_preflight (4/4 _CLOTH_PIN/_WIND_WEIGHT SHA-256 intact); and (3) P5.1-P5.3: 31/31 Cycles 32-bit OpenEXR renders had 0 NaN/Inf, obsidian_jackal (+0.001198, 19.3x seed std) and arachnid_8leg (+0.006039, 123.2x seed std, 5500K Y_lin=0.057722<=0.12) passed, while warden_hero 180 deg Backlit Rim (-0.001815, +0.043105->+0.041290) was recorded unaltered as FALSIFIED (lower velvet GGX specular reduced forward grazing glare while Charlie sheen lifted 5500K +0.000658 and 65 deg +0.000725) alongside P5.3 20-23 px card header-bar subtitles (<24 px).",
+          "design_implication": "Initialize shared-atlas specularTexture Alpha strictly to 255 (1.0), encode sheenRoughnessTexture in RGBA Alpha (never grayscale R/G), and audit per-domain max u8 deltas across every untouched domain.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "7-asset 6-archetype corpus + 31 Cycles 32-bit OpenEXR renders (3-seed noise floor measured) + T137.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #47 (cfc65c4), Blender 5.2.6 LTS Cycles.",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling.",
+          "vram_gb": "8",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source audit against <workspace>/facet E78 report at cfc65c4.",
+          "purposes": [
+            {
+              "purpose_slug": "shared-atlas-pbr-extension-isolation-and-nyquist-microsurface",
+              "purpose_name": "Domain-isolated cloth sheen, leather grain, peened metal, and chitin iridescence on shared glTF atlases",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Prevents sheen/specular/iridescence leakage onto skin, metal, or unknown domains."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "shared_atlas_channel_contract",
+              "value": "spec_a=255 (1.0) identity default; sheenRoughnessTexture in RGBA Alpha A; iridescenceTexture in Red R (thickness in Green G); 0 extensionsRequired",
+              "unit": "contract",
+              "required": true,
+              "note": "Enforced by charter_preflight check_slice4_material_extensions."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Skin or metal regions on a shared atlas lose specular reflectance or take unintended cloth sheen.",
+              "cause": "Non-identity specularTexture Alpha default (e.g. 224) or unmasked scalar sheen/iridescence factors on shared materials.",
+              "remediation": "Initialize specularTexture Alpha to 255, mask sheenColorTexture/iridescenceTexture by rasterized _MATERIAL_DOMAIN, and assert 0/0/0 max u8 deltas on untouched domains.",
+              "severity": "blocker",
+              "recipe_field": "shared_atlas_channel_contract"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e78-p2-p3-p5-microsurface-and-3hdri-cycles-audit",
+              "harness": "T137 + charter_preflight (7/7 corpus) + 31 Blender 5.2.6 Cycles 32-bit OpenEXR renders",
+              "result": "4x FFT 30.12%->0.14% (1 px/mm) & 0.28% (10 px/mm), spec_a=255 & 0 u8 deltas on skin/unknown, +0.641985 chitin delta, 31/31 EXR 0 NaN/Inf; P5.2 MIXED (jackal +0.001198 & arachnid +0.006039 CONFIRMED; warden 180 deg -0.001815 FALSIFIED)",
+              "threshold": "FFT OOB <=3.0%, 0 extensionsRequired, 7/7 preflight pass, 0 NaN/Inf, unaltered MIXED reporting",
+              "accepted": true,
+              "note": "Recorded on facet PR #47 (cfc65c4)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #47 (E78 Slice 4, commit cfc65c4)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/47",
+              "claim": "Implements tools/microsurface_presets.py, Amendment 2 spec_a=255 isolation, and 7-asset/31-EXR E78 benchmark.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-arch",
+      "title": "Facet E78 Slice 4: Live Godot 4.7 Per-Fragment B-Masked ShaderMaterial & Hermetic UE 5.5 Interchange Hook",
+      "recipes": [
+        {
+          "slug": "facet-e78-godot47-per-fragment-b-shader-and-ue55-interchange-hook",
+          "name": "Promote Heterogeneous B-Masked glTF Anisotropy to Spatial ShaderMaterial in Godot 4.7 & Emit Hermetic UE 5.5 Interchange Descriptors",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Because Godot 4.7 StandardMaterial3D ignores Khronos anisotropyTexture channel B, diffuseTransmissionTexture Alpha, and KHR_materials_transmission, a GLTFDocumentExtension must promote heterogeneous B-masked materials to spatial ShaderMaterial, extract Alpha into RGB backlight_texture, and document a non-refractive transparent-cornea fallback while keeping UE 5.5 Interchange manifests hermetically decoupled when UE is absent.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #47 (cfc65c4, E78 + Amendments 1-2, tools/godot/facet_gltf_pbr_2027_extension.gd & tools/unreal/facet_interchange_2027_pipeline.py): (1) P4.1 (MIXED): Stock Godot 4.7-stable (5b4e0cb0f) GLTFDocument activates 0 extensions (metallic_specular=0.50). FacetGltfPbr2027Extension detects heterogeneous anisotropyTexture.b maps and promotes those surfaces (retaining hardware skinning & blend shapes: 79 bones / 42 max blend shapes / 32 on HeadSkin) to a spatial ShaderMaterial evaluating ANISOTROPY = clamp(aniso_strength * af.b, 0.0, 1.0) per fragment. On a live 512x256 Vulkan 3-arm two-region B=1|B=0 shared-material discriminator, ShaderMaterial yields +0.134642 (1.5241x) on B=1 vs +0.005322 (1.0205x) on B=0, eliminating Amendment 1's rejected scalar mean-B leak (+0.021563 on B=0). Extracts diffuseTransmissionTexture Alpha into RGB backlight_texture (thick-skull R=0.0196), calibrates empirical subsurf_scatter_strength=0.0063 (withdrawing Amendment 1's scene-meter blur wording), maps corneal transmission to a non-refractive transparent-cornea fallback with clearcoat highlight, and separates pure IOR=1.40/specularFactor=1.00 (0.347222) from warden_hero M_Face IOR=1.40/specularFactor=0.88 (0.305556); and (2) P4.2 (CONFIRMED): Compiles deterministic facet.unreal_interchange.v1 manifests (warden_hero 16 mats, arachnid_8leg 2 mats, 0 schema errors, live_unreal_editor_executed: false).",
+          "design_implication": "Never approximate shared-atlas anisotropyTexture.b with a scalar mean in Godot 4; promote heterogeneous B-masked surfaces to spatial ShaderMaterial, extract RGBA Alpha for backlight_texture, and label non-refractive cornea fallbacks explicitly.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Live Godot 4.7-stable Vulkan 3-arm discriminator + 3-showcase Godot renders + hermetic T137 UE 5.5 descriptor tests.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "Godot 4.7-stable (5b4e0cb0f) Vulkan + mcp-tool-shop-org/facet PR #47 (cfc65c4).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT GDScript GLTFDocumentExtension and Python UE 5.5 Interchange compiler.",
+          "vram_gb": "4",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source audit against <workspace>/facet E78 report and Amendments 1-2 at cfc65c4.",
+          "purposes": [
+            {
+              "purpose_slug": "godot47-gltf2-pbr-extension-and-ue55-interchange-bridge",
+              "purpose_name": "Activate Khronos glTF 2.0 PBR extensions cleanly in Godot 4.7 Vulkan and compile UE 5.5 Interchange descriptors",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates opaque white corneas, glowing orange thick-skull backlight, and B=0 anisotropy bleed in Godot 4.7."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "godot47_extension_mapping",
+              "value": "per-fragment ShaderMaterial for heterogeneous B-masked anisotropy; Alpha->RGB backlight_texture; non-refractive TRANSPARENCY_ALPHA (0.04) + clearcoat cornea fallback; empirical subsurf_scatter_strength=0.0063",
+              "unit": "mapping",
+              "required": true,
+              "note": "Retains hardware skinning (79 bones) and 42 max blend shapes."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Godot 4.7 imports glTF 2.0 corneas as opaque white spheres, thick facial skulls glow orange under backlight, or anisotropy bleeds onto non-hair domains.",
+              "cause": "Stock GLTFDocument ignores KHR_materials_transmission, StandardMaterial3D.backlight_texture reads RGB instead of Khronos Alpha, and anisotropy_flowmap ignores channel B.",
+              "remediation": "Register tools/godot/facet_gltf_pbr_2027_extension.gd with Alpha-to-RGB backlight extraction, transparent-cornea fallback + clearcoat, and per-fragment B-masked ShaderMaterial promotion.",
+              "severity": "blocker",
+              "recipe_field": "godot47_extension_mapping"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e78-p4-godot47-3arm-vulkan-and-ue55-interchange",
+              "harness": "Live Godot 4.7-stable Vulkan 3-arm two-region B=1|B=0 discriminator + T137 hermetic UE 5.5 tests",
+              "result": "ShaderMaterial B=1 +0.134642 (1.5241x) vs B=0 +0.005322 (1.0205x) vs scalar leak +0.021563; 79b/42m intact; 0.347222 IOR-only vs 0.305556 warden M_Face (P4.1 MIXED); UE 5.5 0 schema errors (live_unreal_editor_executed: false)",
+              "threshold": "Per-fragment B isolation, 0 Vulkan/GDScript errors, bone/morph preservation, honest UE 5.5 boundary",
+              "accepted": true,
+              "note": "Recorded on facet PR #47 (cfc65c4)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #47 (E78 Slice 4, commit cfc65c4)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/47",
+              "claim": "Implements tools/godot/facet_gltf_pbr_2027_extension.gd and tools/unreal/facet_interchange_2027_pipeline.py with live Godot 4.7 Vulkan 3-arm discriminator.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

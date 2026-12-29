@@ -1,17 +1,17 @@
 # Verifier brief — rust-knowledge wave 5 (si-jam-sessions P2, after the lock)
 
-Read `E:/AI/readouts-consolidate/rust-knowledge/briefs/VERIFIER-BRIEF.md` first. Its rules hold: what you
+Read `<workspace>/readouts-consolidate/rust-knowledge/briefs/VERIFIER-BRIEF.md` first. Its rules hold: what you
 check by retrieving, the verdict vocabulary, currency, the output shape, and the refusal to soften. This
 brief changes only what follows.
 
 ## Paths (this wave lives in the readouts-internal worktree)
 
-- **Your input:** `E:/AI/readouts-consolidate/rust-knowledge/verification/sweep-2026-09-25-w5/lanes/<lane>.input.json`.
+- **Your input:** `<workspace>/readouts-consolidate/rust-knowledge/verification/sweep-2026-09-25-w5/lanes/<lane>.input.json`.
   You receive only the recipes, their checks and their citations. Do not open the lane's packet or the
   `waves/` folder.
 - **Your output:** the same folder, `<lane>.json`, in the shape VERIFIER-BRIEF.md gives, except
   `"bucket": "<lane>@wave-5"` (wave 4 used the same lane names on the same date).
-- **Counter-examples:** `python E:/AI/readouts-consolidate/rust-knowledge/scripts/compile_oracle.py file <file.rs> ...`
+- **Counter-examples:** `python <workspace>/readouts-consolidate/rust-knowledge/scripts/compile_oracle.py file <file.rs> ...`
   Write your files in your own temp directory, never in the repository.
 
 ## The lock is signed

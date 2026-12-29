@@ -1,25 +1,18 @@
 # Lighting & camera rigs
 _Area/Sun/HDRI lighting, camera-parented 3-point rigs, orthographic vs perspective cameras, the fixed 3/4-down ~35deg turnaround orbit, EEVEE Next shadows._ · wave 8 · 2026-09-07 · [‹ catalog index](README.md)
 
-15 recipes · 9 solid.
+8 recipes · 8 solid.
 
 | Recipe | Blender | Currency | ✓ | What |
 |--------|-------|----------|---|------|
 | 3-point light rig (key / fill / rim) in bpy for sprite turnaround | 4.2+ | ✅ solid | ✓ | A classic 3-point rig gives consistent, readable sprite illumination. Parenting  |
 | Camera at fixed 35° pitch looking at target via Track-To constraint | 4.x (constraint API unchanged since 2.8) | ✅ solid | ✓ | Place the camera at a fixed 3/4-down ~35° elevation pitch and any azimuth, alway |
-| Cameras (Manual 4.5 LTS) | 4.5 LTS | ✅ solid | · | Camera types including orthographic for sprite turnaround. |
 | EEVEE Next shadow configuration for clean sprite shadows (4.2+) | 4.2+ | ✅ solid | ✓ | EEVEE Next replaced the old per-resolution shadow cube/cascade maps with Virtual |
 | HDRI world environment setup via bpy node tree | 4.x (node types unchanged; EEVEE Next IBL improved vs old EEVEE) | ✅ solid | ✓ | Wire an HDR image as the world background (Environment Texture → Mapping → Textu |
 | Headless bpy script bootstrap for TRELLIS GLB turnaround rendering | 4.2+ | ✅ solid | ✓ | The minimum bpy script scaffold to import a TRELLIS-exported GLB, configure EEVE |
 | Light object types and energy units in EEVEE Next (4.2+) | 4.2+ | ✅ solid | ✓ | The four light types (POINT, SUN, SPOT, AREA) and their energy units changed sub |
 | Orbit pivot empty — parent camera & lights for 8-direction compass sweep | 4.x (object parenting API unchanged) | ✅ solid | ✓ | Parent the camera (and optionally the lights) to an Empty object at the scene or |
 | Orthographic vs perspective camera — bpy setup for sprite rendering | 4.x (API unchanged since 2.8) | ✅ solid | ✓ | Sprite turnarounds should use orthographic projection to avoid perspective disto |
-| Preventing pitch-black back views in 8-direction turnaround | 4.2+ | ▸ plausible | · | When all lights are co-parented to the orbit pivot, the character's back faces t |
-| BlendFusion — 45°×8 horizontal ring | 4.x |  | · | BlenderProc path-tracing; object-centric cameras on a horizontal ring, azimuth e |
-| MExECON — 8-view Blender orbit | 4.x |  | · | Synthetic 8-view Blender orbit (360°, eye-level) for clothed avatars — multi-vie |
-| Orthographic projection Britannica | 4.x |  | · | Analog: plan/elevation as 2D of 3D. Holds as geometry reason ortho beats perspec |
-| Orthographic projection UW — turntable analog | 4.x |  | · | Analog: parallel projectors → true-size 2D views. Holds for orthographic turntab |
-| SimpleProc — eight look-at cameras | 4.x |  | · | Blender EEVEE pipeline places eight look-at cameras per scene for multi-view cov |
 
 ## Detail
 
@@ -70,14 +63,6 @@ track.up_axis = 'UP_Y' # Y stays upright bpy.context.view_layer.update() # force
 - **For Studio:** This is the primary camera positioning recipe for the turnaround. Set elevation_deg=35, distance=4, target at (0,0,0.9). Then rotate the orbit pivot (see camera-orbit-pivot recipe) for each of the 8 compass directions — the Track-To constraint keeps the camera locked to the character regardless of pivot angle.
 - **Verify (solid):** Track-To constraint API confirmed from Blender Python API docs (TrackToConstraint) showing track_axis and up_axis valid values. Position formula confirmed from PSHuman blender_render_human_ortho.py set_camera_mvdream() function. | cross-family (deepseek-v3.1): confirmed — Track-To constraint API unchanged, spherical coordinate positioning is valid approach. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [TrackToConstraint — Blender Python API (current)](https://docs.blender.org/api/current/bpy.types.TrackToConstraint.html) — Defines track_axis valid values (TRACK_NEGATIVE_Z, etc.) and up_axis valid values (UP_Y, etc.). ; [PSHuman blender_render_human_ortho.py (HuggingFace)](https://huggingface.co/spaces/gradiopro/PSHuman/blob/main/blender/blender_render_human_ortho.py) — Shows spherical coordinate camera placement (azimuth/elevation/distance) + cam_constraint TRACK_NEGATIVE_Z / UP_Y + depsgraph update before render.
-
-### Cameras (Manual 4.5 LTS) · `✅ solid` · Blender 4.5 LTS
-**Camera types including orthographic for sprite turnaround.**
-- **How:** Ortho cameras for 8-dir sheets; ProcFunc EEVEE-vs-Cycles half stays ·.
-- **Gotchas:** Pin 4.x. ProcFunc (176) stays verified=0. Live GP headless needs bake (T85546).
-- **For Studio:** Headless blender -b -P farm; EEVEE_NEXT needs EGL/ICD; bake GP first.
-- **Verify (solid):** STUDY-027 Verifier ✅; pin 4.x [no external verdict — not checked]
-- **Sources:** [Cameras (Manual 4.5 LTS)](https://docs.blender.org/manual/en/4.5/render/cameras.html) — Ortho cameras 4.5
 
 ### EEVEE Next shadow configuration for clean sprite shadows (4.2+) · `✅ solid` · Blender 4.2+
 **EEVEE Next replaced the old per-resolution shadow cube/cascade maps with Virtual Shadow Maps and automatic bias. Knowing what still exists vs what was removed prevents script breakage and washed-out or jagged shadows.**
@@ -248,83 +233,4 @@ scene.render.resolution_percentage = 100
 - **For Studio:** Set cam_data.type = 'ORTHO' and cam_data.ortho_scale to match the character bounding box + ~30% margin. For the fixed 3/4-down 35° turnaround, position the camera at (0, -dist, dist*tan(35°)) looking at origin, then use Track-To (see recipe camera-track-to-target).
 - **Verify (solid):** API confirmed from PSHuman blender_render_human_ortho.py which sets cam.data.type = 'ORTHO' and cam.data.ortho_scale = 1.0 in a real production turnaround script. | cross-family (deepseek-v3.1): confirmed — Camera API remains unchanged since 2.8, orthographic setup is correct for sprite rendering. [confirmed by 1 of 1 juror(s) [confirmed]]
 - **Sources:** [PSHuman blender_render_human_ortho.py (HuggingFace)](https://huggingface.co/spaces/gradiopro/PSHuman/blob/main/blender/blender_render_human_ortho.py) — Sets cam.data.type = 'ORTHO', cam.data.ortho_scale, and cam.data.lens in a real 360-turnaround headless render script. ; [bpy.ops.import_scene — Blender Python API (current)](https://docs.blender.org/api/current/bpy.ops.import_scene.html) — Confirms bpy.ops.import_scene.gltf(filepath=...) operator for GLB import, consistent with camera/scene setup patterns.
-
-### Preventing pitch-black back views in 8-direction turnaround · `▸ plausible` · Blender 4.2+
-**When all lights are co-parented to the orbit pivot, the character's back faces the key and rim lights' target directions only from the front view. Back-facing views (N, NW, NE compass) can go very dark or silhouetted. This recipe shows how to keep back views readable.**
-- **How:** Strategy A — World-fixed ambient SUN (not parented to pivot):
-```python
-# Add a low-energy world-fixed sun that does NOT rotate with the pivot
-ambient_data = bpy.data.lights.new('WorldAmbient', 'SUN')
-ambient_data.energy = 1.0 # W/m²; low fill
-ambient_data.angle = math.radians(180) # full hemisphere = almost no directionality
-ambient_obj = bpy.data.objects.new('WorldAmbient', ambient_data)
-bpy.context.scene.collection.objects.link(ambient_obj)
-# Do NOT parent to pivot; stays world-fixed
-ambient_obj.rotation_euler = (math.radians(45), 0, 0) # aim from above
-``` Strategy B — Increase HDRI world strength for ambient fill:
-```python
-world = bpy.data.worlds['World']
-world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.2
-``` Strategy C — Increase rim light energy for back views dynamically:
-```python
-back_angles = {180, 225, 135} # N, NW, NE
-for i, angle_deg in enumerate(compass_angles): pivot.rotation_euler.z = math.radians(angle_deg) # Boost rim for back-facing compass directions rim_light = bpy.data.objects['LightRim'].data rim_light.energy = 800 if angle_deg in back_angles else 400 bpy.context.view_layer.update() bpy.ops.render.render(write_still=True)
-``` Strategy D (preferred for consistency) — Add a persistent back-fill AREA at low energy, world-fixed behind the character:
-```python
-back_data = bpy.data.lights.new('BackFill', 'AREA')
-back_data.energy = 200 # Watts, gentle back-fill
-back_data.size = 3.0
-back_obj = bpy.data.objects.new('BackFill', back_data)
-bpy.context.scene.collection.objects.link(back_obj)
-back_obj.location = (0, 3.0, 1.5) # behind character in world space
-# Track-To the character but DO NOT parent to pivot
-track = back_obj.constraints.new('TRACK_TO')
-track.target = bpy.data.objects['LookTarget']
-track.track_axis = 'TRACK_NEGATIVE_Z'
-track.up_axis = 'UP_Y'
-```
-- **Gotchas:** A world-fixed back-fill creates inconsistent lighting across angles — back views will appear brighter relative to front views. This is often acceptable for 2.5D sprites where the player mostly sees front/side angles.; EEVEE Next does not have a 'light falloff' node for stylized flat-shading control; use node materials with an Emission mix for cartoon-style fills.; In EEVEE Next, sun lights at angle = math.radians(180) act as near-uniform hemisphere fills — this is a useful hack for ambient fill without IBL.; Strategy C (dynamic energy change per angle) requires re-evaluating the depsgraph each time: always call view_layer.update() after changing light energy in a loop.
-- **For Studio:** Use Strategy D (world-fixed back-fill AREA at 150-250 W) as the base, combined with HDRI strength 0.5-0.8 for ambient. This prevents pitch-black backs without blowing out front-view contrast. Fine-tune per character material darkness.
-- **Verify (plausible):** The specific strategy is reasoned from EEVEE Next lighting behaviour (confirmed VSM, ambient IBL) and standard CG turnaround practice. The sun hemisphere trick (angle=180°) is inferred from Blender light angle docs. No direct source verified this exact combination — test in-engine. | cross-family (deepseek-v3.1): unverified — While the lighting strategies seem plausible, specific energy values and angle settings for ambient solutions require empirical testing in EEVEE Next. [only 0 of 1 juror(s) confirmed [unverified]]
-- **Sources:** [EEVEE Next Generation in Blender 4.2 LTS — Blender Developers Blog](https://code.blender.org/2024/07/eevee-next-generation-in-blender-4-2-lts/) — Confirms EEVEE Next IBL and shadow behaviour that motivates the ambient fill strategies. ; [Blender 4.2 EEVEE-Next Feedback thread](https://devtalk.blender.org/t/blender-4-2-eevee-next-feedback/31813) — Community reports on back-view darkness and lighting consistency issues in EEVEE Next, confirming this is a real production concern.
-
-### BlendFusion — 45°×8 horizontal ring · `?` · Blender 4.x
-**BlenderProc path-tracing; object-centric cameras on a horizontal ring, azimuth every 45° (8 views), fill-fraction framing.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [BlendFusion — 45°×8 horizontal ring](https://arxiv.org/abs/2604.09022) — 45°×8 orbit
-
-### MExECON — 8-view Blender orbit · `?` · Blender 4.x
-**Synthetic 8-view Blender orbit (360°, eye-level) for clothed avatars — multi-view turnaround remains standard.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [MExECON — 8-view Blender orbit](https://arxiv.org/abs/2508.15500) — 8-view eval/render
-
-### Orthographic projection Britannica · `?` · Blender 4.x
-**Analog: plan/elevation as 2D of 3D. Holds as geometry reason ortho beats perspective for readable turnaround frames.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Orthographic projection Britannica](https://www.britannica.com/technology/orthographic-projection-engineering) — ortho readability
-
-### Orthographic projection UW — turntable analog · `?` · Blender 4.x
-**Analog: parallel projectors → true-size 2D views. Holds for orthographic turntable cameras; limit: CAD ≠ 8-dir game orbit.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [Orthographic projection UW — turntable analog](https://uw.pressbooks.pub/enggraphics/chapter/orthographic-projection/) — ortho turntable analog
-
-### SimpleProc — eight look-at cameras · `?` · Blender 4.x
-**Blender EEVEE pipeline places eight look-at cameras per scene for multi-view coverage — same orbit count as studio 8-direction turnaround.**
-- **How:** See source URL; STUDY-003 Verifier-verified finding.
-- **Gotchas:** Pin 4.x; x recipes or silent KB flip.
-- **For Studio:** Headless turnaround / batch craft currency for Blender 4.x.
-- **Verify ():** STUDY-013 from STUDY-003 Verifier ✅; default verified=0 [no external verdict — not checked]
-- **Sources:** [SimpleProc — eight look-at cameras](https://arxiv.org/abs/2604.04925) — 8-view orbit
 

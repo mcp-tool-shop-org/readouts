@@ -1,12 +1,11 @@
 # Combat animation craft
-_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
-19 recipes · 10 recommended · 0 measured-on-rig.
+9 recipes · 9 recommended · 0 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
 | 2 | Attack structure: anticipation → active/hit frame → follow-through → recovery | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
-| 2 | Author the 6 battle key-poses to biomechanical targets (hand-author, don't retarget, don't guess) | blender | all-motion | ▸ reproduced | ✅ yes | 5 | 5 | · |
 | 2 | Exaggeration for small sprites: push poses 30–50% beyond naturalistic to survive the pixel grid | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Follow-through and overlapping action: capes, hair, cloth settle after the primary motion ends | n/a | all-motion | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Hit-stop / freeze frame: the moment of impact is held to deliver game feel | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
@@ -15,15 +14,6 @@ _The designed-not-generated principles: anticipation -> active/hit frame -> foll
 | 2 | Readable silhouette: every key pose reads at thumbnail size in all 8 directions | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Slow-in / slow-out (ease in/out): spacing that makes attacks feel weighted, not mechanical | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 2 | Smear / multi-position blur frame: one frame captures the full arc of a fast swing | n/a | attack | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
-| 9 | DQS Kavan — dual-quaternion vs LBS peer | docs | all-motion | docs | check | 4 | 4 | · |
-| 9 | LLVM phi/SSA identity merge analog (hold-with-limit) | docs | all-motion | analog | check | 4 | 4 | · |
-| 9 | Twelve principles pose-to-pose analog (hold-with-limit) | docs | all-motion | analog | check | 4 | 4 | · |
-| 9 | Twelve principles — pose-to-pose + anticipation peer | docs | all-motion | docs | check | 4 | 4 | · |
-| 9 | Unity IK foot/grip lock analog (hold-with-limit) | docs | all-motion | analog | check | 4 | 4 | · |
-| 9 | Unity IK — Humanoid IK Pass / hand-foot goals | docs | all-motion | docs | check | 4 | 4 | · |
-| 9 | Unity Root Motion anti-slide analog (hold-with-limit) | docs | all-motion | analog | check | 4 | 4 | · |
-| 9 | Unity Root Motion — Bake Into Pose / Feet Root Y | docs | all-motion | docs | check | 4 | 4 | · |
-| 9 | Unity Transform — child inherits parent weapon-chain peer | docs | all-motion | docs | check | 4 | 4 | · |
 
 ## Detail
 
@@ -54,26 +44,6 @@ Pull back to telegraph (anticipation), snap to the active/hit key frame (the mom
 
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed minimax-m3=confirmed] -> confirmed [confirmed by 3 of 3 juror(s) [confirmed]]
 - **Sources:** [The Animator's Survival Kit](https://www.amazon.com/Animators-Survival-Kit-Richard-Williams/dp/0571202284) (Richard Williams, 2001) — Codifies anticipation, the extreme key-pose method, and timing/spacing as the foundation of readable action in every animation medium including games. ; [The Illusion of Life: Disney Animation](https://www.amazon.com/Illusion-Life-Disney-Animation/dp/0786860707) (Frank Thomas, Ollie Johnston, 1981) — Introduces and defines the 12 principles of animation including anticipation and follow-through as the structural grammar of believable motion. ; [Animation Bootcamp: Fluid and Powerful Animation within Frame Restrictions](https://gdcvault.com/play/1020575/Animation-Bootcamp-Fluid-and-Powerful) (Mariel Cartwright (Lab Zero Games), 2014) — Demonstrates via Skullgirls and Street Fighter III that strong key frames plus anticipation and timing are the irreducible elements of readable combat animation, even within six-frame budgets.
-
-### Author the 6 battle key-poses to biomechanical targets (hand-author, don't retarget, don't guess) · `recommended` · ▸ reproduced
-**For static combat key-poses (idle-ready, guard, anticipation, strike, recovery, hurt) on an auto-rigged custom character, hand-author to biomechanical/silhouette targets solved numerically — it is faster than retarget-and-scrub for one frame, it is what shipped 2.5D/2D-from-3D games do, and it keeps restrictive mocap licenses out of the project.**
-The combat-craft principles (key-pose-first, exaggerate 30-50%, silhouette-reads-8-ways) say WHAT makes a pose read but not the joint angles. This recipe instantiates the 6 canonical poses with construction targets: idle-ready = lowered COM, flexed hips/knees, weight on balls of feet, ASYMMETRIC (no twinning). guard = bladed/staggered feet, bent knees, hands raised to chest/face, ELBOWS TUCKED IN (boxing guard; longsword Pflug/Ochs). anticipation = move OPPOSITE the strike first (weapon drawn back, rear foot loaded, torso counter-rotated). strike = held extreme at the far end of the wind-up arc, clean profile silhouette. recovery = overshoot then settle, loose parts (cape) drag after the main mass. hurt = COM thrown outside the base of support (a discrete labelable class). Author by SOLVING joint angles to a target hand/foot position (numeric forward-kinematics), not eyeballing — the sprite-motion poser uses world-axis delta rotations solved to chest-height hand targets; a single-axis guess threw the arms up (a touchdown). Mocap libraries amortize MOTION, not a single frame, and the clean-licensed humanoid libraries (CMU, 100STYLE, Mixamo) rarely beat hand-posing for one key-frame; the non-commercial traps (AMASS/SMPL, Ubisoft LaFAN1) are blocked for a shipped game and retargeting does NOT relicense them.
-- **For the pipeline:** Build a numeric pose-solver into the rig-proxy lane: name each key-pose's end-effector targets (hand at chest for guard, weapon-back for anticipation) and solve the bone rotations, then verify the silhouette in 8 directions. Cap authored joint flexion (see the rigging-lane deform recipe). The pose representation is role-keyed world-axis deltas (port across skeletons) resolved via the per-character roleMap. Never retarget AMASS/LaFAN1/Unreal-Lyra into a shippable asset.
-- **Engine:** blender · **Applies to:** all-motion · **Kind:** technique
-- **VRAM:** n/a
-- **Output license:** commercial **yes** (license: n/a) — Animation principles + biomechanics; hand-authored poses are studio IP. AMASS/SMPL and Ubisoft LaFAN1 are NON-COMMERCIAL and must not be retargeted into shipped assets; CMU Mocap / 100STYLE (CC BY) / Mixamo (in-product) are the clean fallbacks if a clip is ever used.
-- **Fit:** rig 5/5 · studio 5/5
-
-**Failure modes**
-
-| Symptom | Cause | Fix | Field |
-|---|---|---|---|
-| Hand-authored pose looks wrong / arms thrown up (a 'touchdown' instead of a guard) | Guessing joint angles, or a single world-axis rotation that cannot express a real stance (a guard needs >1 axis per joint) | Solve the bone rotations numerically to a named end-effector target (hand at chest height, elbows tucked); use a multi-axis-per-role pose format | summary |
-| All propless/posed characters default to the same splayed pose | No per-pose target authored; the rig falls back to a neutral spread | Author distinct body-attached targets per pose AND per character; validate the pose is deliberate and distinct, not just defect-free | summary |
-
-- **Best for:** combat-keypose (-, fit -) ; rig-proxy-lane (-, fit -) ; pose-authoring (-, fit -)
-- **Verify:** no external verdict — not checked
-- **Sources:** [The Illusion of Life: Disney Animation](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation) (Frank Thomas, Ollie Johnston, 1981) — Staging, anticipation (move opposite first), and solid drawing without twinning are the structural grammar of a readable pose; the pose must read in silhouette before any detail. ; [The Animator's Survival Kit](https://archive.org/details/TheAnimatorsSurvivalKitRichardWilliams) (Richard Williams, 2001) — Test every key-pose in profile silhouette; the strike is the held extreme at the far end of the wind-up arc that then recoils. ; [GDC Animation Bootcamp: Fluid and Powerful Animation within Frame Restrictions](https://www.gdcvault.com/play/1020017) (Mariel Cartwright (Lab Zero Games), 2014) — With a ~6-frame punch budget, spend it on a distinct wind-up key + a held strike key (Skullgirls) — strong exaggerated extremes carry the read, not frame count. ; [NTU RGB+D: A Large Scale Dataset for 3D Human Activity Analysis](https://arxiv.org/abs/1604.02808) (Amir Shahroudy, Jun Liu, Tian-Tsong Ng, Gang Wang, 2016) — Strike and stagger are enumerated reproducible action classes (punch/kick/push and staggering/falling), confirming the key-pose set maps to real labeled poses. ; [Art Design Deep Dive: Using a 3D pipeline for 2D animation in Dead Cells](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-) (Thomas Vasseur (Motion Twin), 2018) — Dead Cells renders hand-keyframed 3D rigs down to pixel sprites ('animations are designed, like 2D animations, on key frames'); the 3D-to-2D win is asset reuse, not motion capture. ; [AMASS dataset license](https://amass.is.tue.mpg.de/license.html) (Max Planck Institute (Mahmood et al.), 2019) — AMASS prohibits 'any use for commercial purposes... incorporation in a commercial product' and bars training methods for commercial use; retargeting does not relicense it.
 
 ### Exaggeration for small sprites: push poses 30–50% beyond naturalistic to survive the pixel grid · `recommended` · ▸ reproduced
 **At sprite resolutions of 32–64px, naturalistic poses lose their read — anticipation looks like micro-motion, weight looks like stillness; exaggerating every extreme pose by 30–50% beyond what feels right restores the intended read.**
@@ -276,94 +246,4 @@ A smear frame distorts, stretches, or ghost-multiples a limb across the frame to
 
 - **Verify:** cross-family jury [deepseek-v4-pro=confirmed glm-5.2=confirmed minimax-m3=confirmed] -> confirmed [confirmed by 3 of 3 juror(s) [confirmed]]
 - **Sources:** [Smearframes in Video Games](https://theses.fh-hagenberg.at/system/files/pdf/Lendenfeld18.pdf) (Christoph Lendenfeld, 2018) — Surveys smear frame types (elongated inbetweens, motion trails, multiples) and their use in game animation, with case studies from Overwatch, showing that smear frames communicate rapid motion in real-time interactive contexts without increasing frame rates. ; [The Illusion of Life: Disney Animation](https://www.amazon.com/Illusion-Life-Disney-Animation/dp/0786860707) (Frank Thomas, Ollie Johnston, 1981) — Overlapping action and follow-through principles imply that extreme fast-moving limbs between key poses must communicate the arc of travel, not a frozen intermediate position — the conceptual basis for smear frames.
-
-### DQS Kavan — dual-quaternion vs LBS peer · `situational` · docs
-**Dual-quaternion vs LBS artifacts — plate/weapon skinning peer**
-STUDY-058 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Geometric Skinning with Approximate Dual Quaternion Blending](https://users.cs.utah.edu/~ladislav/kavan08geometric/kavan08geometric.html) — Dual-quaternion vs LBS artifacts.
-
-### LLVM phi/SSA identity merge analog (hold-with-limit) · `situational` · analog
-**One identity value at a merge from predecessors — hold for cross-frame identity continuity; CFG ≠ CLIP drift.**
-STUDY-058 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [LLVM LangRef phi](https://llvm.org/docs/LangRef.html#phi-instruction) — SSA phi merges predecessor values.
-
-### Twelve principles pose-to-pose analog (hold-with-limit) · `situational` · analog
-**Pose-to-pose before filling intervals — hold for authored 4–6 keyposes→inbetween→cleanup; squash ≠ rigid weapon length.**
-STUDY-058 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Twelve basic principles of animation](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation) — Pose-to-pose before filling intervals.
-
-### Twelve principles — pose-to-pose + anticipation peer · `situational` · docs
-**Pose-to-pose + anticipation — keypose craft analog peer**
-STUDY-058 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Twelve basic principles of animation](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation) — Pose-to-pose + anticipation.
-
-### Unity IK foot/grip lock analog (hold-with-limit) · `situational` · analog
-**IK goals pose chains from end effectors — hold for foot-contact/grip lock; Mecanim ≠ orthographic 8-dir sprite cage.**
-STUDY-058 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Unity Inverse Kinematics](https://docs.unity3d.com/Manual/InverseKinematics.html) — IK goals (hands/feet) pose chains from end effectors.
-
-### Unity IK — Humanoid IK Pass / hand-foot goals · `situational` · docs
-**Humanoid IK Pass / hand-foot goals — foot/grip lock surface**
-STUDY-058 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Unity Inverse Kinematics](https://docs.unity3d.com/Manual/InverseKinematics.html) — Humanoid IK Pass / hand-foot goals.
-
-### Unity Root Motion anti-slide analog (hold-with-limit) · `situational` · analog
-**Root/Body + Bake Into Pose keeps orientation/displacement controlled — hold for root/anchor gates; ≠ diffusion canvas drift alone.**
-STUDY-058 Analogist Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Unity Root Motion](https://docs.unity3d.com/Manual/RootMotion.html) — Root/Body transform + Bake Into Pose anti-slide.
-
-### Unity Root Motion — Bake Into Pose / Feet Root Y · `situational` · docs
-**Bake Into Pose; Feet for Root Y — root/anchor peer**
-STUDY-058 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Unity Root Motion](https://docs.unity3d.com/Manual/RootMotion.html) — Bake Into Pose; Feet for Root Y.
-
-### Unity Transform — child inherits parent weapon-chain peer · `situational` · docs
-**Child inherits parent — rigid weapon-chain peer**
-STUDY-058 Practitioner Verifier ✅.
-- **For the pipeline:** STUDY-058 Verifier ✅.
-- **Engine:** docs · **Applies to:** all-motion · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-058 leftover minus prism deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-058 deepen [no external verdict — not checked]
-- **Sources:** [Unity Transform](https://docs.unity3d.com/Manual/class-Transform.html) — Child inherits parent.
 

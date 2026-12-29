@@ -1,7 +1,7 @@
 # Downsample & pixel finish
 _512px master -> 48/64px game sprite: Lanczos/area downscale, foot-anchor, union bbox, quantization/dithering, palette._ · wave 5 · 2026-09-07 · [‹ catalog index](README.md)
 
-19 recipes · 4 recommended · 1 measured-on-rig.
+10 recipes · 4 recommended · 1 measured-on-rig.
 
 | ↓ | Recipe | Engine | Applies | Evidence | Comm | Rig | Studio | ✓ |
 |---|--------|--------|---------|----------|------|-----|--------|---|
@@ -10,20 +10,11 @@ _512px master -> 48/64px game sprite: Lanczos/area downscale, foot-anchor, union
 | 2 | Supersample + Lanczos/area downsample (512 -> 48/64px) | python | both | ▸ reproduced | ✅ yes | 5 | 5 | ✓ |
 | 6 | Orthographic camera + foot-anchor (bottom-center) registration | blender | both | · community | ✅ yes | 5 | 5 | ✓ |
 | 8 | Hiive adaptive pixel-art downscaler (majority-block + edge-preserving) | python | both | · single-run | ? unk | 4 | 3 | ✓ |
-| 9 | Aseprite CLI sheet export — packing hold-with-limit | docs | all | analog | check | 4 | 4 | · |
-| 9 | Aseprite CLI — sheet export surface | docs | all | docs | check | 4 | 4 | · |
 | 9 | BLOCK — pixel-quant character-to-skin | blender | sprites | paper | check | 4 | 4 | ✓ |
 | 9 | CSS image-rendering pixelated — display analog | blender | sprites | docs | check | 4 | 4 | ✓ |
-| 9 | CSS image-rendering — pixelated / crisp-edges display peer | docs | all | docs | check | 4 | 4 | · |
-| 9 | Heckbert median-cut — palette lock analog (paywall unverified) | docs | all | analog | check | 4 | 4 | · |
 | 9 | Heckbert median-cut — palette quant analog | blender | sprites | docs | check | 4 | 4 | ✓ |
-| 9 | Pillow Concepts — LANCZOS downsample + palette modes | docs | all | docs | check | 4 | 4 | · |
-| 9 | Pillow LANCZOS / palette modes — downsample hold-with-limit | docs | all | analog | check | 4 | 4 | · |
 | 9 | Pillow resampling — LANCZOS downsample | blender | sprites | docs | check | 4 | 4 | ✓ |
 | 9 | SD-piXL — low-res quantized imagery | blender | sprites | paper | check | 4 | 4 | ✓ |
-| 9 | SD-πXL — SDS palette tensor quantized pixel art (Binninger & Sorkine-Hornung 2024) | comfy | all | paper | check | 4 | 4 | · |
-| 9 | libGDX TexturePacker — atlas pack + .atlas | docs | all | docs | check | 4 | 4 | · |
-| 9 | libGDX TexturePacker — sheet packing hold-with-limit | docs | all | analog | check | 4 | 4 | · |
 
 ## Detail
 
@@ -156,26 +147,6 @@ The Hiive method (2025) creates a naive Lanczos/bilinear downscale, then runs ma
 - **Verify:** Both sources resolve (200). Hiive Labs blog confirms the adaptive downscaler: Lanczos/bilinear base + majority-color block sampling + edge-preserving mask, with 2x retaining most features for character sprites. GitHub hiive/pixel_scale exists (Python pix.py + Streamlit streamlit_main.py) and has NO LICENSE file — so 'no license stated, all-rights-reserved by default, commercial_use: unknown' is ACCURATE. License/commercial_use claim confirmed correct. [hiivelabs.com blog + github.com/hiive/pixel_scale confirm the exact method (Lanczos/bilinear base + majority-color blocks + edge mask + conditional merge) and the 2x/3x guidance; repo has no LICENSE file.]
 - **Sources:** [Adaptive Downscaling of Pixel Art](https://hiivelabs.com/blog/gamedev/graphics/2025/01/19/adaptive-downscaling-pixel-art/) (Hiive Labs, 2025) — Combines a naive Lanczos/bilinear downscale with majority-color block sampling and edge-preserving masking to retain edges, shading, and transparency better than nearest-neighbor or bilinear; 2x works best for character sprites, 3x is the practical floor. ; [hiive/pixel_scale](https://github.com/hiive/pixel_scale) (hiive, 2025) — Python/Streamlit reference implementation of the adaptive downscaler; repository contains no LICENSE file, so reuse rights are unspecified (default all-rights-reserved).
 
-### Aseprite CLI sheet export — packing hold-with-limit · `situational` · analog
-**`-b` batch `--sheet` + sheet-type + JSON data — hold for deterministic sheet packing export; limit ≠ invent-verify 486.**
-STUDY-059 Analogist #5 Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Aseprite CLI sheet export](https://www.aseprite.org/docs/cli/) — `-b` batch `--sheet` + sheet-type (rows/columns/packed) + JSON data.
-
-### Aseprite CLI — sheet export surface · `situational` · docs
-**`-b` `--sheet`/`--data`; sheet-type horizontal/vertical/rows/columns/packed — sheet-export surface**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Aseprite CLI](https://www.aseprite.org/docs/cli/) — `-b` `--sheet`/`--data`; sheet-type horizontal/vertical/rows/columns/packed.
-
 ### BLOCK — pixel-quant character-to-skin · `situational` · paper
 **MLLM dual-panel preview to FLUX.2 atlas to nearest-neighbor 64x64 UV skin; EvolveLoRA curriculum — pixel-grid + integer-upsample lock.**
 MLLM dual-panel preview to FLUX.2 atlas to nearest-neighbor 64x64 UV skin; EvolveLoRA curriculum — pixel-grid + integer-upsample lock.
@@ -196,26 +167,6 @@ Nearest-neighbor upscale preserves hard pixel edges. Holds for display of finish
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [MDN confirms image-rendering: pixelated uses a nearest-neighbor-like algorithm that preserves contrast/edges with no blurring. Carries a 'do not flip' verifier directive.]
 - **Sources:** [CSS image-rendering pixelated — display analog](https://developer.mozilla.org/en-US/docs/Web/CSS/image-rendering) — Nearest-neighbor upscale preserves hard pixel edges. Holds for display of finished pixel sprites.
 
-### CSS image-rendering — pixelated / crisp-edges display peer · `situational` · docs
-**`pixelated`/`crisp-edges` nearest-neighbor-class — display peer**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [CSS image-rendering](https://developer.mozilla.org/en-US/docs/Web/CSS/image-rendering) — `pixelated`/`crisp-edges` nearest-neighbor-class.
-
-### Heckbert median-cut — palette lock analog (paywall unverified) · `situational` · analog
-**Choose one shared colormap; remap all pixels — hold for palette lock at 48–64px finish; limit ≠ inventing a named studio palette recipe.**
-STUDY-059 Analogist #2 paywall unverified.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 Verifier: Analogist #1/#2 paywall unverified — do not land as verified. [no external verdict — not checked]
-- **Sources:** [Color image quantization for frame buffer display (median-cut)](https://dl.acm.org/doi/10.1145/800064.801294) — Median-cut shared colormap; remap all pixels to that table.
-
 ### Heckbert median-cut — palette quant analog · `situational` · docs
 **Median-cut chooses a shared colormap; remap all pixels to that table. Holds for palette lock at 48-64px.**
 Median-cut chooses a shared colormap; remap all pixels to that table. Holds for palette lock at 48-64px.
@@ -225,26 +176,6 @@ Median-cut chooses a shared colormap; remap all pixels to that table. Holds for 
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [Matches Heckbert's median-cut algorithm (splits colorspace regions to equalize pixel counts per region). No year is cited in this entry to check. Carries a 'do not flip' directive.]
 - **Sources:** [Heckbert median-cut — palette quant analog](https://dl.acm.org/doi/10.1145/800064.801294) — Median-cut chooses a shared colormap; remap all pixels to that table. Holds for palette lock at 48-64px.
-
-### Pillow Concepts — LANCZOS downsample + palette modes · `situational` · docs
-**`Resampling.LANCZOS` tops downscale table; mode `P` palette — downsample peer**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Pillow Concepts](https://pillow.readthedocs.io/en/stable/handbook/concepts.html) — `Resampling.LANCZOS` tops downscale table; mode `P` palette.
-
-### Pillow LANCZOS / palette modes — downsample hold-with-limit · `situational` · analog
-**High-quality Lanczos downsample + palette-indexed modes — hold for 512→48/64 + palette finish; limit ≠ verified flip of any avoid-row.**
-STUDY-059 Analogist #3 Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [Pillow Concepts — Resampling.LANCZOS / palette modes](https://pillow.readthedocs.io/en/stable/handbook/concepts.html) — Lanczos downsample; palette-indexed pixel modes.
 
 ### Pillow resampling — LANCZOS downsample · `situational` · docs
 **Resampling.LANCZOS ranked highest downscale quality among listed filters; P mode = palette pixels.**
@@ -265,34 +196,4 @@ SDS + Gumbel-softmax palette tensor for crisp HxW x n quantized pixel art from p
 - **Fit:** rig 4/5 · studio 4/5
 - **Verify:** STUDY-017 from STUDY-007 Verifier ✅; default verified=0 [arXiv:2410.06236 / SIGGRAPH Asia 2024 confirms SD-piXL uses score distillation + Gumbel-softmax over an HxWxn tensor for quantized pixel art from a prompt/image. Carries a verifier directive.]
 - **Sources:** [SD-piXL — low-res quantized imagery](https://arxiv.org/abs/2410.06236) — SDS + Gumbel-softmax palette tensor for crisp HxW x n quantized pixel art from prompt/image.
-
-### SD-πXL — SDS palette tensor quantized pixel art (Binninger & Sorkine-Hornung 2024) · `situational` · paper
-**SDS palette tensor quantized pixel art — downsample-finish deepen**
-STUDY-059 Scholar deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** comfy · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [SD-πXL](https://arxiv.org/abs/2410.06236) — SDS palette tensor quantized pixel art.
-
-### libGDX TexturePacker — atlas pack + .atlas · `situational` · docs
-**Atlas pack + `.atlas`; padding/bleed — packing analog peer**
-STUDY-059 Practitioner deepen.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [libGDX TexturePacker](https://libgdx.com/wiki/tools/texture-packer) — Atlas pack + `.atlas`; padding/bleed.
-
-### libGDX TexturePacker — sheet packing hold-with-limit · `situational` · analog
-**Pack many rects into one atlas; bind once, draw many — hold for sprite-sheet packing / row-per-anim metadata; limit ≠ diffusion invent.**
-STUDY-059 Analogist #4 Verifier ✅ hold-with-limit.
-- **For the pipeline:** STUDY-059 Verifier ✅.
-- **Engine:** docs · **Applies to:** all · **Base:** general · **Kind:** technique
-- **Output license:** commercial **check** (license: see-source) — STUDY-059 deepen; verified=0
-- **Fit:** rig 4/5 · studio 4/5
-- **Verify:** STUDY-059 deepen [no external verdict — not checked]
-- **Sources:** [libGDX TexturePacker](https://libgdx.com/wiki/tools/texture-packer) — Pack many rects into one atlas; bind once, draw many.
 

@@ -38,11 +38,11 @@ class, and ran TRELLIS turnarounds.
 
 ## Provenance
 
-Run config `E:/AI/training/tallow_fen_style_v3.yaml` (identical pinned recipe vs v1/v2); dataset
+Run config `<workspace>/training/tallow_fen_style_v3.yaml` (identical pinned recipe vs v1/v2); dataset
 package `tp-20260617-132101-7bba` (99 records, 8 classes); A/B + SigLIP2 probes + strength sweeps
-under `E:/AI/training/ab_tallow/v3_*`; trajectory baseline
+under `<workspace>/training/ab_tallow/v3_*`; trajectory baseline
 `vector-caliper/baselines/qwen-lora-tallow-fen-v3.{json,svg}`; turnarounds under
-`E:/AI/training/p2_turnaround_v3/`. PRs: style-dataset-lab #27, studio
+`<workspace>/training/p2_turnaround_v3/`. PRs: style-dataset-lab #27, studio
 `KICKOFF-bestiary-expansion.md` (COMPLETE).
 
 ## Verification
