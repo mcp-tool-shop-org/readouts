@@ -18,11 +18,17 @@ from refresh_meta import set_meta_currency  # currency pointer is derived from t
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+_SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if _SHARED not in sys.path:
+    sys.path.insert(0, _SHARED)
+from safe_paths import validate_slug
 DB = os.path.join(ROOT, "models.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
 from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
 
 WAVE_TITLES = {1: "Foundation — best current models per domain"}
 
@@ -62,6 +68,7 @@ def main(path):
         con.executescript(f.read())
     cur = con.cursor()
     ensure_cloud_columns(cur)
+    VERD = Verdicts(ROOT)
 
     # Wave metadata: prefer the wave file's own top-level fields (title, domain_scope,
     # agent_count, verifier_note, dispatch_path — present from wave 5 on), falling back
@@ -72,7 +79,12 @@ def main(path):
     w_vnote = data.get("verifier_note") or (
         "Reasoning-stripped adversarial verifier per lane; WebFetch as retrieval oracle "
         "(existence/license/specs). Family-different prism/roleos path deferred to a later wave.")
-    w_dpath = data.get("dispatch_path") or "waves/wave-01-foundation/dispatch.md"
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    w_dpath = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
 
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
     if row:
@@ -104,6 +116,8 @@ def main(path):
     slugs = WaveSlugTracker(wave_no)
     for lane in lanes:
         lslug = lane.get("slug")
+        if lslug is not None:
+            validate_slug(lslug)
         category_id = cat.get(lslug)
         if category_id is None and lslug:  # safety net for a brand-new lane slug
             cur.execute("INSERT OR IGNORE INTO categories(slug,name,description,sort) VALUES(?,?,?,?)",
@@ -113,32 +127,37 @@ def main(path):
         research = lane.get("research") or {}
         verify = lane.get("verify") or {}
         verdicts = {(v.get("model") or "").strip().lower(): v for v in (verify.get("verdicts") or [])}
+        VERD.use_lane(lane)
 
         for m in (research.get("models") or []):
             name = m.get("name")
             mslug = slugify(m.get("slug") or name)
             existing = slugs.resolve(cur, "models", mslug)
+            verified, vstatus, vnote_ext, corr = VERD.for_entry(mslug, name)
             v = verdicts.get((name or "").strip().lower(), {})
             overall = v.get("overall")
-            verified = 1 if overall in ("confirmed", "confirmed-with-fixes") else 0
-            parts = []
-            if overall:
-                parts.append(f"verdict={overall}")
-            if v.get("currency"):
-                parts.append(f"currency={v['currency']}")
-            if v.get("license_status") == "corrected" and v.get("license_correction"):
-                parts.append(f"license-correction: {v['license_correction']}")
-            if v.get("fixes"):
-                parts.append(f"fixes: {v['fixes']}")
-            if v.get("note"):
-                parts.append(v["note"])
-            vnote = " | ".join(parts) or None
+            if mslug in VERD.ledger:
+                vnote = note_with_corrections(vnote_ext, corr)
+            else:
+                parts = []
+                if overall:
+                    parts.append(f"verdict={overall}")
+                if v.get("currency"):
+                    parts.append(f"currency={v['currency']}")
+                if v.get("license_status") == "corrected" and v.get("license_correction"):
+                    parts.append(f"license-correction: {v['license_correction']}")
+                if v.get("fixes"):
+                    parts.append(f"fixes: {v['fixes']}")
+                if v.get("note"):
+                    parts.append(v["note"])
+                vnote = note_with_corrections(" | ".join(parts) or vnote_ext, corr)
 
             r32 = m.get("runs_on_32gb")
             r32 = 1 if r32 is True else (0 if r32 is False else None)
-            status, tier = m.get("status"), m.get("quality_tier")
+            status = "avoid" if vstatus == "avoid" else (m.get("status") or vstatus)
+            tier = m.get("quality_tier")
             verified, status, vnote = merge_verification(
-                existing, verified, status, vnote, has_external_verdict=bool(overall)
+                existing, verified, status, vnote, has_external_verdict=((mslug in VERD.ledger) or bool(overall))
             )
             if existing is not None:
                 model_id = existing["id"]
@@ -254,9 +273,9 @@ def main(path):
     # make meta lie about how current the KB is. (wave 0 = local-workflows seed.)
     meta = {
         "kb_name": "model-knowledge",
-        "storage_convention": (r"checkpoints/unets/loras -> E:\AI-Models\ComfyUI\models\<class>\ ; "
-                               r"HF cache -> E:\AI-Models\hf-cache (set HF_HOME) ; Ollama -> E:\AI-Models\Ollama"),
-        "runtime_ref": r"comfyui-setup.md (memory): runtime E:\AI-Models\ComfyUI-runtime ; comfy-headless client v2.5.2",
+        "storage_convention": (r"checkpoints/unets/loras -> <models-dir>\ComfyUI\models\<class>\ ; "
+                               r"HF cache -> <models-dir>\hf-cache (set HF_HOME) ; Ollama -> <models-dir>\Ollama"),
+        "runtime_ref": r"comfyui-setup.md (memory): runtime <models-dir>\ComfyUI-runtime ; comfy-headless client v2.5.2",
     }
     for k, vv in meta.items():
         cur.execute("INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)", (k, vv))

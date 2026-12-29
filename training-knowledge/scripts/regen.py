@@ -13,7 +13,7 @@ One command, idempotent — same DB in, byte-identical artifacts out (modulo the
 Usage:  python scripts/load_db.py waves/wave-NN/research-raw.json   # ingest the wave
         python scripts/regen.py                                     # rebuild everything
 """
-import subprocess, sys, os, shutil, sqlite3
+import argparse, subprocess, sys, os, shutil, sqlite3
 try:  # parent console may be cp1252 (Win/py3.14); make our own prints UTF-8 + ordered vs subprocess output
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 except Exception:
@@ -33,9 +33,12 @@ STEPS = [
     ("index    (DB -> readout/index.{html,md,json})", [PY, "../shared/gen_index.py"]),     # shared, profile-driven
     ("reports  (DB -> readout/waves+verification.{html,md})", [PY, "../shared/gen_reports.py"]),  # dispatch + receipt
     ("loadout  (DB -> .claude/loadout/index.json)", [PY, "scripts/gen_loadout.py"]),
+    ("curric   (DB -> curriculum.json for role-os S6 training programs)", [PY, "scripts/gen_curriculum.py"]),
+]
+
+ROOT_STEPS = [
     ("root     (-> ../.claude/loadout/index.json)", [PY, "../shared/gen_root_loadout.py"]),
     ("root idx (-> ../index.{html,md,json})",       [PY, "../shared/gen_root_index.py"]),   # monorepo front door
-    ("curric   (DB -> curriculum.json for role-os S6 training programs)", [PY, "scripts/gen_curriculum.py"]),
 ]
 
 def run(label, cmd):
@@ -44,14 +47,23 @@ def run(label, cmd):
     if r.returncode != 0:
         sys.exit(f"✗ FAILED at: {label}  ({' '.join(cmd)})")
 
-def main():
-    for label, cmd in STEPS:
+def should_skip_root(argv=None):
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--skip-root", action="store_true", help="Skip root index/loadout rebuilds and root validation.")
+    args = parser.parse_args(argv)
+    return args.skip_root or os.environ.get("READOUTS_SKIP_ROOT", "").strip().lower() in ("1", "true", "yes")
+
+def main(argv=None):
+    skip_root = should_skip_root(argv)
+    steps = STEPS if skip_root else STEPS + ROOT_STEPS
+    for label, cmd in steps:
         run(label, cmd)
-    # validate both loadout indexes (ai-loadout is a global CLI; best-effort)
+    # validate loadout index(es) (ai-loadout is a global CLI; best-effort)
     al = shutil.which("ai-loadout")
     print("\n› validate (ai-loadout)")
     if al:
-        for idx in [".claude/loadout/index.json", "../.claude/loadout/index.json"]:
+        idxs = [".claude/loadout/index.json"] if skip_root else [".claude/loadout/index.json", "../.claude/loadout/index.json"]
+        for idx in idxs:
             subprocess.run([al, "validate", idx], env=ENV)
     else:
         print("  (ai-loadout not on PATH — skipping validate; run it manually)")

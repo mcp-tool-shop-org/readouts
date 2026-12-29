@@ -46,11 +46,17 @@ from migrate_s6 import migrate_s6  # apply schema.sql + S6 column ALTERs idempot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+_SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if _SHARED not in sys.path:
+    sys.path.insert(0, _SHARED)
+from safe_paths import validate_slug
 DB = os.path.join(ROOT, "training.db")
 SCHEMA = os.path.join(ROOT, "schema.sql")
 
+# One definition of `verified`, shared by every KB — see shared/verdicts.py.
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "shared"))
 from slugs import WaveSlugTracker, merge_verification, source_exists  # noqa: E402
+from verdicts import Verdicts, note_with_corrections  # noqa: E402
 
 WAVE_TITLES = {
     1: "Foundation — the SDXL spine + cross-cutting method/dataset/eval/debug craft (thin pass, prove the partition)",
@@ -129,15 +135,42 @@ def main(path):
     lanes = data.get("lanes", [])
     # the wave file's own verification record and scope win over the generic defaults;
     # both are refreshed on reload so a re-ingest produces the same row as a first ingest
-    verifier_note = data.get("verifier_note") or DEFAULT_VERIFIER_NOTE
-    domain_scope = data.get("domain_scope") or DEFAULT_DOMAIN_SCOPE
-    # curated titles win; otherwise use the wave file's own, minus the "Wave N —" it repeats
-    title = WAVE_TITLES.get(wave_no) or wave_file_title(data.get("title"), wave_no) or f"Wave {wave_no}"
+    verification = data.get("verification")
+    if data.get("verifier_note"):
+        verifier_note = data["verifier_note"]
+    elif isinstance(verification, dict) and verification:
+        verifier_note = " | ".join(f"{k}: {v}" for k, v in verification.items() if v)
+    else:
+        verifier_note = DEFAULT_VERIFIER_NOTE
+
+    if data.get("domain_scope"):
+        domain_scope = data["domain_scope"]
+    elif data.get("doctrine_url"):
+        label = data.get("swarm_id") or data.get("name") or f"wave-{wave_no}"
+        domain_scope = f"doctrine wave ({label}): {data['doctrine_url']}"
+    else:
+        domain_scope = DEFAULT_DOMAIN_SCOPE
+
+    # curated titles win; otherwise use the wave file's own title or doctrine wave name
+    title = (WAVE_TITLES.get(wave_no)
+             or wave_file_title(data.get("title") or data.get("name"), wave_no)
+             or f"Wave {wave_no}")
+    agent_count = data.get("agent_count")
+    if agent_count is None:
+        agent_count = len(data.get("agents") or []) if not lanes else len(lanes)
+
+    wave_dir = os.path.dirname(os.path.abspath(path))
+    dispatch_path = (
+        f"waves/{os.path.basename(wave_dir)}/dispatch.md"
+        if os.path.isfile(os.path.join(wave_dir, "dispatch.md"))
+        else None
+    )
 
     con = sqlite3.connect(DB)
     con.execute("PRAGMA foreign_keys=ON")
     migrate_s6(con)  # schema.sql + S6 column ALTERs (idempotent); supersedes a bare executescript
     cur = con.cursor()
+    VERD = Verdicts(ROOT)
 
     # wave row (insert or refresh) ------------------------------------------------
     row = cur.execute("SELECT id FROM waves WHERE wave_number=?", (wave_no,)).fetchone()
@@ -149,14 +182,15 @@ def main(path):
         cur.execute("DELETE FROM technique_failures WHERE wave_id=?", (wave_id,))
         cur.execute("DELETE FROM sources WHERE wave_id=?", (wave_id,))
         cur.execute("UPDATE waves SET title=?, dispatched_date=?, status='synthesized', domain_scope=?, "
-                    "verifier_note=? WHERE id=?", (title, date, domain_scope, verifier_note, wave_id))
+                    "agent_count=?, verifier_note=?, dispatch_path=? WHERE id=?",
+                    (title, date, domain_scope, agent_count, verifier_note, dispatch_path, wave_id))
     else:
         cur.execute(
             """INSERT INTO waves(wave_number,title,dispatched_date,domain_scope,agent_count,verifier_note,status,dispatch_path)
                VALUES(?,?,?,?,?,?,?,?)""",
             (wave_no, title, date,
-             domain_scope, len(lanes), verifier_note,
-             "synthesized", f"waves/{os.path.basename(os.path.dirname(os.path.abspath(path)))}/dispatch.md"))
+             domain_scope, agent_count, verifier_note,
+             "synthesized", dispatch_path))
         wave_id = cur.lastrowid
 
     cat = {s: i_ for s, i_ in cur.execute("SELECT slug,id FROM categories")}
@@ -196,6 +230,8 @@ def main(path):
 
     for lane in lanes:
         lslug = lane.get("slug")
+        if lslug is not None:
+            validate_slug(lslug)
         category_id = cat.get(lslug)
         if category_id is None and lslug:  # safety net for a brand-new lane slug
             cur.execute("INSERT OR IGNORE INTO categories(slug,name,description,sort) VALUES(?,?,?,?)",
@@ -209,6 +245,7 @@ def main(path):
             key = (v.get("slug") or v.get("name") or "").strip().lower()
             if key:
                 verdicts[key] = v
+        VERD.use_lane(lane)
 
         # datasets first (so technique_datasets can resolve slug -> id) -----------
         ds_ids = {}
@@ -258,23 +295,26 @@ def main(path):
             existing = slugs.resolve(cur, "techniques", tslug)
             status = t.get("status")
             ev = t.get("evidence_strength")
+            verified, vstatus, vnote_ext, corr = VERD.for_entry(tslug, name)
             v = verdicts.get((t.get("slug") or name or "").strip().lower(), {})
             overall = v.get("overall")
-            if overall == "refuted":  # ANDON: external verifier contradicted a core claim — halt it at the gate
+            if vstatus == "avoid":  # ANDON: external verifier contradicted a core claim — halt it at the gate
                 n_refuted += 1
-                refuted.append((t.get("slug") or name, v.get("note")))
+                refuted.append((t.get("slug") or name, v.get("note") or vnote_ext))
                 continue
-            verified = 1 if overall in ("confirmed", "confirmed-with-fixes") else 0
-            parts = []
-            if overall:
-                parts.append(f"verdict={overall}")
-            if v.get("currency"):
-                parts.append(f"currency={v['currency']}")
-            if v.get("note"):
-                parts.append(v["note"])
-            vnote = " | ".join(parts) or None
+            if tslug in VERD.ledger:
+                vnote = note_with_corrections(vnote_ext, corr)
+            else:
+                parts = []
+                if overall:
+                    parts.append(f"verdict={overall}")
+                if v.get("currency"):
+                    parts.append(f"currency={v['currency']}")
+                if v.get("note"):
+                    parts.append(v["note"])
+                vnote = note_with_corrections(" | ".join(parts) or vnote_ext, corr)
             verified, status, vnote = merge_verification(
-                existing, verified, status, vnote, has_external_verdict=bool(overall)
+                existing, verified, status, vnote, has_external_verdict=((tslug in VERD.ledger) or bool(overall))
             )
 
             if existing is not None:

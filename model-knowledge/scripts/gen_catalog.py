@@ -5,11 +5,16 @@ DB-only (no dependency on raw swarm json) so it always reflects current DB state
 """
 import os
 import sqlite3
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.path.join(ROOT, "models.db")
 OUT = os.path.join(ROOT, "catalog")
+SHARED = os.path.join(os.path.dirname(ROOT), "shared")
+if SHARED not in sys.path:
+    sys.path.insert(0, SHARED)
+from safe_paths import safe_output_path
 
 COMM = {"yes": "✅ yes", "no": "⛔ no", "conditional": "⚠ cond", "unknown": "? unk"}
 
@@ -89,7 +94,7 @@ def write_cat(c, cat, wave, date):
     if wfs:
         L += ["## Workflows & sources\n", "| Kind | Name | URL | Note |", "|---|---|---|---|"]
         L += [f"| {cell(w['kind'])} | {cell(w['name'])} | {cell(w['url'])} | {cell(w['description'])} |" for w in wfs] + [""]
-    with open(os.path.join(OUT, cat["slug"] + ".md"), "w", encoding="utf-8") as f:
+    with open(safe_output_path(OUT, cat["slug"], "{slug}.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
 

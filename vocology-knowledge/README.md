@@ -24,7 +24,7 @@ A knowledge base of **sung-voice craft**: vocology (source–filter, registers, 
 
 This is **not** a models table. ACE-Step / DiffRhythm / Kokoro already live in [`model-knowledge/catalog/audio.md`](../model-knowledge/catalog/audio.md). This KB answers: *how does a singing engine have to behave to be a voice, and which local routes can honor an existing MIDI line?*
 
-**Consumer:** `E:\AI\ai-jam-sessions` (MIDI practice companion). Adjacent engine: `E:\AI\vocal-synth-engine` (deterministic additive + G2P + `VocalScore`).
+**Consumer:** `<workspace>\ai-jam-sessions` (MIDI practice companion). Adjacent engine: `<workspace>\vocal-synth-engine` (deterministic additive + G2P + `VocalScore`).
 
 ## Verification sweep (2026-09-09)
 

@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-07 · **Swarms:** 3 (encoder mechanics 13 agents, negative prompts 6, seed-vs-prompt 6) · **Recipes:** 103 (102 verified) · **Sources:** 195
 
-The lane that exists so no session — human or model — ever prose-dumps an encoder again. Born from a real failure: a hero (Kael) generated as a washed-out, faceless, generic nobody, and the operator wasted a loop tweaking tonemaps and re-rolling instead of fixing the actual cause (a prompt that fed a T5 encoder narrative prose it cannot ground). Every rule below is tagged for grounding; debunked myths are stored as `kind=anti-pattern / status=avoid` so searching the myth returns the debunk. Full encoder write-up: `E:/AI/trellis-work/encoder-prompt-craft-doctrine.md`.
+The lane that exists so no session — human or model — ever prose-dumps an encoder again. Born from a real failure: a hero (Kael) generated as a washed-out, faceless, generic nobody, and the operator wasted a loop tweaking tonemaps and re-rolling instead of fixing the actual cause (a prompt that fed a T5 encoder narrative prose it cannot ground). Every rule below is tagged for grounding; debunked myths are stored as `kind=anti-pattern / status=avoid` so searching the myth returns the debunk. Full encoder write-up: `<workspace>/trellis-work/encoder-prompt-craft-doctrine.md`.
 
 ## 1. Truncation — how many characters before it stops listening
 | Encoder | Hard limit | Load-bearing budget | At the cutoff |
