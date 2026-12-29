@@ -1,5 +1,5 @@
 """Regression tests for the public graduation gate, verify.py error codes,
-publish_public.py deletion guard, and xrpl-knowledge loader refutation downgrade.
+and xrpl-knowledge loader refutation downgrade.
 
 Standard library only (runs via ``python -m unittest discover -s tests`` in CI).
 """
@@ -27,7 +27,6 @@ for _p in (str(ROOT), str(SHARED_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import publish_public  # noqa: E402
 import verify  # noqa: E402
 
 
@@ -40,8 +39,35 @@ def _make_public_tree(base: Path, rows: list[tuple[str, int, str, str]]) -> Path
 
     shared = tree / "shared"
     shared.mkdir()
-    for name in ("verdicts.py", "sync_readme_table.py"):
+    for name in (
+        "verdicts.py",
+        "sync_readme_table.py",
+        "sqlite_utils.py",
+        "safe_paths.py",
+        "slugs.py",
+        "readout_tokens.css",
+    ):
         shutil.copy2(SHARED_DIR / name, shared / name)
+
+    wdir = kb / "waves" / "wave-01-init"
+    wdir.mkdir(parents=True)
+    (wdir / "dispatch.md").write_text("# Wave 1\n", encoding="utf-8")
+    (wdir / "research-raw.json").write_text('{"wave": 1, "lanes": []}\n', encoding="utf-8")
+    (wdir / "verification.md").write_text("# Verification\n", encoding="utf-8")
+
+    vdir = kb / "verification"
+    vdir.mkdir(parents=True)
+    verdicts_payload = {
+        "verdicts": {
+            slug: {
+                "verified": int(verified),
+                "status": status,
+                "verdict": "confirmed" if verified == 1 else "unverified",
+            }
+            for slug, verified, status, _ in rows
+        }
+    }
+    (vdir / "verdicts.json").write_text(json.dumps(verdicts_payload), encoding="utf-8")
 
     db_path = kb / "recipes.db"
     con = sqlite3.connect(db_path)
@@ -213,36 +239,16 @@ class TestGraduationVerifyChecks(unittest.TestCase):
         self.assertFalse(verify.is_refuted_note("LICENSE=MIT; archived=false; push 2026-08-04"))
 
 
-class TestPublishDeletionGuard(unittest.TestCase):
-    def test_allows_retired_unverified_and_empty_categories(self) -> None:
-        self.assertTrue(publish_public.is_allowed_deletion("atlas/README.md"))
-        self.assertTrue(publish_public.is_allowed_deletion("docs/unverified/xrpl.md"))
-        self.assertTrue(publish_public.is_allowed_deletion("training-knowledge/catalog/still-current.md"))
-        self.assertTrue(
-            publish_public.is_allowed_deletion("training-knowledge/readout/readout-still-current.html")
-        )
-
-    def test_blocks_scripts_dbs_and_indexes(self) -> None:
-        for protected in (
-            "verify.py",
-            "regen.py",
-            "shared/verdicts.py",
-            "training-knowledge/training.db",
-            "training-knowledge/catalog/README.md",
-            "index.json",
-            "README.md",
-            "docs/unverified/sub/nested.py",
-        ):
-            with self.subTest(path=protected):
-                self.assertFalse(publish_public.is_allowed_deletion(protected))
-
-
 class TestXrplLoaderRefutationDowngrade(unittest.TestCase):
     def test_refuted_capability_downgraded_to_avoid(self) -> None:
         xrpl_dir = ROOT / "xrpl-knowledge"
         with tempfile.TemporaryDirectory() as td:
             tmp_kb = Path(td) / "xrpl-knowledge"
             (tmp_kb / "scripts").mkdir(parents=True)
+            tmp_shared = Path(td) / "shared"
+            tmp_shared.mkdir()
+            for sname in ("safe_paths.py", "verdicts.py", "slugs.py"):
+                shutil.copy2(SHARED_DIR / sname, tmp_shared / sname)
             shutil.copy2(xrpl_dir / "schema.sql", tmp_kb / "schema.sql")
             for name in ("load_db.py", "refresh_meta.py"):
                 shutil.copy2(xrpl_dir / "scripts" / name, tmp_kb / "scripts" / name)

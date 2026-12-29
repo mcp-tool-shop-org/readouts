@@ -10,7 +10,7 @@ Recipes whose `evidence_strength` is ▣ **measured-on-rig** — validated on th
 
 | Lane | Recipe | Engine | Applies | Comm | Validated under | ✓ |
 |---|---|---|---|---|---|---|
-| Mesh-path 360 (image to 3D to multi-view) | TRELLIS.2-4B image -> textured GLB on RTX 5090 (Blackwell) | trellis2 | turnaround | ✅ yes | RTX 5090 32GB, Win11, trellis2-env torch 2.10.0+cu130, ATTN_BACKEND=sdpa + grafted Blackwell sparse-attention (_sdpa_varlen), HF_HOME=E:/AI-Models/hf-cache. 512^3: gen 60s, gen-peak 3.4GB (allocator), 582k->482k verts, 35.9MB GLB. 1024_cascade: gen 37s, gen-peak 3.5GB, 2.26M->477k verts, 38.3MB GLB. Watchdog clean. | ✓ |
+| Mesh-path 360 (image to 3D to multi-view) | TRELLIS.2-4B image -> textured GLB on RTX 5090 (Blackwell) | trellis2 | turnaround | ✅ yes | RTX 5090 32GB, Win11, trellis2-env torch 2.10.0+cu130, ATTN_BACKEND=sdpa + grafted Blackwell sparse-attention (_sdpa_varlen), HF_HOME=<models-dir>/hf-cache. 512^3: gen 60s, gen-peak 3.4GB (allocator), 582k->482k verts, 35.9MB GLB. 1024_cascade: gen 37s, gen-peak 3.5GB, 2.26M->477k verts, 38.3MB GLB. Watchdog clean. | ✓ |
 | Render & lighting | Blender 5.0.1 headless 8-direction camera-parented light rig | blender | game-sprite | ✅ yes | Blender 5.0.1 headless on RTX 5090; 8 views ~7s; API probed 2026-06-07. | ✓ |
 | Render & lighting | Studio HDRI ambient fill (Studio Kontrast 04, CC0) | blender | game-sprite | ✅ yes | Rendered with + without HDRI, looked-at on the rig 2026-06-07. | ✓ |
 | Downsample & pixel finish | Lanczos 512->64px, foot-anchored, union-bbox | python | game-sprite | ✅ yes | Ran on the 8 Blender renders; 64px contact sheet looked-at 2026-06-07. | ✓ |

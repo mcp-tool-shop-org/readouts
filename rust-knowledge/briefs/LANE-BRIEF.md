@@ -1,7 +1,7 @@
 # Research lane brief — rust-knowledge, 2026-09-25
 
 You are one research lane of a study-swarm building **rust-knowledge**, a readouts knowledge base
-(`E:/AI/readouts/rust-knowledge`) whose job is to let the crew build **si-rpg-engine** properly in Rust.
+(`<workspace>/readouts/rust-knowledge`) whose job is to let the crew build **si-rpg-engine** properly in Rust.
 The KB has three tiers, one wave each: **essentials** (the Rust a builder must never get wrong),
 **advanced** (the parts of the language that decide design), and **si-rpg-engine** (how Rust is and
 will be used in this engine). Your lane's scope, questions, exclusions and engine hooks are in your
@@ -9,7 +9,7 @@ dispatch prompt, copied from `briefs/lanes.json`.
 
 ## The target, in one paragraph (measured 2026-09-25 — rely on it, do not re-derive it)
 
-si-rpg-engine (`mcp-tool-shop-org/si-rpg-engine`, public, local read-only checkout `E:/AI/si-rpg-engine`,
+si-rpg-engine (`mcp-tool-shop-org/si-rpg-engine`, public, local read-only checkout `<workspace>/si-rpg-engine`,
 `main` = `e5fbcb9`) is a deterministic, hashed, replayable **3D** simulation engine. The tick runs on a
 fixed 1/64 s quantum in JavaScript; **the physics law is Rust compiled to one WebAssembly binary**:
 crate `solver/` (`si-solver`, edition **2021**, `crate-type = ["cdylib"]`), `rapier3d-f64 = "0.35.3"`
@@ -77,7 +77,7 @@ Wherever code can show a claim, the recipe carries **checks** that the compile o
 pinned `rustc 1.98.1` — target at least 7 of every 10 recipes in the essentials and advanced lanes, and
 every si-rpg-engine recipe that code can show. A good check proves the claim: the anti-pattern fails with
 its exact error code or lint, the fix compiles, a behaviour prints its value. Format and fields: read the
-docstring at the top of `E:/AI/readouts/rust-knowledge/scripts/compile_oracle.py`. Deps are limited to
+docstring at the top of `<workspace>/readouts/rust-knowledge/scripts/compile_oracle.py`. Deps are limited to
 the oracle set (`rapier3d_f64` 0.35.3 + enhanced-determinism, `parry3d_f64` 0.30.2, `serde` (derive),
 `serde_json` (float_roundtrip), `thiserror` 2, `anyhow`, `libm`, `bytemuck` (derive), `slotmap`,
 `indexmap`, `smallvec`, `arrayvec`, `xxhash_rust` (xxh3, xxh64), `proptest`, `wasmparser` 0.259), host
@@ -87,7 +87,7 @@ call one export through node (`wasm_call`). No `#![feature]` except to show E055
 Before you finish, run your lane through the oracle and get every check to PASS:
 
 ```
-python E:/AI/readouts/rust-knowledge/scripts/compile_oracle.py check E:/AI/readouts/rust-knowledge/waves/<wave>/lanes/<laneSlug>.json
+python <workspace>/readouts/rust-knowledge/scripts/compile_oracle.py check <workspace>/readouts/rust-knowledge/waves/<wave>/lanes/<laneSlug>.json
 ```
 
 **If the compiler disagrees with your claim, your claim is wrong: fix the claim, never bend the check to
@@ -96,7 +96,7 @@ recipe's prose says. An independent verifier compares them.
 
 ## OUTPUT (two files, nothing else)
 
-1. `E:/AI/readouts/rust-knowledge/waves/<wave>/lanes/<laneSlug>.json` — the load contract:
+1. `<workspace>/readouts/rust-knowledge/waves/<wave>/lanes/<laneSlug>.json` — the load contract:
 
 ```json
 {
@@ -128,7 +128,7 @@ recipe's prose says. An independent verifier compares them.
 the si-rpg-engine tier `engine_note` is mandatory and must name the file, function, pin or slice it
 bears on; in the other tiers write one only where the link is real.
 
-2. `E:/AI/readouts/rust-knowledge/waves/<wave>/<laneSlug>.md` — a packet of at most 600 words: a
+2. `<workspace>/readouts/rust-knowledge/waves/<wave>/<laneSlug>.md` — a packet of at most 600 words: a
 one-line answer to each lane question, then numbered findings in the form
 `N. **<finding>.** <Org/author> <year> (<title>, <URL>). Implication: <what a builder of si-rpg-engine does>.`
 Specificity over breadth. Say plainly where the evidence is thin.
@@ -136,7 +136,7 @@ Specificity over breadth. Say plainly where the evidence is thin.
 ## Rules
 
 - Write only your two files. Compile checks run in the oracle's own temp dirs. Do not edit any other
-  file in readouts, do not touch `E:/AI/si-rpg-engine` (read it, never write, never run cargo or npm
+  file in readouts, do not touch `<workspace>/si-rpg-engine` (read it, never write, never run cargo or npm
   there), do not commit, do not push.
 - Stay inside your lane's scope; its exclusions belong to other lanes. Names must not collide with
   another lane's obvious territory.

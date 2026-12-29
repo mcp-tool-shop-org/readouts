@@ -64,8 +64,8 @@ def main():
     # break compensator fix: NO global PATH mutation; per-instance shim. discard_staging is a real undo.
     cur.executemany("""INSERT INTO recipe_compensators(recipe_id,step,undo_cmd,post_state,owner,compensatable,note)
         VALUES(?,?,?,?,?,?,?)""", [
-        (r1,"materialize (unzip prebuilt)","rm -r E:/engines/llama-cpp/<instance_id>","staging dir gone","executor-module","auto","disposable unit"),
-        (r1,"register (launch shim)","rm E:/engines/bin/llama-server-<slug>.cmd","shim removed; global PATH never touched","executor-module","auto","per-instance shim, NOT setx PATH"),
+        (r1,"materialize (unzip prebuilt)","rm -r <engines-dir>/llama-cpp/<instance_id>","staging dir gone","executor-module","auto","disposable unit"),
+        (r1,"register (launch shim)","rm <engines-dir>/bin/llama-server-<slug>.cmd","shim removed; global PATH never touched","executor-module","auto","per-instance shim, NOT setx PATH"),
         (r1,"activate (start server)","stop iff /health cookie matches; else halt-and-ask","server stopped iff identity matches","executor-module","auto","identity-verify before kill (PID reuse safe)"),
     ])
     cur.execute("INSERT INTO recipe_golden(recipe_id,modality,spec_json,note) VALUES(?,?,?,?)",
@@ -89,7 +89,7 @@ def main():
          "producer golden: file integrity + perplexity tolerance, NOT torch.allclose"))
     cur.execute("""INSERT INTO recipe_compensators(recipe_id,step,undo_cmd,post_state,owner,compensatable,note)
         VALUES(?,?,?,?,?,?,?)""",
-        (r2,"materialize (uv venv)","rm -r E:/engines/gguf-quant/<instance_id> (NEVER pip-uninstall)",
+        (r2,"materialize (uv venv)","rm -r <engines-dir>/gguf-quant/<instance_id> (NEVER pip-uninstall)",
          "venv + per-instance caches gone","executor-module","auto","caches pinned under instance dir so rm reclaims them"))
 
     # ── 3. MODIFIER — SageAttention 2.2 (no port, no self-baseline; a DELTA on another recipe) ──

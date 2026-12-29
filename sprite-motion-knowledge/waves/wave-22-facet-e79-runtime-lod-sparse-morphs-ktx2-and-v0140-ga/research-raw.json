@@ -1,0 +1,256 @@
+{
+  "wave": 22,
+  "date": "2026-12-26",
+  "title": "Wave 22 — Facet 2027 Realism Slice 5 (E79) & facet v0.14.0 GA Release: Under-25-MB Runtime Retopology, Core Sparse Morphs, and Live Godot 4.7 Vulkan Dogfood",
+  "domain_scope": "Pre-decimation Dual-Contouring inner-cavity culling + disjoint heightfield UV0 packing + 3D object-space multi-extension reprojection (tools/runtime_lod_pack.py), core glTF 2.0 accessor.sparse morph compression + <25 MB UASTC+Zstd KTX2 tiering, 8-vertex groom-card root skin locking + 60 Hz animated Vulkan dogfood + opt-in Godot 4.7 compensate_ktx2_srgb (E79 PR #48 51fe791 & facet v0.14.0 PR #49 7600660).",
+  "agent_count": 1,
+  "verifier_note": "Primary-source audit directly against <workspace>/facet origin/main (760066059aa896bcb7ceee4fad62d6b41aec39b3): E79 spec (8738d43 / a516810 + Amendments 1-3), E79 report (51fe791), CHANGELOG.md, T138, PR #48/#49 CI runs, Release OIDC 51974895196, and live PyPI/npm registries.",
+  "lanes": [
+    {
+      "laneSlug": "rigging",
+      "title": "Facet E79 Slice 5: Cavity-Culled Runtime Retopology, Disjoint Heightfield UV0, & 3D Object-Space Vector Reprojection",
+      "recipes": [
+        {
+          "slug": "facet-e79-cavity-culled-runtime-retopo-and-3d-reprojected-bake",
+          "name": "Cull Hidden Dual-Contouring Cavities, Pack Disjoint Heightfield UV0 Charts, & Reproject Tangent Normal/Anisotropy Maps via 3D Object Space",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Pre-decimation 32-ray hemisphere inner-cavity culling prevents hollow Dual-Contouring inner shells from poking through thin garments under 10-25x quadric decimation, disjoint heightfield UV0 chart packing eliminates multi-layer UV collisions when xatlas is absent, and lifting high-poly normalTexture and anisotropyTexture vectors through 3D object space onto low-poly MikkTSpace frames eliminates chart-rotation shading corruption while locking facial/ocular/oral/groom primitives bit-identically.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #48 (51fe791, E79 + Amendments 1-3, CI 51964251807 / 51965527216, tools/runtime_lod_pack.py, bundled in facet v0.14.0 7600660): (1) P1.1 (CONFIRMED): On a 90 deg UV0-rotated curved analytical dome, naive (R, G, B) byte-copy incurs 65.1813 deg normal and 89.8629 deg anisotropy median error, whereas 3D object-space reprojection measures 0.2326 deg normal and 0.1351 deg anisotropy median error with MAE=0.0000 across all 5 extension scalar/alpha maps; and (2) P1.2 (CONFIRMED): filter_hidden_inner_shells culls 54.71%-64.19% hidden interior Dual-Contouring faces prior to quadric decimation and _unwrap_box6_charts_fallback packs 2,505-6,057 non-overlapping isometric heightfield UV0 charts, lifting HeroBody pure raycast hit fraction from 0.634080 to 0.996039 (4 cKDTree fallbacks, 0 unresolved) and Cycles 5500K PSNR from 34.91 dB to 47.573 dB (+12.66 dB). All 14/14 locked warden_hero facial/ocular/oral/groom primitives remain SHA-256 byte-identical with 799/799 L/R corneal solid-angle winding containment (1,536 tris/eye), while HeroBody+HeroHair decimate 677,316->25,598 tris (82,114 total), arachnid_8leg 994,419->35,999, and obsidian_jackal 176,864->23,999 (max WEIGHTS_0 sum residual 5.0e-8).",
+          "design_implication": "Always cull 0%-sky interior Dual-Contouring walls before heavy quadric decimation on neural meshes, lock all morph-carrying facial/ocular/groom primitives bit-identically, and lift normalTexture and anisotropyTexture through 3D object space across any UV chart rotation.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "1,639 total / 1,582 hermetic tests (T138) + 4 showcase assets + 12 Cycles 32-bit OpenEXR renders (0 NaN/Inf).",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #48 (51fe791) & v0.14.0 (7600660), Blender 5.2.6 LTS.",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling bundled in facet-mcp==0.14.0.",
+          "vram_gb": "8",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source audit against <workspace>/facet E79 report, spec Amendments 1-3, and T138 at 7600660.",
+          "purposes": [
+            {
+              "purpose_slug": "selective-zero-morph-retopology-and-3d-extension-bake",
+              "purpose_name": "Decimate heavy Dual-Contouring body shells 10-25x while locking facial morphs and reprojecting PBR extensions",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Prevents inner-shell poke-through, multi-layer UV overlap, and rotated-chart normal/anisotropy corruption."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "cavity_cull_and_tight_cage",
+              "value": "32 Fibonacci hemisphere rays + +gn sub-layer filter (t_fwd < 0.0085*ext_p, <16% sky); cage_frac=0.0035; 3D object-space normal & anisotropy reprojection; preserve spatial src_ao (std>0.015)",
+              "unit": "pipeline",
+              "required": true,
+              "note": "Lifted HeroBody raycast hit fraction 0.634080->0.996039 and Cycles PSNR 34.91->47.573 dB."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Decimated thin garments show dark grey triangles, chest/lapel interpenetration holes, or flipped highlights across UV seams.",
+              "cause": "Hollow Dual-Contouring inner cavity chords poke through outer shells under 20x decimation, fallback box-projection overlaps multiple Z layers, and raw byte-copy corrupts tangent-space vectors across rotated UV charts.",
+              "remediation": "Run filter_hidden_inner_shells prior to decimation, pack disjoint isometric heightfield UV0 charts, and reproject normalTexture and anisotropyTexture via 3D object space onto final MikkTSpace frames.",
+              "severity": "blocker",
+              "recipe_field": "cavity_cull_and_tight_cage"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e79-p1-3d-reprojection-and-selective-retopo",
+              "harness": "T138 + 4-asset Slice 5 runtime_lod_pack + Cycles 32-bit OpenEXR comparison",
+              "result": "0.2326 deg normal / 0.1351 deg aniso median error (vs 65.1813/89.8629 naive, MAE=0.0000 on 5 extensions); 14/14 locked primitives SHA-256 identical (799/799 eye winding); HeroBody+HeroHair 677,316->25,598 tris, 0.996039 raycast hit fraction, 47.573 dB Cycles PSNR",
+              "threshold": "Reprojected <=8.0 deg, MAE <=0.03, 100% locked SHA-256, HeroBody+HeroHair <=55,000 tris, weight residual <=1e-5",
+              "accepted": true,
+              "note": "Recorded on facet PR #48 (51fe791) and released in v0.14.0 (7600660)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #48 (E79 Slice 5, commit 51fe791)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/48",
+              "claim": "Implements tools/runtime_lod_pack.py cavity culling, disjoint heightfield UV0 packing, and 3D multi-extension reprojection.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "repaint-eval",
+      "title": "Facet E79 Slice 5 & v0.14.0: Core glTF 2.0 accessor.sparse Morphs & Under-25-MB Multi-Material KTX2 Tiering",
+      "recipes": [
+        {
+          "slug": "facet-e79-core-sparse-morphs-and-under-25mb-ktx2-tiering",
+          "name": "Compress Zero-Dominated Facial Morphs with Core glTF 2.0 accessor.sparse & Package <25 MB UASTC+Zstd KTX2 Runtime GLBs",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Core glTF 2.0 zero-initialized accessor.sparse eliminates nearly 90% of facial morph storage with sub-0.01 mm error and zero non-standard extensionsRequired entries, and combining role-aware multi-material atlas tiering with UASTC q=3/4 RDO step-down packs full 2027 PBR multi-extension characters strictly under 25.0 MB with 100% binary DFD compliance.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #48 (51fe791) and released in facet v0.14.0 (PR #49 7600660, OIDC 51974895196, PyPI facet-mcp==0.14.0, npm @mcptoolshop/facet@0.14.0, Official MCP Registry 0.14.0): (1) P2.1 (CONFIRMED): sparsify_glb_morph_targets (eps_m=1.0e-5, nnz_ratio<=0.60) compresses 345/347 warden_hero morph target accessors from 13,466,496 B raw float32 (11,205,179 B Slice 4 BIN) to 1,473,952 B (-89.05% vs dense, -86.85% vs Slice 4 BIN, max_abs_err_m=9.969e-6<=1.0e-5, extensionsRequired=[] on master / [KHR_texture_basisu] on KTX2); (2) P3.1 (CONFIRMED): Multi-material atlas tiering (>=20 images keeps focal M_Face baseColor at 2048, caps M_Face normal/ORM & primary body/aniso maps at 1024, auxiliary oral/ocular/extension maps at 512) + UASTC q=3/4 RDO step-down + anisotropy gutter de-contamination puts all four paired Master PNG & KTX2 GLBs strictly <25.0 MB with 0 orphaned bufferViews and 100% binary DFD compliance: warden_hero 161.81->21.03 MB master / 19.64 MB KTX2 (33.107 dB, 43/43 DFD, Cycles PSNR 47.573/47.461 dB), arachnid_8leg 103.81->14.83/16.77 MB (42.190 dB, 12/12 DFD, Cycles 46.387/45.940 dB), obsidian_jackal 20.84->11.46/13.57 MB (33.295 dB, 9/9 DFD, Cycles 35.668 dB), drell_knight 9.64->9.64/9.08 MB (45.490 dB, 4/4 DFD, Cycles 83.922 dB); and (3) P5.2 (CONFIRMED): 12 Cycles 32-bit OpenEXR renders had 0 NaN/Inf and 76/76 text elements across all 3 proof sheets measured strictly in [24, 42] px.",
+          "design_implication": "Prefer baseline glTF 2.0 accessor.sparse over extension-gated mesh compression for facial morphs, step down UASTC RDO to q=3/4 when directional atlases dip below 32.5 dB, and keep all four pre-amendment rejected renders hashed alongside the final sheets.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "12 exact byte-inventory reconciliations + 12 Cycles 32-bit OpenEXR renders + 4 preserved rejected pre-amendment renders.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #48 (51fe791) & v0.14.0 (7600660), Khronos ktx v4.4.2, Blender 5.2.6 LTS.",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling published on PyPI/npm/MCP Registry as v0.14.0.",
+          "vram_gb": "8",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source audit against <workspace>/facet E79 report, PR #49, and live PyPI/npm v0.14.0 metadata.",
+          "purposes": [
+            {
+              "purpose_slug": "under-25mb-gltf2-runtime-packaging-and-sparse-morphs",
+              "purpose_name": "Pack multi-extension facial/hero GLBs strictly under 25 MB with zero non-standard morph extensions",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Reconciles every byte category to the exact file byte count with 100% binary KTX2 DFD compliance."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "sparse_morph_and_ktx2_tier_budget",
+              "value": "accessor.sparse eps_m=1e-5, nnz<=0.60, <0.85x dense; UASTC --zstd 18 with RDO step-down to q=3/4 if PSNR<32.5 dB; >=20-image tiering (2048 face albedo, 1024 primary/aniso, 512 auxiliary)",
+              "unit": "budget",
+              "required": true,
+              "note": "Keeps all 4 showcase KTX2 GLBs between 9.08 MB and 19.64 MB at >=33.107 dB min UASTC PSNR."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Multi-material hero GLBs blow past 25 MB or anisotropy atlases fail Gate S5 (<32 dB PSNR) near UV seams.",
+              "cause": "Uniform 2048/1024 resolution across 40+ textures, dense float32 facial morph targets, and empty B=0 gutter contaminating active anisotropy texels under RDO.",
+              "remediation": "Re-encode morph targets via core accessor.sparse, dilate active B>0 anisotropy directions 8 px into gutter before sampling, tier >=20-image atlases by role, and apply UASTC q=3/4 RDO step-down.",
+              "severity": "blocker",
+              "recipe_field": "sparse_morph_and_ktx2_tier_budget"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e79-p2-p3-p52-sparse-morphs-ktx2-and-v0140-release",
+              "harness": "T138 + dual_glb_pack byte inventory + Cycles EXR + v0.14.0 OIDC release 51974895196",
+              "result": "Sparse morphs -89.05% (13.47->1.47 MB, err 9.969e-6); KTX2 19.64/16.77/13.57/9.08 MB (33.107-45.490 dB, 100% DFD, Cycles 35.668-83.922 dB); 76/76 text in [24,42] px; v0.14.0 live on PyPI/npm/MCP Registry",
+              "threshold": "Morph reduction >=55%, err <=1e-5, all 4 KTX2 <25.0 MB, PSNR >=32.0 dB, 100% DFD, text in [24,46] px",
+              "accepted": true,
+              "note": "Recorded on facet PR #48 (51fe791) and PR #49 / v0.14.0 (7600660)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet Release v0.14.0 (PR #49, commit 7600660)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/releases/tag/v0.14.0",
+              "claim": "Publishes Facet 2027 Realism Slices 1-5 (E75-E79) and all 10 runtime packaging modules on PyPI, npm, MCP Registry, and GitHub Releases.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-arch",
+      "title": "Facet E79 Slice 5: 8-Vertex Groom-Card Root Skin Lock, 60 Hz Animated Vulkan Dogfood, & Opt-In Godot 4.7 KTX2 sRGB Compensation",
+      "recipes": [
+        {
+          "slug": "facet-e79-card-root-skin-lock-and-godot47-optin-ktx2-srgb",
+          "name": "Bind All 8 Vertices of Groom Cards to Root Midpoint & Guard Godot 4.7 KTX2 sRGB Compensation Behind Opt-In Flag",
+          "kind": "workflow",
+          "engine_family": "godot4",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Binding all 8 vertices of each 3-segment GroomBreakupCards ribbon to its root midpoint eliminates per-vertex joint-split card stretching under multi-morphology skeletal animation, and gating Godot 4.7 inverse sRGB compensation for pre-linearized KTX2 color maps behind an opt-in flag preserves stock import fidelity while restoring visual parity on KTX2 runtime GLBs.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #48 (51fe791) and facet v0.14.0 (7600660, tools/runtime_lod_pack.py & tools/godot/facet_gltf_pbr_2027_extension.gd): (1) P4.1 (MIXED — <=3.50 worst-case bound held fixed): Locking all 8 vertices of each 3-segment GroomBreakupCards ribbon to its root midpoint cut groom-card edge stretch from 13.2975 to exact 1.0000 across all 4 animated 60 Hz runtime KTX2 deliverables (warden_hero 19.01 MB / 68 tracks + FACE_PMBANK_v1 1,200 B; arachnid_8leg 16.77 MB / 26 tracks + ARACHNID_PMBANK_v1 1,052 B; obsidian_jackal 14.55 MB / 25 tracks + QUADRUPED_PMBANK_v1 1,280 B; drell_knight 9.57 MB / 21 tracks; 0 NaN/Inf across 16 sampled frames/clip). Body stretch held p95=1.1737-1.4453 (p99=1.7970-2.9291), while <0.5% topological Dual-Contouring crevice bridge micro-edges measured 8.0955-18.3625 (failing <=3.50, disclosed unaltered alongside Slice 4 high-poly HeroBody max=57.195); and (2) P5.1 (CONFIRMED): Live Godot 4.7-stable (5b4e0cb0f) Vulkan rendered a 1600x900 30 fps 120-frame H.264 .mp4 (3,462,782 B, SHA-256 126d0760...) with a 360x360 Warden 60Hz JALI Speech PiP inset, a 4x4 temporal phase sheet (85ca03e4...), and a 3-arm KTX2 sRGB honesty sheet (3aabc926...) contrasting lossless PNG Arm A, stock uncompensated KTX2 Arm B, and opt-in compensate_ktx2_srgb=true Arm C (13 compensated sRGB textures on warden_hero, 3 on obsidian_jackal; default remains false).",
+          "design_implication": "Always transfer skin weights onto groom breakup cards by root midpoint rather than per-vertex nearest surface, keep Godot 4.7 KTX2 sRGB compensation opt-in and explicitly labeled in proof banners, and audit p95/p99 alongside worst-case crevice bridge stretch.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Live Godot 4.7-stable Vulkan 4-character 120-frame .mp4 + 3-arm KTX2 sRGB honesty sheet + T138 hermetic Godot tests.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "Godot 4.7-stable (5b4e0cb0f) Vulkan + mcp-tool-shop-org/facet PR #48 (51fe791) / v0.14.0 (7600660).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT GDScript GLTFDocumentExtension and Python runtime packer.",
+          "vram_gb": "4",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source audit against <workspace>/facet E79 report, Amendment 2, and tools/godot/facet_gltf_pbr_2027_extension.gd at 7600660.",
+          "purposes": [
+            {
+              "purpose_slug": "animated-ktx2-runtime-godot47-vulkan-playback",
+              "purpose_name": "Drive <25 MB animated multi-morphology + JALI KTX2 characters in Godot 4.7 Vulkan without groom-card stretch or silent sRGB distortion",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates per-vertex card tearing and documents Godot 4.7 KTX2 sRGB compensation transparently."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "groom_card_root_lock_and_ktx2_optin",
+              "value": "8-vertex GroomBreakupCards root-midpoint skin lock (stretch=1.0000); FacetGltfPbr2027Extension.compensate_ktx2_srgb=false default (opt-in linear_to_srgb LUT on FORMAT_RGB8/RGBA8 KTX2 color roles only)",
+              "unit": "contract",
+              "required": true,
+              "note": "Leaves linear normal, ORM, anisotropy, iridescence, and roughness KTX2 maps untouched."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Fur/hair breakup cards stretch 10x+ across hip/shoulder joints during locomotion, or Godot 4.7 KTX2 characters render overly dark compared to lossless PNG masters.",
+              "cause": "Per-vertex nearest-surface weight transfer binds card roots and tips to different limbs, and stock Godot 4.7 modules/ktx pre-linearizes KHR_DF_TRANSFER_SRGB UASTC textures into 8-bit FORMAT_RGBA8.",
+              "remediation": "Bind all 8 vertices of each breakup card to its root midpoint in transfer_skin_weights_to_attachment_meshes, and opt into compensate_ktx2_srgb=true (or use <25 MB lossless PNG runtime masters) in Godot 4.7.",
+              "severity": "blocker",
+              "recipe_field": "groom_card_root_lock_and_ktx2_optin"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e79-p4-p51-animated-godot47-vulkan-and-ktx2-honesty",
+              "harness": "Live Godot 4.7-stable Vulkan 120-frame 4-character showcase + 3-arm KTX2 sRGB honesty sheet + T138",
+              "result": "4 animated KTX2 GLBs <25 MB (19.01/16.77/14.55/9.57 MB), 68/26/25/21 tracks, 0 NaN/Inf, groom stretch 1.0000, body p95 1.1737-1.4453 (P4.1 MIXED: <0.5% crevice edges 8.0955-18.3625 >3.50); 1600x900 30 fps .mp4 (3,462,782 B)",
+              "threshold": "0 NaN/Inf, clip_count>=1, duration>=1.0 s, 1280x720+ 30 fps >=90f MP4, unaltered MIXED reporting",
+              "accepted": true,
+              "note": "Recorded on facet PR #48 (51fe791) and released in v0.14.0 (7600660)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #48 (E79 Slice 5, commit 51fe791)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/48",
+              "claim": "Implements 8-vertex card-root skin transfer, opt-in Godot 4.7 compensate_ktx2_srgb, and live Vulkan 4-character dogfood.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

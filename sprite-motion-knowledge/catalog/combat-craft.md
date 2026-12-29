@@ -1,5 +1,5 @@
 # Combat animation craft
-_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_The designed-not-generated principles: anticipation -> active/hit frame -> follow-through -> recovery; smears, hit-stop, readable silhouettes, attack timing -- the animation principles that make combat game-readable._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
 9 recipes · 9 recommended · 0 measured-on-rig.
 

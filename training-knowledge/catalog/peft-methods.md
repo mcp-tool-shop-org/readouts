@@ -185,6 +185,6 @@ STUDY-034 Scholar deepen — AdaLoRA (2303.10512).
 - **Method:** lora · **Applies to:** both · **Base:** SDXL|Flux|Qwen|Llama|general · **Kind:** method-theory
 - **Output license:** commercial **check** — STUDY-034 deepen
 - **Fit:** rig 4/5 · studio 4/5
-- **Verify:** OPERATOR PRISM ACCEPT PRISM-ACCEPT-P2 (arXiv 2303.10512 AdaLoRA)
+- **Verify:** OPERATOR PRISM ACCEPT, receipt PRISM-ACCEPT-P2 (arXiv:2303.10512, AdaLoRA). Accepted on main in 98731dd; ledger entry backfilled 2026-09-14 so the verdict is machine-readable rather than living only in a DB note.
 - **Sources:** [AdaLoRA](https://arxiv.org/abs/2303.10512) — Adaptive budget allocation for PEFT.
 

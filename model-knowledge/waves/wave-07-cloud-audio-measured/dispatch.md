@@ -5,7 +5,7 @@ wave 7's provenance is a different class: **facts measured on this account** dur
 dialog with the Comfy Cloud in-app agent (2026-08-18 → 19), with every load-bearing claim
 re-verified from this rig over the official API — jobs re-billed from the account feed, graphs
 re-pulled by `workflow_id`, outputs re-downloaded and header-decoded byte-for-byte, LUFS
-manifests read. Full receipts: `dialogs/comfy-agent/` (private)
+manifests read. Full receipts: archived internal Comfy-Agent dialog records (excluded from public export)
 (rounds 01–05). The wave exists to make those facts **queryable next to the other 122 models**
 and to hand [[motif]] a locked, receipt-backed generation layer.
 
@@ -152,7 +152,7 @@ row, which catches out-of-order ingestion immediately.
 ## Provenance
 
 - Method: 5-round Comfy-Agent dialog (rounds 01–05 archived verbatim with replies and pull
-  receipts in `dialogs/comfy-agent/`), advisor-side verification over the official API/MCP.
+  receipts in archived internal Comfy-Agent dialog records), advisor-side verification over the official API/MCP.
 - Verification receipt for this wave: [verification.md](verification.md) — including the
   measured-vs-agent-reported split and the four cross-corrections.
 - Supersession: wave-6's `chatterbox-tts: unknown` is superseded here (catalog changed between

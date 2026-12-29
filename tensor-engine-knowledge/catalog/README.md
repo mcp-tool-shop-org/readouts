@@ -11,11 +11,11 @@ Top `recommended` picks per lane, install-priority order. `BW` = confirmed Black
 | Lane | ↓ | Engine | License | BW | Rig | Studio | ✓ |
 |---|---|---|---|----|-----|--------|---|
 | LLM inference engines | 1 | [LM Studio engine (llama.cpp + MLX backends)](llm-inference.md) | Proprietary (free for personal + commercial use; engine wraps MIT llama.cpp / Apache MLX) | ✓ | 5 | 4 | ✓ |
-| LLM inference engines | 1 | [Ollama](llm-inference.md) | MIT | ✓ | 5 | 5 | ✓ |
 | LLM inference engines | 1 | [llama.cpp (+ GGUF ecosystem)](llm-inference.md) | MIT | ✓ | 5 | 5 | ✓ |
+| LLM inference engines | 3 | [ExLlamaV3](llm-inference.md) | MIT (with bundled components; repo MIT/dual) | ✓ | 5 | 4 | ✓ |
+| Serving, batching & routing | 1 | [Ollama](llm-serving.md) | MIT | ✓ | 5 | 5 | ✓ |
 | Serving, batching & routing | 1 | [llama.cpp server (llama-server)](llm-serving.md) | MIT | ✓ | 5 | 5 | ✓ |
 | Serving, batching & routing | 3 | [TabbyAPI (ExLlamaV3 / EXL3)](llm-serving.md) | AGPL-3.0 (TabbyAPI); ExLlamaV3 MIT | ✓ | 5 | 4 | ✓ |
-| Serving, batching & routing | 3 | [Text Embeddings Inference (TEI)](llm-serving.md) | Apache-2.0 | ✓ | 4 | 4 | ✓ |
 | Structured output & constrained decoding | 1 | [Instructor](structured-output.md) | MIT | ✓ | 5 | 5 | ✓ |
 | Structured output & constrained decoding | 1 | [XGrammar (XGrammar-2)](structured-output.md) | Apache-2.0 | ✓ | 5 | 5 | ✓ |
 | Structured output & constrained decoding | 1 | [llama.cpp GBNF grammars + JSON-schema](structured-output.md) | MIT | ✓ | 5 | 4 | ✓ |
@@ -43,15 +43,15 @@ Top `recommended` picks per lane, install-priority order. `BW` = confirmed Black
 
 ## Lanes
 
-- [LLM inference engines](llm-inference.md) — Engines that load and run text/code/reasoning LLMs locally (15 engines)
-- [Serving, batching & routing](llm-serving.md) — Production serving / batching / routing / multi-model + embedding & reranker servers (12 engines)
+- [LLM inference engines](llm-inference.md) — Engines that load and run text/code/reasoning LLMs locally (12 engines)
+- [Serving, batching & routing](llm-serving.md) — Production serving / batching / routing / multi-model + embedding & reranker servers (14 engines)
 - [Structured output & constrained decoding](structured-output.md) — Grammar/JSON/tool-call engines that force LLMs to emit reliable structured output (8 engines)
 - [Quantization frameworks & formats](quantization.md) — Quant algorithms, tools, and weight formats (GGUF/GPTQ/AWQ/EXL/FP8/FP4) (11 engines)
 - [Attention backends & GPU kernels](attention-kernels.md) — FlashAttention/SageAttention/FlashInfer + attention & quantized-GEMM kernel libs (11 engines)
 - [Training & fine-tuning engines](training.md) — Full / LoRA / QLoRA / RLHF / DPO training frameworks (18 engines)
 - [Speech engines (ASR / TTS runtimes)](speech-engines.md) — Local speech-to-text & text-to-speech inference runtimes (the engine layer, not the models) (11 engines)
 - [Diffusion inference engines](diffusion-engines.md) — Image/video diffusion runtimes & accelerators (the engine layer, not the models) (14 engines)
-- [Foundational runtimes & compilers](runtime-foundations.md) — PyTorch/JAX/ONNX/TensorRT/MLX/ggml/Triton — what every other engine sits on (12 engines)
+- [Foundational runtimes & compilers](runtime-foundations.md) — PyTorch/JAX/ONNX/TensorRT/MLX/ggml/Triton — what every other engine sits on (13 engines)
 - [Profiling, benchmarking & observability](profiling-bench.md) — Tools to measure throughput / latency / VRAM and observe engines on this rig (12 engines)
 
 ## Legend

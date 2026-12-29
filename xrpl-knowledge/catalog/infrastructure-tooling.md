@@ -1,7 +1,7 @@
 # Infrastructure & tooling
 _rippled, Clio, public nodes & data APIs, explorers, wallets, price oracles (XLS-47), indexers, dev networks._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-21 capabilities · 12 mainnet-live · 21 cross-family verified.
+20 capabilities · 11 mainnet-live · 20 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -20,7 +20,6 @@ _rippled, Clio, public nodes & data APIs, explorers, wallets, price oracles (XLS
 | 1 | XRPL Dev Networks (Testnet / Devnet / specialty devnets) | concept | ○ devnet | xahau |  | 5 | recommended | ✓ |
 | 1 | XRPL Ledger Entry: Amendments | docs | · n/a | off-ledger |  | 3 | recommended | ✓ |
 | 1 | XRPSCAN (explorer + analytics API) | service | ● live | xrpl-mainnet |  | 4 | recommended | ✓ |
-| 2 | XRPL EVM Sidechain (RPC + smart contracts) | service | ● live | xrpl-evm-sidechain |  | 4 | recommended | ✓ |
 | 4 | Bitcoin Speedy Trial soft-fork activation | analog | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 4 | Chrome Origin Trials | analog | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 4 | Kubernetes Feature Gates | analog | · n/a | off-ledger |  | 3 | situational | ✓ |
@@ -51,8 +50,8 @@ Clio is the XRPLF API server purpose-built for reads: it ingests validated ledge
 Operator docs for amendment voting config; amendment-pending stays unverified for Batch/PermissionDelegation.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** recommended
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
-- **Gotchas:** Do not flip Batch/PermissionDelegation (915/916). Amendment-pending stays unverified.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Gotchas:** Amendment-pending stays unverified.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Configure amendment voting](https://xrpl.org/docs/infrastructure/configuration/configure-amendment-voting) — Operator docs for amendment voting config; amendment-pending stays unverified for Batch/PermissionDelegation.
 
 ### Crossmark (browser-extension XRPL wallet) · `service` · ● live ✓
@@ -104,8 +103,8 @@ rippled is the reference C++ server that forms the XRPL peer-to-peer network: it
 Admin feature API shows amendment support/majority
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** recommended
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
-- **Gotchas:** Do not flip Batch/PermissionDelegation (915/916). Amendment-pending stays unverified.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Gotchas:** Amendment-pending stays unverified.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [rippled admin feature method](https://xrpl.org/docs/references/http-websocket-apis/admin-api-methods/status-and-debugging-methods/feature) — Admin feature API shows amendment support/majority
 
 ### Xaman (formerly XUMM) wallet + developer platform · `service` · ● live ✓
@@ -148,8 +147,8 @@ XRPL parallel networks for development: Testnet (mainnet-like, stable feature se
 On-ledger Amendments object documents enabled/majority amendments; process literacy, not flip of 915/916.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** recommended
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
-- **Gotchas:** Do not flip Batch/PermissionDelegation (915/916). Amendment-pending stays unverified.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Gotchas:** Amendment-pending stays unverified.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [XRPL Ledger Entry: Amendments](https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/amendments) — On-ledger Amendments object documents enabled/majority amendments; process literacy, not flip of 915/916.
 
 ### XRPSCAN (explorer + analytics API) · `service` · ● live ✓
@@ -161,21 +160,12 @@ XRPSCAN is a leading XRPL explorer and network-analysis platform covering accoun
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | XRPSCAN is a fully functional mainnet explorer with real-time analytics and API services.
 - **Sources:** [XRPSCAN — XRP Ledger Explorer](https://xrpscan.com/) — XRPSCAN covers accounts, transactions, NFTs, AMM pools, validator nodes, network metrics, and the XRP rich list, updated in real time. ; [Build with XRPSCAN — API docs](https://docs.xrpscan.com/) — XRPSCAN provides a REST-based API to look up accounts, transactions, ledgers, and NFTs on the XRP Ledger.
 
-### XRPL EVM Sidechain (RPC + smart contracts) · `service` · ● live ✓
-The XRPL EVM Sidechain (Ripple + Peersyst + Axelar, on a Cosmos/Evmos stack) went LIVE on Mainnet 2025-06-30, bringing full Ethereum-compatible smart contracts to the XRPL world. It exposes a standard Ethereum JSON-RPC interface (Mainnet chainId 1440000, RPC https://rpc.xrplevm.org, explorer https://explorer.xrplevm.org), uses XRP as the gas token, and connects to XRPL Mainnet and 55+ chains via the Axelar bridge. This is the path for Solidity/Hardhat/Foundry/MetaMask tooling and cross-chain DeFi; Testnet is chainId 1449000.
-- **Chain:** xrpl-evm-sidechain · **Enabled:** 2025-06-30 · **Maturity:** new · **Use:** recommended
-- **Key fields / API:** ["Mainnet chainId 1440000 / RPC https://rpc.xrplevm.org", "Testnet chainId 1449000", "explorer https://explorer.xrplevm.org", "XRP as gas token", "Ethereum JSON-RPC (MetaMask/Hardhat/Foundry)", "Axelar bridge (XRPL + 55+ chains)", "Cosmos/Evmos consensus with 25+ validators"]
-- **Gotchas:** ["This is a SEPARATE chain from XRPL Mainnet — XRPL transactions/SDKs (xrpl.js) do NOT work here; use ethers/web3 + EVM tooling.", "Moving value between XRPL Mainnet and XRPL EVM requires the Axelar bridge — bridging adds latency, fees, and a trust assumption.", "Use the correct chainId (1440000 mainnet vs 1449000 testnet); Chainlist entries exist for both.", "It is new (2025) relative to battle-tested XRPL L1 — treat contract/bridge maturity accordingly."]
-- **Build-focus tracks:** [game-economies](track-game-economies.md), [nft-assets](track-nft-assets.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | XRPL EVM Sidechain launched on mainnet June 30, 2025, with chainId 1440000 and standard Ethereum RPC interface.
-- **Sources:** [XRPL EVM Sidechain Mainnet is Live — Ripple](https://ripple.com/insights/xrpl-evm-sidechain-mainnet-is-live/) — The XRPL EVM Sidechain launched on Mainnet on 2025-06-30 with XRP as gas and an Axelar bridge, built by Ripple, Peersyst, and Axelar. ; [XRPL EVM — official site/docs](https://www.xrplevm.org/) — XRPL EVM exposes a standard Ethereum JSON-RPC interface and is live on Mainnet. ; [Chainlist — XRPL EVM (1440000 / 1449000)](https://chainlist.org/chain/1449000) — XRPL EVM Mainnet chainId is 1440000 (RPC https://rpc.xrplevm.org) and Testnet chainId is 1449000.
-
 ### Bitcoin Speedy Trial soft-fork activation · `analog` · · n/a ✓
 Adjacent: time-bounded signaling for soft-fork activation — analog to XRPL amendment majority windows.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Analog only. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Bitcoin Speedy Trial soft-fork activation](https://github.com/bitcoin/bitcoin/pull/21377) — Adjacent: time-bounded signaling for soft-fork activation — analog to XRPL amendment majority windows.
 
 ### Chrome Origin Trials · `analog` · · n/a ✓
@@ -183,7 +173,7 @@ Adjacent: time-boxed experimental enablement — analog to XRPL testnet/devnet f
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Analog only. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Chrome Origin Trials](https://developer.chrome.com/docs/web-platform/origin-trials) — Adjacent: time-boxed experimental enablement — analog to XRPL testnet/devnet feature exposure.
 
 ### Kubernetes Feature Gates · `analog` · · n/a ✓
@@ -191,7 +181,7 @@ Adjacent: staged feature enablement with explicit gates — maps to XRPL amendme
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Analog only. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Kubernetes Feature Gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) — Adjacent: staged feature enablement with explicit gates — maps to XRPL amendment maturity without inventing enablement.
 
 ### Semantic Versioning (SemVer) · `analog` · · n/a ✓
@@ -199,7 +189,7 @@ Adjacent: version-gated compatibility contracts — maps to rippled version / am
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Analog only. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Semantic Versioning (SemVer)](https://semver.org/) — Adjacent: version-gated compatibility contracts — maps to rippled version / amendment coupling without invent-enabled.
 
 ### Hooks (Xahau L1 programmability) · `amendment` · × deprecated ✓

@@ -137,13 +137,13 @@ F:→E: on this rig). **Set `HF_HOME` before pulling anything**, or it lands on 
 
 | Class | Path |
 |---|---|
-| ComfyUI single-file checkpoints / unets / LoRAs / VAE / controlnet / upscalers | `E:\AI-Models\ComfyUI\models\<class>\` |
-| HuggingFace cache (diffusers, gated, tokenizers) | `E:\AI-Models\hf-cache\` → `$env:HF_HOME` |
-| Ollama models | `E:\AI-Models\Ollama\` (`OLLAMA_MODELS`) |
-| LoRA training outputs | `E:\AI-Models\<project>\loras\` |
+| ComfyUI single-file checkpoints / unets / LoRAs / VAE / controlnet / upscalers | `<models-dir>\ComfyUI\models\<class>\` |
+| HuggingFace cache (diffusers, gated, tokenizers) | `<models-dir>\hf-cache\` → `$env:HF_HOME` |
+| Ollama models | `<models-dir>\Ollama\` (`OLLAMA_MODELS`) |
+| LoRA training outputs | `<models-dir>\<project>\loras\` |
 
 Runtime + how generations are driven: see memory `comfyui-setup.md` — ComfyUI at
-`E:\AI-Models\ComfyUI-runtime\`, plus the `comfy-headless` Python client (v2.5.2) for
+`<models-dir>\ComfyUI-runtime\`, plus the `comfy-headless` Python client (v2.5.2) for
 programmatic generation. **Per-game** style profiles live separately under
 `style-dataset-lab/projects/<game>/workflows/profiles/` — this KB is the general
 model/workflow catalog, not a replacement for those.

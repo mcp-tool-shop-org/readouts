@@ -64,12 +64,12 @@ Took a run at recovering the lost blue. **Diagnostic:** v3 at LoRA strength 1.4 
 | Action | Compensator | Owner | Window |
 |---|---|---|---|
 | Insert wave 7 + recipes #165/#166, update #151 in `engines.db` | Recorder is idempotent (`DELETE wave_number=7` + ids 165/166, re-insert); the #151 marker is guarded. `git revert <sha>` on the committed DB. | advisor | forever (idempotent + git) |
-| Write LoRA files `E:\AI\training\output\stdstyl_te_lora{,_v2,_v3}.safetensors` + copies in ComfyUI `loras/` | `rm` the files (re-train reproduces from seed + pinned config) | user | session-bound |
-| Write datasets `E:\AI\training\{dataset_stdstyl,reg_stdstyl}\` | `rm -rf` (re-generate reproduces from the pinned ComfyUI graph + seeds 2000+i / 3000+i) | user | session-bound |
+| Write LoRA files `<workspace>\training\output\stdstyl_te_lora{,_v2,_v3}.safetensors` + copies in ComfyUI `loras/` | `rm` the files (re-train reproduces from seed + pinned config) | user | session-bound |
+| Write datasets `<workspace>\training\{dataset_stdstyl,reg_stdstyl}\` | `rm -rf` (re-generate reproduces from the pinned ComfyUI graph + seeds 2000+i / 3000+i) | user | session-bound |
 | Archive proof PNGs/scripts into `waves/wave-07-kohya-te/` (git) | `git revert <sha>` | advisor | forever |
 
 No `npm publish` / `gh release` / Pages deploy / shared-DB write occurred — all writes are local repo + local ComfyUI.
 
 ## Artifacts
 
-`proof/` — 01 dataset · 02 reg set · 03 v1 A/B/C · 04 v2 A/B/C · 05 v3 A/B/C · 06 v3 B-vs-C hi-res · the 3 harness scripts (`_dataset_gen_stdstyl.py`, `_reg_gen_stdstyl.py`, `_lora_validate_stdstyl.py`) · v1 train log · v1 VRAM probe CSV. Live copies + the trained LoRAs (3 × 109 MB, gitignored) at `E:\AI\training\`.
+`proof/` — 01 dataset · 02 reg set · 03 v1 A/B/C · 04 v2 A/B/C · 05 v3 A/B/C · 06 v3 B-vs-C hi-res · the 3 harness scripts (`_dataset_gen_stdstyl.py`, `_reg_gen_stdstyl.py`, `_lora_validate_stdstyl.py`) · v1 train log · v1 VRAM probe CSV. Live copies + the trained LoRAs (3 × 109 MB, gitignored) at `<workspace>\training\`.

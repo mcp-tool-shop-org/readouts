@@ -1,7 +1,7 @@
 # Protocol & consensus
 _XRP LCP, validators & UNL, ledger objects, fees & reserves, the XRP asset, the amendment process._ · wave 12 · 2026-10-22 · [‹ catalog index](README.md)
 
-21 capabilities · 12 mainnet-live · 21 cross-family verified.
+20 capabilities · 11 mainnet-live · 20 cross-family verified.
 
 | ↓ | Capability | Kind | Network | Chain | XLS | Fit | Use | ✓ |
 |---|------------|------|---------|-------|-----|-----|-----|---|
@@ -25,7 +25,6 @@ _XRP LCP, validators & UNL, ledger objects, fees & reserves, the XRP asset, the 
 | 4 | UNL Topology & Quorum Overlap (XRPL consensus topology) | concept | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 4 | Validator Incentive & UNL Economics | concept | · n/a | off-ledger |  | 3 | situational | ✓ |
 | 5 | Lending Protocol & Single Asset Vaults | amendment | ◐ pending | xrpl-mainnet | XLS-66 | 3 | situational | ✓ |
-| 5 | Permissioned Domains | amendment | ● live | xrpl-mainnet | XLS-80 | 4 | situational | ✓ |
 
 ## Detail
 
@@ -124,7 +123,7 @@ Models amendment activation thresholds; not an enablement claim for any XLS.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Amendment Activation Dynamics (XRPL governance modeling)](https://arxiv.org/abs/2608.26380) — Models amendment activation thresholds; not an enablement claim for any XLS.
 
 ### Asynchronous Absolute Agreement (Cachin–Tackmann) · `concept` · · n/a ✓
@@ -132,7 +131,7 @@ Absolute agreement under asynchrony; frames XRPL uniqueness claims.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Asynchronous Absolute Agreement (Cachin–Tackmann)](https://arxiv.org/abs/2011.14816) — Absolute agreement under asynchrony; frames XRPL uniqueness claims.
 
 ### Asynchronous Byzantine Reliable Broadcast (Cachin–Tackmann) · `concept` · · n/a ✓
@@ -140,7 +139,7 @@ Async reliable broadcast under Byzantine faults; adjacent to XRPL messaging assu
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Asynchronous Byzantine Reliable Broadcast (Cachin–Tackmann)](https://arxiv.org/abs/1802.07242) — Async reliable broadcast under Byzantine faults; adjacent to XRPL messaging assumptions.
 
 ### Consensus Finality Bounds under Partial Synchrony · `concept` · · n/a ✓
@@ -148,7 +147,7 @@ Finality/latency bounds under partial synchrony; maps to XRPL ledger close.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Consensus Finality Bounds under Partial Synchrony](https://arxiv.org/abs/2301.10209) — Finality/latency bounds under partial synchrony; maps to XRPL ledger close.
 
 ### Federated Byzantine Agreement Systems (Cachin–Tackmann) · `concept` · · n/a ✓
@@ -156,7 +155,7 @@ Defines FBAS; XRPL-style consensus is an FBAS instance.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Federated Byzantine Agreement Systems (Cachin–Tackmann)](https://arxiv.org/abs/1802.07240) — Defines FBAS; XRPL-style consensus is an FBAS instance.
 
 ### Negative UNL · `concept` · ● live ✓
@@ -173,7 +172,7 @@ Formal treatment of Ripple/XRPL consensus safety/liveness assumptions.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Ripple Consensus: Theory & Formalization (Chase–MacBrough lineage)](https://arxiv.org/abs/2205.00869) — Formal treatment of Ripple/XRPL consensus safety/liveness assumptions.
 
 ### UNL Topology & Quorum Overlap (XRPL consensus topology) · `concept` · · n/a ✓
@@ -181,7 +180,7 @@ UNL graph / quorum intersection implications for XRPL validators.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [UNL Topology & Quorum Overlap (XRPL consensus topology)](https://arxiv.org/abs/2511.05362) — UNL graph / quorum intersection implications for XRPL validators.
 
 ### Validator Incentive & UNL Economics · `concept` · · n/a ✓
@@ -189,7 +188,7 @@ Incentive analysis for UNL operators; off-ledger economics.
 - **Chain:** off-ledger · **Maturity:** stable · **Use:** situational
 - **Key fields / API:** STUDY-010 Verifier-pass; network_status n/a (do not invent-enabled)
 - **Gotchas:** Paper/theory only. No mainnet. No funds.
-- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
+- **Verify:** cross-family(study-010-verifier-pass)=confirmed | net-check: n/a (do not invent-enabled; STUDY-020) | currency=2026-09 | STUDY-010 Verifier retrieval-pass. No mainnet. No funds.
 - **Sources:** [Validator Incentive & UNL Economics](https://arxiv.org/abs/2505.19216) — Incentive analysis for UNL operators; off-ledger economics.
 
 ### Lending Protocol & Single Asset Vaults · `amendment` · ◐ pending ✓
@@ -200,13 +199,4 @@ The Lending Protocol (XLS-66) is a native DeFi primitive for on-chain, fixed-ter
 - **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
 - **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: amendment-pending | currency=current | Lending Protocol (XLS-66) is correctly identified as amendment-pending, not yet enabled on mainnet.
 - **Sources:** [XRPL's New Lending Protocol Could Attract Institutional Capital](https://finance.yahoo.com/news/xrpl-lending-protocol-could-attract-164620885.html) — The XRPL Lending Protocol (XLS-66) entered validator voting on 2026-01-28 following the v3.1.0 release, enabling fixed-term loans from Single Asset Vault pooled funds. ; [XLS-0065: Single Asset Vault](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0065-single-asset-vault) — XLS-65 defines a Single Asset Vault that pools one asset with permissioning to back the Lending Protocol. ; [XRP Ledger Upgrade 3.1.3 Goes Live on Mainnet](https://coingape.com/xrp-ledger-upgrade-3-1-3-goes-live-on-mainnet-with-major-node-adoption/) — v3.1.3 went live on mainnet 2026-05-27 with fixCleanup3_1_3 enabled, delivering fixes across NFTs, Permissioned Domains, Vaults, and the Lending Protocol.
-
-### Permissioned Domains · `amendment` · ● live ✓
-PermissionedDomains creates rule-based, credential-gated environments on the public ledger so institutions can restrict who may participate in certain activity (e.g., permissioned DEX trading or lending) while still using XRPL's shared security and transparency. It builds on the Credentials amendment: a domain defines which credentials are accepted, and participants must hold a matching credential to act inside it. It was enabled on mainnet on 2026-02-04 with more than 91% validator support.
-- **Chain:** xrpl-mainnet · **XLS:** XLS-80 · **Amendment:** PermissionedDomains · **Enabled:** 2026-02-04 · **Maturity:** new · **Use:** situational
-- **Key fields / API:** Transaction: PermissionedDomainSet, PermissionedDomainDelete; ledger object: PermissionedDomain; references accepted Credential types/issuers; integrates with permissioned DEX (DomainID on Offers) and the Lending Protocol. Depends on Credentials amendment (issuer-signed on-ledger credentials).
-- **Gotchas:** Newer amendment (live Feb 2026) - SDK/tooling support is still maturing; verify your client library version. Permissioned domains only constrain activity that is domain-aware (e.g., permissioned offers); they do not make the whole account private. Requires the Credentials primitive to be understood and issued correctly - misconfigured credential acceptance can lock legitimate participants out. fixCleanup3_1_3 (enabled May 2026) shipped fixes touching Permissioned Domains, so build against post-3.1.3 behavior.
-- **Build-focus tracks:** [identity-compliance](track-identity-compliance.md), [payments](track-payments.md)
-- **Verify:** cross-family(deepseek-v3.1:671b)=confirmed | net-check: mainnet-live | currency=current | PermissionedDomains amendment (XLS-80) was enabled on mainnet February 2026 as stated.
-- **Sources:** [Ripple's permissioned domains go live on XRPL mainnet](https://www.thecoinrepublic.com/2026/02/04/xrp-ledger-xrpl-to-launch-permission-domain-amendment-in-hours-details/) — The PermissionedDomains amendment was enabled on XRPL mainnet on 2026-02-04 with more than 91% validator support, gating activity via rule-based credentials. ; [Known Amendments](https://xrpl.org/resources/known-amendments) — PermissionedDomains and Credentials are listed among XRPL amendments enabled on mainnet.
 

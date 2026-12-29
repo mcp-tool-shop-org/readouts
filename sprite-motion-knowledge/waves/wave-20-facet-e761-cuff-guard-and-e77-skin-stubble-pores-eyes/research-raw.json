@@ -1,0 +1,270 @@
+{
+  "wave": 20,
+  "date": "2026-12-26",
+  "title": "Wave 20 — Facet 2027 Realism Slice 2.1 (E76.1) Selective Cuff Guard & Slice 3 (E77) Skin, 4-Way Stubble Guard, Nyquist Pores, and Two-Layer Refractive Eyes",
+  "domain_scope": "Facet E76.1 selective blackened-steel cuff guard, 0.28 non-chalk roughness floor, brown-hide/crimson-wool hue split, and Okabe-Ito unlit domain maps (PR #45 98811dc); Facet E77 4-way follicular-stubble facial delighting guard, UV-Jacobian Nyquist-clamped 478-landmark skin pores, Gate S3 manifold-gated translucent skin extensions, closed two-layer IOR=1.376 refractive eyes with Van Oosterom-Strackee solid-angle winding containment, and Amendment 1 corneal/SSS shading fixes (PR #46 1d55c3b).",
+  "agent_count": 1,
+  "verifier_note": "Primary-source verified directly against <workspace>/facet origin/main (1d55c3b37372511a154a7ea051f42d626cdb455c): E76 Section 8, E77 spec (3d6f054), E77 report, T136, PR #45 CI (51910962324/51910957495), and PR #46 CI (51926102749/51926102692/51926100374).",
+  "lanes": [
+    {
+      "laneSlug": "repaint-eval",
+      "title": "Facet E76.1 Corrective Arm: Selective Cuff Guard, Non-Chalk Roughness Floor, & Okabe-Ito Unlit Domain Maps",
+      "recipes": [
+        {
+          "slug": "facet-e761-selective-cuff-guard-okabe-ito-and-non-chalk-roughness",
+          "name": "Gate O-Voxel Metallic De-Biasing at >=45% Saturation, Enforce 0.28 Non-Chalk Roughness Floor, & Isolate Okabe-Ito Unlit Domain Maps",
+          "kind": "qa_gate",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "O-Voxel pseudo-metallic de-biasing must gate on global atlas saturation (>=45% metallic, median roughness >=0.68) so selective dark-steel armor cuffs stay metallic, dielectric roughness clamping should use a pure 0.28 floor rather than a power lift that chalks cloth, and unlit Okabe-Ito/Tol false-color domain maps must never be placed inline beside photoreal PBR proof renders.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #45 (98811dc, E76.1 corrective arm, Hermetic CI 51910962324, CodeQL 51910957495): (1) debias_ovoxel_pseudo_metallic gates on mean(m_valid>=0.45)>=0.45 and median(r_valid)>=0.68, preserving 176,156 blackened-steel cuff/pauldron texels on warden_hero (HeroBody 7.5% metal) while continuing to de-bias >=45% O-Voxel-saturated dark matte atlases; (2) refine_svbrdf_orm replaces min_r=0.42 power lifting with np.maximum(rough, 0.28) and disables plateau shading division on M_ScleraLeft/Right, improving warden_hero P5 cross-HDRI (r,g) RMS spread from 0.060524 to 0.059661; and (3) segment_3d_materials.py excludes warm tan/brown leather hues (31..66 deg, C*<26, roughness<=0.93) from velvet_wool, locks mouthcavity/collarlining tokens (leather 0.010%->1.252%, mucosa 0.214%->0.441%, active classes 10->11), and uses a colorblind-safe non-naturalistic Okabe-Ito + Paul Tol palette separated from photoreal proof sheets.",
+          "design_implication": "Record corrective algorithmic fixes as distinct numbered arms (E76.1) with unchanged pre-registered thresholds and side-by-side delta tables, and keep diagnostic false-color panels physically separated from photoreal proof sheets.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "1,624 total / 1,567 hermetic tests + side-by-side E76 vs E76.1 warden_hero table in E76 Section 8.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #45 (98811dc, CI 51910962324 / CodeQL 51910957495).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on <workspace>/facet E76 Section 8 at 1d55c3b and PR #45 CI 51910962324.",
+          "purposes": [
+            {
+              "purpose_slug": "selective-armor-metal-preservation-and-non-chalk-pbr-refinement",
+              "purpose_name": "Preserve selective dark-steel armor islands and non-chalk cloth roughness during SVBRDF de-biasing",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Prevents O-Voxel de-biasing from stripping intentional blackened-steel cuffs/pauldrons."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "ovoxel_global_saturation_gate",
+              "value": "mean(m_valid >= 0.45) >= 0.45 and median(r_valid) >= 0.68; dielectric roughness floor np.maximum(rough, 0.28)",
+              "unit": "gate",
+              "required": true,
+              "note": "Retains 176,156 blackened-steel texels on warden_hero while de-biasing saturated O-Voxel atlases."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Blackened-steel armor cuffs lose metallic sheen and dark cloth renders chalky after O-Voxel de-biasing.",
+              "cause": "Unconditional metallic damping hit 7.5%-metal multi-part hero atlases and a 0.42 power-lift raised cloth roughness to 0.894.",
+              "remediation": "Gate O-Voxel de-biasing on >=45% global metallic saturation and use a pure 0.28 dielectric roughness floor.",
+              "severity": "major",
+              "recipe_field": "ovoxel_global_saturation_gate"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e761-side-by-side-warden-deltas",
+              "harness": "E76 Section 8 side-by-side benchmark + T135 arm tests",
+              "result": "176,156 steel texels preserved, leather 0.010%->1.252%, mucosa 0.214%->0.441%, 11 active classes, P5 cross-HDRI RMS 0.060524->0.059661",
+              "threshold": "Unchanged E76 pre-registered thresholds with 0 regressions across all 7 assets",
+              "accepted": true,
+              "note": "Verified on facet PR #45 (98811dc)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #45 (E76.1, commit 98811dc)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/45",
+              "claim": "Implements selective cuff guard, 0.28 roughness floor, brown-hide hue split, and Okabe-Ito unlit palette.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "identity-preserve",
+      "title": "Facet E77 Slice 3: 4-Way Follicular-Stubble Delighting Guard & UV-Jacobian Nyquist 478-Landmark Pores",
+      "recipes": [
+        {
+          "slug": "facet-e77-four-way-follicle-guard-and-nyquist-478pt-skin-pores",
+          "name": "Protect Painted Facial Stubble via --facial-follicle-guard (3D AO + 478-pt Mask) & Band-Limit Procedural Skin Pores with UV-Jacobian Nyquist Clamping",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Combining 3D horizon AO with a 478-landmark follicular mask (--facial-follicle-guard) preserves both meso-scale beard tone and fine stubble stipple while still removing cast shadows and oil glare, and UV-Jacobian per-triangle Nyquist clamping eliminates sub-Nyquist Moire aliasing when synthesizing procedural facial/hand skin pores.",
+          "summary": "Pre-registered at 3d6f054 (branch ce69c2e) and landed in mcp-tool-shop-org/facet PR #46 (1d55c3b, E77, Hermetic CI 51926102749; 1,629 total / 1,572 hermetic tests): (1) tools/intrinsic_svbrdf_fuse.py adds compute_3d_horizon_ao_uv, build_facial_follicle_zone_mask_uv (478-landmark beard/mustache/brow/lash prior excluding lip vermilion), and --facial-follicle-guard (F3). On 512x512 synthetic GT (P1.1), F3 retains 81.59% Zone A stubble (>=75%) with 54.68% Zone B shadow cut (>=35%), 0 glare (613->0), and 0.38900 lowest combined RMSE (beating F0 0.71499, F1 +AO 0.56502, F2 gentle_2027 0.55375). On warden_hero M_Face (P1.2, 2,325,353 follicle texels), F3 retains 96.99% <33 px high-pass RMS and 84.93% full-zone std with 0 D2 hotspots — while honestly recording that F0's <55% fine-high-pass baseline assumption was FALSIFIED at 85.47% because E76's visible beard bleaching lived in the >33 px (>4.4 mm) meso-scale envelope (F0 full-zone std 24.63% -> F1 77.21% -> F3 84.93%); and (2) tools/biophysical_skin_eyes.py measures per-triangle UV-Jacobian texel density d_tex (px/mm), zeros micro-relief below 2.05/d_tex (smoothstep to 3.50/d_tex), and composes OpenGL +Y cellular pores/furrows via RNM, cutting 4x FFT out-of-band aliasing from 67.27% to 0.0000% (1.0 px/mm hand) and 42.05% to 0.0000% (5.0 px/mm eyelid) with 100.000% decoded RNM unit norms on warden_hero M_Face.",
+          "design_implication": "Track both fine high-pass RMS and meso-scale full-zone std when grading facial delighters, and never stamp procedural micro-normals without per-triangle UV-Jacobian Nyquist band-limiting.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "T136 hermetic suite (1,572 hermetic / 1,629 total) + 512x512 synthetic GT + warden_hero M_Face benchmark.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #46 (1d55c3b, CI 51926102749).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on <workspace>/facet E77 report & T136 at 1d55c3b.",
+          "purposes": [
+            {
+              "purpose_slug": "stubble-preserving-facial-delighting-and-alias-free-skin-microrelief",
+              "purpose_name": "Preserve painted beard/brow pigment during facial delighting and synthesize alias-free skin micro-normals",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Resolves E76.1 Section 8.3 beard-bleaching trade-off and prevents Moire aliasing on low-density hand/eyelid UVs."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "nyquist_micro_normal_ramp",
+              "value": "g_Nyq(T_z, d_tex) = smoothstep(2.05 / d_tex, 3.50 / d_tex, T_z); 0.0 below 2.05 px/period",
+              "unit": "px_per_period",
+              "required": true,
+              "note": "Eliminates sub-Nyquist Moire aliasing on 0.99 px/mm hands and 5.0 px/mm eyelids."
+            },
+            {
+              "name": "facial_follicle_guard_arm",
+              "value": "--facial-follicle-guard (3D cranial horizon AO + 478-landmark follicle mask excluding lip vermilion)",
+              "unit": "cli_flag",
+              "required": true,
+              "note": "Retains 81.59% synthetic stubble and 84.93% M_Face full-zone std while cutting cast shadows 54.68%."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Facial delighting bleaches 5-o'clock beard stubble or procedural pores shimmer with Moire aliasing on hands/eyelids.",
+              "cause": "Unmasked log-RGB shading division strips >4.4 mm meso-scale beard tone (24.63% retained under F0), and fixed-mm pores fall below UV Nyquist on low-density charts.",
+              "remediation": "Enable --facial-follicle-guard with 3D horizon AO and clamp procedural pore periods via per-triangle UV-Jacobian Nyquist smoothstep.",
+              "severity": "blocker",
+              "recipe_field": "facial_follicle_guard_arm"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e77-p1-stubble-ablation-and-p3-fft-nyquist-gate",
+              "harness": "T136 + E77 4-way ablation + 4x supersampled 2D FFT spectral gate",
+              "result": "P1.1 F3 81.59% stubble / 54.68% shadow cut / 0.38900 RMSE; P1.2 MIXED (F3 96.99% HP-RMS / 84.93% Zone-Std; F0 <55% HP-RMS guess falsified at 85.47% vs 24.63% Zone-Std); P3 4x FFT 67.27%->0.0000% (1 px/mm) & 42.05%->0.0000% (5 px/mm), 100.000% RNM unit norms",
+              "threshold": "F3 >=75% stubble & >=35% shadow cut; clamped 4x FFT <=3.0% out-of-band; >=99.9% RNM unit norms",
+              "accepted": true,
+              "note": "Verified on facet PR #46 (1d55c3b)."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #46 (E77 Slice 3, commit 1d55c3b)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/46",
+              "claim": "Implements --facial-follicle-guard 4-way ablation and UV-Jacobian Nyquist 478-landmark skin micro-normals.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "rigging",
+      "title": "Facet E77 Slice 3: Closed Two-Layer Refractive Cornea, Solid-Angle Winding Containment, & Amendment 1 Manifold-Gated Skin/SSS",
+      "recipes": [
+        {
+          "slug": "facet-e77-closed-two-layer-cornea-solid-angle-winding-and-amendment1-sss-gate",
+          "name": "Build Watertight IOR=1.376 Two-Layer Corneas (transmissionFactor=1.0), Audit Containment via Exact Solid-Angle Winding, & Gate Volumetric SSS on Closed 2-Manifolds",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Refractive glTF 2.0 eyes require watertight genus-0 outer corneas with transmissionFactor=1.0 (avoiding diffuse cataract haze from <1.0 transmission) verified by exact Van Oosterom-Strackee solid-angle winding containment rather than inset AABBs, while skin KHR_materials_volume and Cycles RANDOM_WALK SSS must be strictly gated on closed orientable 2-manifolds to prevent open-edge light leaks.",
+          "summary": "Landed in mcp-tool-shop-org/facet PR #46 (1d55c3b, E77 + Amendment 1, Hermetic CI 51926102749, Pages 51926102692, CodeQL 51926100374): (1) tools/biophysical_skin_eyes.py recesses eye_iris_sclera into a concave chamber, scrubs painted catchlights, strips inner clearcoat, and synthesizes closed genus-0 orientable 2-manifold outer M_CorneaLeft/Right (IOR=1.376, transmissionFactor=1.0, roughnessFactor=0.006, attenuationDistance=1.0) enforcing >=0.45 mm closed-blink radial lid clearance (2.6740 mm L / 3.2308 mm R chamber depth due to 16.586 mm socket asymmetry). Exact Van Oosterom-Strackee solid-angle winding containment scores 799/799 (100.0%, min w=1.000000) vs 620/618 on the legacy 5%-inset AABB proxy; extended Clause F6 records 0 central corneal blink hits (37/38 peripheral socket contacts <= 47/48 at rest) and 145/145 protected accessors SHA-256 byte-identical (148,629,384 B master GLB e6296369...); (2) Gate S3 omits KHR_materials_volume on open split skin (M_Face 362, M_BackHead 280, HeroBody 885, mage_trellis2 skin 157 open edges) and attaches it strictly on closed 2-manifold skin fixtures (0 KHR_materials_subsurface, 0 extensionsRequired); and (3) Amendment 1 fixes two visual-audit defects (preserved by SHA-256): corneal transmissionFactor=0.96 4% diffuse cataract (halving 135 mm 5500K catchlight contrast from 14.66x to 7.67x) and open-edge RANDOM_WALK SSS lip leak (gated on closed_2_manifold -> BURLEY + Translucent BSDF on open meshes), delivering 24 800x800 32-bit OpenEXR renders (0 NaN/Inf), 14.66x/32.01x stock glTF catchlight contrast, and +0.0658 (2.0651->2.1309, 29.1x 3-seed std 0.002264) directional Cycles SSS hook ear-pinna R/B shift.",
+          "design_implication": "Set corneal transmissionFactor=1.0 (never 0.96), verify shell enclosure via exact solid-angle winding numbers rather than inset AABBs, and gate volumetric SSS strictly on closed_2_manifold while separating unmodified stock glTF renders from documented engine hooks.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "24 800x800 32-bit OpenEXR Cycles renders (fixed-seed delta 0.000000, 3-seed std 0.002264) + T136 winding/F6/SHA-256 gates.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "mcp-tool-shop-org/facet PR #46 (1d55c3b, E77 + Amendment 1, Blender 5.2.0 Cycles).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT facet tooling; standard glTF 2.0 extensionsUsed (0 extensionsRequired).",
+          "vram_gb": "8",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified on <workspace>/facet E77 report & T136 at 1d55c3b.",
+          "purposes": [
+            {
+              "purpose_slug": "watertight-refractive-cornea-and-manifold-safe-skin-sss",
+              "purpose_name": "Watertight two-layer refractive eyes and leak-free manifold-gated translucent skin in glTF 2.0",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates corneal cataract haze, AABB containment false negatives/positives, and open-lip SSS light leaks."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "cornea_material_and_winding_gate",
+              "value": "IOR=1.376, transmissionFactor=1.0, roughnessFactor=0.006, closed_2_manifold=True, exact Van Oosterom-Strackee winding 100.0%",
+              "unit": "contract",
+              "required": true,
+              "note": "Amendment 1 proved transmissionFactor=0.96 creates a 4% Lambertian cataract veil halving catchlight contrast."
+            },
+            {
+              "name": "manifold_gated_skin_sss",
+              "value": "KHR_materials_volume & Cycles RANDOM_WALK strictly when closed_2_manifold==True; open skin uses BURLEY + Translucent BSDF hook + extras.facet_sss",
+              "unit": "guard",
+              "required": true,
+              "note": "Prevents open-boundary upper-lip SSS light leaks on split facial primitives."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Refractive cornea looks hazy/cataract-veiled in stock glTF viewers, or upper lip glows with bright light-leak fringes under Cycles SSS.",
+              "cause": "transmissionFactor=0.96 mixes 4% white Lambertian diffuse reflection onto the cornea, and volumetric RANDOM_WALK SSS leaks across open M_Face boundary edges.",
+              "remediation": "Set corneal transmissionFactor=1.0 (attenuationDistance=1.0) and gate volumetric RANDOM_WALK SSS + KHR_materials_volume strictly on closed_2_manifold==True.",
+              "severity": "blocker",
+              "recipe_field": "cornea_material_and_winding_gate"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "e77-p4-cornea-winding-blink-and-p5-exr-catchlight-sss",
+              "harness": "T136 + Clause F6 + 24 800x800 Blender 5.2.0 Cycles 32-bit OpenEXR renders",
+              "result": "799/799 exact winding (vs 620/618 AABB), 0 central blink hits, 145/145 SHA-256 intact, 0 NaN/Inf across 24 EXRs, 14.66x/32.01x stock glTF catchlight contrast, +0.0658 (29.1x seed std) directional SSS hook ear-pinna R/B shift",
+              "threshold": "100% winding enclosure, 0 central blink hits, 0 NaN/Inf, >=2.5x stock catchlight contrast, directional SSS shift above seed noise",
+              "accepted": true,
+              "note": "Verified on facet PR #46 (1d55c3b) under Amendment 1."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/facet PR #46 (E77 Slice 3 + Amendment 1, commit 1d55c3b)",
+              "url": "https://github.com/mcp-tool-shop-org/facet/pull/46",
+              "claim": "Implements closed two-layer refractive eyes, Van Oosterom-Strackee winding containment, Gate S3 manifold-gated skin, and Amendment 1 fixes.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # Motion verification & QA
-_The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_The local verifier gate for motion: root/anchor stability, foot-contact (no slide), hand-to-weapon attachment + weapon length/tip continuity, no frame-to-frame face mutation, silhouette readability, canvas/size consistency; automatable temporal-consistency metrics._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
 9 recipes · 7 recommended · 0 measured-on-rig.
 

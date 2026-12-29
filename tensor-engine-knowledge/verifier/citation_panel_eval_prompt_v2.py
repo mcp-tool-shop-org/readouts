@@ -16,8 +16,8 @@ Loads the override via OFFLOAD_VERIFY_SYS_FILE (set BEFORE importing offload —
 Reuses the pinned HARDENED panel verdicts + the pinned NLI doc verdicts (sha-pinned, same abstracts); runs
 only the REFINED panel live. Needs llama-swap up (:9090).
 
-  set HF_HOME=E:\\AI-Models\\hf-cache
-  E:\\AI\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_prompt_v2.py
+  set HF_HOME=<models-dir>\\hf-cache
+  <workspace>\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_prompt_v2.py
 """
 import json, os, hashlib, importlib.util
 
@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATE = "2026-06-03"
 PROMPT = os.path.join(HERE, "verify_sys_numeric.txt")
 os.environ["OFFLOAD_VERIFY_SYS_FILE"] = PROMPT  # MUST precede the offload import (it reads _V_SYS at load)
-ofspec = importlib.util.spec_from_file_location("offload", os.environ.get("OFFLOAD_SCRIPT", "E:/AI-Models/studio-local/offload.py"))
+ofspec = importlib.util.spec_from_file_location("offload", os.environ.get("OFFLOAD_SCRIPT", "<models-dir>/studio-local/offload.py"))
 offload = importlib.util.module_from_spec(ofspec); ofspec.loader.exec_module(offload)
 
 C24 = json.load(open(os.path.join(HERE, "citations-real.json"), encoding="utf-8"))

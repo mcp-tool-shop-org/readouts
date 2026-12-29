@@ -2,7 +2,7 @@
 
 > Verified knowledge base of portable TRAINING CRAFT — methods, recipes, hyperparameter values, dataset & eval know-how — for training LoRAs / fine-tunes on the single RTX 5090 (Blackwell / Windows / WSL2) rig. The how-to-train layer between the weights (model-knowledge) and the software (tensor-engine-knowledge).
 >
-> **119 techniques · 119 verified · 360 sources · 19 waves · generated 2026-12-28.**  
+> **119 techniques · 119 verified · 360 sources · 20 waves · generated 2026-12-28.**  
 > Decisive axis: single-RTX-5090 training viability + reproducibility (fits 32 GB, commercial-clean output, complete replay provenance) — which method/recipe/data/eval you feed the engine and why, not which weights or which software.
 
 ## Domains
@@ -54,4 +54,4 @@
 
 ## Provenance
 
-Every fact carries a **wave id** and a **verified** flag; sources are retrieval-checked by a different-family verifier. 19 waves; 119/119 techniques verified.
+Every fact carries a **wave id** and a **verified** flag; sources are retrieval-checked by a different-family verifier. 20 waves; 119/119 techniques verified.

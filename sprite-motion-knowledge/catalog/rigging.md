@@ -1,5 +1,5 @@
 # Rigging & skeletons
-_Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Blender armatures + 2.5D proxy/mesh rigs as the deterministic motion source: bone hierarchies, hand->weapon_grip->weapon_tip rigid-attach chains (the fix for per-view weapon drift), auto-riggers (UniRig/Rigify/AccuRIG/Auto-Rig Pro/Mixamo)._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
 30 recipes · 21 recommended · 1 measured-on-rig.
 

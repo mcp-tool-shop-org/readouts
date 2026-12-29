@@ -62,7 +62,7 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 **The radiated voice is source × tract filter; independence is only a first approximation.**
 - **Implication:** A formant-shaped oscillator that never generates a glottal flow and then filters it is not a voice.
 - **Identifier:** `DOI:10.1515/9783110873429`
-- **Verify:** Crossref on 10.1515/9783110873429 returns Fant, DE GRUYTER, issued 1971-12-31, ISBN 9789027916006 - the second edition, not the 1960 Mouton first edition, which carries no DOI. The source-times-filter formulation itself is canonical.
+- **Verify:** CORRECTED: year: 1971 · Crossref on 10.1515/9783110873429 returns Fant, DE GRUYTER, issued 1971-12-31, ISBN 9789027916006 - the second edition, not the 1960 Mouton first edition, which carries no DOI. The source-times-filter formulation itself is canonical.
 - **Sources:** [Acoustic Theory of Speech Production](https://doi.org/10.1515/9783110873429)
 
 ### American English Vowel Formant Ceilings Governing High-Note Belt Ergonomics · `load-bearing`
@@ -76,7 +76,7 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 **Registers are glottal adduction shapes rather than F0 labels, for modal vs falsetto and mixed registration; the paper explicitly excludes fry/pulse register, calling it not mechanistically or spectrally unique.**
 - **Implication:** One LF/waveguide source with only F0 changed cannot be SATB modal vs falsetto.
 - **Identifier:** `PMC4167751`
-- **Verify:** PMC4167751 = Titze, JASA 135(4):2091-2101, 2014. Modal/falsetto/mixed as convergent-vs-divergent adduction geometry confirmed, but the paper excludes fry: vocal fry, or pulse register, is not mechanistically or spectrally unique.
+- **Verify:** CORRECTED: Registers are glottal adduction shapes rather than F0 labels, for modal vs falsetto and mixed registration; the paper explicitly excludes fry/pulse register, calling it not mechanistically or spectrally unique. · PMC4167751 = Titze, JASA 135(4):2091-2101, 2014. Modal/falsetto/mixed as convergent-vs-divergent adduction geometry confirmed, but the paper excludes fry: vocal fry, or pulse register, is not mechanistically or spectrally unique.
 - **Sources:** [Bi-stable vocal fold adduction](https://pmc.ncbi.nlm.nih.gov/articles/PMC4167751/)
 
 ### Cantor Digitalis (Web Audio) README · `load-bearing`
@@ -183,7 +183,7 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 - **Verify:** AddDefaultExpressions lives in OpenUtau.Core/Format/USTx.cs (not Ustx/): gender GEN -100..100 flag g, GENC curve, breath BRE 0..100 flag B, BREC, TENC, VOIC. No register or falsetto expression. Wiki confirms GENC is formant shift.
 - **Sources:** [OpenUtau default expressions (USTx.cs)](https://raw.githubusercontent.com/stakira/OpenUtau/master/OpenUtau.Core/Format/USTx.cs)
 
-### PAT-025: Motif Diatonic Scale-Lock, Full-Octave Piano LH & Guide <SP> Rest Filtering Eliminating 60 Off-Key Notes and MIDI-12 Slams · `directional`
+### PAT-025: Motif Diatonic Scale-Lock, Full-Octave Piano LH & Guide <SP> Rest Filtering Eliminating 60 Off-Key Notes and MIDI-12 Slams · `load-bearing`
 **Director ear review of Original Song #1 v2 ($0 guide preview) flagged loud artifacts at :14 and :30 plus out-of-tune motifs. White-box forensics isolated four exact accompaniment defects: (1) render_clean_vocal_guide did not filter pitch==0 <SP> rests, shifting them +12 semitones into MIDI 12 (C0) Salamander sub-bass slams at 14.101s and 29.870s; (2) 10-semitone bass-active LH bounds (48, 58) omitted pitch class B and clamped every V2-V4 Bm7 into C3+G3; (3) slash-chord add9 voicings and cadence fills derived root_pc from bass_midi instead of chord_root_pc, injecting A#4 on E/G# and D#4/D#5 on A/C#; and (4) chromatic +-1 walking bass added 26 off-key notes. Porting @motif-studio/music-theory (scales.ts, chords.ts, motif.ts) invariants into accompaniment.py (PR #37), beat-locked micro-rest duration borrowing + vocal_composer.motif_bridge (PR #39), and audit_accompaniment_diatonic (PR #40) reduced off-key accompaniment notes from 60/707 (34 piano + 26 bass) to 0/707 (PASS), dropped :14/:30 peaks by -11.2 dB and -33.9 dB, and brought direct originals.py compilation to 100.0/100 with 0 clashes and 100.0% on-grid timing.**
 - **Implication:** Enforce pitch-class-preserving >= 12-semitone register folding, separate chord root from slash bass, skip pitch <= 0 rests in guide melody renderers, borrow micro-rest durations from preceding notes, and gate every generated accompaniment through vocal_composer.audit_accompaniment_diatonic.
 - **Identifier:** `rnd:2026-12-18-wave21-pat025-motif-diatonic-scale-lock-and-sp-filter`
@@ -236,6 +236,6 @@ _Source–filter theory, singer formant, registers, vibrato, breathiness cues_ �
 **Additive + spectral envelope + noise; cockpit/API exposes per-note breathiness, timbre, vibrato, portamento and XY timbre×breathiness — no documented singer-formant or falsetto/register field on VocalScore.**
 - **Implication:** Generators/cockpit off register ACCEPT knobs.
 - **Identifier:** `vocal-synth-engine`
-- **Verify:** E:/AI/vocal-synth-engine clone: VocalNote has velocity/timbre/vibrato/portamentoSec; lanes dynamics/breathiness/timbreMorph; README XY pad = timbre x breathiness. grep falsetto|singer-formant|register over src/types, src/preset: 0 hits.
+- **Verify:** <workspace>/vocal-synth-engine clone: VocalNote has velocity/timbre/vibrato/portamentoSec; lanes dynamics/breathiness/timbreMorph; README XY pad = timbre x breathiness. grep falsetto|singer-formant|register over src/types, src/preset: 0 hits.
 - **Sources:** [vocal-synth-engine README](https://github.com/mcp-tool-shop-org/vocal-synth-engine)
 

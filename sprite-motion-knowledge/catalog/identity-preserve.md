@@ -1,5 +1,5 @@
 # Identity & face preservation
-_Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC)._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Keeping the APPROVED face/character through repaint + across frames: face-preserve (de-lit), IP-Adapter-FaceID, inpaint-only / low-denoise face regions, ArcFace-guided locks. License-aware (InsightFace weights are NC)._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
 2 recipes · 2 recommended · 0 measured-on-rig.
 

@@ -98,7 +98,7 @@ _Score-conditioned singing synthesis vs mixed-song generators; MIDI-lock and lic
 **Lyrics (+ optional text descriptions and optional audio prompts) -> mixed song; song-section structure labels (verse/chorus, auto-extracted with All-In-One) plus open-vocabulary tags, with no note-level MIDI lock (MIDI is never mentioned in the paper). BPM is NOT a stated conditioning label. Availability today: the official repo github.com/tencent-ailab/songgeneration returns 404 and huggingface.co/tencent/SongGeneration returns 401; only unlicensed third-party mirrors remain.**
 - **Implication:** Generator off score-lock ACCEPT lane.
 - **Identifier:** `arXiv:2506.07520`
-- **Verify:** Verbatim 'based on lyrics, optional text descriptions, and optional audio prompts'; verse/chorus structure via All-In-One; MIDI zero mentions. But BPM appears ZERO times, and tencent-ailab/songgeneration is 404 today.
+- **Verify:** CORRECTED: Lyrics (+ optional text descriptions and optional audio prompts) -> mixed song; song-section structure labels (verse/chorus, auto-extracted with All-In-One) plus open-vocabulary tags, with no note-level MIDI lock (MIDI is never mentioned in the paper). BPM is NOT a stated conditioning label. Availability today: the official repo github.com/tencent-ailab/songgeneration returns 404 and huggingface.co/tencent/SongGeneration returns 401; only unlicensed third-party mirrors remain. · Verbatim 'based on lyrics, optional text descriptions, and optional audio prompts'; verse/chorus structure via All-In-One; MIDI zero mentions. But BPM appears ZERO times, and tencent-ailab/songgeneration is 404 today.
 - **Sources:** [LeVo: High-Quality Song Generation with Multi-Preference Alignment](https://arxiv.org/abs/2506.07520)
 
 ### MPEcho: A Melody and Phoneme-Aware Generative Framework for Controllable Cover Song Generation · `load-bearing`
@@ -112,14 +112,14 @@ _Score-conditioned singing synthesis vs mixed-song generators; MIDI-lock and lic
 **NNSVS+WORLD hard-locks phone durations to note length (post-processing normalises phone durations so their sum equals the note duration); MIT + WORLD modified-BSD; MOS 3.86 vs recordings 4.39. No RTF or real-time figure is reported in arXiv:2210.15987 - drop the real-time claim or source it elsewhere. Repo dormant since 2023-10.**
 - **Implication:** Source-filter SVS is the only local real-time score-locked path with permissive licenses.
 - **Identifier:** `arXiv:2210.15987`
-- **Verify:** Confirmed: 'sum of the predicted durations equals to the note durations'; MOS 3.86 vs recordings 4.39; NNSVS MIT + WORLD 'modified-BSD'. But 'RTF'/'real-time factor' appears ZERO times in the paper or the README.
+- **Verify:** CORRECTED: NNSVS+WORLD hard-locks phone durations to note length (post-processing normalises phone durations so their sum equals the note duration); MIT + WORLD modified-BSD; MOS 3.86 vs recordings 4.39. No RTF or real-time figure is reported in arXiv:2210.15987 - drop the real-time claim or source it elsewhere. Repo dormant since 2023-10. · Confirmed: 'sum of the predicted durations equals to the note durations'; MOS 3.86 vs recordings 4.39; NNSVS MIT + WORLD 'modified-BSD'. But 'RTF'/'real-time factor' appears ZERO times in the paper or the README.
 - **Sources:** [NNSVS](https://arxiv.org/abs/2210.15987)
 
 ### OpenUtau MidiWriter.cs · `load-bearing`
 **MIDI import builds UNote from NoteNumber/Time/Length and attaches LyricEvent; pitch×time×lyric co-enforced.**
 - **Implication:** Hard MIDI+lyric project objects.
 - **Identifier:** `github:openutau/OpenUtau - OpenUtau.Core/Format/MidiWriter.cs`
-- **Verify:** Code read: OpenUtau.Core/Format/MidiWriter.cs calls CreateNote(midiNote.NoteNumber, Time, Length) then sets note.lyric from LyricEvent. Repo has MOVED to openutau/OpenUtau (MIT); stakira/OpenUtau redirects.
+- **Verify:** CORRECTED: authors: openutau / OpenUtau (repo renamed from stakira/OpenUtau; stakira remains lead maintainer) · citation_id: github:openutau/OpenUtau - OpenUtau.Core/Format/MidiWriter.cs · Code read: OpenUtau.Core/Format/MidiWriter.cs calls CreateNote(midiNote.NoteNumber, Time, Length) then sets note.lyric from LyricEvent. Repo has MOVED to openutau/OpenUtau (MIT); stakira/OpenUtau redirects.
 - **Sources:** [OpenUtau MidiWriter.cs](https://raw.githubusercontent.com/stakira/OpenUtau/master/OpenUtau.Core/Format/MidiWriter.cs)
 
 ### OpenVPI DiffSinger Vocoder Full-Chain License Boundary: openvpi/vocoders AGPL-3.0 vs MIT BigVGAN-v2 44.1 kHz · `load-bearing`
@@ -196,14 +196,14 @@ _Score-conditioned singing synthesis vs mixed-song generators; MIDI-lock and lic
 **Notes+lyrics SVS plus reference clip; trained on M4Singer under CC BY-NC-SA 4.0. The paper's Ethics Statement promises restrictions on code and models, but that never happened - code and checkpoints were released in 2024.05 under MIT and remain public and ungated. The commercial blocker is the CC-BY-NC-SA-4.0 training data, not an author-imposed restriction.**
 - **Implication:** Published neural-SVS data/weights are not commercial-safe for a public npm tool.
 - **Identifier:** `arXiv:2312.10741`
-- **Verify:** Paper verbatim: M4Singer 'used under license CC BY-NC-SA 4.0' and Ethics 'we will impose restrictions on our code and models'. But today code+ckpts are public and MIT (HF AaronZ345/StyleSinger, ungated). The NC risk is the data.
+- **Verify:** CORRECTED: Notes+lyrics SVS plus reference clip; trained on M4Singer under CC BY-NC-SA 4.0. The paper's Ethics Statement promises restrictions on code and models, but that never happened - code and checkpoints were released in 2024.05 under MIT and remain public and ungated. The commercial blocker is the CC-BY-NC-SA-4.0 training data, not an author-imposed restriction. · Paper verbatim: M4Singer 'used under license CC BY-NC-SA 4.0' and Ethics 'we will impose restrictions on our code and models'. But today code+ckpts are public and MIT (HF AaronZ345/StyleSinger, ungated). The NC risk is the data.
 - **Sources:** [StyleSinger](https://arxiv.org/abs/2312.10741)
 
 ### TCSinger 2: Customizable Multilingual Zero-shot Singing Voice Synthesis · `load-bearing`
 **Multilingual zero-shot SVS that still takes lyrics plus music notation extracted from the score - not a lyrics-to-song foundation model. It is NOT dependent on phoneme/note boundary structure: the Blurred Boundary Content encoder is the paper's stated contribution for removing reliance on phoneme and note boundary annotations, predicting duration itself and masking boundaries. Code AaronZ345/TCSinger2 is MIT.**
 - **Implication:** Phoneme/note SVS lane; not generator.
 - **Identifier:** `arXiv:2505.14910`
-- **Verify:** Paper: 'C includes the lyrics l and music notation n extracted from the music scores' - so 'not a lyrics-to-song model' is right. But the BBC Encoder exists precisely to REMOVE dependence on phoneme/note boundary annotations.
+- **Verify:** CORRECTED: Multilingual zero-shot SVS that still takes lyrics plus music notation extracted from the score - not a lyrics-to-song foundation model. It is NOT dependent on phoneme/note boundary structure: the Blurred Boundary Content encoder is the paper's stated contribution for removing reliance on phoneme and note boundary annotations, predicting duration itself and masking boundaries. Code AaronZ345/TCSinger2 is MIT. · Paper: 'C includes the lyrics l and music notation n extracted from the music scores' - so 'not a lyrics-to-song model' is right. But the BBC Encoder exists precisely to REMOVE dependence on phoneme/note boundary annotations.
 - **Sources:** [TCSinger 2: Customizable Multilingual Zero-shot Singing Voice Synthesis](https://arxiv.org/abs/2505.14910)
 
 ### Tikhonov-Damped CFG-Zero* under FP32 Explicit Midpoint (RK2) and Pre-Append EOS Gating Eliminate Mid-Note SVS Hiccups · `load-bearing`
@@ -217,7 +217,7 @@ _Score-conditioned singing synthesis vs mixed-song generators; MIDI-lock and lic
 **Predicted F0 drives a DDSP harmonic oscillator as a hard pitch constraint (f_k = k*f_0). Official Opencpop pre-trained weights ARE published from the author's own repo, but zhangyongmao/VISinger2 carries no LICENSE file at all - all rights reserved, so the weights are not commercially usable.**
 - **Implication:** Hybrid DSP+neural SVS can keep F0 hard-constrained.
 - **Identifier:** `arXiv:2211.02903`
-- **Verify:** F0 lock holds: f_k(n)=k*f_0(n) feeds the DDSP harmonic oscillator. But official weights DO exist - the author's own repo links an Opencpop pre-trained model. Decisive instead: zhangyongmao/VISinger2 has NO licence file.
+- **Verify:** CORRECTED: Predicted F0 drives a DDSP harmonic oscillator as a hard pitch constraint (f_k = k*f_0). Official Opencpop pre-trained weights ARE published from the author's own repo, but zhangyongmao/VISinger2 carries no LICENSE file at all - all rights reserved, so the weights are not commercially usable. · F0 lock holds: f_k(n)=k*f_0(n) feeds the DDSP harmonic oscillator. But official weights DO exist - the author's own repo links an Opencpop pre-trained model. Decisive instead: zhangyongmao/VISinger2 has NO licence file.
 - **Sources:** [VISinger 2](https://arxiv.org/abs/2211.02903)
 
 ### VoxCPM2 (2B, 48 kHz, Apache-2.0) and Maya1 (3B, Apache-2.0 + SNAC MIT) Local Voice Design Casting Benchmarks · `load-bearing`

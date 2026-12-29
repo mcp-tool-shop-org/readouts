@@ -17,6 +17,7 @@ One command, idempotent — same DB in, byte-identical artifacts out (modulo the
 
 Usage:  python scripts/regen.py
 """
+import argparse
 import glob
 import os
 import shutil
@@ -28,9 +29,13 @@ try:  # parent console may be cp1252 (Win/py3.14); keep our own prints UTF-8 + o
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 except Exception:
     pass
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # import sibling scripts (refresh_meta)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+KB_ROOT = os.path.dirname(SCRIPT_DIR)
+sys.path.insert(0, SCRIPT_DIR)  # import sibling scripts (refresh_meta)
+sys.path.insert(0, os.path.join(os.path.dirname(KB_ROOT), "shared"))
 from refresh_meta import verify_meta, MetaDriftError, DB
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from readout_profiles import PROFILES
+os.chdir(KB_ROOT)
 PY = sys.executable
 ENV = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
 
@@ -44,12 +49,20 @@ def run(label, cmd, required=True):
         print(f"  (non-fatal: {label} returned {r.returncode} — skipping)")
 
 
-def main():
-    # 1. ingest every wave (sorted) — idempotent per wave (skipped when regenerating from a pre-filtered DB)
+def should_skip_root(argv=None):
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--skip-root", action="store_true", help="Skip root index/loadout rebuilds and root validation.")
+    args = parser.parse_args(argv)
+    return args.skip_root or os.environ.get("READOUTS_SKIP_ROOT", "").strip().lower() in ("1", "true", "yes")
+
+
+def main(argv=None):
+    skip_root = should_skip_root(argv)
+
+    # 1. ingest every wave (sorted) in one batched load_db.py call (skipped when regenerating from a pre-filtered DB)
     waves = sorted(glob.glob(os.path.join("waves", "*", "research-raw.json")))
     if waves and not os.environ.get("READOUTS_NO_LOAD"):
-        for w in waves:
-            run(f"load_db  ({w})", [PY, "scripts/load_db.py", w])
+        run(f"load_db  ({len(waves)} wave(s))", [PY, "scripts/load_db.py", *waves])
     elif not waves:
         print("\n› load_db  (no waves/*/research-raw.json yet — DB stays schema-only, categories seeded)")
 
@@ -61,20 +74,23 @@ def main():
     run("catalog  (DB -> catalog/*.md)", [PY, "scripts/gen_catalog.py"])
     run("loadout  (DB -> .claude/loadout/index.json)", [PY, "scripts/gen_loadout.py"])
 
-    # 4. shared readout/index/reports — profile-driven; best-effort (skips: godot.db has no profile)
-    run("readouts (DB -> readout/readout-*.html)", [PY, "../shared/gen_readout.py"], required=False)
-    run("index    (DB -> readout/index.{html,md,json})", [PY, "../shared/gen_index.py"], required=False)
-    run("reports  (DB -> readout/waves+verification.{html,md})", [PY, "../shared/gen_reports.py"], required=False)
+    # 4. shared readout/index/reports — only invoke when this DB has a profile in shared/readout_profiles.py
+    if os.path.basename(DB) in PROFILES:
+        run("readouts (DB -> readout/readout-*.html)", [PY, "../shared/gen_readout.py"])
+        run("index    (DB -> readout/index.{html,md,json})", [PY, "../shared/gen_index.py"])
+        run("reports  (DB -> readout/waves+verification.{html,md})", [PY, "../shared/gen_reports.py"])
 
-    # 5. root routers (these MUST recognize a recipes-table KB)
-    run("root     (-> ../.claude/loadout/index.json)", [PY, "../shared/gen_root_loadout.py"])
-    run("root idx (-> ../index.{html,md,json})", [PY, "../shared/gen_root_index.py"])
+    # 5. root routers (skipped when orchestrated by root regen.py)
+    if not skip_root:
+        run("root     (-> ../.claude/loadout/index.json)", [PY, "../shared/gen_root_loadout.py"])
+        run("root idx (-> ../index.{html,md,json})", [PY, "../shared/gen_root_index.py"])
 
-    # 6. validate both loadout indexes (ai-loadout is a global CLI; best-effort)
+    # 6. validate loadout index(es) (ai-loadout is a global CLI; best-effort)
     al = shutil.which("ai-loadout")
     print("\n› validate (ai-loadout)")
     if al:
-        for idx in [".claude/loadout/index.json", "../.claude/loadout/index.json"]:
+        idxs = [".claude/loadout/index.json"] if skip_root else [".claude/loadout/index.json", "../.claude/loadout/index.json"]
+        for idx in idxs:
             subprocess.run([al, "validate", idx], env=ENV)
     else:
         print("  (ai-loadout not on PATH — skipping validate; run it manually)")

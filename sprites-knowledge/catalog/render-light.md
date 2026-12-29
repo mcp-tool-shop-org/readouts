@@ -19,7 +19,7 @@ _Blender headless render: camera-parented rig, color-management/tonemap per char
 ### Blender 5.0.1 headless 8-direction camera-parented light rig · `recommended` · ▣ measured
 **A camera-parented 3-point + shadowless lens-fill rig orbiting with an ortho camera gives 8 identically-lit directional renders; runs unmodified on Blender 5.0.1.**
 render_views.py imports the GLB, builds an ORTHO camera at pitch 30 parented to an orbit pivot, and parents Key/Fill/Rim Area lights + a shadowless camera-coincident LensFill to the camera so every yaw step is lit identically. Energies auto-scale with size^2. EEVEE, film_transparent, 8 yaws (front..front_left). Verified the bpy API on Blender 5.0.1: engine enum 'BLENDER_EEVEE' is valid in 5.0 (EEVEE-Next reclaimed that id; 'BLENDER_EEVEE_NEXT' is gone), AgX/gamma/exposure/glTF-import/Area-light-shadow all present.
-- **For the pipeline:** Blender 5.0.1 is the studio's sprite renderer (installed at E:/AI-Models/blender-5.0.1-windows-x64). The camera-parented rig is the fix for dark back/side views. Render in Blender (commercial-clean) — never nvdiffrast.
+- **For the pipeline:** Blender 5.0.1 is the studio's sprite renderer (installed at <models-dir>/blender-5.0.1-windows-x64). The camera-parented rig is the fix for dark back/side views. Render in Blender (commercial-clean) — never nvdiffrast.
 - **Engine:** blender · **Applies to:** game-sprite · **Base:** n/a · **Kind:** technique
 - **Validated under:** Blender 5.0.1 headless on RTX 5090; 8 views ~7s; API probed 2026-06-07.
 - **Output license:** commercial **yes** (license: Blender is GPL; rendered output is yours (commercial-clean))
@@ -38,7 +38,7 @@ render_views.py imports the GLB, builds an ORTHO camera at pitch 30 parented to 
 
 ### Studio HDRI ambient fill (Studio Kontrast 04, CC0) · `recommended` · ▣ measured
 **A CC0 studio HDRI gives better directional form than flat-gray ambient; the flat-ambient fallback still works for a first look.**
-render_views.py loads an environment HDRI (Studio Kontrast 04, Poly Haven, CC0) at strength 0.8 and rotates it with camera yaw for direction-independent fill; falls back to flat gray (strength 3.0) if absent. The HDRI improves shadow/form modeling but, being a bright neutral studio map, adds little saturation to an already-light subject. Installed at E:/AI-Models/hdri/studio_kontrast_04_4k.exr (path fixed F:->E: in render_views.py).
+render_views.py loads an environment HDRI (Studio Kontrast 04, Poly Haven, CC0) at strength 0.8 and rotates it with camera yaw for direction-independent fill; falls back to flat gray (strength 3.0) if absent. The HDRI improves shadow/form modeling but, being a bright neutral studio map, adds little saturation to an already-light subject. Installed at <models-dir>/hdri/studio_kontrast_04_4k.exr (path fixed F:->E: in render_views.py).
 - **For the pipeline:** Use the HDRI for delivery-quality form; it is commercial-clean (CC0) and input-only. For punch, pair with the Standard tonemap (above), not just brighter light.
 - **Engine:** blender · **Applies to:** game-sprite · **Base:** n/a · **Kind:** technique
 - **Validated under:** Rendered with + without HDRI, looked-at on the rig 2026-06-07.

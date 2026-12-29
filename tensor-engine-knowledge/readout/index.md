@@ -2,22 +2,22 @@
 
 > Verified knowledge base of the ENGINES that run & train AI models locally on the RTX 5090 (Blackwell / sm_120 / Windows) rig.
 >
-> **124 engines · 124 verified · 417 sources · 21 waves · generated 2026-12-28.**  
+> **124 engines · 124 verified · 432 sources · 21 waves · generated 2026-12-28.**  
 > Decisive axis: native-Windows Blackwell survivability + commercial license (a LoRA/app inherits its engine's license).
 
 ## Domains
 
 | Domain | Engines | Verified | Top pick | License | Readout |
 |---|--:|--:|---|---|---|
-| LLM inference engines | 15 | 15/15 | llama.cpp (+ GGUF ecosystem) | commercial | [`readout-llm-inference.html`](readout-llm-inference.html) |
-| Serving, batching & routing | 12 | 12/12 | llama.cpp server (llama-server) | commercial | [`readout-llm-serving.html`](readout-llm-serving.html) |
+| LLM inference engines | 12 | 12/12 | llama.cpp (+ GGUF ecosystem) | commercial | [`readout-llm-inference.html`](readout-llm-inference.html) |
+| Serving, batching & routing | 14 | 14/14 | llama.cpp server (llama-server) | commercial | [`readout-llm-serving.html`](readout-llm-serving.html) |
 | Structured output & constrained decoding | 8 | 8/8 | Instructor | commercial | [`readout-structured-output.html`](readout-structured-output.html) |
 | Quantization frameworks & formats | 11 | 11/11 | llama.cpp (GGUF + llama-quantize, k-quants / i-quants / imatrix) | commercial | [`readout-quantization.html`](readout-quantization.html) |
 | Attention backends & GPU kernels | 11 | 11/11 | cuDNN Fused Attention (SDPA backend) | commercial | [`readout-attention-kernels.html`](readout-attention-kernels.html) |
 | Training & fine-tuning engines | 18 | 18/18 | Hugging Face TRL + PEFT | commercial | [`readout-training.html`](readout-training.html) |
 | Speech engines (ASR / TTS runtimes) | 11 | 11/11 | Chatterbox TTS (Resemble AI) | commercial | [`readout-speech-engines.html`](readout-speech-engines.html) |
 | Diffusion inference engines | 14 | 14/14 | ComfyUI | conditional | [`readout-diffusion-engines.html`](readout-diffusion-engines.html) |
-| Foundational runtimes & compilers | 12 | 12/12 | CUDA Toolkit + cuDNN + cuBLAS (the substrate) | conditional | [`readout-runtime-foundations.html`](readout-runtime-foundations.html) |
+| Foundational runtimes & compilers | 13 | 13/13 | CUDA Toolkit + cuDNN + cuBLAS (the substrate) | conditional | [`readout-runtime-foundations.html`](readout-runtime-foundations.html) |
 | Profiling, benchmarking & observability | 12 | 12/12 | Arize Phoenix | conditional | [`readout-profiling-bench.html`](readout-profiling-bench.html) |
 
 ## Install-first shortlist (recommended, by KB download priority)

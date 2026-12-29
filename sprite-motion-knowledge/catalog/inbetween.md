@@ -1,5 +1,5 @@
 # Inbetweening & interpolation
-_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 9 · 2026-12-25 · [‹ catalog index](README.md)
+_Keyframe -> tween frame generation: FILM, RIFE/Practical-RIFE, optical-flow interpolation; multiply sparse keyposes into a smooth cycle; large-displacement vs smooth-motion tradeoffs._ · wave 23 · 2026-12-26 · [‹ catalog index](README.md)
 
 5 recipes · 3 recommended · 0 measured-on-rig.
 

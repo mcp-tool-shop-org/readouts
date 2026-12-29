@@ -1,0 +1,241 @@
+{
+  "wave": 11,
+  "date": "2026-12-25",
+  "title": "Wave 11 — MediaPipe Face Landmarker V2 (478-Point Face Mesh) Contracts, Upstream C++/Python Traps, & Facet hero_face_hands Seam",
+  "domain_scope": "Monocular 478-point 3D facial surface and iris tracking (Apache-2.0 MediaPipe FaceMesh V2), upstream C++/Python coordinate and blendshape traps, zero-VRAM CPU/NPU execution, facet hero_face_hands facial mocap binding, and commercial-clean turnaround face-masking.",
+  "agent_count": 1,
+  "verifier_note": "Primary-source verified directly against upstream google-ai-edge/mediapipe (face_mesh_connections.py, canonical_face_model.obj, tensors_to_face_landmarks_graph.cc, face_blendshapes_graph.cc), official FaceMesh V2 and Face Blendshapes Model Cards, foundational arXiv papers (1907.06724, 2006.10962, 2006.11341), and mcp-tool-shop-org/facet v0.12.3 tools/charter_preflight.py.",
+  "lanes": [
+    {
+      "laneSlug": "rigging",
+      "title": "Apache-2.0 478-Point FaceMesh V2 Facial Rig Driver & Upstream Trap Guards",
+      "recipes": [
+        {
+          "slug": "mediapipe-facemesh-v2-478pt-facet-hero-face-hands-driver",
+          "name": "MediaPipe Face Landmarker V2 (478-Point Mesh + 51 ARKit Blendshapes) -> facet hero_face_hands Facial Driver",
+          "kind": "workflow",
+          "engine_family": "python",
+          "applicable_to": "animation",
+          "base_model_family": "n/a",
+          "claim": "MediaPipe Face Landmarker V2 (Apache-2.0, ~3.76 MB FP16, 1-3 ms CPU/NPU at 0 MiB GPU VRAM) maps directly onto facet's hero_face_hands contract (jaw, socket_eye_l/r + 6 morph targets) provided the adapter guards against upstream subject-vs-viewer L/R inversion, planar eyelid-averaged iris z, and the 52-element _neutral-displaces-tongueOut blendshape offset.",
+          "summary": "FaceMesh V2 (face_landmarker.task) distills V1's six 192x192 Attention Mesh tensors into one unified 256x256x3 -> 1,434-float (478 x 3) landmark tensor (468 canonical metric-cm surface vertices / 898 triangles in canonical_face_model.obj + 10 decoupled iris points 468..477), plus an optional 4x4 Procrustes PnP head-pose matrix and a 52-output HUND MLP-Mixer blendshape head (face_blendshapes.tflite fed by a 146-landmark 2D contour+iris subset). Raw upstream source inspection exposes three mandatory adapter guards: (1) face_mesh_connections.py labels 33..133 / 468..472 FACEMESH_RIGHT_EYE / FACEMESH_RIGHT_IRIS (subject-anatomical right, X < 0), whereas tensors_to_face_landmarks_graph.cc:106-177 labels those exact indices kLeftEyeLandmarksIndicesMapping / kLeftIrisLandmarksIndicesMapping (viewer-left); (2) normalized z scales by image width W and iris z (468..477) averages the 16 eyelid rim vertices (L160-182), so eye bones must solve gaze from 2D socket-normalized iris offset projected onto an R ~ 12 mm eyeball sphere after un-normalizing (x*W, y*H, z*W); (3) face_blendshapes_graph.cc:88-143 outputs 52 kBlendshapeNames starting with index 0 '_neutral' plus 51 ARKit channels and omits 'tongueOut', requiring name-keyed binding onto facet's blink_l, blink_r, jaw_open, smile, frown, and brow_up morph targets.",
+          "design_implication": "Target facet's hero_face_hands contract first: pin face_landmarker.task by 64-hex SHA-256 in PIPELINE_STACK.json (Apache-2.0 allowed_spdx), run detectForVideo() on CPU or Intel NPU (0 MiB 5090 VRAM, keeping One-Euro temporal smoothing active), bind blendshapes strictly by categoryName, and solve socket_eye_l/r quaternions on a 3D sphere rather than raw planar iris z.",
+          "evidence_strength": "reproduced-from-source",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Deterministic C++/Python tensor & index verification plus FaceMesh V2 Model Card evaluation across 1,700 diverse images (17 UN subregions).",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "Upstream google-ai-edge/mediapipe master + FaceMesh V2 Model Card (256x256x3 FP16, ~3.76 MB task bundle).",
+          "license": "Apache-2.0",
+          "commercial_use": "yes",
+          "commercial_notes": "Both google-ai-edge/mediapipe runtime code and face_landmarker.task TFLite weights ship under Apache-2.0 (allowed_spdx in facet PIPELINE_STACK.json), unlike non-commercial FLAME/DECA/EMOCA or InsightFace weights.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified against raw google-ai-edge/mediapipe C++/Python/OBJ files and Model Cards; awaiting external verdict sweep per readouts policy.",
+          "purposes": [
+            {
+              "purpose_slug": "commercial-clean-monocular-facial-mocap",
+              "purpose_name": "Apache-2.0 zero-VRAM monocular facial blendshape and eye-gaze driver for hero_face_hands GLBs",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Runs on CPU or Intel Core Ultra 9 285K NPU at 1-3 ms/frame without contending for RTX 5090 VRAM."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "input_crop_resolution",
+              "value": "256x256x3",
+              "unit": "pixels",
+              "required": true,
+              "note": "FaceMesh V2 unified 478x3 detector input (upgraded from V1's 192x192x3)."
+            },
+            {
+              "name": "running_mode",
+              "value": "VIDEO (detectForVideo)",
+              "unit": "mode",
+              "required": true,
+              "note": "Keeps MediaPipe's internal One-Euro velocity-adaptive temporal filter active; IMAGE mode causes lip/iris shimmer."
+            },
+            {
+              "name": "blendshape_binding_mode",
+              "value": "categoryName (drop _neutral, default tongueOut=0.0)",
+              "unit": "contract",
+              "required": true,
+              "note": "Prevents the 1-index positional shift caused by index 0 '_neutral' in kBlendshapeNames[52]."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Every ARKit morph target on a VRM or GLB head fires the wrong facial muscle (e.g. browDownLeft drives cheek/eye channels) and tongueOut never appears.",
+              "cause": "Mapping MediaPipe's 52-float blendshape vector positionally (0..51) onto Apple's 52-channel ARKit table ignores that MediaPipe index 0 is '_neutral' and 'tongueOut' is omitted.",
+              "remediation": "Always index blendshape outputs by categoryName, discard '_neutral', and set 'tongueOut' = 0.0.",
+              "severity": "blocker",
+              "recipe_field": "blendshape_binding_mode"
+            },
+            {
+              "symptom": "Left/right eye blinks and gaze bones mirror unexpectedly or eyeball pitch/yaw flattens on 16:9 video.",
+              "cause": "Mixing Python subject-anatomical naming (FACEMESH_RIGHT_IRIS = 469..472) with C++ viewer-left naming (kLeftIrisLandmarksIndicesMapping = 468..472), failing to un-normalize (x*W, y*H, z*W), or trusting eyelid-averaged planar iris z.",
+              "remediation": "Check un-mirrored coordinate sign (landmark[33].x < landmark[263].x => anatomical right), un-normalize to isotropic pixel coordinates, and project 2D socket offset onto an R ~ 12 mm eyeball sphere.",
+              "severity": "major",
+              "recipe_field": "input_crop_resolution"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "inter-ocular-distance-mae",
+              "harness": "Google MediaPipe FaceMesh V2 Official Model Card (1,700 images, 17 UN subregions)",
+              "result": "2.62% IOD MAE (tracking mode), 3.24% IOD MAE (reacquisition mode) vs ~2.56% human inter-annotator floor",
+              "threshold": "<= 3.5% IOD MAE",
+              "accepted": true,
+              "note": "Degrades gracefully on human faces up to |yaw| ~ 60 deg; do not apply directly to non-human monster snouts."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "google-ai-edge/mediapipe tensors_to_face_landmarks_graph.cc",
+              "url": "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/cc/vision/face_landmarker/tensors_to_face_landmarks_graph.cc",
+              "claim": "Defines kMeshWithIrisLandmarksNum = 478, viewer-perspective eye/iris index mappings (L106-177), and 16-vertex eyelid-averaged iris z (L160-182).",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "github",
+              "title": "google-ai-edge/mediapipe face_blendshapes_graph.cc",
+              "url": "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/cc/vision/face_landmarker/face_blendshapes_graph.cc",
+              "claim": "Selects 146-landmark 2D subset and emits 52 kBlendshapeNames starting with '_neutral' and omitting 'tongueOut' (L88-143).",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "docs",
+              "title": "MediaPipe FaceMesh V2 Official Model Card",
+              "url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Face%20Mesh%20V2.pdf",
+              "claim": "256x256 input, 2.62% tracking IOD MAE and 3.24% reacquisition IOD MAE across 1,700 images in 17 UN subregions.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "paper",
+              "title": "Attention Mesh: High-fidelity Face Mesh Prediction in Real-time",
+              "authors": "I. Grishchenko, A. Ablavatski, Y. Kartynnik, K. Raveendran, M. Grundmann",
+              "year": 2020,
+              "identifier": "arXiv:2006.10962",
+              "url": "https://arxiv.org/abs/2006.10962",
+              "claim": "Establishes the 478-point (468 surface + 10 iris) semantic attention topology.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "identity-preserve",
+      "title": "Apache-2.0 Face-Oval & Metric Yaw Masking for Character Turnarounds",
+      "recipes": [
+        {
+          "slug": "mediapipe-facemesh-v2-oval-and-4x4-yaw-mask-replaces-insightface",
+          "name": "Apache-2.0 FaceMesh V2 FACEMESH_FACE_OVAL + 4x4 Metric Yaw Mask (Replaces Non-Commercial InsightFace)",
+          "kind": "technique",
+          "engine_family": "python",
+          "applicable_to": "turnaround",
+          "base_model_family": "n/a",
+          "claim": "MediaPipe FaceMesh V2 replaces non-commercial InsightFace in humanoid character-turnaround pipelines by supplying an Apache-2.0 36-vertex FACEMESH_FACE_OVAL convex mask plus a Procrustes PnP 4x4 metric yaw angle for cos(yaw) foreshortening-graded face protection up to +/-60 degrees.",
+          "summary": "InsightFace (2d106det / 3d68 / ArcFace) carries non-commercial weight restrictions that block commercial game asset pipelines. MediaPipe Face Landmarker V2 (Apache-2.0 code and weights) extracts the 36-vertex FACEMESH_FACE_OVAL boundary (10 -> 338 -> ... -> 152 -> ... -> 109 -> 10) alongside dense eye/brow/lip sub-contours and solves weighted orthogonal Procrustes PnP against canonical_face_model.obj (metric centimeters) to output a rigid 4x4 facial_transformation_matrixes pose. Extracting head yaw psi from that 4x4 matrix feeds directly into character-turnaround's cos(psi) foreshortening-graded restylization mask on front, front-quarter, and three-quarter views (|psi| <= 60 deg), falling back cleanly to 3D mesh head-bone/UV projection on back and extreme profile views where anterior-only 468-vertex topology self-occludes.",
+          "design_implication": "Replace InsightFace face-box/landmark calls in humanoid turnaround masking and repaint-eval with Apache-2.0 FaceLandmarker V2 for frontal through +/-60 deg views, switching to rigged 3D head-UV projection beyond 60 deg yaw or on non-human monster snouts.",
+          "evidence_strength": "reproduced-from-source",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Deterministic 36-vertex FACEMESH_FACE_OVAL topology and metric cm Procrustes PnP solver against canonical_face_model.obj.",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "Upstream google-ai-edge/mediapipe canonical_face_model.obj (468 verts, 468 UVs, 898 tris) + face_mesh_connections.py.",
+          "license": "Apache-2.0",
+          "commercial_use": "yes",
+          "commercial_notes": "100% Apache-2.0 replacement for non-commercial InsightFace weights.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Primary-source verified against google-ai-edge/mediapipe canonical_face_model.obj and face_mesh_connections.py; awaiting external verdict sweep per readouts policy.",
+          "purposes": [
+            {
+              "purpose_slug": "apache2-turnaround-face-protection-mask",
+              "purpose_name": "Commercial-clean foreshortening-graded face oval mask and metric yaw estimator",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates non-commercial InsightFace weight taint on humanoid character turnarounds."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "valid_yaw_envelope_deg",
+              "value": "[-60, 60]",
+              "unit": "degrees",
+              "required": true,
+              "note": "Anterior-only 468-vertex mask folds far-cheek vertices past ~60-65 deg yaw; hand off to 3D mesh UV mask on pure profile/back views."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Far-cheek FACEMESH_FACE_OVAL vertices collapse across the nasal bridge on 90-degree side profiles or fail to detect snouted creatures (jackal, gargoyle).",
+              "cause": "canonical_face_model.obj models only the human anterior facial mask (no ears/cranium) and trains on human portraits.",
+              "remediation": "Gate FaceLandmarker V2 mask blending by |yaw| <= 60 deg from the 4x4 transformation matrix + detector confidence, and use 3D mesh head-region UV masks for >60 deg views and non-human morphologies.",
+              "severity": "minor",
+              "recipe_field": "valid_yaw_envelope_deg"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "canonical-mesh-topology-and-spdx",
+              "harness": "Upstream google-ai-edge/mediapipe canonical_face_model.obj + LICENSE",
+              "result": "468 vertices, 468 UVs, 898 triangles, 36-vertex FACEMESH_FACE_OVAL, Apache-2.0 code + weights",
+              "threshold": "Apache-2.0 / MIT commercial-clean SPDX",
+              "accepted": true,
+              "note": "Zero discrete GPU VRAM required."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "google-ai-edge/mediapipe canonical_face_model.obj",
+              "url": "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj",
+              "claim": "Metric centimeter 468-vertex, 468-UV, 898-triangle canonical face model used for 4x4 Procrustes pose estimation.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "github",
+              "title": "google-ai-edge/mediapipe face_mesh_connections.py",
+              "url": "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/python/solutions/face_mesh_connections.py",
+              "claim": "Defines the 36-edge FACEMESH_FACE_OVAL loop and 2,556 FACEMESH_TESSELATION edges under Apache-2.0.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            },
+            {
+              "kind": "paper",
+              "title": "Real-time Pupil Tracking from Monocular Video for Digital Puppeteering",
+              "authors": "A. Ablavatski, A. Vakunov, I. Grishchenko, K. Raveendran, M. Zhdanov",
+              "year": 2020,
+              "identifier": "arXiv:2006.11341",
+              "url": "https://arxiv.org/abs/2006.11341",
+              "claim": "5-point iris limbus tracking and 11.7 +/- 0.5 mm metric monocular camera-distance estimation.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

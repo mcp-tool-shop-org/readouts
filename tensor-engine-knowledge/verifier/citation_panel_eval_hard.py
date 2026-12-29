@@ -19,8 +19,8 @@ Two questions, measured (not assumed):
 The LLM panel runs LIVE on the hard set (these cases are NOT in any pinned receipt); the 24-case regression
 reuses the wave-9 hardened panel votes. Needs torch+transformers (unsloth-env) AND llama-swap up (:9090).
 
-  set HF_HOME=E:\\AI-Models\\hf-cache
-  E:\\AI\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_hard.py
+  set HF_HOME=<models-dir>\\hf-cache
+  <workspace>\\training\\unsloth-env\\Scripts\\python.exe citation_panel_eval_hard.py
 """
 import json, os, hashlib, importlib.util
 
@@ -29,7 +29,7 @@ DATE = "2026-06-03"
 
 spec = importlib.util.spec_from_file_location("nli_verify", os.path.join(HERE, "nli_verify.py"))
 nli = importlib.util.module_from_spec(spec); spec.loader.exec_module(nli)
-ofspec = importlib.util.spec_from_file_location("offload", os.environ.get("OFFLOAD_SCRIPT", "E:/AI-Models/studio-local/offload.py"))
+ofspec = importlib.util.spec_from_file_location("offload", os.environ.get("OFFLOAD_SCRIPT", "<models-dir>/studio-local/offload.py"))
 offload = importlib.util.module_from_spec(ofspec); ofspec.loader.exec_module(offload)
 
 SRC = json.load(open(os.path.join(HERE, "abstracts-cache.json"), encoding="utf-8"))

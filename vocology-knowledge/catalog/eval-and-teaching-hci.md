@@ -33,14 +33,14 @@ _MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI_ · wave 
 **Quasi-RCT (random assignment, pre/post, two-way repeated-measures ANOVA), N=80 Chinese pre-service teachers aged 18-21 in Guizhou Province, predominantly female, over 6 weeks of weekly 1-hour vocal training. The three-part intervention was a self-recording audio-comparison tool, dialogic feedback from Tencent's Yuanbao LLM chatbot, and reflective journalling - no synthetic singer and no teacher-demonstration arm. Metacognition showed a significant group-by-time interaction (F(1,78)=5.10, p=.03); singing performance improved in both groups with no significant interaction (F(1,78)=2.38, p=.13), and metacognition did not correlate with singing performance (t=0.23, p=.82). Single-site student sample - not a general result.**
 - **Implication:** Coaching-layer evidence does not license a model-as-singer.
 - **Identifier:** `DOI:10.3389/fpsyg.2025.1598867`
-- **Verify:** DOI resolves (Li, Cui, Manoharan, Dai, Liu, Huang; Front Psychol 2025). N=80 (38 exp / 42 ctrl), pre-service teachers aged 18-21, Guizhou China, 6 weeks. Metacognition F(1,78)=5.10 p=.03; singing F(1,78)=2.38 p=.13, not significant.
+- **Verify:** CORRECTED: Quasi-RCT (random assignment, pre/post, two-way repeated-measures ANOVA), N=80 Chinese pre-service teachers aged 18-21 in Guizhou Province, predominantly female, over 6 weeks of weekly 1-hour vocal training. The three-part intervention was a self-recording audio-comparison tool, dialogic feedback from Tencent's Yuanbao LLM chatbot, and reflective journalling - no synthetic singer and no teacher-demonstration arm. Metacognition showed a significant group-by-time interaction (F(1,78)=5.10, p=.03); singing performance improved in both groups with no significant interaction (F(1,78)=2.38, p=.13), and metacognition did not correlate with singing performance (t=0.23, p=.82). Single-site student sample - not a general result. · DOI resolves (Li, Cui, Manoharan, Dai, Liu, Huang; Front Psychol 2025). N=80 (38 exp / 42 ctrl), pre-service teachers aged 18-21, Guizhou China, 6 weeks. Metacognition F(1,78)=5.10 p=.03; singing F(1,78)=2.38 p=.13, not significant.
 - **Sources:** [AI singing coach metacognition RCT](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12400964/)
 
 ### Classifier-free guidance (CFG) as soft conditioning · `load-bearing`
 **Ho & Salimans define classifier-free guidance as a trade-off between sample fidelity and diversity, obtained by mixing conditional and unconditional score estimates from a jointly trained model. The paper states no guarantee that the conditioning is satisfied at any guidance scale - so it cannot be cited as evidence that raising the scale enforces a MIDI+lyric lock, but it does not assert the negative either.**
 - **Implication:** Flag CFG-as-lock fail-transfer; leave unverified as lock.
 - **Identifier:** `arXiv:2207.12598`
-- **Verify:** arXiv 2207.12598 'Classifier-Free Diffusion Guidance', Ho & Salimans 2022 - exact match. Paper frames guidance as a fidelity/diversity trade-off and makes no claim about guaranteeing the condition; 'never guarantees' is inference.
+- **Verify:** CORRECTED: Ho & Salimans define classifier-free guidance as a trade-off between sample fidelity and diversity, obtained by mixing conditional and unconditional score estimates from a jointly trained model. The paper states no guarantee that the conditioning is satisfied at any guidance scale - so it cannot be cited as evidence that raising the scale enforces a MIDI+lyric lock, but it does not assert the negative either. · arXiv 2207.12598 'Classifier-Free Diffusion Guidance', Ho & Salimans 2022 - exact match. Paper frames guidance as a fidelity/diversity trade-off and makes no claim about guaranteeing the condition; 'never guarantees' is inference.
 - **Sources:** [Classifier-free guidance (CFG) as soft conditioning](https://arxiv.org/abs/2207.12598)
 
 ### Closed-Loop Expressive Prosody Auditors: PAT-026 Break Classifier, Frame-Wise PAT-027 Cry Warmth & PAT-030 Mix Pocket Scorecard · `load-bearing`
@@ -54,7 +54,7 @@ _MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI_ · wave 
 **Rhythmic/harmonic constraints as generative soft rails — partial hold after hard pitch/lyric lock.**
 - **Implication:** Jazz soft-after-hard hold-with-limit.
 - **Identifier:** `doi:10.33915/etd.13302`
-- **Verify:** doi 10.33915/etd.13302 = 'A Constraint-Based Approach to Developing Melodic Improvisational Skills in Intermediate Jazz Piano Students', Alton Xian Rong Wong, WVU DMA 2026. Constraints-as-generative-tools claim holds. Unrefereed thesis.
+- **Verify:** CORRECTED: authors: Alton Xian Rong Wong (West Virginia University, DMA thesis) · year: 2026 · doi 10.33915/etd.13302 = 'A Constraint-Based Approach to Developing Melodic Improvisational Skills in Intermediate Jazz Piano Students', Alton Xian Rong Wong, WVU DMA 2026. Constraints-as-generative-tools claim holds. Unrefereed thesis.
 - **Sources:** [Constraint-based jazz improvisation pedagogy](https://doi.org/10.33915/etd.13302)
 
 ### EMP Soft Constraints · `load-bearing`
@@ -68,28 +68,28 @@ _MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI_ · wave 
 **The hidden reference is the listener post-screening tool: disqualify assessors who rate the hidden reference below 90 MUSHRA points on more than 15% of test items. The mandatory mid-range anchor (typically a 3.5 kHz low-pass version, alongside a 7 kHz anchor) calibrates the scale so minor artefacts are not over-penalised and results pool across labs - it is not part of the exclusion criterion.**
 - **Implication:** Reuse the composition-panel discrimination floor
 - **Identifier:** `ITU-R BS.1534-3`
-- **Verify:** BS.1534-3 (2015) title/edition confirmed at ITU; full text paywalled. Exclusion applies to the HIDDEN REFERENCE only - rated below 90 MUSHRA points on >15% of items. Anchors calibrate the scale across labs; not a screening rule.
+- **Verify:** CORRECTED: The hidden reference is the listener post-screening tool: disqualify assessors who rate the hidden reference below 90 MUSHRA points on more than 15% of test items. The mandatory mid-range anchor (typically a 3.5 kHz low-pass version, alongside a 7 kHz anchor) calibrates the scale so minor artefacts are not over-penalised and results pool across labs - it is not part of the exclusion criterion. · BS.1534-3 (2015) title/edition confirmed at ITU; full text paywalled. Exclusion applies to the HIDDEN REFERENCE only - rated below 90 MUSHRA points on >15% of items. Anchors calibrate the scale across labs; not a screening rule.
 - **Sources:** [ITU-R BS.1534-3 MUSHRA](https://www.itu.int/rec/R-REC-BS.1534)
 
 ### Improvisation and Teaching (adjacent pedagogy) · `load-bearing`
 **Improvisation pedagogy adjacent to score-based learning — soft rails after hard lock.**
 - **Implication:** Pedagogy adjacent hold-with-limit.
 - **Identifier:** `criticalimprov:380`
-- **Verify:** criticalimprov.com article 380 = 'Improvisation and Teaching' by Keith Sawyer (Washington University), Critical Studies in Improvisation Vol 3 No 2, 2007 - not 2020, and the journal is not the author. Short 'Notes and Opinions' piece.
+- **Verify:** CORRECTED: authors: R. Keith Sawyer (Washington University) · year: 2007 · criticalimprov.com article 380 = 'Improvisation and Teaching' by Keith Sawyer (Washington University), Critical Studies in Improvisation Vol 3 No 2, 2007 - not 2020, and the journal is not the author. Short 'Notes and Opinions' piece.
 - **Sources:** [Improvisation and Teaching (adjacent pedagogy)](https://www.criticalimprov.com/index.php/csieci/article/view/380)
 
 ### Liquid Haskell Tutorial 01 Introduction · `load-bearing`
 **Refinement-type intro: rejected programs fail contracts — maps to score-lock as Spec input.**
 - **Implication:** Hard-contract pedagogy for SVS inputs.
 - **Identifier:** `liquidhaskell-tutorial`
-- **Verify:** ucsd-progsys.github.io/liquidhaskell-tutorial Ch.1 loads: 'The refinement type system guarantees at compile-time that functions adhere to their contracts.' Authors are Jhala, Seidel & Vazou; UCSD Progsys is the host org, not the author.
+- **Verify:** CORRECTED: authors: Ranjit Jhala, Eric Seidel & Niki Vazou (hosted by UCSD Progsys) · ucsd-progsys.github.io/liquidhaskell-tutorial Ch.1 loads: 'The refinement type system guarantees at compile-time that functions adhere to their contracts.' Authors are Jhala, Seidel & Vazou; UCSD Progsys is the host org, not the author.
 - **Sources:** [Liquid Haskell Tutorial 01 Introduction](https://ucsd-progsys.github.io/liquidhaskell-tutorial/Tutorial_01_Introduction.html)
 
 ### Liquid Haskell refinement types tutorial · `load-bearing`
 **Contracts must hold or the program is rejected; soft wishes are not types — analog for MIDI+lyric hard Spec.**
 - **Implication:** Hard refinement analog hold-with-limit.
 - **Identifier:** `arXiv:1701.03320`
-- **Verify:** arXiv:1701.03320 resolves to 'An Introduction to Liquid Haskell' by Ricardo Peña (Universidad Complutense de Madrid), 2017 - not Vazou et al. / UCSD. It is a genuine Liquid Haskell tutorial, so the contract-or-rejection substance stands.
+- **Verify:** CORRECTED: authors: Ricardo Peña (Universidad Complutense de Madrid) · arXiv:1701.03320 resolves to 'An Introduction to Liquid Haskell' by Ricardo Peña (Universidad Complutense de Madrid), 2017 - not Vazou et al. / UCSD. It is a genuine Liquid Haskell tutorial, so the contract-or-rejection substance stands.
 - **Sources:** [Liquid Haskell refinement types tutorial](https://arxiv.org/abs/1701.03320)
 
 ### Milestone PR #50 (44 Straight First-Shot PRs): Rubato-Aware Glitch Alignment (--max-rubato-lag-ms) & PAT-032 5.5 dB RMS Cliff Guard · `load-bearing`
@@ -103,14 +103,14 @@ _MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI_ · wave 
 **Per voicescience.org: chest voice is TA-led and maps to laryngeal mechanism M1, head voice is CT-led and maps to M2, and mix is an intermediate TA/CT coordination on a spectrum - explicitly a training target, not a distinct mechanism or register. This is a non-peer-reviewed pedagogy site and the framing is contested: VoiceScienceWorks.org, the organisation this entry credits, argues the opposite, citing Hull that 'there is not a moment when one muscle takes over from the other' and that most chest register and all falsetto were produced under CT dominance.**
 - **Implication:** Pedagogy hold-with-limit; not DiffSinger tension scalar.
 - **Identifier:** `voicescience:mix-voice`
-- **Verify:** Content is on voicescience.org/lexicon/mixed-voice ('chest voice is what happens when TA leads'; mix = intermediate TA/CT, 'not a distinct laryngeal mechanism or register'), mod 2026-03-31. NOT VoiceScienceWorks, which rejects this model.
+- **Verify:** CORRECTED: Per voicescience.org: chest voice is TA-led and maps to laryngeal mechanism M1, head voice is CT-led and maps to M2, and mix is an intermediate TA/CT coordination on a spectrum - explicitly a training target, not a distinct mechanism or register. This is a non-peer-reviewed pedagogy site and the framing is contested: VoiceScienceWorks.org, the organisation this entry credits, argues the opposite, citing Hull that 'there is not a moment when one muscle takes over from the other' and that most chest register and all falsetto were produced under CT dominance. · authors: Voice Science (voicescience.org) - not VoiceScienceWorks · year: 2026 · Content is on voicescience.org/lexicon/mixed-voice ('chest voice is what happens when TA leads'; mix = intermediate TA/CT, 'not a distinct laryngeal mechanism or register'), mod 2026-03-31. NOT VoiceScienceWorks, which rejects this model.
 - **Sources:** [Mix voice / muscular antagonism lexicon](https://www.voicescience.org/articles/mix-voice/)
 
 ### Muscular antagonism lexicon · `load-bearing`
 **TA/CT antagonism framing for mix — register as glottal coordination language.**
 - **Implication:** Pedagogy hold-with-limit.
 - **Identifier:** `voicescience:muscular-antagonism`
-- **Verify:** voicescience.org/lexicon/muscular-antagonism (mod 2026-05-05): 'high TA relative to CT produces...the M1 / chest-voice configuration'; CT-dominant gives M2/head. Site is Voice Science, not VoiceScienceWorks. Non-peer-reviewed pedagogy page.
+- **Verify:** CORRECTED: authors: Voice Science (voicescience.org) - not VoiceScienceWorks · year: 2026 · voicescience.org/lexicon/muscular-antagonism (mod 2026-05-05): 'high TA relative to CT produces...the M1 / chest-voice configuration'; CT-dominant gives M2/head. Site is Voice Science, not VoiceScienceWorks. Non-peer-reviewed pedagogy page.
 - **Sources:** [Muscular antagonism lexicon](https://www.voicescience.org/lexicon/muscular-antagonism/)
 
 ### PAT-020: Zero-Clash Harmony, Open Voicings & Automatic Zero-NumPy Bar-Aligned Preflight Gate for Original Compositions · `load-bearing`
@@ -120,7 +120,7 @@ _MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI_ · wave 
 - **Verify:** Verified 2026-12-18 directly against merged dogfood-lab/dogfood-vocals PRs #28-#33 (b9bdad8), 9 Public Domain reference recordings (REF-001/004/006), v46_summary.json, live SQLite patterns.db critiques, Google AI Studio blind session 1B6uw6yxKt4K1h0SDNGRYd9hYqPuveXpp, and Director audition.
 - **Sources:** [PAT-020: Zero-Clash Harmony, Open Voicings & Automatic Zero-NumPy Bar-Aligned Preflight Gate for Original Compositions](https://github.com/dogfood-lab/dogfood-vocals/pull/33)
 
-### PAT-024: Cadence Hold Restraint Preflight Gate (OVERHELD_ROUTINE_ENDING & EXCESSIVE_ALL_LINE_HOLDS) · `directional`
+### PAT-024: Cadence Hold Restraint Preflight Gate (OVERHELD_ROUTINE_ENDING & EXCESSIVE_ALL_LINE_HOLDS) · `load-bearing`
 **Director ear review of Original Song #1 v1 (crit_e7f1772f4b78) proved that holding every routine line ending ('road', 'drawn', 'door', 'on') for 3.0-4.5 beats dilutes emotional impact and creates stop-and-start pacing. Implementing pure-stdlib PAT-024 checks inside vocal_critic.preflight (PR #38, 472c803) flagged 11 over-held routine endings (> 2.25b, mean 2.92b, 93.8% >= 2.75b -> score 74.0) on v1 while grading v2 (1.75b conversational P1-P3 endings, progressive 2.0b->2.0b->2.5b->3.0b refrain arc, 7-bar contrasting Bridge) at 100.0/100 (0 over-held, mean 1.81b, 5.6% final Amen).**
 - **Implication:** Keep routine conversational phrase endings between 1.5 and 2.0 beats and reserve 2.5-3.0 beat sustains strictly for emotional climaxes and the final Amen cadence, verified automatically via preflight.py.
 - **Identifier:** `rnd:2026-12-18-wave21-pat024-cadence-hold-restraint-preflight`
@@ -131,7 +131,7 @@ _MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI_ · wave 
 **Execute the written map vs invent within style — practice-companion as score-instrument.**
 - **Implication:** Werktreue analog hold-with-limit.
 - **Identifier:** `obp:0398/ch7`
-- **Verify:** obp.0398 ch7 = 'Score-Based Learning and Improvisation in Classical Music Performance', Mariam Kharatyan, in Teaching Music Performance in Higher Education (Open Book Publishers, May 2024). OBP is the publisher, not the author.
+- **Verify:** CORRECTED: authors: Mariam Kharatyan (in Teaching Music Performance in Higher Education, Open Book Publishers) · obp.0398 ch7 = 'Score-Based Learning and Improvisation in Classical Music Performance', Mariam Kharatyan, in Teaching Music Performance in Higher Education (Open Book Publishers, May 2024). OBP is the publisher, not the author.
 - **Sources:** [Score-based / Werktreue pedagogy (ch7)](https://books.openbookpublishers.com/10.11647/obp.0398/ch7.xhtml)
 
 ### ScoreScope 5-Lens Rubato-Bijective Scientific Instrument and Wave-6 Stanza-Level Subglottal Pressure Formulation · `load-bearing`
@@ -145,7 +145,7 @@ _MUSHRA/MOS for singing, vocal-model identity, teaching / practice HCI_ · wave 
 **Across three experiments, both accurate and poor-pitch singers imitated their own recorded voice more accurately than another singer's; the self-advantage is enhanced - not exclusive - in poor-pitch singers, and persists when self-recognition, vocal timbre and absolute pitch are controlled (transposed recordings). Targets were other human singers, not a synthetic voice; per-experiment N is not stated in the abstract.**
 - **Implication:** A high-MOS synth of a different identity is a worse pitch-matching model than the learner's own voice.
 - **Identifier:** `DOI:10.1016/j.cogpsych.2013.12.005`
-- **Verify:** Europe PMC: Pfordresher & Mantell, Cognit Psychol 70:31-57, 2014, PMID 24480454. Across 3 experiments BOTH accurate and poor-pitch singers imitated self-recordings better; advantage larger, not exclusive, in poor-pitch. N not in abstract.
+- **Verify:** CORRECTED: Across three experiments, both accurate and poor-pitch singers imitated their own recorded voice more accurately than another singer's; the self-advantage is enhanced - not exclusive - in poor-pitch singers, and persists when self-recognition, vocal timbre and absolute pitch are controlled (transposed recordings). Targets were other human singers, not a synthetic voice; per-experiment N is not stated in the abstract. · Europe PMC: Pfordresher & Mantell, Cognit Psychol 70:31-57, 2014, PMID 24480454. Across 3 experiments BOTH accurate and poor-pitch singers imitated self-recordings better; advantage larger, not exclusive, in poor-pitch. N not in abstract.
 - **Sources:** [Singing with yourself](https://doi.org/10.1016/j.cogpsych.2013.12.005)
 
 ### Sinsy · `load-bearing`

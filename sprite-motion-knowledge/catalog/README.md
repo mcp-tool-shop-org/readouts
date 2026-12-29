@@ -1,6 +1,6 @@
 # Catalog — sprite-motion recipes (architecture · rigging · AI-motion · inbetween · cloud · combat · verify)
 
-Generated from `recipes.db` · wave 9 · 2026-12-25. NEVER hand-edited — regenerated from the DB.
+Generated from `recipes.db` · wave 23 · 2026-12-26. NEVER hand-edited — regenerated from the DB.
 
 The portable **animate-the-sprite** craft for this rig (RTX 5090 · Blackwell · 32 GB · Win 11 / WSL2) — the motion layer atop [sprites-knowledge](../../sprites-knowledge/catalog/README.md) (static 2.5D sprite generation). The spine is **motion truth (rig/mesh/proxy) -> AI polish -> sprite-sheet export -> verify**. Sibling KBs own the layers this one points at: [model-knowledge](../../model-knowledge/catalog/README.md) (the *weights*) · [tensor-engine-knowledge](../../tensor-engine-knowledge/catalog/README.md) (the *software* + rig-measured receipts) · [blender-knowledge](../../blender-knowledge/catalog/README.md) (Blender 4.x recipes) — linked via `engine_recipe_ref` / `base_model_slug`, never restated.
 

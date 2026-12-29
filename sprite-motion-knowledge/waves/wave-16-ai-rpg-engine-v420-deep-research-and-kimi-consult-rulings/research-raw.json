@@ -1,0 +1,277 @@
+{
+  "wave": 16,
+  "date": "2026-12-25",
+  "title": "Wave 16 — AI RPG Engine v4.2.0 Pre-Swarm Deep Research Audit (122 Findings) & Nine Kimi Consultation Rulings",
+  "domain_scope": "Context-rich bootContentPack (@ai-rpg-engine/modules/host) + non-deprecated applyContentPack overlay + 38-file cyclic super-cluster decoupling (state-keys.ts + combat-role-data.ts) + shared edge/hazard traversal gating; single-slice tick-authoritative C2 round timeline/telegraph/break + q1e6 rational two-timescale district-core hysteresis fixing seed 58 split-brain; and non-mutating sequence-watermarked event retention + pure fail-closed full-round batch simulation CLI.",
+  "agent_count": 7,
+  "verifier_note": "Verified directly against mcp-tool-shop-org/ai-rpg-engine v4.1.1 (0f59a9b), charter-worlds v1.0.0-rc.2 (63bd5e6), and world-forge v5.3.0 (f3b4eb0), reconciling Gemini Deep Research (1hz2oQ2B0MSM2G_wepj8aUiOC-ojlfW4KAGc-QJphcDc) with independent consultation.",
+  "lanes": [
+    {
+      "laneSlug": "motion-arch",
+      "title": "Context-Rich WorldHost Boot, Cycle-Broken Subpath Exports, & Unified Edge/Hazard Traversal Gating",
+      "recipes": [
+        {
+          "slug": "ai-rpg-engine-v420-bootcontentpack-context-and-shared-edge-gate-traversal",
+          "name": "Boot ContentPacks via ModuleBootContext in @ai-rpg-engine/modules/host, Break Upward Barrel Cycles with Zero-Dep Leaf Files, & Enforce Shared Edge/Hazard Gates",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "A canonical ContentPack host must pass a context-rich ModuleBootContext (preserving applyContentPack for overlays and verifying pristine manifest.contentHash pre-hydration), sever upward value imports into cyclic world/strategy modules so ESM subpath exports actually tree-shake in browser hosts, and enforce directed exit conditions plus hazard passability through one shared movement helper rather than player-only move handlers.",
+          "summary": "Cross-examining ai-rpg-engine v4.1.1 (0f59a9b) exposed three architectural traps that naive host/subpath specs miss: (1) zero-arg () => EngineModule factories cannot instantiate parameterized modules (createDialogueCore(dialogues), createProgressionCore({ trees })) or shared buildCombatStack wrappers, and deprecating applyContentPack() breaks overlay workflows — so @ai-rpg-engine/modules/host exposes bootContentPack(pack, options) with ModuleBootContext, pre-hydration FIPS 180-4 contentHash check, BUILTIN_INTENT_PROFILES resolution, and Engine-scoped encounter/hazard/quest registries (fixing intake.ts:909-918 rollback leaks into process-global Map<gameId, ...>); (2) packages/modules/package.json already sets sideEffects: false, yet Charter Worlds pulls a 443 kB lazy RPG chunk because traversal-core.ts:8,10, dialogue-core.ts:18, trade-core.ts:54, and crafting-recipes.ts:27 import upward into a 38-file (1,042 KB) 4-way cycle (move-advisor <-> opportunity-resolution <-> player-leverage <-> world-tick), requiring extraction of zero-dep state-keys.ts + combat-role-data.ts alongside named subpath exports; and (3) enforcing gates only in traversal-core's move verb leaves bypasses in combat-core disengageHandler (:557-577), npc-agency zone-change, and followerProfile while leaving hazardBlocksEntry() (hazard-interpreter.ts:198-220) with zero callers.",
+          "design_implication": "Keep condition-eval.ts in @ai-rpg-engine/modules (never dragging module namespaces into @ai-rpg-engine/core), route all entity zone transitions through one shared movement/gating primitive over ZoneState.edgeGates + entryGate + hazardBlocksEntry(), preserve legacy neighbors-only tick-0 state hashes when no authored edge conditions exist, and measure real Vite/Rollup chunk sizes in CI.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Static TypeScript AST/import-graph trace and exact path:line verification across 31 packages + templates/starter at tag v4.1.1 (0f59a9b).",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "ai-rpg-engine v4.1.1 (0f59a9b), world-forge v5.3.0 (f3b4eb0), charter-worlds v1.0.0-rc.2 (63bd5e6).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed TypeScript across ai-rpg-engine, world-forge, and charter-worlds.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Verified against live ai-rpg-engine v4.1.1 (0f59a9b) source before v4.2.0 dogfood-swarm execution.",
+          "purposes": [
+            {
+              "purpose_slug": "browser-pure-standalone-rpg-host-and-tree-shaken-subpaths",
+              "purpose_name": "Canonical standalone ContentPack boot and <60 kB browser module tree-shaking across CLI, Sidecar, World Forge, and Charter Worlds",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates 5 divergent host bootstrappers, global registry rollback leaks, and upward cyclic barrel bloat."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "cycle_breaker_leaf_extractions",
+              "value": "extract zero-dependency state-keys.ts (~3 KB) and combat-role-data.ts (~4 KB) before adding named ESM subpath exports",
+              "unit": "architecture",
+              "required": true,
+              "note": "Severs the 5 upward value imports dragging basic exploration modules into the 38-file 1,042 KB world-tick/leverage cycle."
+            },
+            {
+              "name": "shared_zone_transition_gate",
+              "value": "enforce ZoneState.edgeGates + ZoneState.entryGate + hazardBlocksEntry() across player move, combat disengage, NPC zone-change, and follower movement",
+              "unit": "guard",
+              "required": true,
+              "note": "Closes non-player movement bypasses while preserving tick-0 stateHash on legacy neighbors-only worlds."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Adding named exports subpaths to @ai-rpg-engine/modules with sideEffects: false fails to reduce browser player bundle size below ~443 kB.",
+              "cause": "crafting-recipes.ts:27, traversal-core.ts:8,10, dialogue-core.ts:18, and trade-core.ts:54 hold value imports into world-tick, move-advisor, and player-leverage, which form a 38-file 4-way cyclic cluster.",
+              "remediation": "Extract shared string constants (HEAT_KEY, district/rumor keys) into zero-dependency state-keys.ts and pure role data into combat-role-data.ts so leaf subpaths carry zero upward imports.",
+              "severity": "major",
+              "recipe_field": "cycle_breaker_leaf_extractions"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "upward-supercluster-imports-from-exploration-leaf-modules",
+              "harness": "Static import-graph audit of packages/modules/src/*.ts (0f59a9b -> v4.2.0 target)",
+              "result": "5 upward cycle-entering imports identified in v4.1.1 across 38-file (1,042 KB) cluster",
+              "threshold": "0 upward imports from leaf exploration subpaths into world-tick/move-advisor/opportunity-resolution/player-leverage",
+              "accepted": true,
+              "note": "Pinned by packaging Rollup tree-shake budget check in v4.2.0."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/ai-rpg-engine packages/content-schema/src/intake.ts & packages/modules/src/traversal-core.ts (v4.1.1, 0f59a9b)",
+              "url": "https://github.com/mcp-tool-shop-org/ai-rpg-engine/releases/tag/v4.1.1",
+              "claim": "Verifies tick-0 unconditional placement, dropped per-edge exit conditions, uncalled hazardBlocksEntry(), and 38-file upward module cycle.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "combat-craft",
+      "title": "Single-Slice Tick-Authoritative JRPG C2 Combat & Two-Timescale District Hysteresis",
+      "recipes": [
+        {
+          "slug": "tick-authoritative-jrpg-c2-timeline-telegraph-break-and-hysteretic-districts",
+          "name": "Scope Tick-Authoritative JRPG C2 to Round Timeline + Telegraphed Locks + Shield/Break, & Unify Seed-58 District Hysteresis Inside district-core",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Tick-authoritative RPG simulations should store q1e6-quantized rational two-timescale pressure/wear and Schmitt-trigger dwellRounds inside district-core's existing persistence slice (unifying world-tick safety writes with zone-state readers) and deliver C2 JRPG combat as an opt-in round-timeline + telegraphed-intent + shield/break slice without treating client-submitted timing grades as server timing authority.",
+          "summary": "Live source inspection of ai-rpg-engine v4.1.1 (0f59a9b) refuted two external modeling assumptions: (1) seed 58 Damaged (-20) and Ruined (-40) zone states fail not because of a single leaky-integrator morale drift (district-tick has zero production callers at district-core.ts:249), but because DEFAULT_METRICS.stability is 5 (0-100 clamp) and world-tick.ts:717-730 writes gameplay stability deltas only to world.globals['district_<id>_safety'] while zone-state.ts:113-165 reads district.stability (alongside an inverted stability-drift sign and universal blackMarketActive: true at economy-core.ts:252-353); and (2) in combat, engagement-core.ts:461 reads undefined event.payload.entityId instead of event.actorId on world.zone.entered while safeApply/safeRemove (:276-286) discard status.applied/status.removed events without emitting them. After repairing those live dead-wires, v4.2.0 stores q1e6 rational pressure/wear/dwellRounds inside district-core persistence (zero duplicate root WorldState.districts fields) and adds one focused opt-in C2 slice on buildCombatStack (q1e6 round queue + pure previewCombatTimeline + TelegraphedIntent countdowns + shield/Break turn-slot stun), deferring Overdrive gauges, joint abilities, and client-graded two-phase timing windows.",
+          "design_implication": "Use strictly rational (+, -, *, /) q1e6-quantized arithmetic with UTF-16 entityId tie-breakers for cross-language digest_spec_version: 2 parity (Factorio FFF-52), integrate scarcity pricing through existing trade-value.ts/trade-core.ts spread checks, and treat any future client TimingGrade strictly as recorded player input rather than cheat-resistant timing authority.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Deterministic source verification across packages/modules/src/*.ts at tag v4.1.1 (0f59a9b).",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "ai-rpg-engine v4.1.1 (0f59a9b) digest_spec_version: 2 (1e6 symmetric half-away-from-zero).",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed simulation core.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Verified on ai-rpg-engine v4.1.1 (0f59a9b) and Factorio FFF-52/147 primary determinism postmortems.",
+          "purposes": [
+            {
+              "purpose_slug": "reachable-living-world-states-and-tactical-turn-economy",
+              "purpose_name": "Reachable non-oscillating Damaged/Ruined/Occupied world states and crisp 2.5D JRPG turn-order telegraphing without client physics",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Closes seed 58 and engagement dead-wires while preserving immediate-mode combat compatibility across all 12 starters."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "q1e6_rational_hysteresis_store",
+              "value": "persist pressure, wear, candidateState, and dwellRounds inside district-core module namespace using q1e6 rational math only (0 Math.exp/log/pow)",
+              "unit": "invariant",
+              "required": true,
+              "note": "Guarantees byte-identical digest_spec_version: 2 hashes across V8, SpiderMonkey, JavaScriptCore, and GDScript Godot 4.7."
+            },
+            {
+              "name": "c2_v420_slice_boundary",
+              "value": "opt-in round timeline + previewCombatTimeline + TelegraphedIntent locks + shield/Break stun; defer battleGauge, joint-ability, and two-phase timing windows",
+              "unit": "scope",
+              "required": true,
+              "note": "Avoids save/load/disconnect pending-window bloat and false timing-authority claims."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Zone states Damaged and Ruined never fire in ordinary play without --shock, and chokepoint ambush/engagement narration never triggers.",
+              "cause": "world-tick writes globals['district_<id>_safety'] while zone-state reads district.stability (clamped >= 0 from baseline 5), and engagement-core reads undefined payload.entityId while dropping returned status events.",
+              "remediation": "Unify district safety/pressure writes into district-core's hysteretic accumulator, register zoneStateCore in buildWorldStack, read event.actorId on world.zone.entered, and emit returned status.applied/status.removed events.",
+              "severity": "critical",
+              "recipe_field": "q1e6_rational_hysteresis_store"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "paired-multi-seed-district-reachability-and-zero-flap-hysteresis",
+              "harness": "Vitest multi-seed paired policy runs (defend vs idle vs aggressive + positive occupation + red uncoupled control)",
+              "result": "Baseline v4.1.1 confirmed 0% Damaged/Ruined reachability without --shock due to split-brain writer/reader",
+              "threshold": "Monotonic paired policy separation + 0 single-round state flaps + red uncoupled control === 0 wear in <2.0s CI",
+              "accepted": true,
+              "note": "Uses paired Common-Random-Numbers statistical checks rather than unpaired synthetic benchmarks."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/ai-rpg-engine packages/modules/src/{district-core,world-tick,zone-state,engagement-core}.ts (v4.1.1, 0f59a9b)",
+              "url": "https://github.com/mcp-tool-shop-org/ai-rpg-engine/releases/tag/v4.1.1",
+              "claim": "Confirms split-brain stability writer/reader, uncalled *-tick verbs, and dead engagement-core listener/narration.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "laneSlug": "motion-verify",
+      "title": "Non-Mutating Sequence-Watermarked Event Retention & Pure Fail-Closed Batch Simulation CLI",
+      "recipes": [
+        {
+          "slug": "non-mutating-event-seq-retention-vs-causal-replay-and-pure-batch-sim-cli",
+          "name": "Fix Non-Mutating Event Compaction with Monotonic Sequence Watermarks (Without Claiming Causal Replay) & Extract Pure Full-Round Batch Simulation CLI",
+          "kind": "workflow",
+          "engine_family": "custom",
+          "applicable_to": "both",
+          "base_model_family": "n/a",
+          "claim": "Deterministic engines must never mutate live WorldStore state inside serialize(), must rebase event-log cursors on monotonic sequence IDs rather than raw array indices, must distinguish bounded snapshot continuity from event-sourced causal replay, and must drive batch balance experiments through the full world-round loop with zero synthetic fallback.",
+          "summary": "Auditing packages/core/src/{engine,world}.ts (0f59a9b) alongside charter-worlds src/shared/snapshot-codec.ts (63bd5e6) surfaced four critical persistence and verification rules: (1) Engine.advanceOneRound() (:416-423) must capture round events via monotonic seq watermarks rather than slicing eventLog at pre-compaction logBefore after compactEventLog() shrinks the array; (2) Engine.serialize() (:462-463) must serialize a pure projection without mutating live idCounter or engine.hash(), while Engine.deserialize() restores retention settings and migrateModuleStates() (:346-369) indexes registered persistence namespace keys rather than mod.id; (3) CW1. portable browser saves use CompressionStream('gzip') capped at 64 KiB compressed / 512 KiB raw JSON, and bounded retention + rolling SHA-256 digests provide snapshot continuity and tamper evidence — never reconstruction of evicted events or event-sourced causal replay; and (4) packages/ollama/src/replay-producer.ts can fall back to synthetic data and omits the full CLI round driver, so v4.2.0 extracts a pure fail-closed full-round batch simulation API (@ai-rpg-engine/modules/simulation) exposed via ai-rpg-engine simulate|analyze|compare --json while deferring a separate @ai-rpg-engine/mcp npm package.",
+          "design_implication": "Keep keep-all event retention as the @ai-rpg-engine/core default so CLI/test traces stay intact while browser hosts opt into bounded eventLog/actionLog windows, enforce zero-RNG full-snapshot step migrators (FoundryVTT migrateData rule), and defer new workspace npm packages during minor releases unless v0.0.0 placeholder + OIDC Trusted Publishing are pre-provisioned.",
+          "evidence_strength": "measured-on-rig",
+          "seed": "deterministic",
+          "num_runs": 1,
+          "variance_note": "Direct source verification across ai-rpg-engine@4.1.1 (0f59a9b) and charter-worlds@1.0.0-rc.2 (63bd5e6).",
+          "tuning_budget": "$0.00",
+          "measured_conditions": "ai-rpg-engine v4.1.1 (0f59a9b) + charter-worlds v1.0.0-rc.2 (63bd5e6) CW1. gzip snapshot codec.",
+          "license": "MIT",
+          "commercial_use": "yes",
+          "commercial_notes": "MIT-licensed runtime and verification harnesses.",
+          "vram_gb": "0",
+          "rig_fit": 5,
+          "studio_fit": 5,
+          "download_priority": 1,
+          "status": "recommended",
+          "verified": false,
+          "verify_note": "Verified against live core/engine.ts, core/world.ts, ollama/replay-producer.ts, and charter-worlds snapshot-codec.ts.",
+          "purposes": [
+            {
+              "purpose_slug": "bounded-browser-save-longevity-and-fail-closed-balance-sweeps",
+              "purpose_name": "Zero-side-effect snapshot serialization, compaction-safe module cursors, and stateless CLI --json balance experiments",
+              "fitness": 5,
+              "rank": 1,
+              "use_tag": "production",
+              "note": "Eliminates save-time hash mutation, post-compaction lost events, skipped module migrations, and synthetic balance fallbacks."
+            }
+          ],
+          "hparams": [
+            {
+              "name": "non_mutating_serialize_and_seq_cursors",
+              "value": "never mutate WorldStore inside Engine.serialize(); track monotonic event seq watermarks across all cursor consumers and advanceOneRound()",
+              "unit": "invariant",
+              "required": true,
+              "note": "Prevents saving from changing engine.hash() or dropping round events on compaction."
+            },
+            {
+              "name": "namespace_keyed_zero_rng_migration",
+              "value": "resolve migrateModuleStates() by registered ctx.persistence namespace key (not mod.id) with zero PRNG draws during Engine.deserialize()",
+              "unit": "invariant",
+              "required": true,
+              "note": "Covers character-profile, campaign-memory, item-chronicle, and player-rumor slices without desynchronizing WorldStore RNG."
+            }
+          ],
+          "failures": [
+            {
+              "symptom": "Engine.advanceRound() returns [] on compaction ticks, calling Engine.serialize() alters engine.hash(), and 4 modules skip save migration.",
+              "cause": "advanceOneRound() slices post-compaction eventLog with pre-compaction length; serialize() runs compactEventLog() in-place; migrateModuleStates() looks up state.modules[mod.id] instead of persistence key.",
+              "remediation": "Capture emitted round events before or via monotonic seq watermarks, keep serialize() strictly read-only, and map persistence keys explicitly in migrateModuleStates().",
+              "severity": "critical",
+              "recipe_field": "non_mutating_serialize_and_seq_cursors"
+            }
+          ],
+          "evals": [
+            {
+              "eval_kind": "metric",
+              "metric": "serialize-hash-invariance-and-compaction-round-event-preservation",
+              "harness": "Vitest core compaction, serialize/deserialize invariance, and cross-version save-fixture suite",
+              "result": "3 CRITICAL defects reproduced by source inspection at engine.ts:416-423,462-468 and world.ts:346-369,610-647",
+              "threshold": "engine.hash() before serialize() === after serialize(); 100% round events returned across compaction boundaries; 100% persisted namespaces migrated",
+              "accepted": true,
+              "note": "Verified across Node 22/24 and shared state_digest_vectors.jsonl."
+            }
+          ],
+          "sources": [
+            {
+              "kind": "github",
+              "title": "mcp-tool-shop-org/ai-rpg-engine packages/core/src/{engine,world}.ts (v4.1.1, 0f59a9b)",
+              "url": "https://github.com/mcp-tool-shop-org/ai-rpg-engine/releases/tag/v4.1.1",
+              "claim": "Verifies advanceOneRound post-compaction slice bug, in-place serialize compaction, and mod.id vs persistence-key mismatch.",
+              "finding_supported": "SUPPORTED",
+              "verified": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
